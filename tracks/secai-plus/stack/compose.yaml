@@ -1,0 +1,47 @@
+name: cert-workbench-secai-plus
+
+services:
+  ai-gateway:
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/secai-plus-ai-gateway:latest
+    build:
+      context: ./ai-gateway
+      dockerfile: Containerfile
+    container_name: cert-workbench-secai-plus-ai-gateway
+    restart: unless-stopped
+    environment:
+      - PORT=8093
+      - SECAI_API_KEY=secai-local-dev-key
+    ports:
+      - "127.0.0.1:8093:8093"
+    networks:
+      - secai-plus-net
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8093/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  workbench:
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/secai-plus-workbench:latest
+    build:
+      context: ./workbench
+      dockerfile: Containerfile
+    container_name: cert-workbench-secai-plus-workbench
+    depends_on:
+      ai-gateway:
+        condition: service_healthy
+    restart: unless-stopped
+    environment:
+      - SECAI_GATEWAY_URL=http://ai-gateway:8093
+      - SECAI_API_KEY=secai-local-dev-key
+    volumes:
+      - secai-plus-workspace:/workspace
+    networks:
+      - secai-plus-net
+
+networks:
+  secai-plus-net:
+    driver: bridge
+
+volumes:
+  secai-plus-workspace:
