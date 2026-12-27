@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "2.2.6",
+  "version": "2.2.7",
   "id": "security-plus",
   "code": "SY0-801",
   "title": "CompTIA Security+ (SY0-801) Workbench",
@@ -2330,6 +2330,78 @@
       ],
       "correctIndex": 1,
       "trapNote": "Using punitive actions instead of measurable, role-based awareness improvement."
+    },
+    {
+      "id": "secplus-bank-d3-1",
+      "domainId": "secplus-d3",
+      "prompt": "A company wants to ensure that compromise of one network segment does not let attackers reach payment systems. Which architecture control applies?",
+      "options": [
+        {
+          "label": "Network segmentation with strict access controls between zones.",
+          "explanation": "Correct — segmentation limits lateral movement to sensitive systems."
+        },
+        {
+          "label": "A single flat network with stronger passwords.",
+          "explanation": "Flat networks allow unrestricted lateral movement."
+        },
+        {
+          "label": "Disabling logging on payment servers.",
+          "explanation": "Removing logs hinders detection."
+        },
+        {
+          "label": "Allowing all traffic but encrypting it.",
+          "explanation": "Encryption does not restrict who can connect."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "secplus-bank-d5-1",
+      "domainId": "secplus-d5",
+      "prompt": "Which document defines the maximum tolerable data loss measured in time for a critical system?",
+      "options": [
+        {
+          "label": "Recovery point objective (RPO).",
+          "explanation": "Correct — RPO defines acceptable data loss window."
+        },
+        {
+          "label": "Recovery time objective (RTO).",
+          "explanation": "RTO defines acceptable downtime, not data loss."
+        },
+        {
+          "label": "Mean time between failures (MTBF).",
+          "explanation": "MTBF measures reliability."
+        },
+        {
+          "label": "Service level indicator (SLI).",
+          "explanation": "An SLI is a measured metric, not a recovery target."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "secplus-bank-d1-1",
+      "domainId": "secplus-d1",
+      "prompt": "Which control type is a security awareness training program?",
+      "options": [
+        {
+          "label": "Managerial/administrative preventive control.",
+          "explanation": "Correct — training is an administrative control intended to prevent incidents."
+        },
+        {
+          "label": "Technical detective control.",
+          "explanation": "Training is not a technical mechanism."
+        },
+        {
+          "label": "Physical deterrent control.",
+          "explanation": "Training is not a physical control."
+        },
+        {
+          "label": "Corrective technical control.",
+          "explanation": "Training does not remediate after an incident."
+        }
+      ],
+      "correctIndex": 0
     }
   ],
   "alignment": {

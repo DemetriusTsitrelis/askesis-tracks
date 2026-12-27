@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.3",
+  "version": "1.2.4",
   "id": "terraform-004",
   "code": "Terraform 004",
   "title": "HashiCorp Terraform Associate (004) Workbench",
@@ -1715,6 +1715,222 @@
       ],
       "correctIndex": 0,
       "takeaway": "Trap: Policy-as-Code (Sentinel/OPA) evaluates AFTER plan and BEFORE apply to prevent non-compliant changes."
+    },
+    {
+      "id": "tf004-bank-d1-1",
+      "domainId": "tf004-d1",
+      "prompt": "A teammate runs `terraform apply` in CI and gets a different provider version than local runs. What guarantees identical provider versions everywhere?",
+      "options": [
+        {
+          "label": "Commit `.terraform.lock.hcl` and pin `required_providers` version constraints.",
+          "explanation": "Correct — the dependency lock file records exact provider versions and checksums."
+        },
+        {
+          "label": "Delete `.terraform/` before every run.",
+          "explanation": "Re-downloading without a lock file can resolve newer versions."
+        },
+        {
+          "label": "Set `TF_LOG=DEBUG`.",
+          "explanation": "Logging does not pin versions."
+        },
+        {
+          "label": "Run `terraform fmt -recursive`.",
+          "explanation": "Formatting does not affect provider resolution."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "tf004-bank-d1-2",
+      "domainId": "tf004-d1",
+      "prompt": "What does `terraform plan -refresh-only` do?",
+      "options": [
+        {
+          "label": "Shows how real infrastructure drifted from state and proposes updating state only, without changing resources.",
+          "explanation": "Correct — refresh-only reconciles state with reality without modifying infrastructure."
+        },
+        {
+          "label": "Destroys and recreates drifted resources.",
+          "explanation": "That is `-replace`, not refresh-only."
+        },
+        {
+          "label": "Upgrades providers to the latest version.",
+          "explanation": "That is `terraform init -upgrade`."
+        },
+        {
+          "label": "Skips reading remote state.",
+          "explanation": "Refresh-only reads remote state and real resources."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "tf004-bank-d2-1",
+      "domainId": "tf004-d2",
+      "prompt": "You need one `aws_iam_user` per entry in a set of usernames, and removing a middle user must not recreate the others. Which meta-argument fits?",
+      "options": [
+        {
+          "label": "`for_each = toset(var.usernames)`",
+          "explanation": "Correct — `for_each` keys instances by value, so removals do not shift other addresses."
+        },
+        {
+          "label": "`count = length(var.usernames)`",
+          "explanation": "`count` indexes by position; removing a middle element shifts and recreates later instances."
+        },
+        {
+          "label": "`depends_on = [var.usernames]`",
+          "explanation": "`depends_on` orders operations; it does not create instances."
+        },
+        {
+          "label": "`lifecycle { create_before_destroy = true }`",
+          "explanation": "Lifecycle ordering does not create one instance per user."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "tf004-bank-d2-2",
+      "domainId": "tf004-d2",
+      "prompt": "A variable `db_password` must never be printed in plan/apply output. What should you set?",
+      "options": [
+        {
+          "label": "`sensitive = true` on the variable (and any outputs exposing it).",
+          "explanation": "Correct — sensitive values are redacted in CLI output, though still stored in state."
+        },
+        {
+          "label": "`nullable = false`",
+          "explanation": "Nullability does not redact output."
+        },
+        {
+          "label": "`type = string`",
+          "explanation": "Type constraints do not redact values."
+        },
+        {
+          "label": "`ephemeral = false`",
+          "explanation": "Ephemeral=false keeps normal persistence semantics and does not redact."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "tf004-bank-d3-1",
+      "domainId": "tf004-d3",
+      "prompt": "Two engineers run `terraform apply` simultaneously against the same S3 backend. What prevents state corruption?",
+      "options": [
+        {
+          "label": "Backend state locking (S3 `use_lockfile = true` or a DynamoDB lock table).",
+          "explanation": "Correct — locking serializes writes so only one apply mutates state at a time."
+        },
+        {
+          "label": "Running `terraform validate` first.",
+          "explanation": "Validation does not coordinate concurrent writers."
+        },
+        {
+          "label": "Enabling S3 versioning only.",
+          "explanation": "Versioning helps recovery but does not prevent concurrent writes."
+        },
+        {
+          "label": "Using `-parallelism=1`.",
+          "explanation": "Parallelism limits concurrency inside one run, not across engineers."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "tf004-bank-d4-1",
+      "domainId": "tf004-d4",
+      "prompt": "You rename `aws_instance.web` to `aws_instance.app` in code. How do you avoid Terraform destroying and recreating the instance?",
+      "options": [
+        {
+          "label": "Add a `moved { from = aws_instance.web  to = aws_instance.app }` block.",
+          "explanation": "Correct — `moved` refactors state addresses declaratively without replacement."
+        },
+        {
+          "label": "Run `terraform taint aws_instance.app`.",
+          "explanation": "Taint forces replacement — the opposite of the goal."
+        },
+        {
+          "label": "Add `prevent_destroy = true` only.",
+          "explanation": "That makes the plan fail but does not migrate the address."
+        },
+        {
+          "label": "Delete the state file.",
+          "explanation": "Deleting state orphans all resources."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "tf004-bank-d4-2",
+      "domainId": "tf004-d4",
+      "prompt": "You must bring an existing manually created S3 bucket under Terraform management declaratively in a plan. Which feature is designed for this?",
+      "options": [
+        {
+          "label": "An `import { to = aws_s3_bucket.logs  id = \"my-logs\" }` block, optionally with `-generate-config-out`.",
+          "explanation": "Correct — config-driven import is planned, reviewable, and repeatable."
+        },
+        {
+          "label": "A `removed` block.",
+          "explanation": "`removed` stops managing a resource; it does not adopt one."
+        },
+        {
+          "label": "`terraform state rm`.",
+          "explanation": "This forgets resources rather than importing them."
+        },
+        {
+          "label": "A `data` source.",
+          "explanation": "Data sources read existing resources but never manage them."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "tf004-bank-d5-1",
+      "domainId": "tf004-d5",
+      "prompt": "In a `.tftest.hcl` file, how do you test module logic without creating real cloud resources?",
+      "options": [
+        {
+          "label": "Use `run` blocks with `command = plan` and/or `mock_provider` to assert on planned values.",
+          "explanation": "Correct — plan-mode runs and mock providers validate logic without real infrastructure."
+        },
+        {
+          "label": "Use `command = apply` against production credentials.",
+          "explanation": "Apply creates real resources."
+        },
+        {
+          "label": "Wrap assertions in `locals` blocks.",
+          "explanation": "Assertions belong in `run` blocks via `assert`."
+        },
+        {
+          "label": "Run `terraform console` manually.",
+          "explanation": "Console is interactive, not an automated test."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "tf004-bank-d5-2",
+      "domainId": "tf004-d5",
+      "prompt": "You want `terraform plan` to fail when a bucket name does not start with `corp-`, evaluated before any resources are created. Which construct is best?",
+      "options": [
+        {
+          "label": "A `validation` block on the input variable (or a resource `precondition`).",
+          "explanation": "Correct — custom conditions fail fast during plan with a clear error message."
+        },
+        {
+          "label": "A `check` block.",
+          "explanation": "`check` blocks warn but do not block plan/apply."
+        },
+        {
+          "label": "An `output` with `sensitive = true`.",
+          "explanation": "Outputs do not enforce naming policy."
+        },
+        {
+          "label": "A `provisioner \"local-exec\"`.",
+          "explanation": "Provisioners run after creation and are a last resort."
+        }
+      ],
+      "correctIndex": 0
     }
   ],
   "alignment": {

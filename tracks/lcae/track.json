@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.2",
+  "version": "1.1.3",
   "id": "lcae",
   "code": "LCAE",
   "title": "LangChain Certified Agent Engineer Workbench",
@@ -1546,6 +1546,270 @@
       ],
       "correctIndex": 0,
       "takeaway": "Trap: always redact PII and secrets at the tracing client boundary rather than storing raw sensitive payloads or blinding observability."
+    },
+    {
+      "id": "lcae-bank-d1-1",
+      "domainId": "lcae-d1",
+      "prompt": "In a LangGraph stateful agent, two parallel branches both write updates to a `messages` list field in graph state. What prevents one branch from overwriting the other's messages?",
+      "options": [
+        {
+          "label": "Annotate the `messages` state key with an additive reducer (e.g., `Annotated[list, add_messages]`).",
+          "explanation": "Correct — reducers merge concurrent updates from parallel branches instead of last-write-wins replacement."
+        },
+        {
+          "label": "Use a global Python list outside the graph state.",
+          "explanation": "Global mutable state breaks checkpointing, thread isolation, and concurrency."
+        },
+        {
+          "label": "Disable checkpointing so state is not persisted.",
+          "explanation": "Disabling checkpointing does not fix state key merge semantics."
+        },
+        {
+          "label": "Convert `messages` to a comma-separated string.",
+          "explanation": "Strings without a reducer still suffer last-write-wins overwrite."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "lcae-bank-d1-2",
+      "domainId": "lcae-d1",
+      "prompt": "You need a LangGraph agent to pause before executing a wire transfer, persist its exact state while awaiting a manager's approval hours later, and resume from that exact node. Which mechanism enables this?",
+      "options": [
+        {
+          "label": "Configure a persistent checkpointer (e.g., PostgresSaver) and use `interrupt()` / `Command(resume=...)` with a stable `thread_id`.",
+          "explanation": "Correct — checkpointers + `interrupt()` support durable human-in-the-loop pause/resume across processes and hours."
+        },
+        {
+          "label": "Call `time.sleep(3600)` inside the tool function.",
+          "explanation": "Sleeping blocks worker threads and loses all state on restart."
+        },
+        {
+          "label": "Re-run the entire graph from START after approval.",
+          "explanation": "Restarting from START re-executes earlier side effects and LLM calls."
+        },
+        {
+          "label": "Store approval flags only in browser `localStorage`.",
+          "explanation": "Backend graph execution cannot resume from client-only localStorage without a checkpointer."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "lcae-bank-d2-1",
+      "domainId": "lcae-d2",
+      "prompt": "When evaluating a tool-calling agent in LangSmith, why should you combine trajectory evaluators with final-response evaluators?",
+      "options": [
+        {
+          "label": "A correct final answer can still hide wasted/wrong tool calls, and a valid trajectory can still produce a poorly formatted or inaccurate final answer.",
+          "explanation": "Correct — evaluating both intermediate tool trajectory and final output catches efficiency, safety, and accuracy regressions."
+        },
+        {
+          "label": "Final-response evaluators cannot run on datasets with more than 10 examples.",
+          "explanation": "Final-response evaluators scale to large datasets."
+        },
+        {
+          "label": "Trajectory evaluators replace the need for any ground-truth dataset.",
+          "explanation": "You still need representative test datasets and expectations."
+        },
+        {
+          "label": "LangSmith requires at least five evaluators before saving a trace.",
+          "explanation": "LangSmith records traces with zero evaluators; combining both is a testing best practice."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "lcae-bank-d2-2",
+      "domainId": "lcae-d2",
+      "prompt": "Your team changes the agent's system prompt and wants to verify it does not regress on 50 historical failure cases before merging. What is the standard LangSmith workflow?",
+      "options": [
+        {
+          "label": "Curate a versioned dataset from production traces, run an automated experiment against both baseline and candidate prompts, and compare evaluator metrics.",
+          "explanation": "Correct — dataset-backed experiments give repeatable side-by-side regression metrics in CI."
+        },
+        {
+          "label": "Manually chat with the agent 3 times in a notebook and ship if it looks good.",
+          "explanation": "Ad-hoc manual spot-checks miss regressions on edge cases."
+        },
+        {
+          "label": "Deploy directly to 100% of production users and wait for support tickets.",
+          "explanation": "Unverified deploys push regressions directly to customers."
+        },
+        {
+          "label": "Delete old traces so metrics reset to 100%.",
+          "explanation": "Deleting traces destroys baseline regression evidence."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "lcae-bank-d2-3",
+      "domainId": "lcae-d2",
+      "prompt": "When building an LLM-as-a-judge evaluator for grading agent responses, what practice minimizes judge drift and bias?",
+      "options": [
+        {
+          "label": "Use an explicit rubric with discrete/binary criteria, calibrate against human-labeled gold examples, and separate independent dimensions.",
+          "explanation": "Correct — binary/rubric-grounded judges calibrated against human labels are far more consistent than vague 1–10 holistic scores."
+        },
+        {
+          "label": "Ask the judge for a single uncalibrated 1–100 score with no rubric.",
+          "explanation": "Uncalibrated numeric scales drift widely across runs."
+        },
+        {
+          "label": "Use the exact same prompt as the agent being evaluated.",
+          "explanation": "The evaluator needs grading criteria, not the task prompt."
+        },
+        {
+          "label": "Skip human calibration because LLM judges are always 100% accurate.",
+          "explanation": "LLM judges exhibit verbosity and position biases unless calibrated."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "lcae-bank-d3-1",
+      "domainId": "lcae-d3",
+      "prompt": "You deploy a LangGraph agent serving interactive chat users who expect real-time token updates and tool-progress indicators. Which streaming mode is designed for this?",
+      "options": [
+        {
+          "label": "Stream both `messages` (LLM tokens) and `updates` (node state deltas) from the graph run.",
+          "explanation": "Correct — combining token streaming with node updates delivers low time-to-first-token and live tool-step progress."
+        },
+        {
+          "label": "Block on `.invoke()` until the entire multi-step graph completes.",
+          "explanation": "Blocking hides progress and yields high perceived latency."
+        },
+        {
+          "label": "Poll the database every 30 seconds for completed rows.",
+          "explanation": "Polling adds high latency and unnecessary load."
+        },
+        {
+          "label": "Disable tool calls so responses finish in one shot.",
+          "explanation": "Disabling tools breaks agent capabilities."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "lcae-bank-d3-2",
+      "domainId": "lcae-d3",
+      "prompt": "A deployed agent experiences a spike in concurrent users sharing the same backend deployment. How does LangGraph isolate conversation history between different users?",
+      "options": [
+        {
+          "label": "Pass a unique, authorization-scoped `thread_id` in `config.configurable` per conversation thread.",
+          "explanation": "Correct — checkpointer state is partitioned by `thread_id`, preventing cross-user context leakage."
+        },
+        {
+          "label": "Use a single hardcoded `thread_id: \"default\"` for all requests.",
+          "explanation": "Sharing one `thread_id` mixes users' private conversation histories."
+        },
+        {
+          "label": "Restart the container between every user request.",
+          "explanation": "Restarting per request destroys throughput and scalability."
+        },
+        {
+          "label": "Store every user's state in the system prompt.",
+          "explanation": "System prompts are static templates, not per-user state stores."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "lcae-bank-d3-3",
+      "domainId": "lcae-d3",
+      "prompt": "When deploying a LangGraph application with external tools that can experience transient timeouts, what production safeguard prevents hung worker runs?",
+      "options": [
+        {
+          "label": "Set per-tool timeouts, bounded retry policies, and a graph `recursion_limit` with graceful fallback error handling.",
+          "explanation": "Correct — timeouts, bounded retries, and `recursion_limit` bound resource usage and guarantee clean failure modes."
+        },
+        {
+          "label": "Set `recursion_limit` to 10,000 so runs never hit the limit.",
+          "explanation": "Excessive recursion limits allow runaway loops to burn tokens and tie up workers."
+        },
+        {
+          "label": "Ignore all tool exceptions and return empty strings.",
+          "explanation": "Swallowing exceptions causes hallucinated answers."
+        },
+        {
+          "label": "Run all tools synchronously on the event loop without timeouts.",
+          "explanation": "Blocking the event loop stalls all concurrent users."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "lcae-bank-d4-1",
+      "domainId": "lcae-d4",
+      "prompt": "After shipping a new agent release, p95 latency doubled even though average token count stayed flat. How do you pinpoint the bottleneck fastest in LangSmith?",
+      "options": [
+        {
+          "label": "Inspect the trace waterfall across child runs (LLM calls, retrievers, tool executions) sorted by p95 latency.",
+          "explanation": "Correct — hierarchical trace waterfalls immediately isolate whether latency comes from an LLM call, retriever, or slow tool."
+        },
+        {
+          "label": "Count the total number of lines in `requirements.txt`.",
+          "explanation": "Dependency count does not reveal runtime latency bottlenecks."
+        },
+        {
+          "label": "Only look at the final HTTP 200 status code.",
+          "explanation": "Status codes do not break down per-span latency."
+        },
+        {
+          "label": "Increase the client timeout to hide the slowdown.",
+          "explanation": "Raising timeouts masks the bottleneck instead of diagnosing it."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "lcae-bank-d4-2",
+      "domainId": "lcae-d4",
+      "prompt": "You want to continuously monitor production agent quality without manually reading thousands of traces per day. Which LangSmith pattern fits best?",
+      "options": [
+        {
+          "label": "Configure online evaluators on sampled production traces plus alert rules on error rate, latency, and evaluator score drops.",
+          "explanation": "Correct — online evaluators + alerts detect live quality regressions and feed failing traces into regression datasets."
+        },
+        {
+          "label": "Turn off tracing in production to save storage.",
+          "explanation": "Disabling tracing leaves the team blind to live failures."
+        },
+        {
+          "label": "Re-run unit tests locally once a month.",
+          "explanation": "Offline monthly checks miss live data drift and prompt failures."
+        },
+        {
+          "label": "Only monitor CPU utilization on the load balancer.",
+          "explanation": "Infrastructure metrics cannot detect semantic hallucinations or tool-choice regressions."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "lcae-bank-d4-3",
+      "domainId": "lcae-d4",
+      "prompt": "Why should you attach structured metadata and tags (such as `app_version`, `prompt_version`, `environment`, and `user_tier`) to every production agent trace?",
+      "options": [
+        {
+          "label": "It enables slicing cost, latency, error rate, and quality metrics by release or cohort to isolate regressions immediately.",
+          "explanation": "Correct — structured tags/metadata make before-vs-after release comparison and cost attribution effortless."
+        },
+        {
+          "label": "Metadata tags automatically reduce LLM token pricing by 50%.",
+          "explanation": "Tags organize observability data; they do not change model pricing."
+        },
+        {
+          "label": "LangGraph refuses to compile graphs without at least 10 tags.",
+          "explanation": "Tags are optional best practices for observability."
+        },
+        {
+          "label": "Metadata replaces authentication and RBAC.",
+          "explanation": "Tracing metadata is not an authorization control."
+        }
+      ],
+      "correctIndex": 0
     }
   ],
   "alignment": {

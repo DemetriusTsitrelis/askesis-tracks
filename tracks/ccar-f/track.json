@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.3",
+  "version": "1.1.4",
   "id": "ccar-f",
   "code": "CCAR-F",
   "title": "Claude Architect (CCAR-F) Workbench",
@@ -1232,6 +1232,366 @@
       ],
       "correctIndex": 1,
       "trapNote": "Relying on prompt wording alone for machine-parsed JSON."
+    },
+    {
+      "id": "ccar-f-bank-d1-1",
+      "domainId": "ccar-d1",
+      "prompt": "A multi-agent system uses an orchestrator to delegate research tasks to three specialist subagents in parallel. Subagent B fails with a transient 503 error while A and C succeed. What is the most resilient orchestrator behavior?",
+      "options": [
+        {
+          "label": "Retry Subagent B with bounded exponential backoff while preserving A and C's results, and escalate only if retries exhaust.",
+          "explanation": "Correct — isolating subagent failures prevents discarding completed work and limits blast radius."
+        },
+        {
+          "label": "Abort the entire workflow and restart A, B, and C from scratch.",
+          "explanation": "Wastes tokens and latency by throwing away valid completed subagent results."
+        },
+        {
+          "label": "Silently omit Subagent B's findings and return A and C as a complete answer.",
+          "explanation": "Hides missing evidence and misleads the caller about completeness."
+        },
+        {
+          "label": "Retry Subagent B in an unbounded loop until it returns HTTP 200.",
+          "explanation": "Unbounded retries can hang the workflow indefinitely and exhaust budgets."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "ccar-f-bank-d1-2",
+      "domainId": "ccar-d1",
+      "prompt": "An agent executes a multi-step database migration workflow. Which pattern best prevents irreversible damage before a destructive step runs?",
+      "options": [
+        {
+          "label": "Add a deterministic human-in-the-loop approval gate before executing any destructive tool call.",
+          "explanation": "Correct — high-impact irreversible actions should require explicit out-of-band human confirmation."
+        },
+        {
+          "label": "Increase the model temperature so it explores safer alternatives.",
+          "explanation": "Higher temperature increases randomness rather than enforcing safety gates."
+        },
+        {
+          "label": "Instruct the model in the system prompt to 'be very careful'.",
+          "explanation": "Prompt instructions alone are probabilistic and cannot replace deterministic authorization gates."
+        },
+        {
+          "label": "Run the migration twice in parallel to verify idempotency.",
+          "explanation": "Running a destructive migration twice in parallel compounds corruption risk."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "ccar-f-bank-d1-3",
+      "domainId": "ccar-d1",
+      "prompt": "When should you prefer a fixed deterministic workflow (chaining explicit code steps) over an open-ended autonomous agent loop?",
+      "options": [
+        {
+          "label": "When the task has a predictable sequence of steps, strict compliance requirements, and low ambiguity.",
+          "explanation": "Correct — deterministic pipelines offer lower latency, lower cost, and auditable execution when autonomy is unnecessary."
+        },
+        {
+          "label": "Only when the LLM lacks tool-calling support.",
+          "explanation": "Even tool-capable models benefit from deterministic orchestration for predictable flows."
+        },
+        {
+          "label": "Whenever the prompt exceeds 2,000 tokens.",
+          "explanation": "Prompt length does not determine whether open-ended autonomy is needed."
+        },
+        {
+          "label": "Never — autonomous agent loops always outperform structured workflows.",
+          "explanation": "Unnecessary autonomy adds latency, cost, and failure modes."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "ccar-f-bank-d1-4",
+      "domainId": "ccar-d1",
+      "prompt": "An agent loop repeatedly invokes the same failing tool with identical arguments. What control stops this runaway loop cleanly?",
+      "options": [
+        {
+          "label": "Enforce a hard max-iterations / token budget cap and detect repeated identical tool calls to break out and escalate.",
+          "explanation": "Correct — deterministic step caps and loop detection guarantee termination."
+        },
+        {
+          "label": "Clear the conversation history after every tool error.",
+          "explanation": "Clearing history removes the error signal and guarantees the agent repeats the same mistake."
+        },
+        {
+          "label": "Switch to a larger context window so the loop can continue longer.",
+          "explanation": "A larger context window only delays exhaustion and increases cost."
+        },
+        {
+          "label": "Disable tool error messages so the model moves on.",
+          "explanation": "Hiding tool errors causes silent fabrication and broken state."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "ccar-f-bank-d2-1",
+      "domainId": "ccar-d2",
+      "prompt": "An MCP server exposes 45 granular tools with overlapping names and vague one-line descriptions, causing Claude to select the wrong tool frequently. What is the highest-impact fix?",
+      "options": [
+        {
+          "label": "Consolidate overlapping tools into fewer cohesive, well-scoped tools with clear parameter schemas and usage boundaries.",
+          "explanation": "Correct — tool clarity, distinct responsibilities, and crisp schemas dramatically improve tool selection accuracy."
+        },
+        {
+          "label": "Duplicate the tool descriptions inside every user message.",
+          "explanation": "Inflates token usage without fixing overlapping tool semantics."
+        },
+        {
+          "label": "Remove JSON Schema validation so any parameter shape is accepted.",
+          "explanation": "Weakening schemas causes runtime failures and ambiguous behavior."
+        },
+        {
+          "label": "Increase max_tokens on the model response.",
+          "explanation": "Response token limits do not fix ambiguous tool definitions."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "ccar-f-bank-d2-2",
+      "domainId": "ccar-d2",
+      "prompt": "A tool returns a 500 KB raw JSON dump on every search query, quickly filling the agent's context window. How should the tool be redesigned?",
+      "options": [
+        {
+          "label": "Support server-side filtering, pagination, and field projection so the tool returns concise, relevant slices.",
+          "explanation": "Correct — keeping tool outputs compact preserves context budget and improves reasoning quality."
+        },
+        {
+          "label": "Base64-encode the JSON payload to shorten it.",
+          "explanation": "Base64 increases payload size by ~33% and harms readability."
+        },
+        {
+          "label": "Return HTTP 200 with an empty body and log the results to stdout.",
+          "explanation": "The model cannot reason over results it never receives."
+        },
+        {
+          "label": "Split the 500 KB dump into ten sequential tool calls that still return all 500 KB.",
+          "explanation": "Returning the same volume across more turns still exhausts the context window."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "ccar-f-bank-d2-3",
+      "domainId": "ccar-d2",
+      "prompt": "When an MCP tool fails due to an invalid date format supplied by the model, what should the tool return?",
+      "options": [
+        {
+          "label": "A structured, actionable error message stating the invalid field and expected ISO-8601 format (with isError: true).",
+          "explanation": "Correct — actionable tool errors let the model self-correct on the next turn."
+        },
+        {
+          "label": "An empty JSON object {} with a success status.",
+          "explanation": "Silent empty responses look like 'no data found' rather than a parameter error."
+        },
+        {
+          "label": "A full stack trace containing internal database credentials.",
+          "explanation": "Exposing internal stack traces and secrets is a security risk and adds noise."
+        },
+        {
+          "label": "Crash the MCP server process so the host restarts it.",
+          "explanation": "Crashing the server disrupts all tools instead of letting the model retry with valid input."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "ccar-f-bank-d3-1",
+      "domainId": "ccar-d3",
+      "prompt": "A team wants every developer running Claude Code in a shared repository to follow consistent build commands, coding conventions, and test gates automatically. Where should those instructions live?",
+      "options": [
+        {
+          "label": "In a version-controlled CLAUDE.md file at the repository root (and scoped subdirectory CLAUDE.md files where needed).",
+          "explanation": "Correct — CLAUDE.md is automatically loaded by Claude Code and versioned alongside the codebase."
+        },
+        {
+          "label": "In each developer's personal bash history.",
+          "explanation": "Personal shell history is not shared or loaded as project instructions."
+        },
+        {
+          "label": "Inside .git/config so git pushes it automatically.",
+          "explanation": ".git/config is local-only and never pushed to remotes."
+        },
+        {
+          "label": "In a Slack pinned message that developers paste manually every session.",
+          "explanation": "Manual copy-paste drifts and breaks consistency across the team."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "ccar-f-bank-d3-2",
+      "domainId": "ccar-d3",
+      "prompt": "You want Claude Code to automatically run `npm run lint` after every file edit and block git commits if formatting fails. Which Claude Code feature enforces this deterministically?",
+      "options": [
+        {
+          "label": "Configure Claude Code hooks (PostToolUse / PreToolUse) that execute deterministic shell checks.",
+          "explanation": "Correct — hooks run deterministically on tool lifecycle events rather than relying on model memory."
+        },
+        {
+          "label": "Mention 'please remember to run lint' at the bottom of CLAUDE.md.",
+          "explanation": "Prompt reminders are helpful but not deterministic enforcement."
+        },
+        {
+          "label": "Disable the Edit tool so Claude can only suggest diffs in chat.",
+          "explanation": "Removing Edit breaks the workflow without automating lint checks."
+        },
+        {
+          "label": "Run Claude Code with --dangerously-skip-permissions.",
+          "explanation": "Skipping permissions weakens safety controls and does not run linters."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "ccar-f-bank-d3-3",
+      "domainId": "ccar-d3",
+      "prompt": "When configuring Claude Code permission rules for a CI/CD automation task, which practice follows least privilege?",
+      "options": [
+        {
+          "label": "Allowlist only the specific read/test/build commands needed and explicitly deny destructive or network-exfiltration commands.",
+          "explanation": "Correct — scoped allowlists with explicit deny rules enforce least privilege."
+        },
+        {
+          "label": "Grant unrestricted Bash(*) access so no command ever prompts.",
+          "explanation": "Unrestricted shell access violates least privilege and expands blast radius."
+        },
+        {
+          "label": "Store production API keys directly in CLAUDE.md so Claude can authenticate.",
+          "explanation": "Never commit secrets into CLAUDE.md or version control."
+        },
+        {
+          "label": "Disable all logging to speed up execution.",
+          "explanation": "Disabling audit logs removes visibility into automated changes."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "ccar-f-bank-d4-1",
+      "domainId": "ccar-d4",
+      "prompt": "A downstream parser requires Claude to output valid JSON matching a strict schema on every API call. What is the most reliable approach?",
+      "options": [
+        {
+          "label": "Use structured outputs / constrained tool-use schema enforcement and validate the parsed payload before acting.",
+          "explanation": "Correct — schema-constrained output plus runtime validation eliminates free-text parsing failures."
+        },
+        {
+          "label": "Ask Claude in plain English to 'only output JSON with no markdown fences' and skip validation.",
+          "explanation": "Free-text formatting instructions can still occasionally include prose or invalid fields."
+        },
+        {
+          "label": "Parse the natural-language response with nested regular expressions.",
+          "explanation": "Regex parsing of prose is brittle and breaks on minor phrasing changes."
+        },
+        {
+          "label": "Set temperature to 1.0 to encourage creative JSON keys.",
+          "explanation": "Higher temperature increases schema drift."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "ccar-f-bank-d4-2",
+      "domainId": "ccar-d4",
+      "prompt": "An extraction prompt misclassifies edge-case customer tickets that mix billing and technical complaints. What prompting improvement gives the clearest gain?",
+      "options": [
+        {
+          "label": "Add concise, representative few-shot examples covering ambiguous edge cases plus explicit decision criteria.",
+          "explanation": "Correct — targeted few-shot examples anchor classification boundaries far better than vague rules."
+        },
+        {
+          "label": "Repeat the instruction in ALL CAPS three times.",
+          "explanation": "Capitalization does not clarify ambiguous decision boundaries."
+        },
+        {
+          "label": "Remove the category definitions so the model infers them.",
+          "explanation": "Removing definitions increases inconsistency."
+        },
+        {
+          "label": "Shorten the ticket input by deleting the second half of every message.",
+          "explanation": "Truncating ticket text drops critical context."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "ccar-f-bank-d4-3",
+      "domainId": "ccar-d4",
+      "prompt": "Why should untrusted user documents be wrapped in distinct XML tags (e.g. <document>...</document>) separated from system instructions?",
+      "options": [
+        {
+          "label": "It creates a clear structural boundary between instructions and data, reducing prompt-injection confusion.",
+          "explanation": "Correct — explicit delimiters help Claude distinguish untrusted data from developer instructions."
+        },
+        {
+          "label": "XML tags automatically encrypt the document contents in transit.",
+          "explanation": "XML tags provide structure, not encryption."
+        },
+        {
+          "label": "Claude refuses to read plain text unless wrapped in XML.",
+          "explanation": "Claude reads plain text, but XML delimiters improve instruction/data separation."
+        },
+        {
+          "label": "XML tags compress token count by 50%.",
+          "explanation": "Tags add a few tokens rather than compressing text."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "ccar-f-bank-d5-1",
+      "domainId": "ccar-d5",
+      "prompt": "During a long multi-hour debugging session, an agent's context window approaches capacity and quality starts degrading. Which context management strategy best preserves accuracy?",
+      "options": [
+        {
+          "label": "Compact older tool logs into a structured state summary (decisions, verified facts, open issues) while keeping active files fresh.",
+          "explanation": "Correct — deliberate compaction preserves high-signal state while shedding stale noise."
+        },
+        {
+          "label": "Drop the system prompt and keep only raw stack traces.",
+          "explanation": "Dropping the system prompt removes core rules and constraints."
+        },
+        {
+          "label": "Keep appending raw logs until the API returns a context-length error.",
+          "explanation": "Waiting for overflow degrades reasoning and crashes mid-task."
+        },
+        {
+          "label": "Randomly delete every other message in the transcript.",
+          "explanation": "Random deletion breaks tool_use/tool_result pairing and drops key facts."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "ccar-f-bank-d5-2",
+      "domainId": "ccar-d5",
+      "prompt": "A RAG-backed support agent occasionally cites outdated policy clauses when newer versions exist in the index. What architectural fix addresses this root cause?",
+      "options": [
+        {
+          "label": "Include document version/effective-date metadata in retrieval filtering, deduplicate superseded chunks, and require source citations.",
+          "explanation": "Correct — metadata-aware retrieval prevents stale chunks from entering context."
+        },
+        {
+          "label": "Tell the model to guess which policy is newer based on writing style.",
+          "explanation": "Writing style is unreliable for determining policy effective dates."
+        },
+        {
+          "label": "Increase top-k from 5 to 100 so every old and new version is stuffed into the prompt.",
+          "explanation": "Stuffing 100 conflicting chunks degrades recall and increases hallucination."
+        },
+        {
+          "label": "Disable citations so users cannot notice outdated references.",
+          "explanation": "Hiding citations masks errors instead of fixing retrieval quality."
+        }
+      ],
+      "correctIndex": 0
     }
   ],
   "alignment": {

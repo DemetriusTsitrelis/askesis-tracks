@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.3",
+  "version": "1.1.4",
   "id": "cks",
   "code": "CKS",
   "title": "Kubernetes CKS Workbench",
@@ -2075,6 +2075,102 @@
       ],
       "correctIndex": 1,
       "trapNote": "Confusing Kubernetes API audit logs with in-container Linux syscall monitoring."
+    },
+    {
+      "id": "cks-bank-d1-1",
+      "domainId": "cks-domain-1",
+      "prompt": "A namespace needs a default-deny for ingress traffic. Which NetworkPolicy achieves this?",
+      "options": [
+        {
+          "label": "`podSelector: {}` with `policyTypes: [Ingress]` and no `ingress` rules.",
+          "explanation": "Correct — selecting all Pods with no allow rules denies all ingress."
+        },
+        {
+          "label": "`podSelector: {}` with `ingress: [{}]`.",
+          "explanation": "An empty ingress rule allows all ingress."
+        },
+        {
+          "label": "No NetworkPolicy at all.",
+          "explanation": "Without policies, all traffic is allowed."
+        },
+        {
+          "label": "A Service of type ClusterIP.",
+          "explanation": "Services do not restrict traffic."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "cks-bank-d3-1",
+      "domainId": "cks-domain-3",
+      "prompt": "Which `securityContext` setting prevents a container process from gaining more privileges than its parent (e.g., via setuid binaries)?",
+      "options": [
+        {
+          "label": "`allowPrivilegeEscalation: false`",
+          "explanation": "Correct — this sets `no_new_privs` on the container process."
+        },
+        {
+          "label": "`privileged: true`",
+          "explanation": "Privileged mode grants nearly all host capabilities."
+        },
+        {
+          "label": "`readOnlyRootFilesystem: false`",
+          "explanation": "This allows writes; it does not block escalation."
+        },
+        {
+          "label": "`runAsUser: 0`",
+          "explanation": "Running as root increases risk."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "cks-bank-d5-1",
+      "domainId": "cks-domain-5",
+      "prompt": "You must ensure only images signed by your CI pipeline can run in the cluster. Which approach enforces this at admission?",
+      "options": [
+        {
+          "label": "Sign images with cosign in CI and verify signatures via an admission controller (e.g., Kyverno verifyImages or Sigstore policy-controller).",
+          "explanation": "Correct — admission-time signature verification blocks unsigned or tampered images."
+        },
+        {
+          "label": "Use the `latest` tag for all images.",
+          "explanation": "Mutable tags weaken provenance."
+        },
+        {
+          "label": "Set `imagePullPolicy: Always`.",
+          "explanation": "Pull policy does not verify signatures."
+        },
+        {
+          "label": "Scan images once a quarter.",
+          "explanation": "Periodic scanning does not gate admission."
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "cks-bank-d2-1",
+      "domainId": "cks-domain-2",
+      "prompt": "A ServiceAccount token is auto-mounted into every Pod, but most workloads never call the Kubernetes API. What hardening step reduces risk?",
+      "options": [
+        {
+          "label": "Set `automountServiceAccountToken: false` on the ServiceAccount or Pod spec where API access is not required.",
+          "explanation": "Correct — removing unneeded tokens limits credential theft impact."
+        },
+        {
+          "label": "Grant `cluster-admin` to the default ServiceAccount.",
+          "explanation": "This maximizes blast radius."
+        },
+        {
+          "label": "Rotate the token by deleting the namespace.",
+          "explanation": "Deleting namespaces is disruptive and unnecessary."
+        },
+        {
+          "label": "Mount the token as an environment variable instead.",
+          "explanation": "Env vars leak more easily than projected volumes."
+        }
+      ],
+      "correctIndex": 0
     }
   ],
   "alignment": {
