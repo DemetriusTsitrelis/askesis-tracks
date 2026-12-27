@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "id": "cks",
   "code": "CKS",
   "title": "Kubernetes CKS Workbench",
@@ -652,7 +652,7 @@
           "commands": [
             {
               "label": "Apply ValidatingAdmissionPolicy + Binding",
-              "command": "cat <<'EOF' | kubectl apply -f -\napiVersion: admissionregistration.k8s.io/v1\nkind: ValidatingAdmissionPolicy\nmetadata:\n  name: cks-forbid-latest-tag\nspec:\n  failurePolicy: Fail\n  matchConstraints:\n    resourceRules:\n      - apiGroups: [\"\"]\n        apiVersions: [\"v1\"]\n        operations: [\"CREATE\", \"UPDATE\"]\n        resources: [\"pods\"]\n  validations:\n    - expression: \"object.spec.containers.all(c, !c.image.endsWith(':latest') && c.image.contains(':')) && (!has(object.spec.initContainers) || object.spec.initContainers.all(c, !c.image.endsWith(':latest') && c.image.contains(':')))\"\n      message: \"Container images must specify an explicit non-latest version tag or @sha256 digest.\"\n---\napiVersion: admissionregistration.k8s.io/v1\nkind: ValidatingAdmissionPolicyBinding\nmetadata:\n  name: cks-forbid-latest-binding\nspec:\n  policyName: cks-forbid-latest-tag\n  validationActions: [Deny]\n  matchResources:\n    namespaceSelector:\n      matchLabels:\n        kubernetes.io/metadata.name: cks-restricted\nEOF"
+              "command": "cat <<'EOF' | kubectl apply -f -\napiVersion: admissionregistration.k8s.io/v1\nkind: ValidatingAdmissionPolicy\nmetadata:\n  name: cks-forbid-latest-tag\nspec:\n  failurePolicy: Fail\n  matchConstraints:\n    resourceRules:\n      - apiGroups: [\"\"]\n        apiVersions: [\"v1\"]\n        operations: [\"CREATE\", \"UPDATE\"]\n        resources: [\"pods\"]\n  validations:\n    - expression: \"object.spec.containers.all(c, c.image.contains('@sha256:') || (!c.image.endsWith(':latest') && c.image.contains(':'))) && (!has(object.spec.initContainers) || object.spec.initContainers.all(c, c.image.contains('@sha256:') || (!c.image.endsWith(':latest') && c.image.contains(':'))))\"\n      message: \"Container images must specify an explicit non-latest version tag or @sha256 digest.\"\n---\napiVersion: admissionregistration.k8s.io/v1\nkind: ValidatingAdmissionPolicyBinding\nmetadata:\n  name: cks-forbid-latest-binding\nspec:\n  policyName: cks-forbid-latest-tag\n  validationActions: [Deny]\n  matchResources:\n    namespaceSelector:\n      matchLabels:\n        kubernetes.io/metadata.name: cks-restricted\nEOF"
             }
           ],
           "verification": {
@@ -1798,5 +1798,12 @@
       "correctIndex": 0,
       "takeaway": "Runtime sandboxes are RuntimeClass handlers such as gVisor or Kata. Seccomp and PSA are necessary and still share the node kernel."
     }
-  ]
+  ],
+  "alignment": {
+    "status": "official-aligned",
+    "provider": "CNCF / Linux Foundation",
+    "blueprintVersion": "CKS (2025/2026 Curriculum)",
+    "blueprintUrl": "https://github.com/cncf/curriculum/blob/master/cks/README.md",
+    "reviewedDate": "2026-12-26"
+  }
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "id": "sap-c03",
   "code": "SAP-C03",
   "title": "AWS SAP-C03 Workbench",
@@ -375,8 +375,8 @@
             }
           ],
           "verification": {
-            "description": "Prove EventBridge routes high-priority (drops low) and FIFO deduplicates identical messages",
-            "command": "QURL=$(aws sqs get-queue-url --queue-name sap-c03-orders.fifo --query QueueUrl --output text)\nM1=$(aws sqs send-message --queue-url \"$QURL\" --message-body '{\"orderId\":\"VERIFY-DEDUP\"}' --message-group-id verify-grp --query MessageId --output text)\nM2=$(aws sqs send-message --queue-url \"$QURL\" --message-body '{\"orderId\":\"VERIFY-DEDUP\"}' --message-group-id verify-grp --query MessageId --output text)\necho \"M1=$M1 M2=$M2\"\n[ \"$M1\" = \"$M2\" ] && echo \"FIFO_DEDUP_PROVEN\"",
+            "description": "Send two identical messages within the 5-minute deduplication window, receive from the FIFO queue, and confirm only 1 copy was delivered",
+            "command": "QURL=$(aws sqs get-queue-url --queue-name sap-c03-orders.fifo --query QueueUrl --output text)\nDEDUP_BODY=\"{\"orderId\":\"VERIFY-DEDUP-$(date +%s)\"}\"\naws sqs send-message --queue-url \"$QURL\" --message-body \"$DEDUP_BODY\" --message-group-id verify-grp >/dev/null\naws sqs send-message --queue-url \"$QURL\" --message-body \"$DEDUP_BODY\" --message-group-id verify-grp >/dev/null\nRECV=$(aws sqs receive-message --queue-url \"$QURL\" --max-number-of-messages 10 --wait-time-seconds 2 --output json)\nCOUNT=$(echo \"$RECV\" | jq '.Messages | length // 0')\necho \"RECEIVED_COUNT=$COUNT\"\nfor RH in $(echo \"$RECV\" | jq -r '.Messages[]?.ReceiptHandle'); do aws sqs delete-message --queue-url \"$QURL\" --receipt-handle \"$RH\" >/dev/null; done\n[ \"$COUNT\" -eq 1 ] && echo \"FIFO_DEDUP_PROVEN\"",
             "expectContains": "FIFO_DEDUP_PROVEN"
           }
         }
@@ -447,8 +447,8 @@
             }
           ],
           "verification": {
-            "description": "Confirm private route table routes S3 prefix list via vpce-* with ZERO 0.0.0.0/0 internet route",
-            "command": "RTB_ID=$(aws ec2 describe-route-tables --filters Name=tag:Name,Values=sap-c03-private-rtb --query \"RouteTables[0].RouteTableId\" --output text)\nROUTES=$(aws ec2 describe-route-tables --route-table-ids \"$RTB_ID\" --query \"RouteTables[0].Routes\" --output json)\necho \"$ROUTES\"\necho \"$ROUTES\" | grep -q \"vpce-\" && ! echo \"$ROUTES\" | grep -q \"0.0.0.0/0\" && echo \"PRIVATE_S3_ROUTE_NO_INTERNET_OK\"",
+            "description": "Confirm an available S3 Gateway VPC endpoint is associated with the private route table, the route uses a prefix list (pl-*) via vpce-*, and there is ZERO 0.0.0.0/0 route",
+            "command": "VPC_ID=$(aws ec2 describe-vpcs --filters Name=tag:Name,Values=sap-c03-vpc --query \"Vpcs[0].VpcId\" --output text)\nRTB_ID=$(aws ec2 describe-route-tables --filters Name=tag:Name,Values=sap-c03-private-rtb --query \"RouteTables[0].RouteTableId\" --output text)\nEP_OK=$(aws ec2 describe-vpc-endpoints --filters Name=vpc-id,Values=\"$VPC_ID\" --output json | jq -r --arg rtb \"$RTB_ID\" '.VpcEndpoints[] | select(.VpcEndpointType==\"Gateway\" and .State==\"available\" and (.ServiceName|endswith(\".s3\")) and ((.RouteTableIds//[])|index($rtb)!=null)) | .VpcEndpointId' | head -n1)\nROUTES=$(aws ec2 describe-route-tables --route-table-ids \"$RTB_ID\" --query \"RouteTables[0].Routes\" --output json)\necho \"VPCE=$EP_OK\"\necho \"$ROUTES\"\nPL_ROUTE=$(echo \"$ROUTES\" | jq -r '.[] | select((.DestinationPrefixListId//\"\")|startswith(\"pl-\")) | .GatewayId' | grep -E \"^vpce-\" | head -n1)\nNO_IGW=$(echo \"$ROUTES\" | jq -r '.[] | select(.DestinationCidrBlock==\"0.0.0.0/0\") | .GatewayId' | wc -l | tr -d \" \")\n[ -n \"$EP_OK\" ] && [ -n \"$PL_ROUTE\" ] && [ \"$NO_IGW\" -eq 0 ] && echo \"PRIVATE_S3_ROUTE_NO_INTERNET_OK\"",
             "expectContains": "PRIVATE_S3_ROUTE_NO_INTERNET_OK"
           }
         },
@@ -6487,5 +6487,12 @@
       "correctIndex": 0,
       "takeaway": "Per-env secrets on EC2 + CMK + CloudTrail audit + zero static creds = SSM Parameter Store `SecureString` + scoped EC2 IAM Role."
     }
-  ]
+  ],
+  "alignment": {
+    "status": "official-partial",
+    "provider": "AWS",
+    "blueprintVersion": "SAP-C03",
+    "blueprintUrl": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03.html",
+    "reviewedDate": "2026-12-26"
+  }
 }

@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "id": "ccar-p",
   "code": "CCAR-P",
   "title": "Claude Certified Architect – Professional Workbench",
   "examName": "Claude Certified Architect – Professional",
   "shortBadge": "CCAR-P • Enterprise Stack",
-  "contentVersion": "CCAR-P (Dec 2026 Blueprint)",
+  "contentVersion": "CCAR-P (Dec 2026 Official Exam Guide)",
   "reviewedDate": "2026-12-26",
   "provider": "container-compose",
   "resourcePrefix": "ccar-p",
@@ -34,9 +34,9 @@
     {
       "id": "ccar-p-d1",
       "number": 1,
-      "title": "Domain 1: Enterprise Deployment Surfaces & Cloud Topology",
-      "shortTitle": "Deployment Surfaces",
-      "examWeight": 12,
+      "title": "Domain 1: Solution Design and Architecture",
+      "shortTitle": "Solution Design",
+      "examWeight": 18,
       "description": "Selecting and routing across Anthropic API, Amazon Bedrock, and Google Vertex AI with data residency enforcement, cross-surface failover, and private network egress.",
       "tasks": [
         {
@@ -56,9 +56,9 @@
     {
       "id": "ccar-p-d2",
       "number": 2,
-      "title": "Domain 2: Enterprise Retrieval & RAG Architecture",
-      "shortTitle": "Retrieval & RAG",
-      "examWeight": 16,
+      "title": "Domain 2: Claude Models, Prompting & Context Engineering",
+      "shortTitle": "Models & Context",
+      "examWeight": 13,
       "description": "Architecting hybrid lexical + vector retrieval with Reciprocal Rank Fusion, pre-retrieval document-level ACL security trimming, staleness filtering, and verifiable citation grounding.",
       "tasks": [
         {
@@ -78,8 +78,8 @@
     {
       "id": "ccar-p-d3",
       "number": 3,
-      "title": "Domain 3: Enterprise Integration & MCP Architecture",
-      "shortTitle": "Enterprise Integration",
+      "title": "Domain 3: Integration",
+      "shortTitle": "Integration",
       "examWeight": 21,
       "description": "Designing authenticated, least-privilege enterprise MCP gateways with OAuth/OIDC scope checks, idempotent write operations, correlation IDs, and resilient ERP/CRM integration.",
       "tasks": [
@@ -100,9 +100,9 @@
     {
       "id": "ccar-p-d4",
       "number": 4,
-      "title": "Domain 4: Evaluation, Testing & Quality Assurance",
-      "shortTitle": "Eval & QA",
-      "examWeight": 14,
+      "title": "Domain 4: Evaluation, Testing & Optimization",
+      "shortTitle": "Eval & Optimization",
+      "examWeight": 17,
       "description": "Operating automated multi-dimensional eval harnesses combining deterministic schema graders, citation groundedness checks, LLM-as-judge rubrics, and CI release gates.",
       "tasks": [
         {
@@ -122,9 +122,9 @@
     {
       "id": "ccar-p-d5",
       "number": 5,
-      "title": "Domain 5: Agentic Orchestration at Enterprise Scale",
-      "shortTitle": "Agentic Scale",
-      "examWeight": 13,
+      "title": "Domain 5: Governance, Safety & Risk",
+      "shortTitle": "Governance & Risk",
+      "examWeight": 16,
       "description": "Running durable, checkpointed multi-agent workflows with hard token/step budgets, signed human-in-the-loop (HITL) approval gates, and isolated parallel worker subagents.",
       "tasks": [
         {
@@ -144,9 +144,9 @@
     {
       "id": "ccar-p-d6",
       "number": 6,
-      "title": "Domain 6: Performance, Latency & Cost Optimization",
-      "shortTitle": "Perf & Cost Optimization",
-      "examWeight": 12,
+      "title": "Domain 6: Stakeholder Communication & Lifecycle Management",
+      "shortTitle": "Lifecycle & Comms",
+      "examWeight": 7,
       "description": "Optimizing enterprise AI economics and latency via dynamic Haiku/Sonnet/Opus model tiering, multi-tenant prompt caching, and asynchronous Message Batches partitioning.",
       "tasks": [
         {
@@ -166,9 +166,9 @@
     {
       "id": "ccar-p-d7",
       "number": 7,
-      "title": "Domain 7: Governance, Security & Compliance",
-      "shortTitle": "Governance & Compliance",
-      "examWeight": 12,
+      "title": "Domain 7: Developer Productivity & Operational Enablement",
+      "shortTitle": "Dev Productivity",
+      "examWeight": 8,
       "description": "Enforcing pre-request PII/secret redaction, prompt-injection defense, Zero Data Retention (ZDR) controls, and tamper-evident SHA-256 chained audit logs.",
       "tasks": [
         {
@@ -1483,5 +1483,13 @@
       "correctIndex": 0,
       "takeaway": "Trap: ZDR and auditability are compatible — log hash-chained governance metadata without storing raw prompt content."
     }
-  ]
+  ],
+  "alignment": {
+    "status": "official-partial",
+    "provider": "Anthropic",
+    "blueprintVersion": "CCAR-P Dec 2026",
+    "blueprintUrl": "https://anthropic-partners.skilljar.com/claude-certified-architect-professional-certification",
+    "reviewedDate": "2026-12-26",
+    "emulatorNote": "Labs validate architectural patterns against a local mock gateway emulator rather than Anthropic's production API."
+  }
 }

@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.0",
+  "version": "1.1.1",
   "id": "terraform-004",
   "code": "Terraform 004",
   "title": "HashiCorp Terraform Associate (004) Workbench",
   "examName": "HashiCorp Certified: Terraform Associate (004)",
-  "shortBadge": "Terraform 004 \u2022 Floci + HTTP Backend",
-  "contentVersion": "Terraform Associate (004) (2026 Blueprint)",
+  "shortBadge": "Terraform 004 • Floci + HTTP Backend",
+  "contentVersion": "Terraform Associate (004) — Askesis Weighted Curriculum",
   "reviewedDate": "2026-12-26",
   "provider": "container-compose",
   "resourcePrefix": "tf004",
@@ -170,7 +170,7 @@
         "1.2",
         "1.3"
       ],
-      "architectureDiagram": "  \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n  \u2502  Terraform 004 Compose Stack (terraform-004-net)           \u2502\n  \u2502                                                            \u2502\n  \u2502  \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510   HTTP    \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510  \u2502\n  \u2502  \u2502  workbench            \u2502\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u25b6\u2502  state-backend   \u2502  \u2502\n  \u2502  \u2502  terraform 1.17.3     \u2502 /state/*  \u2502  HTTP Backend +  \u2502  \u2502\n  \u2502  \u2502  offline mirror, jq,  \u2502 /lock     \u2502  Lock & Drift UI \u2502  \u2502\n  \u2502  \u2502  python3, git         \u2502           \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518  \u2502\n  \u2502  \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518                    \u2502            \u2502\n  \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u253c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n                                                  \u2502 127.0.0.1:8097\n                                       Askesis Embedded Browser",
+      "architectureDiagram": "  ┌────────────────────────────────────────────────────────────┐\n  │  Terraform 004 Compose Stack (terraform-004-net)           │\n  │                                                            │\n  │  ┌───────────────────────┐   HTTP    ┌──────────────────┐  │\n  │  │  workbench            │──────────▶│  state-backend   │  │\n  │  │  terraform 1.17.3     │ /state/*  │  HTTP Backend +  │  │\n  │  │  offline mirror, jq,  │ /lock     │  Lock & Drift UI │  │\n  │  │  python3, git         │           └────────┬─────────┘  │\n  │  └───────────────────────┘                    │            │\n  └───────────────────────────────────────────────┼────────────┘\n                                                  │ 127.0.0.1:8097\n                                       Askesis Embedded Browser",
       "objectives": [
         "Confirm Terraform 1.17.3, Python 3, jq, the offline provider mirror (/etc/terraform.rc), and the HTTP State Backend UI (:8097) are healthy.",
         "Initialize a project with pinned required_providers constraints and inspect .terraform.lock.hcl.",
@@ -265,7 +265,7 @@
         "2.2",
         "2.3"
       ],
-      "architectureDiagram": "  Variable Precedence (lowest \u2500\u2500\u25b6 highest)\n  default \u2500\u2500\u25b6 terraform.tfvars \u2500\u2500\u25b6 TF_VAR_* \u2500\u2500\u25b6 -var / -var-file\n                                                      \u2502\n                                            variable validation {}\n                                                      \u25bc\n  locals { for k, v in var.services } \u2500\u2500\u25b6 local_file.svc[for_each]\n                                      \u2514\u2500\u2500\u25b6 local_file.audit_guard (prevent_destroy = true)",
+      "architectureDiagram": "  Variable Precedence (lowest ──▶ highest)\n  default ──▶ terraform.tfvars ──▶ TF_VAR_* ──▶ -var / -var-file\n                                                      │\n                                            variable validation {}\n                                                      ▼\n  locals { for k, v in var.services } ──▶ local_file.svc[for_each]\n                                      └──▶ local_file.audit_guard (prevent_destroy = true)",
       "objectives": [
         "Prove Terraform variable precedence order across defaults, terraform.tfvars, TF_VAR_*, and -var flags.",
         "Verify a custom variable validation block rejects disallowed environments before any apply occurs.",
@@ -340,7 +340,7 @@
         "3.1",
         "3.2"
       ],
-      "architectureDiagram": "  \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510   LOCK /state/prod-app/lock    \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n  \u2502  Terraform CLI   \u2502\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u25b6\u2502  state-backend (:8097)\u2502\n  \u2502  (workbench)     \u2502\u25c0\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2502  \u2022 Remote State JSON  \u2502\n  \u2502                  \u2502   200 OK or 423 Locked         \u2502  \u2022 Active Lock Table  \u2502\n  \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518   POST /state/prod-app?ID=...  \u2502  \u2022 Live Inspector UI  \u2502\n                                                      \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518",
+      "architectureDiagram": "  ┌──────────────────┐   LOCK /state/prod-app/lock    ┌───────────────────────┐\n  │  Terraform CLI   │───────────────────────────────▶│  state-backend (:8097)│\n  │  (workbench)     │◀───────────────────────────────│  • Remote State JSON  │\n  │                  │   200 OK or 423 Locked         │  • Active Lock Table  │\n  └──────────────────┘   POST /state/prod-app?ID=...  │  • Live Inspector UI  │\n                                                      └───────────────────────┘",
       "objectives": [
         "Configure backend \"http\" with address, lock_address, and unlock_address pointing to http://state-backend:8097/state/prod-app.",
         "Apply resources, inspect state via terraform state list/show and the live browser UI at http://localhost:8097.",
@@ -417,7 +417,7 @@
         "3.2",
         "3.3"
       ],
-      "architectureDiagram": "  Same HCL Codebase \u2500\u2500\u25b6 terraform workspace select dev  \u2500\u2500\u25b6 terraform.tfstate.d/dev/\n                    \u2514\u2500\u2500\u25b6 terraform workspace select prod \u2500\u2500\u25b6 terraform.tfstate.d/prod/\n                                                                      \u2502\n  Out-of-Band Edit \u2500\u2500\u25b6 plan -refresh-only -detailed-exitcode (RC=2) \u2500\u2500\u25b6 Drift UI (:8097)\n                   \u2514\u2500\u2500\u25b6 terraform apply (reconciles back to HCL, RC=0)",
+      "architectureDiagram": "  Same HCL Codebase ──▶ terraform workspace select dev  ──▶ terraform.tfstate.d/dev/\n                    └──▶ terraform workspace select prod ──▶ terraform.tfstate.d/prod/\n                                                                      │\n  Out-of-Band Edit ──▶ plan -refresh-only -detailed-exitcode (RC=2) ──▶ Drift UI (:8097)\n                   └──▶ terraform apply (reconciles back to HCL, RC=0)",
       "objectives": [
         "Create and switch between dev and prod workspaces and derive per-workspace settings via terraform.workspace.",
         "Simulate out-of-band drift on a managed file and detect it using terraform plan -refresh-only -detailed-exitcode (exit code 2).",
@@ -496,7 +496,7 @@
         "4.2",
         "4.3"
       ],
-      "architectureDiagram": "  Root Module \u2500\u2500\u25b6 module.svc[\"api\"]     \u2500\u2500\u25b6 ./modules/service_config\n              \u251c\u2500\u2500\u25b6 module.svc[\"worker\"] \u2500\u2500\u25b6 ./modules/service_config\n              \u251c\u2500\u2500\u25b6 moved { from = local_file.v1, to = local_file.v2 }  (0 destroy)\n              \u251c\u2500\u2500\u25b6 import { to = random_integer.port, id = \"8443,8000,9000\" }\n              \u2514\u2500\u2500\u25b6 removed { from = local_file.legacy, lifecycle { destroy = false } }",
+      "architectureDiagram": "  Root Module ──▶ module.svc[\"api\"]     ──▶ ./modules/service_config\n              ├──▶ module.svc[\"worker\"] ──▶ ./modules/service_config\n              ├──▶ moved { from = local_file.v1, to = local_file.v2 }  (0 destroy)\n              ├──▶ import { to = random_integer.port, id = \"8443,8000,9000\" }\n              └──▶ removed { from = local_file.legacy, lifecycle { destroy = false } }",
       "objectives": [
         "Create a reusable local module with typed input variables and outputs, and instantiate it via for_each.",
         "Rename a managed resource using a declarative moved block and verify 0 resources are destroyed or recreated.",
@@ -573,7 +573,7 @@
         "5.2",
         "5.3"
       ],
-      "architectureDiagram": "  HCL + precondition/check \u2500\u2500\u25b6 terraform test (tests/*.tftest.hcl)\n                                 \u251c\u2500\u2500\u25b6 run \"valid_plan\"   (assert passes)\n                                 \u2514\u2500\u2500\u25b6 run \"bad_mode\"     (expect_failures)\n\n  terraform plan -out=tfplan \u2500\u2500\u25b6 terraform show -json tfplan \u2500\u2500\u25b6 policy_gate.py\n                                                                   \u251c\u2500\u2500\u25b6 0777 mode -> DENY (RC=1)\n                                                                   \u2514\u2500\u2500\u25b6 0640 mode -> ALLOW (RC=0)",
+      "architectureDiagram": "  HCL + precondition/check ──▶ terraform test (tests/*.tftest.hcl)\n                                 ├──▶ run \"valid_plan\"   (assert passes)\n                                 └──▶ run \"bad_mode\"     (expect_failures)\n\n  terraform plan -out=tfplan ──▶ terraform show -json tfplan ──▶ policy_gate.py\n                                                                   ├──▶ 0777 mode -> DENY (RC=1)\n                                                                   └──▶ 0640 mode -> ALLOW (RC=0)",
       "objectives": [
         "Enforce resource invariants using lifecycle precondition and continuous check blocks.",
         "Author a native tests/config.tftest.hcl suite covering both passing assertions and expect_failures negative tests, and run terraform test.",
@@ -804,15 +804,15 @@
           "prompt": "You define variable \"env\" with default = \"dev\", set TF_VAR_env=qa in the shell, put env = \"staging\" in terraform.tfvars, and pass -var=\"env=prod\" on the CLI. Which value does Terraform use?",
           "options": [
             {
-              "label": "\"prod\" \u2014 CLI -var / -var-file flags have the highest precedence",
+              "label": "\"prod\" — CLI -var / -var-file flags have the highest precedence",
               "explanation": "Correct: precedence from lowest to highest is default -> TF_VAR_* -> terraform.tfvars -> *.auto.tfvars -> -var / -var-file."
             },
             {
-              "label": "\"qa\" \u2014 environment variables always override CLI flags",
+              "label": "\"qa\" — environment variables always override CLI flags",
               "explanation": "False: TF_VAR_* is lower precedence than terraform.tfvars, *.auto.tfvars, and -var flags."
             },
             {
-              "label": "\"staging\" \u2014 terraform.tfvars overrides CLI flags",
+              "label": "\"staging\" — terraform.tfvars overrides CLI flags",
               "explanation": "False: explicit -var / -var-file flags override terraform.tfvars."
             },
             {
@@ -874,7 +874,7 @@
             }
           ],
           "correctIndex": 0,
-          "takeaway": "Never commit terraform.tfstate to Git \u2014 use an encrypted remote backend with locking."
+          "takeaway": "Never commit terraform.tfstate to Git — use an encrypted remote backend with locking."
         }
       ]
     },
@@ -1105,7 +1105,7 @@
         }
       ],
       "correctIndex": 0,
-      "takeaway": "Trap: terraform validate is offline and syntax/type-focused \u2014 it does not verify remote API state."
+      "takeaway": "Trap: terraform validate is offline and syntax/type-focused — it does not verify remote API state."
     },
     {
       "id": "tf004-trap-3",
@@ -1121,7 +1121,7 @@
           "explanation": "Correct: sensitive = true only redacts CLI/UI output; state must be protected with remote backend encryption and strict IAM."
         },
         {
-          "label": "Nowhere \u2014 sensitive = true encrypts the value inside terraform.tfstate",
+          "label": "Nowhere — sensitive = true encrypts the value inside terraform.tfstate",
           "explanation": "False: sensitive = true does not encrypt state."
         },
         {
@@ -1134,7 +1134,7 @@
         }
       ],
       "correctIndex": 0,
-      "takeaway": "Trap: sensitive = true hides values in CLI output only \u2014 it does NOT encrypt terraform.tfstate."
+      "takeaway": "Trap: sensitive = true hides values in CLI output only — it does NOT encrypt terraform.tfstate."
     },
     {
       "id": "tf004-trap-4",
@@ -1262,19 +1262,19 @@
       "prompt": "A security architect wants separate IAM credentials and RBAC approvals for dev vs prod. Are Terraform CLI workspaces alone sufficient?",
       "options": [
         {
-          "label": "No \u2014 CLI workspaces share a single backend configuration and credentials; use separate root directories or HCP Terraform workspaces with distinct variable sets and RBAC",
+          "label": "No — CLI workspaces share a single backend configuration and credentials; use separate root directories or HCP Terraform workspaces with distinct variable sets and RBAC",
           "explanation": "Correct: CLI workspaces are lightweight state-file namespaces, not a security/credential boundary."
         },
         {
-          "label": "Yes \u2014 CLI workspaces automatically provision isolated IAM roles per workspace",
+          "label": "Yes — CLI workspaces automatically provision isolated IAM roles per workspace",
           "explanation": "False: CLI workspaces do not create IAM roles or separate backend credentials."
         },
         {
-          "label": "Yes \u2014 every CLI workspace encrypts state with a separate KMS key by default",
+          "label": "Yes — every CLI workspace encrypts state with a separate KMS key by default",
           "explanation": "False: all CLI workspaces share the same backend block."
         },
         {
-          "label": "No \u2014 CLI workspaces cannot use terraform.workspace in HCL",
+          "label": "No — CLI workspaces cannot use terraform.workspace in HCL",
           "explanation": "False: terraform.workspace is specifically available in HCL, but it does not provide RBAC isolation."
         }
       ],
@@ -1337,7 +1337,7 @@
         }
       ],
       "correctIndex": 0,
-      "takeaway": "Trap: child module internals are private \u2014 expose values via output blocks and read them as module.<name>.<output>."
+      "takeaway": "Trap: child module internals are private — expose values via output blocks and read them as module.<name>.<output>."
     },
     {
       "id": "tf004-trap-11",
@@ -1397,5 +1397,13 @@
       "correctIndex": 0,
       "takeaway": "Trap: Policy-as-Code (Sentinel/OPA) evaluates AFTER plan and BEFORE apply to prevent non-compliant changes."
     }
-  ]
+  ],
+  "alignment": {
+    "status": "official-partial",
+    "provider": "HashiCorp",
+    "blueprintVersion": "Terraform Associate 004 (Custom Domain Weights)",
+    "blueprintUrl": "https://developer.hashicorp.com/terraform/tutorials/certification-004/associate-review-004",
+    "reviewedDate": "2026-12-26",
+    "emulatorNote": "Lab 7 runs against local Floci AWS emulation; HCP Terraform cloud features are conceptual."
+  }
 }

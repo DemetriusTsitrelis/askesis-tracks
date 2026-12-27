@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.1",
+  "version": "1.0.2",
   "id": "scs-c03",
   "code": "SCS-C03",
   "title": "AWS SCS-C03 Workbench",
@@ -140,7 +140,7 @@
       "domainId": "scs-domain-0",
       "number": "0.1",
       "title": "AWS Sandbox Foundation: Organizations, SSO, SCPs & Budgets",
-      "summary": "Set up your AWS sandbox environment following SAP-C03 best practices: Organizations, a dedicated Sandbox OU/account, region + root-user SCPs, IAM Identity Center (SSO), and a monthly AWS Budget email alert.",
+      "summary": "Set up your AWS sandbox environment following SCS-C03 best practices: Organizations, a dedicated Sandbox OU/account, region + root-user SCPs, IAM Identity Center (SSO), and a monthly AWS Budget email alert.",
       "estimatedMinutes": 30,
       "estimatedCost": "$0.00 (Organizations, IAM Identity Center, and Budgets alerts are free)",
       "taskIds": [],
@@ -154,7 +154,7 @@
         "A personal AWS account with root MFA enabled",
         "AWS CLI v2 installed (`aws --version`)"
       ],
-      "architectureDiagram": "┌──────────────────────────────────────────────────────────┐\n│                 AWS Organization (Root)                  │\n│   Management Account (Billing, IAM Identity Center,      │\n│   AWS Budgets $15 Alert, CloudTrail Org Trail)           │\n└───────────────────────────┬──────────────────────────────┘\n                            │\n                            v\n                  ┌───────────────────┐\n                  │   OU: Sandbox     │ <-- SCP: Allow only us-east-1, us-west-2\n                  └─────────┬─────────┘          & Deny Root User actions\n                            │\n                            v\n                  ┌───────────────────┐\n                  │  sap-c03-sandbox  │ <-- Short-lived SSO credentials\n                  │  (Lab Account)    │     (aws sso login --profile sap-lab)\n                  └───────────────────┘",
+      "architectureDiagram": "┌──────────────────────────────────────────────────────────┐\n│                 AWS Organization (Root)                  │\n│   Management Account (Billing, IAM Identity Center,      │\n│   AWS Budgets $15 Alert, CloudTrail Org Trail)           │\n└───────────────────────────┬──────────────────────────────┘\n                            │\n                            v\n                  ┌───────────────────┐\n                  │   OU: Sandbox     │ <-- SCP: Allow only us-east-1, us-west-2\n                  └─────────┬─────────┘          & Deny Root User actions\n                            │\n                            v\n                  ┌───────────────────┐\n                  │  scs-c03-sandbox  │ <-- Short-lived SSO credentials\n                  │  (Lab Account)    │     (aws sso login --profile scs-lab)\n                  └───────────────────┘",
       "objectives": [
         "Create an AWS Organization and isolate all lab work inside a dedicated Sandbox OU and member account.",
         "Apply a guardrail Service Control Policy (SCP) restricting regions and blocking root user activity in member accounts.",
@@ -165,7 +165,7 @@
         {
           "id": "0.2.1",
           "title": "Enable AWS Organizations, Sandbox OU & IAM Identity Center (AWS Console)",
-          "explanation": "Complete this initial setup in the right-hand AWS Console pane (no CLI credentials needed yet):\n1. Click \"Open AWS Organizations Console\" below and click \"Create an organization\" (All Features).\n2. Select Root → Actions → Create new Organizational Unit named Sandbox.\n3. Create a member account for your labs (required so the Step 3 SCP actually enforces guardrails — SCPs never apply to the Management Account): click \"Add an AWS account\" → \"Create an AWS account\" → name it sap-c03-sandbox with a unique email (plus-addressing like you+sandbox@domain.com works), then select the new account under Root → Actions → Move → Sandbox.\n4. Open IAM Identity Center from the Console search bar and click Enable if not already enabled.\n5. Open the IAM Identity Center left navigation menu (click the sidebar toggle icon to the left of \"IAM Identity Center / Dashboard\" if collapsed) → Users → Add user (any username is fine; skip groups and click Next → Add user).\n6. In the left sidebar, go to Multi-account permissions → Permission sets → Create permission set → keep Predefined permission set → select AdministratorAccess → Next → Next → Create.\n7. In the left sidebar, go to Multi-account permissions → AWS accounts → check your Management Account and sap-c03-sandbox → Assign users or groups → Users tab → pick your user → Next → check AdministratorAccess → Submit. Then copy your AWS access portal URL from the Dashboard.",
+          "explanation": "Complete this initial setup in the right-hand AWS Console pane (no CLI credentials needed yet):\n1. Click \"Open AWS Organizations Console\" below and click \"Create an organization\" (All Features).\n2. Select Root → Actions → Create new Organizational Unit named Sandbox.\n3. Create a member account for your labs (required so the Step 3 SCP actually enforces guardrails — SCPs never apply to the Management Account): click \"Add an AWS account\" → \"Create an AWS account\" → name it scs-c03-sandbox with a unique email (plus-addressing like you+sandbox@domain.com works), then select the new account under Root → Actions → Move → Sandbox.\n4. Open IAM Identity Center from the Console search bar and click Enable if not already enabled.\n5. Open the IAM Identity Center left navigation menu (click the sidebar toggle icon to the left of \"IAM Identity Center / Dashboard\" if collapsed) → Users → Add user (any username is fine; skip groups and click Next → Add user).\n6. In the left sidebar, go to Multi-account permissions → Permission sets → Create permission set → keep Predefined permission set → select AdministratorAccess → Next → Next → Create.\n7. In the left sidebar, go to Multi-account permissions → AWS accounts → check your Management Account and scs-c03-sandbox → Assign users or groups → Users tab → pick your user → Next → check AdministratorAccess → Submit. Then copy your AWS access portal URL from the Dashboard.",
           "consoleUrl": "https://us-east-1.console.aws.amazon.com/organizations/v2/home/accounts",
           "consoleLabel": "Open AWS Organizations Console",
           "commands": []
@@ -173,24 +173,24 @@
         {
           "id": "0.2.3",
           "title": "Authenticate the AWS CLI via IAM Identity Center SSO (no static keys)",
-          "explanation": "Connect the terminal to AWS using short-lived SSO credentials from Step 1 (no long-lived IAM access keys). Configure sap-mgmt for your Management Account (needed for Steps 3–4) and sap-lab for your sap-c03-sandbox member account (for Domain 1–5 labs).\nValues to enter when aws configure sso prompts you:\n• SSO session name: sap-c03 (reuse the same name for both profiles)\n• SSO start URL: your AWS access portal URL from the IAM Identity Center Dashboard (Dual-stack or IPv4-only both work)\n• SSO region: us-east-1 (the Primary Region shown on your IAM Identity Center Dashboard)\n• SSO registration scopes: press Enter to accept default (sso:account:access)\n• Browser sign-in: on WSL, copy the verification URL into your Windows browser if a browser does not open automatically\n• Account & role: choose Management Account → AdministratorAccess for sap-mgmt, and sap-c03-sandbox → AdministratorAccess for sap-lab\n• Default client Region: us-east-1  |  Default output format: json\nAfter configuring, select sap-mgmt in the top bar profile dropdown (or run aws login for a quick default-profile login).",
+          "explanation": "Connect the terminal to AWS using short-lived SSO credentials from Step 1 (no long-lived IAM access keys). Configure scs-mgmt for your Management Account (needed for Steps 3–4) and scs-lab for your scs-c03-sandbox member account (for Domain 1–5 labs).\nValues to enter when aws configure sso prompts you:\n• SSO session name: scs-c03 (reuse the same name for both profiles)\n• SSO start URL: your AWS access portal URL from the IAM Identity Center Dashboard (Dual-stack or IPv4-only both work)\n• SSO region: us-east-1 (the Primary Region shown on your IAM Identity Center Dashboard)\n• SSO registration scopes: press Enter to accept default (sso:account:access)\n• Browser sign-in: on WSL, copy the verification URL into your Windows browser if a browser does not open automatically\n• Account & role: choose Management Account → AdministratorAccess for scs-mgmt, and scs-c03-sandbox → AdministratorAccess for scs-lab\n• Default client Region: us-east-1  |  Default output format: json\nAfter configuring, select scs-mgmt in the top bar profile dropdown (or run aws login for a quick default-profile login).",
           "consoleUrl": "https://us-east-1.console.aws.amazon.com/singlesignon/home",
           "consoleLabel": "Open IAM Identity Center Console",
           "commands": [
             {
               "label": "Configure Management Account SSO profile (for Steps 3–4)",
-              "command": "aws configure sso --profile sap-mgmt",
+              "command": "aws configure sso --profile scs-mgmt",
               "note": "Pick your Management Account → AdministratorAccess when prompted."
             },
             {
               "label": "Configure Sandbox Account SSO profile (for Domain 1–5 labs)",
-              "command": "aws configure sso --profile sap-lab",
-              "note": "Reuse SSO session name sap-c03 and pick your sap-c03-sandbox member account → AdministratorAccess."
+              "command": "aws configure sso --profile scs-lab",
+              "note": "Reuse SSO session name scs-c03 and pick your scs-c03-sandbox member account → AdministratorAccess."
             },
             {
               "label": "Verify active CLI identity (uses top-bar profile)",
               "command": "aws sts get-caller-identity --output json",
-              "note": "Select sap-mgmt (or default if you used aws login) in the top bar profile dropdown before running."
+              "note": "Select scs-mgmt (or default if you used aws login) in the top bar profile dropdown before running."
             }
           ],
           "verification": {
@@ -202,7 +202,7 @@
         {
           "id": "0.2.2",
           "title": "Enable SCPs and attach a Region + Root-User Guardrail to Sandbox OU",
-          "explanation": "Service Control Policies (SCPs) set the maximum permission boundary for every member account in an OU. Select your Management Account profile (`sap-mgmt` or `default`) in the top bar, then enable SCPs and attach a guardrail restricting lab work to `us-east-1` and `us-west-2` — a classic SAP-C03 Domain 2 pattern.",
+          "explanation": "Service Control Policies (SCPs) set the maximum permission boundary for every member account in an OU. Select your Management Account profile (`scs-mgmt` or `default`) in the top bar, then enable SCPs and attach a guardrail restricting lab work to `us-east-1` and `us-west-2` — a classic SCS-C03 Domain 2 pattern.",
           "consoleUrl": "https://us-east-1.console.aws.amazon.com/organizations/v2/home/policies/service-control-policy",
           "consoleLabel": "Open SCP Policies Console",
           "commands": [
@@ -212,12 +212,12 @@
             },
             {
               "label": "Create Region + Root-User Guardrail SCP and attach to Sandbox OU",
-              "command": "cat << 'EOF' > ./sap-c03-guardrail-scp.json\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"DenyUnapprovedRegions\",\n      \"Effect\": \"Deny\",\n      \"NotAction\": [\n        \"iam:*\", \"organizations:*\", \"sts:*\", \"support:*\",\n        \"budgets:*\", \"ce:*\", \"route53:*\", \"cloudfront:*\",\n        \"waf:*\", \"wafv2:*\", \"waf-regional:*\"\n      ],\n      \"Resource\": \"*\",\n      \"Condition\": {\n        \"StringNotEquals\": {\n          \"aws:RequestedRegion\": [\"us-east-1\", \"us-west-2\"]\n        }\n      }\n    },\n    {\n      \"Sid\": \"DenyRootUser\",\n      \"Effect\": \"Deny\",\n      \"Action\": \"*\",\n      \"Resource\": \"*\",\n      \"Condition\": {\n        \"StringLike\": {\n          \"aws:PrincipalArn\": \"arn:aws:iam::*:root\"\n        }\n      }\n    }\n  ]\n}\nEOF\nROOT_ID=$(aws organizations list-roots --query \"Roots[0].Id\" --output text)\nOU_ID=$(aws organizations list-organizational-units-for-parent --parent-id \"$ROOT_ID\" --query \"OrganizationalUnits[?Name=='Sandbox'].Id | [0]\" --output text)\nPOLICY_ID=$(aws organizations list-policies --filter SERVICE_CONTROL_POLICY --query \"Policies[?Name=='sap-c03-region-guardrail'].Id | [0]\" --output text)\nif [ -z \"$POLICY_ID\" ] || [ \"$POLICY_ID\" = \"None\" ]; then\n  POLICY_ID=$(aws organizations create-policy --name sap-c03-region-guardrail --description \"Restrict SAP-C03 sandbox labs to us-east-1/us-west-2 and deny member root user actions\" --type SERVICE_CONTROL_POLICY --content file://sap-c03-guardrail-scp.json --query Policy.PolicySummary.Id --output text)\nelse\n  aws organizations update-policy --policy-id \"$POLICY_ID\" --content file://sap-c03-guardrail-scp.json >/dev/null\nfi\naws organizations attach-policy --policy-id \"$POLICY_ID\" --target-id \"$OU_ID\" || true"
+              "command": "cat << 'EOF' > ./scs-c03-guardrail-scp.json\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"DenyUnapprovedRegions\",\n      \"Effect\": \"Deny\",\n      \"NotAction\": [\n        \"iam:*\", \"organizations:*\", \"sts:*\", \"support:*\",\n        \"budgets:*\", \"ce:*\", \"route53:*\", \"cloudfront:*\",\n        \"waf:*\", \"wafv2:*\", \"waf-regional:*\"\n      ],\n      \"Resource\": \"*\",\n      \"Condition\": {\n        \"StringNotEquals\": {\n          \"aws:RequestedRegion\": [\"us-east-1\", \"us-west-2\"]\n        }\n      }\n    },\n    {\n      \"Sid\": \"DenyRootUser\",\n      \"Effect\": \"Deny\",\n      \"Action\": \"*\",\n      \"Resource\": \"*\",\n      \"Condition\": {\n        \"StringLike\": {\n          \"aws:PrincipalArn\": \"arn:aws:iam::*:root\"\n        }\n      }\n    }\n  ]\n}\nEOF\nROOT_ID=$(aws organizations list-roots --query \"Roots[0].Id\" --output text)\nOU_ID=$(aws organizations list-organizational-units-for-parent --parent-id \"$ROOT_ID\" --query \"OrganizationalUnits[?Name=='Sandbox'].Id | [0]\" --output text)\nPOLICY_ID=$(aws organizations list-policies --filter SERVICE_CONTROL_POLICY --query \"Policies[?Name=='scs-c03-region-guardrail'].Id | [0]\" --output text)\nif [ -z \"$POLICY_ID\" ] || [ \"$POLICY_ID\" = \"None\" ]; then\n  POLICY_ID=$(aws organizations create-policy --name scs-c03-region-guardrail --description \"Restrict SCS-C03 sandbox labs to us-east-1/us-west-2 and deny member root user actions\" --type SERVICE_CONTROL_POLICY --content file://scs-c03-guardrail-scp.json --query Policy.PolicySummary.Id --output text)\nelse\n  aws organizations update-policy --policy-id \"$POLICY_ID\" --content file://scs-c03-guardrail-scp.json >/dev/null\nfi\naws organizations attach-policy --policy-id \"$POLICY_ID\" --target-id \"$OU_ID\" || true"
             }
           ],
           "verification": {
-            "description": "Confirm sap-c03-region-guardrail SCP (with DenyUnapprovedRegions and DenyRootUser) is attached to the Sandbox OU",
-            "command": "ROOT_ID=$(aws organizations list-roots --query \"Roots[0].Id\" --output text) && OU_ID=$(aws organizations list-organizational-units-for-parent --parent-id \"$ROOT_ID\" --query \"OrganizationalUnits[?Name=='Sandbox'].Id | [0]\" --output text) && PID=$(aws organizations list-policies-for-target --target-id \"$OU_ID\" --filter SERVICE_CONTROL_POLICY --query \"Policies[?Name=='sap-c03-region-guardrail'].Id | [0]\" --output text) && [ -n \"$PID\" ] && [ \"$PID\" != \"None\" ] && CONTENT=$(aws organizations describe-policy --policy-id \"$PID\" --query \"Policy.Content\" --output text) && echo \"$CONTENT\" | grep -q \"DenyUnapprovedRegions\" && echo \"$CONTENT\" | grep -q \"DenyRootUser\" && echo \"SCP_GUARDRAILS_VERIFIED\"",
+            "description": "Confirm scs-c03-region-guardrail SCP (with DenyUnapprovedRegions and DenyRootUser) is attached to the Sandbox OU",
+            "command": "ROOT_ID=$(aws organizations list-roots --query \"Roots[0].Id\" --output text) && OU_ID=$(aws organizations list-organizational-units-for-parent --parent-id \"$ROOT_ID\" --query \"OrganizationalUnits[?Name=='Sandbox'].Id | [0]\" --output text) && PID=$(aws organizations list-policies-for-target --target-id \"$OU_ID\" --filter SERVICE_CONTROL_POLICY --query \"Policies[?Name=='scs-c03-region-guardrail'].Id | [0]\" --output text) && [ -n \"$PID\" ] && [ \"$PID\" != \"None\" ] && CONTENT=$(aws organizations describe-policy --policy-id \"$PID\" --query \"Policy.Content\" --output text) && echo \"$CONTENT\" | grep -q \"DenyUnapprovedRegions\" && echo \"$CONTENT\" | grep -q \"DenyRootUser\" && echo \"SCP_GUARDRAILS_VERIFIED\"",
             "expectContains": "SCP_GUARDRAILS_VERIFIED"
           }
         },
@@ -245,7 +245,7 @@
       "teardownCommands": [
         {
           "label": "Clean up temporary SCP JSON file",
-          "command": "rm -f ./sap-c03-guardrail-scp.json"
+          "command": "rm -f ./scs-c03-guardrail-scp.json"
         }
       ],
       "teardownNote": "Keep your Sandbox OU, SCP, IAM Identity Center profile, and AWS Budget in place — they protect all remaining Real AWS labs."
@@ -1352,5 +1352,12 @@
       "correctIndex": 0,
       "takeaway": "Already-public resources are a **Config** problem. Future API calls are an **SCP** problem. Do not turn on Security Hub standards just to deploy one rule."
     }
-  ]
+  ],
+  "alignment": {
+    "status": "official-partial",
+    "provider": "AWS",
+    "blueprintVersion": "SCS-C03",
+    "blueprintUrl": "https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html",
+    "reviewedDate": "2026-12-26"
+  }
 }

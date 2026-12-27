@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "id": "security-plus",
   "code": "SY0-701",
-  "title": "CompTIA Security+ (SY0-701) Workbench",
-  "examName": "CompTIA Security+ (SY0-701)",
-  "shortBadge": "SY0-701 \u2022 Local SecOps",
-  "contentVersion": "SY0-701 (CompTIA Exam Objectives v5.0)",
+  "title": "CompTIA Security+ (SY0-801) Workbench",
+  "examName": "CompTIA Security+ (SY0-801 / V8)",
+  "shortBadge": "SY0-801 • Local",
+  "contentVersion": "SY0-801 (CompTIA Security+ V8 Exam Objectives)",
   "reviewedDate": "2026-12-26",
   "provider": "container-compose",
   "resourcePrefix": "security-plus",
@@ -37,7 +37,7 @@
       "number": 1,
       "title": "Domain 1: General Security Concepts",
       "shortTitle": "General Security",
-      "examWeight": 12,
+      "examWeight": 16,
       "description": "Security control categories and types, fundamental security concepts (CIA triad, AAA, Zero Trust, non-repudiation), change management processes, and cryptographic solutions (PKI, X.509, hashing, HMAC, digital signatures).",
       "tasks": [
         {
@@ -61,9 +61,9 @@
     {
       "id": "secplus-d2",
       "number": 2,
-      "title": "Domain 2: Threats, Vulnerabilities, and Mitigations",
+      "title": "Domain 2: Threats, Vulnerabilities, and Attacks",
       "shortTitle": "Threats & Mitigations",
-      "examWeight": 22,
+      "examWeight": 24,
       "description": "Threat actors and motivations, threat vectors and attack surfaces, vulnerability types, analyzing indicators of malicious activity in logs and threat intelligence feeds, and enterprise mitigation techniques.",
       "tasks": [
         {
@@ -93,7 +93,7 @@
       "number": 3,
       "title": "Domain 3: Security Architecture",
       "shortTitle": "Security Architecture",
-      "examWeight": 18,
+      "examWeight": 19,
       "description": "Security implications of architecture models (on-premises, cloud, hybrid, microservices, IaC), securing enterprise infrastructure with network segmentation and firewall policies, data protection strategies, and resilience/recovery.",
       "tasks": [
         {
@@ -119,7 +119,7 @@
       "number": 4,
       "title": "Domain 4: Security Operations",
       "shortTitle": "Security Operations",
-      "examWeight": 28,
+      "examWeight": 27,
       "description": "Hardening computing resources (SSH/OS baselines), asset and SBOM inventory management, vulnerability identification and KEV/CVSS prioritization, alerting and monitoring, IAM/key-based authentication, security automation, and incident response.",
       "tasks": [
         {
@@ -161,7 +161,7 @@
       "number": 5,
       "title": "Domain 5: Security Program Management and Oversight",
       "shortTitle": "Governance & Risk",
-      "examWeight": 20,
+      "examWeight": 14,
       "description": "Security governance structures, quantitative (SLE/ALE) and qualitative risk management, third-party vendor risk and agreements, regulatory compliance reporting, audits and assessments, and security awareness practices.",
       "tasks": [
         {
@@ -206,7 +206,7 @@
       "skillIds": [
         "1.4"
       ],
-      "architectureDiagram": "  \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n  \u2502  Security+ Defensive PKI Workspace (/workspace/lab-1-1)       \u2502\n  \u2502                                                               \u2502\n  \u2502   [Root CA] \u2500\u2500signs\u2500\u2500\u25b6 [Intermediate CA] \u2500\u2500signs\u2500\u2500\u25b6 [Server]  \u2502\n  \u2502                              \u2502         \u2514\u2500\u2500signs\u2500\u2500\u25b6 [Client]   \u2502\n  \u2502                              \u25bc                                \u2502\n  \u2502                      [CRL: ca.crl.pem]                        \u2502\n  \u2502                   (revokes compromised client)                \u2502\n  \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n                                 \u2502 POST /api/reports\n                                 \u25bc\n                  SecOps & Compliance UI (127.0.0.1:8094)",
+      "architectureDiagram": "  ┌───────────────────────────────────────────────────────────────┐\n  │  Security+ Defensive PKI Workspace (/workspace/lab-1-1)       │\n  │                                                               │\n  │   [Root CA] ──signs──▶ [Intermediate CA] ──signs──▶ [Server]  │\n  │                              │         └──signs──▶ [Client]   │\n  │                              ▼                                │\n  │                      [CRL: ca.crl.pem]                        │\n  │                   (revokes compromised client)                │\n  └──────────────────────────────┬────────────────────────────────┘\n                                 │ POST /api/reports\n                                 ▼\n                  SecOps & Compliance UI (127.0.0.1:8094)",
       "objectives": [
         "Confirm openssl, ssh-keygen, jq, python3, and the SecOps Compliance UI (:8094) are healthy.",
         "Create a Root CA and Intermediate CA with proper X.509 v3 Basic Constraints (CA:TRUE) and issue SAN-equipped server and client mTLS certificates.",
@@ -270,12 +270,12 @@
           "commands": [
             {
               "label": "Revoke client certificate, generate CRL, and test positive + negative verification",
-              "command": "cd /workspace/lab-1-1/pki\nopenssl ca -config ca.cnf -revoke client.crt.pem -crl_reason keyCompromise\nopenssl ca -config ca.cnf -gencrl -out intermediate/crl/ca.crl.pem\ncat root/root.crt.pem intermediate/intermediate.crt.pem intermediate/crl/ca.crl.pem > verify-bundle.pem\nopenssl verify -crl_check -CAfile verify-bundle.pem server.crt.pem\nopenssl verify -crl_check -CAfile verify-bundle.pem client.crt.pem || echo \"EXPECTED_REVOKED_REJECT\"\ncurl -fsS -X POST \"$SECOPS_UI_URL/api/reports\" -H 'content-type: application/json' \\\n  -d '{\"labId\":\"secplus-lab-1-1\",\"category\":\"pki\",\"status\":\"pass\",\"title\":\"Two-Tier PKI & CRL Enforcement\",\"summary\":\"Verified Root->Intermediate->Server chain and confirmed revoked mTLS client cert rejected by CRL.\"}' | jq ."
+              "command": "cd /workspace/lab-1-1/pki\nopenssl ca -config ca.cnf -revoke client.crt.pem -crl_reason keyCompromise\nopenssl ca -config ca.cnf -gencrl -out intermediate/crl/ca.crl.pem\nopenssl verify -crl_check -CAfile root/root.crt.pem -untrusted intermediate/intermediate.crt.pem -CRLfile intermediate/crl/ca.crl.pem server.crt.pem\nopenssl verify -crl_check -CAfile root/root.crt.pem -untrusted intermediate/intermediate.crt.pem -CRLfile intermediate/crl/ca.crl.pem client.crt.pem || echo \"EXPECTED_REVOKED_REJECT\"\ncurl -fsS -X POST \"$SECOPS_UI_URL/api/reports\" -H 'content-type: application/json' \\\n  -d '{\"labId\":\"secplus-lab-1-1\",\"category\":\"pki\",\"status\":\"pass\",\"title\":\"Two-Tier PKI & CRL Enforcement\",\"summary\":\"Verified Root->Intermediate->Server chain and confirmed revoked mTLS client cert rejected by CRL.\"}' | jq ."
             }
           ],
           "verification": {
             "description": "Confirm server cert passes CRL check, revoked client cert fails CRL check, and PKI report is recorded in SecOps UI.",
-            "command": "cd /workspace/lab-1-1/pki && \\\nopenssl verify -crl_check -CAfile verify-bundle.pem server.crt.pem | grep -q ': OK' && \\\n! openssl verify -crl_check -CAfile verify-bundle.pem client.crt.pem >/dev/null 2>&1 && \\\ncurl -fsS \"$SECOPS_UI_URL/api/reports?labId=secplus-lab-1-1\" | jq -e '.total >= 1' >/dev/null && \\\necho \"CRL_ENFORCEMENT_VERIFIED\"",
+            "command": "cd /workspace/lab-1-1/pki && \\\nopenssl verify -crl_check -CAfile root/root.crt.pem -untrusted intermediate/intermediate.crt.pem -CRLfile intermediate/crl/ca.crl.pem server.crt.pem | grep -q ': OK' && \\\n! openssl verify -crl_check -CAfile root/root.crt.pem -untrusted intermediate/intermediate.crt.pem -CRLfile intermediate/crl/ca.crl.pem client.crt.pem >/dev/null 2>&1 && \\\ncurl -fsS \"$SECOPS_UI_URL/api/reports?labId=secplus-lab-1-1\" | jq -e '.total >= 1' >/dev/null && \\\necho \"CRL_ENFORCEMENT_VERIFIED\"",
             "expectContains": "CRL_ENFORCEMENT_VERIFIED"
           }
         }
@@ -303,7 +303,7 @@
         "1.2",
         "1.4"
       ],
-      "architectureDiagram": "  Release Manifest \u2500\u2500\u252c\u2500\u2500\u25b6 SHA-256 Digest (integrity only)\n                     \u251c\u2500\u2500\u25b6 HMAC-SHA256 + Shared Key (integrity + authenticity)\n                     \u2514\u2500\u2500\u25b6 RSA Private Key Sign \u2500\u2500\u25b6 .sig\n                                                      \u2502\n                                 Public Key Verify \u25c0\u2500\u2500\u2518 (non-repudiation)",
+      "architectureDiagram": "  Release Manifest ──┬──▶ SHA-256 Digest (integrity only)\n                     ├──▶ HMAC-SHA256 + Shared Key (integrity + authenticity)\n                     └──▶ RSA Private Key Sign ──▶ .sig\n                                                      │\n                                 Public Key Verify ◀──┘ (non-repudiation)",
       "objectives": [
         "Verify that a 1-byte modification changes a SHA-256 digest and invalidates an HMAC-SHA256 tag.",
         "Sign a policy manifest with an asymmetric private key and verify it with the corresponding public key to demonstrate non-repudiation.",
@@ -376,7 +376,7 @@
       "skillIds": [
         "2.4"
       ],
-      "architectureDiagram": "  /opt/secplus/fixtures/logs/\n    \u251c\u2500\u2500 auth.log \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n    \u251c\u2500\u2500 web-access.jsonl \u2500\u253c\u2500\u2500\u25b6 Python/jq SOC Triage \u2500\u2500\u25b6 soc-triage-report.json\n    \u2514\u2500\u2500 ioc-feed.json \u2500\u2500\u2500\u2500\u2518                                     \u2502\n                                                                \u25bc\n                                                SecOps UI (:8094) Alert Feed",
+      "architectureDiagram": "  /opt/secplus/fixtures/logs/\n    ├── auth.log ─────────┐\n    ├── web-access.jsonl ─┼──▶ Python/jq SOC Triage ──▶ soc-triage-report.json\n    └── ioc-feed.json ────┘                                     │\n                                                                ▼\n                                                SecOps UI (:8094) Alert Feed",
       "objectives": [
         "Parse auth.log to rank failed SSH login sources, distinguish legitimate publickey logins, and isolate unauthorized sudo privilege-escalation attempts.",
         "Correlate web-access.jsonl against ioc-feed.json to identify matched C2/exfiltration IPs and calculate total exfiltrated bytes on /api/v1/export.",
@@ -385,7 +385,7 @@
       "examSignals": [
         {
           "signal": "Multiple failed logins for many different usernames from one IP within seconds",
-          "architecture": "Password spraying / credential stuffing indicator \u2014 block source IP, enforce MFA, and inspect for any subsequent Accepted login",
+          "architecture": "Password spraying / credential stuffing indicator — block source IP, enforce MFA, and inspect for any subsequent Accepted login",
           "distractorTrap": "Assuming an account lockout policy alone stops password spraying across distinct usernames"
         },
         {
@@ -449,7 +449,7 @@
       "skillIds": [
         "3.2"
       ],
-      "architectureDiagram": "  Internet (0.0.0.0/0)\n     \u2502  TCP/443 ONLY\n     \u25bc\n  [DMZ Zone: 10.20.0.0/16] \u2500\u2500TCP/8443 ONLY\u2500\u2500\u25b6 [App Zone: 10.30.0.0/16]\n                                                      \u2502  TCP/5432 ONLY\n                                                      \u25bc\n                                              [DB Zone: 10.40.0.0/16]\n  Default Action: DENY (blocks Internet->DB & cleartext TCP/23)",
+      "architectureDiagram": "  Internet (0.0.0.0/0)\n     │  TCP/443 ONLY\n     ▼\n  [DMZ Zone: 10.20.0.0/16] ──TCP/8443 ONLY──▶ [App Zone: 10.30.0.0/16]\n                                                      │  TCP/5432 ONLY\n                                                      ▼\n                                              [DB Zone: 10.40.0.0/16]\n  Default Action: DENY (blocks Internet->DB & cleartext TCP/23)",
       "objectives": [
         "Write a deterministic firewall policy auditor detecting default-allow posture, internet-to-DB exposure, and insecure cleartext protocols (TCP/23).",
         "Author a hardened segmented firewall policy enforcing Internet -> DMZ:443, DMZ -> App:8443, App -> DB:5432, and defaultAction: deny.",
@@ -526,7 +526,7 @@
         "4.5",
         "4.6"
       ],
-      "architectureDiagram": "  ops-admin (Ed25519 Key, chmod 600)\n         \u2502\n         \u25bc\n  sshd_config.hardened\n    \u2022 PermitRootLogin no\n    \u2022 PasswordAuthentication no\n    \u2022 PubkeyAuthentication yes\n    \u2022 MaxAuthTries 3 / AllowUsers ops-admin\n         \u2502\n         \u25bc\n  CIS/SY0-701 Baseline Auditor \u2500\u2500\u25b6 SecOps UI (:8094)",
+      "architectureDiagram": "  ops-admin (Ed25519 Key, chmod 600)\n         │\n         ▼\n  sshd_config.hardened\n    • PermitRootLogin no\n    • PasswordAuthentication no\n    • PubkeyAuthentication yes\n    • MaxAuthTries 3 / AllowUsers ops-admin\n         │\n         ▼\n  CIS/SY0-701 Baseline Auditor ──▶ SecOps UI (:8094)",
       "objectives": [
         "Generate an Ed25519 SSH keypair with strict 0600 private key permissions.",
         "Audit sshd_config.insecure to detect root login, password authentication, empty passwords, legacy Protocol 1, and weak CBC ciphers.",
@@ -603,7 +603,7 @@
         "4.3",
         "4.7"
       ],
-      "architectureDiagram": "  app-sbom.json (Components + Exposure + Criticality)\n        +\n  vuln-advisories.json (CVE + CVSS v3.1 + CISA KEV + EPSS)\n        \u2502\n        \u25bc\n  prioritize_vulns.py (Automated SOAR Triage)\n        \u2502\n        \u25bc\n  remediation-plan.json (P0 -> P1 -> P2) \u2500\u2500\u25b6 SecOps UI (:8094)",
+      "architectureDiagram": "  app-sbom.json (Components + Exposure + Criticality)\n        +\n  vuln-advisories.json (CVE + CVSS v3.1 + CISA KEV + EPSS)\n        │\n        ▼\n  prioritize_vulns.py (Automated SOAR Triage)\n        │\n        ▼\n  remediation-plan.json (P0 -> P1 -> P2) ──▶ SecOps UI (:8094)",
       "objectives": [
         "Inspect a CycloneDX SBOM to identify internet-facing vs internal-only software components.",
         "Automate vulnerability enrichment by joining SBOM asset exposure with CVE/CVSS/KEV/EPSS advisories.",
@@ -680,7 +680,7 @@
         "5.4",
         "5.5"
       ],
-      "architectureDiagram": "  risk-register.json (AV, EF, ARO_before, ARO_after, Control Cost)\n        \u2502\n        \u25bc\n  SLE = AV * EF   |   ALE = SLE * ARO   |   ROI = (ALE_before - ALE_after) - Cost\n        \u2502\n        \u25bc\n  governance-report.json (Mitigate / Accept / Transfer) \u2500\u2500\u25b6 SecOps UI (:8094)",
+      "architectureDiagram": "  risk-register.json (AV, EF, ARO_before, ARO_after, Control Cost)\n        │\n        ▼\n  SLE = AV * EF   |   ALE = SLE * ARO   |   ROI = (ALE_before - ALE_after) - Cost\n        │\n        ▼\n  governance-report.json (Mitigate / Accept / Transfer) ──▶ SecOps UI (:8094)",
       "objectives": [
         "Compute SLE = AV * EF, ALE = SLE * ARO, and net annual safeguard value for each enterprise risk scenario.",
         "Select cost-effective risk responses (mitigate when ROI > 0, accept when ALE < risk appetite and control cost exceeds ALE, transfer for low-frequency catastrophic impact).",
@@ -689,7 +689,7 @@
       "examSignals": [
         {
           "signal": "A proposed security control costs $45,000/year to prevent a $2,500/year Annualized Loss Expectancy",
-          "architecture": "Do NOT buy the control \u2014 cost exceeds risk reduction; accept the residual risk (within risk appetite) or seek a lower-cost control",
+          "architecture": "Do NOT buy the control — cost exceeds risk reduction; accept the residual risk (within risk appetite) or seek a lower-cost control",
           "distractorTrap": "Implementing every technical control regardless of negative ROI"
         },
         {
@@ -1011,7 +1011,7 @@
           [
             "Near-zero RTO/RPO for mission-critical system",
             "Active-active multi-region / Hot site with synchronous replication",
-            "Cold site (lowest cost, longest RTO \u2014 days/weeks)"
+            "Cold site (lowest cost, longest RTO — days/weeks)"
           ],
           [
             "Protect sensitive PCI/PII fields in analytics",
@@ -1170,7 +1170,7 @@
           [
             "CISA KEV Catalog",
             "Confirmed active exploitation in the wild",
-            "Immediate P0 escalation \u2014 attackers are actively using this CVE"
+            "Immediate P0 escalation — attackers are actively using this CVE"
           ],
           [
             "EPSS",
@@ -1246,17 +1246,17 @@
         "rows": [
           [
             "SLE",
-            "Asset Value (AV) \u00d7 Exposure Factor (EF)",
+            "Asset Value (AV) × Exposure Factor (EF)",
             "Expected monetary loss from a single occurrence"
           ],
           [
             "ALE",
-            "SLE \u00d7 Annualized Rate of Occurrence (ARO)",
+            "SLE × Annualized Rate of Occurrence (ARO)",
             "Expected monetary loss per year"
           ],
           [
             "Safeguard Value (ROI)",
-            "(ALE_before \u2212 ALE_after) \u2212 Annual Control Cost",
+            "(ALE_before − ALE_after) − Annual Control Cost",
             "Positive value justifies implementing the control"
           ],
           [
@@ -1273,7 +1273,7 @@
           "options": [
             {
               "label": "SLE = $100,000; ALE = $25,000",
-              "explanation": "Correct: SLE = $200,000 \u00d7 0.50 = $100,000; ALE = $100,000 \u00d7 0.25 = $25,000/year."
+              "explanation": "Correct: SLE = $200,000 × 0.50 = $100,000; ALE = $100,000 × 0.25 = $25,000/year."
             },
             {
               "label": "SLE = $50,000; ALE = $200,000",
@@ -1289,7 +1289,7 @@
             }
           ],
           "correctIndex": 0,
-          "takeaway": "Memorize SLE = AV \u00d7 EF and ALE = SLE \u00d7 ARO (once every N years means ARO = 1/N)."
+          "takeaway": "Memorize SLE = AV × EF and ALE = SLE × ARO (once every N years means ARO = 1/N)."
         },
         {
           "id": "secplus-sc-5-1b",
@@ -1363,11 +1363,11 @@
         },
         {
           "label": "SHA-256 is a reversible encryption algorithm that can be decrypted with the file name",
-          "explanation": "False \u2014 SHA-256 is a one-way cryptographic hash function, not encryption."
+          "explanation": "False — SHA-256 is a one-way cryptographic hash function, not encryption."
         },
         {
           "label": "SHA-256 only works on binary executables, not text files",
-          "explanation": "False \u2014 SHA-256 hashes any arbitrary byte sequence."
+          "explanation": "False — SHA-256 hashes any arbitrary byte sequence."
         },
         {
           "label": "Replacing SHA-256 with MD5 would prevent tampering",
@@ -1375,7 +1375,7 @@
         }
       ],
       "correctIndex": 0,
-      "takeaway": "Trap: unkeyed hashes do NOT provide authenticity against an active attacker \u2014 use HMAC (shared secret) or digital signatures (public-key non-repudiation)."
+      "takeaway": "Trap: unkeyed hashes do NOT provide authenticity against an active attacker — use HMAC (shared secret) or digital signatures (public-key non-repudiation)."
     },
     {
       "id": "secplus-trap-3",
@@ -1387,19 +1387,19 @@
       "prompt": "An attacker tries one common password ('Winter2026!') against 500 employee accounts every 35 minutes, staying below the 5-attempt account lockout threshold. What attack is this, and what stops it?",
       "options": [
         {
-          "label": "Password spraying \u2014 mitigate with MFA, banned-password lists, and SIEM correlation across accounts from the same source",
+          "label": "Password spraying — mitigate with MFA, banned-password lists, and SIEM correlation across accounts from the same source",
           "explanation": "Correct: password spraying deliberately evades per-account lockout thresholds by testing a few common passwords across many accounts."
         },
         {
-          "label": "Rainbow table attack \u2014 mitigate by increasing account lockout duration to 24 hours",
+          "label": "Rainbow table attack — mitigate by increasing account lockout duration to 24 hours",
           "explanation": "Rainbow tables are offline attacks against unsalted password hashes, not online login attempts."
         },
         {
-          "label": "ARP spoofing \u2014 mitigate with dynamic ARP inspection",
+          "label": "ARP spoofing — mitigate with dynamic ARP inspection",
           "explanation": "ARP spoofing is a Layer 2 LAN attack unrelated to authentication attempts."
         },
         {
-          "label": "Buffer overflow \u2014 mitigate with ASLR and DEP",
+          "label": "Buffer overflow — mitigate with ASLR and DEP",
           "explanation": "Memory corruption controls do not stop valid-format login attempts."
         }
       ],
@@ -1462,7 +1462,7 @@
         }
       ],
       "correctIndex": 0,
-      "takeaway": "Trap: compromised upstream libraries/updates distributed via CI/CD are supply-chain attacks \u2014 mitigate with SBOMs, signed artifacts, and pinned digests."
+      "takeaway": "Trap: compromised upstream libraries/updates distributed via CI/CD are supply-chain attacks — mitigate with SBOMs, signed artifacts, and pinned digests."
     },
     {
       "id": "secplus-trap-6",
@@ -1474,7 +1474,7 @@
       "prompt": "An architect allows 0.0.0.0/0 -> DB:5432 in a firewall policy because PostgreSQL requires a strong password and TLS. Why is this still a critical architectural failure?",
       "options": [
         {
-          "label": "It violates defense-in-depth and network segmentation \u2014 any zero-day, credential leak, or brute-force attack directly reaches the database tier from the internet",
+          "label": "It violates defense-in-depth and network segmentation — any zero-day, credential leak, or brute-force attack directly reaches the database tier from the internet",
           "explanation": "Correct: databases must sit in a private zone reachable only from authorized application-tier subnets under a default-deny firewall posture."
         },
         {
@@ -1508,11 +1508,11 @@
         },
         {
           "label": "The cloud provider automatically patches all guest OS packages and secures sshd_config in IaaS",
-          "explanation": "False \u2014 guest OS management is the customer's responsibility in IaaS."
+          "explanation": "False — guest OS management is the customer's responsibility in IaaS."
         },
         {
           "label": "Neither party, because cloud VMs are immune to SSH brute-force attacks",
-          "explanation": "False \u2014 internet-facing cloud VMs are scanned within minutes."
+          "explanation": "False — internet-facing cloud VMs are scanned within minutes."
         },
         {
           "label": "Only the third-party DNS registrar",
@@ -1549,7 +1549,7 @@
         }
       ],
       "correctIndex": 0,
-      "takeaway": "Trap: never share root/admin keys \u2014 issue individual named accounts with unique keys and sudo audit logging."
+      "takeaway": "Trap: never share root/admin keys — issue individual named accounts with unique keys and sudo audit logging."
     },
     {
       "id": "secplus-trap-9",
@@ -1619,19 +1619,19 @@
       "prompt": "An executive board purchases a $10M cyber-insurance policy to cover potential breach notification and legal costs. Which risk response strategy is this, and does it eliminate liability?",
       "options": [
         {
-          "label": "Risk transference \u2014 it shifts financial impact to the insurer, but the organization retains regulatory and reputational accountability",
+          "label": "Risk transference — it shifts financial impact to the insurer, but the organization retains regulatory and reputational accountability",
           "explanation": "Correct: insurance transfers financial loss, never legal/regulatory responsibility or reputational harm."
         },
         {
-          "label": "Risk avoidance \u2014 buying insurance completely eliminates the technical probability of a breach",
+          "label": "Risk avoidance — buying insurance completely eliminates the technical probability of a breach",
           "explanation": "Insurance does not reduce breach probability; avoidance means ceasing the risky activity."
         },
         {
-          "label": "Risk mitigation \u2014 insurance acts as a technical preventive firewall",
+          "label": "Risk mitigation — insurance acts as a technical preventive firewall",
           "explanation": "Insurance is financial transference, not a technical mitigation control."
         },
         {
-          "label": "Risk ignorance \u2014 insurance replaces the need for security controls",
+          "label": "Risk ignorance — insurance replaces the need for security controls",
           "explanation": "Insurers require baseline controls (MFA, backups, EDR) and do not replace security programs."
         }
       ],
@@ -1648,7 +1648,7 @@
       "prompt": "An engineer pushes an unapproved firewall rule change directly to production on Friday evening, causing a 3-hour outage with no rollback procedure. Which SY0-701 process failed?",
       "options": [
         {
-          "label": "Change management \u2014 specifically CAB approval, impact analysis, maintenance window scheduling, and a documented backout/rollback plan",
+          "label": "Change management — specifically CAB approval, impact analysis, maintenance window scheduling, and a documented backout/rollback plan",
           "explanation": "Correct: formal change management requires approval, testing, scheduled maintenance windows, and a verified backout plan to prevent outages and security regressions."
         },
         {
@@ -1667,5 +1667,12 @@
       "correctIndex": 0,
       "takeaway": "Trap: production security/network changes require formal change management (approval, testing, maintenance window, and a tested backout plan)."
     }
-  ]
+  ],
+  "alignment": {
+    "status": "official-partial",
+    "provider": "CompTIA",
+    "blueprintVersion": "SY0-801 (V8)",
+    "blueprintUrl": "https://www.comptia.org/en-us/certifications/security/v8/",
+    "reviewedDate": "2026-12-26"
+  }
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "id": "ccar-f",
   "code": "CCAR-F",
   "title": "Claude Architect (CCAR-F) Workbench",
@@ -973,5 +973,13 @@
       "correctIndex": 0,
       "takeaway": "Trap: never retry non-retryable errors or silently guess past conflicting policies — escalate with structured context."
     }
-  ]
+  ],
+  "alignment": {
+    "status": "official-aligned",
+    "provider": "Anthropic",
+    "blueprintVersion": "CCAR-F (27/18/20/20/15)",
+    "blueprintUrl": "https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification",
+    "reviewedDate": "2026-12-26",
+    "emulatorNote": "Labs validate implementation patterns against a local mock Claude API emulator."
+  }
 }

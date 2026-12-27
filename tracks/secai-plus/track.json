@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "id": "secai-plus",
   "code": "SecAI+",
   "title": "CompTIA SecAI+ (CY0-001) Workbench",
   "examName": "CompTIA SecAI+ (CY0-001)",
   "shortBadge": "SecAI+ • Defensive AI Gateway",
-  "contentVersion": "CompTIA SecAI+ (CY0-001, V1 Feb 2026)",
+  "contentVersion": "CompTIA SecAI+ (CY0-001 Official 17/40/24/19)",
   "reviewedDate": "2026-12-26",
   "provider": "container-compose",
   "resourcePrefix": "secai-plus",
@@ -34,9 +34,9 @@
     {
       "id": "secai-d1",
       "number": 1,
-      "title": "Domain 1: Securing AI Systems & Data",
-      "shortTitle": "AI Systems & Data",
-      "examWeight": 28,
+      "title": "Domain 1: Basic AI Concepts Related to Cybersecurity",
+      "shortTitle": "AI Concepts",
+      "examWeight": 17,
       "description": "Protecting AI inference endpoints, enforcing data classification and PII redaction, maintaining dataset provenance, and isolating multi-tenant RAG retrieval with strict ACLs.",
       "tasks": [
         {
@@ -56,9 +56,9 @@
     {
       "id": "secai-d2",
       "number": 2,
-      "title": "Domain 2: Defending Against Adversarial & GenAI Threats",
-      "shortTitle": "Adversarial & GenAI Defense",
-      "examWeight": 27,
+      "title": "Domain 2: Securing AI Systems",
+      "shortTitle": "Securing AI",
+      "examWeight": 40,
       "description": "Configuring deterministic input guardrails, output DLP and schema filtering, and least-privilege MCP/tool allowlisting with parameter validation and human-approval gates.",
       "tasks": [
         {
@@ -78,9 +78,9 @@
     {
       "id": "secai-d3",
       "number": 3,
-      "title": "Domain 3: DevSecOps for AI Pipelines",
-      "shortTitle": "AI DevSecOps",
-      "examWeight": 25,
+      "title": "Domain 3: AI-Assisted Security",
+      "shortTitle": "AI-Assisted Sec",
+      "examWeight": 24,
       "description": "Securing the AI software supply chain with cryptographic model/manifest signing, SHA-256 integrity verification, AI-BOM/SBOM dependency scanning, and fail-closed promotion gates.",
       "tasks": [
         {
@@ -101,8 +101,8 @@
       "id": "secai-d4",
       "number": 4,
       "title": "Domain 4: AI Governance, Risk & Compliance",
-      "shortTitle": "Governance, Risk & Compliance",
-      "examWeight": 20,
+      "shortTitle": "AI GRC",
+      "examWeight": 19,
       "description": "Classifying AI systems by risk tier, enforcing required controls via policy-as-code, maintaining tamper-evident audit chains, and aligning with NIST AI RMF, ISO/IEC 42001, and EU AI Act obligations.",
       "tasks": [
         {
@@ -1231,5 +1231,13 @@
       "correctIndex": 0,
       "takeaway": "Trap: AI risk tier depends on the use case's impact (e.g., hiring, credit, safety), not the underlying model type."
     }
-  ]
+  ],
+  "alignment": {
+    "status": "official-partial",
+    "provider": "CompTIA",
+    "blueprintVersion": "CY0-001",
+    "blueprintUrl": "https://www.comptia.org/en-us/certifications/secai/",
+    "reviewedDate": "2026-12-26",
+    "emulatorNote": "Labs validate defensive controls against a local AI gateway emulator rather than production LLM endpoints."
+  }
 }

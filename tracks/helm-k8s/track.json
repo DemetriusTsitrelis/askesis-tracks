@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "id": "helm-k8s",
   "code": "Helm",
   "title": "Helm & Kubernetes Packaging Workbench",
-  "examName": "Helm & Kubernetes Packaging",
+  "examName": "Developing Helm Charts (SC104) & Kubernetes Packaging",
   "shortBadge": "Helm • Local k3s + OCI",
-  "contentVersion": "Helm v3 (2026 CNCF Packaging Blueprint)",
+  "contentVersion": "Helm v3 (SC104 SkillCred + Askesis Packaging Curriculum)",
   "reviewedDate": "2026-12-26",
   "provider": "container-compose",
   "resourcePrefix": "helm-lab",
@@ -1404,5 +1404,12 @@
       ],
       "takeaway": "Combine signed chart provenance (`--verify`), hardened Pod `securityContext`, external secret injection, and tight RBAC on Helm release Secrets."
     }
-  ]
+  ],
+  "alignment": {
+    "status": "custom",
+    "provider": "Linux Foundation / Askesis",
+    "blueprintVersion": "SC104 + Custom Packaging",
+    "blueprintUrl": "https://training.linuxfoundation.org/skillcred/helm/",
+    "reviewedDate": "2026-12-26"
+  }
 }

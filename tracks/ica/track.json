@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "id": "ica",
   "code": "ICA",
   "title": "Istio ICA Workbench",
   "examName": "Istio Certified Associate",
   "shortBadge": "ICA • Local Istio",
-  "contentVersion": "ICA (CNCF 2025/2026 Blueprint)",
-  "reviewedDate": "2026-12-24",
+  "contentVersion": "ICA (CNCF 4-Domain Curriculum 20/35/25/20)",
+  "reviewedDate": "2026-12-26",
   "provider": "container-compose",
   "resourcePrefix": "ica",
   "composeStack": {
@@ -49,7 +49,7 @@
       "number": 1,
       "title": "Domain 1: Istio Installation, Upgrade & Configuration",
       "shortTitle": "Install & Config",
-      "examWeight": 7,
+      "examWeight": 20,
       "description": "Install and customize Istio control plane profiles with istioctl/IstioOperator, manage sidecar injection labels, and plan canary control-plane upgrades.",
       "tasks": [
         {
@@ -69,9 +69,9 @@
     {
       "id": "ica-domain-2",
       "number": 2,
-      "title": "Domain 2: Traffic Management",
+      "title": "Domain 2: Traffic Management (Routing, Resilience & Fault Injection)",
       "shortTitle": "Traffic Mgmt",
-      "examWeight": 40,
+      "examWeight": 35,
       "description": "Control ingress, egress, and east-west L7 routing using Gateways, VirtualServices, DestinationRules, subsets, weighted canary splits, header matching, and traffic mirroring.",
       "tasks": [
         {
@@ -85,17 +85,7 @@
         {
           "id": "ica-2.3",
           "title": "Configure traffic mirroring and URL rewrites on VirtualService"
-        }
-      ]
-    },
-    {
-      "id": "ica-domain-3",
-      "number": 3,
-      "title": "Domain 3: Resilience & Fault Injection",
-      "shortTitle": "Resilience",
-      "examWeight": 20,
-      "description": "Harden microservices against cascading failures using Envoy timeouts, retries, connection-pool limits, outlier-detection circuit breaking, and HTTP abort/delay fault injection.",
-      "tasks": [
+        },
         {
           "id": "ica-3.1",
           "title": "Inject HTTP abort and latency delay faults via VirtualService"
@@ -112,10 +102,10 @@
     },
     {
       "id": "ica-domain-4",
-      "number": 4,
-      "title": "Domain 4: Securing Workloads",
+      "number": 3,
+      "title": "Domain 3: Securing Workloads",
       "shortTitle": "Security",
-      "examWeight": 20,
+      "examWeight": 25,
       "description": "Enforce SPIFFE identity and STRICT mTLS via PeerAuthentication, validate JWTs with RequestAuthentication, and apply least-privilege L7 AuthorizationPolicies.",
       "tasks": [
         {
@@ -134,10 +124,10 @@
     },
     {
       "id": "ica-domain-5",
-      "number": 5,
-      "title": "Domain 5: Advanced Scenarios & Troubleshooting",
+      "number": 4,
+      "title": "Domain 4: Troubleshooting",
       "shortTitle": "Troubleshooting",
-      "examWeight": 13,
+      "examWeight": 20,
       "description": "Diagnose Envoy sidecar configuration drift, xDS sync issues, missing DestinationRule subsets, and mTLS/RBAC rejections using istioctl analyze, proxy-status, and proxy-config.",
       "tasks": [
         {
@@ -428,7 +418,7 @@
     },
     {
       "id": "ica-lab-3.1-resilience-faults",
-      "domainId": "ica-domain-3",
+      "domainId": "ica-domain-2",
       "number": "3.1",
       "title": "Resilience: Fault Injection, Retries, Timeouts & Circuit Breaking",
       "summary": "Inject HTTP 503 abort faults, configure timeouts/retries, and enforce DestinationRule connectionPool + outlierDetection circuit breaking.",
@@ -1053,7 +1043,7 @@
     },
     {
       "id": "ica-trap-5-timeout-vs-retry",
-      "domainId": "ica-domain-3",
+      "domainId": "ica-domain-2",
       "topic": "Timeout vs Retry Interaction",
       "isDiagnosticTrap": true,
       "prompt": "A `VirtualService` sets `timeout: 1s`, `retries.attempts: 4`, and `retries.perTryTimeout: 500ms`. What happens if the upstream hangs on every attempt?",
@@ -1080,7 +1070,7 @@
     },
     {
       "id": "ica-trap-6-circuit-breaker-uo",
-      "domainId": "ica-domain-3",
+      "domainId": "ica-domain-2",
       "topic": "Circuit Breaking Overflow Code",
       "isDiagnosticTrap": true,
       "prompt": "When Envoy trips a `DestinationRule` `connectionPool` circuit breaker (exceeding `maxConnections` or `http1MaxPendingRequests`), what HTTP status and Envoy response flag are logged?",
@@ -1240,5 +1230,12 @@
       "correctIndex": 0,
       "takeaway": "Canary upgrades need a second revision, `istio.io/rev` without `istio-injection=enabled`, and a pod restart. Never purge the mesh to remove one revision."
     }
-  ]
+  ],
+  "alignment": {
+    "status": "official-aligned",
+    "provider": "CNCF / Linux Foundation",
+    "blueprintVersion": "ICA 2025/2026",
+    "blueprintUrl": "https://github.com/cncf/curriculum/blob/master/ica/README.md",
+    "reviewedDate": "2026-12-26"
+  }
 }

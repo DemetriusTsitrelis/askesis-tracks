@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.0",
+  "version": "1.2.1",
   "id": "gitlab-cicd",
   "code": "GitLab CI/CD",
   "title": "GitLab Certified CI/CD & DevSecOps Workbench",
@@ -1321,5 +1321,12 @@
       "correctIndex": 0,
       "takeaway": "Trap: Protected Variables + Protected Runners enforce ref-level isolation; Masked alone only redacts logs and does not stop exfiltration."
     }
-  ]
+  ],
+  "alignment": {
+    "status": "custom",
+    "provider": "GitLab / Askesis",
+    "blueprintVersion": "GitLab CI/CD Associate + Hands-On DevSecOps",
+    "blueprintUrl": "https://university.gitlab.com/pages/certifications",
+    "reviewedDate": "2026-12-26"
+  }
 }

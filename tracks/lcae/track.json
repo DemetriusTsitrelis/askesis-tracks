@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.1",
+  "version": "1.0.2",
   "id": "lcae",
   "code": "LCAE",
   "title": "LangChain Certified Agent Engineer Workbench",
@@ -1249,5 +1249,13 @@
       "correctIndex": 0,
       "takeaway": "Trap: always redact PII and secrets at the tracing client boundary rather than storing raw sensitive payloads or blinding observability."
     }
-  ]
+  ],
+  "alignment": {
+    "status": "official-aligned",
+    "provider": "LangChain",
+    "blueprintVersion": "LCAE",
+    "blueprintUrl": "https://academy.langchain.com/pages/certifications-lcae",
+    "reviewedDate": "2026-12-26",
+    "emulatorNote": "Labs run against a local deterministic agent-server emulator."
+  }
 }
