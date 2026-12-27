@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "2.2.4",
+  "version": "2.2.5",
   "id": "security-plus",
   "code": "SY0-801",
   "title": "CompTIA Security+ (SY0-801) Workbench",
@@ -1564,20 +1564,29 @@
       ]
     },
     "secplus-lab-2-2": {
-      "matrix": [
-        {
-          "scenario": "Unpatched critical RCE on public API with no vendor patch yet",
-          "bestOption": "Compensating WAF/virtual patch + network segmentation",
-          "why": "Reduces exploitability immediately until vendor patch is available",
-          "trap": "Accepting critical risk without compensating controls"
-        },
-        {
-          "scenario": "Legacy app requires TLS 1.0 internally",
-          "bestOption": "Terminate TLS 1.3 at reverse proxy + isolate legacy segment",
-          "why": "Prevents protocol downgrade exposure on untrusted networks",
-          "trap": "Enabling TLS 1.0 globally on edge load balancer"
-        }
-      ],
+      "matrix": {
+        "title": "Vulnerability Assessment, Configuration Hardening & Attack Surface Reduction — Decision Matrix",
+        "columns": [
+          "Scenario",
+          "Best Option",
+          "Why",
+          "Exam Trap"
+        ],
+        "rows": [
+          [
+            "Unpatched critical RCE on public API with no vendor patch yet",
+            "Compensating WAF/virtual patch + network segmentation",
+            "Reduces exploitability immediately until vendor patch is available",
+            "Accepting critical risk without compensating controls"
+          ],
+          [
+            "Legacy app requires TLS 1.0 internally",
+            "Terminate TLS 1.3 at reverse proxy + isolate legacy segment",
+            "Prevents protocol downgrade exposure on untrusted networks",
+            "Enabling TLS 1.0 globally on edge load balancer"
+          ]
+        ]
+      },
       "scenarios": [
         {
           "id": "secplus-dp-2-2-1",
@@ -1595,20 +1604,29 @@
       ]
     },
     "secplus-lab-3-2": {
-      "matrix": [
-        {
-          "scenario": "Ransomware encrypts primary database and online NAS shares",
-          "bestOption": "Offline/immutable 3-2-1-1-0 backup restore",
-          "why": "Air-gapped or WORM immutable copies cannot be encrypted by attackers",
-          "trap": "Relying solely on RAID or synchronous replication (replicates corruption)"
-        },
-        {
-          "scenario": "Business can tolerate at most 15 min of lost transactions and 1 hour downtime",
-          "bestOption": "RPO <= 15m (continuous log shipping), RTO <= 60m (warm standby)",
-          "why": "RPO governs backup frequency; RTO governs restoration speed",
-          "trap": "Confusing RPO (data loss window) with RTO (recovery time)"
-        }
-      ],
+      "matrix": {
+        "title": "Data Protection, Encryption at Rest & Resilience Recovery (RPO/RTO) Drill — Decision Matrix",
+        "columns": [
+          "Scenario",
+          "Best Option",
+          "Why",
+          "Exam Trap"
+        ],
+        "rows": [
+          [
+            "Ransomware encrypts primary database and online NAS shares",
+            "Offline/immutable 3-2-1-1-0 backup restore",
+            "Air-gapped or WORM immutable copies cannot be encrypted by attackers",
+            "Relying solely on RAID or synchronous replication (replicates corruption)"
+          ],
+          [
+            "Business can tolerate at most 15 min of lost transactions and 1 hour downtime",
+            "RPO <= 15m (continuous log shipping), RTO <= 60m (warm standby)",
+            "RPO governs backup frequency; RTO governs restoration speed",
+            "Confusing RPO (data loss window) with RTO (recovery time)"
+          ]
+        ]
+      },
       "scenarios": [
         {
           "id": "secplus-dp-3-2-1",
@@ -1626,20 +1644,29 @@
       ]
     },
     "secplus-lab-4-3": {
-      "matrix": [
-        {
-          "scenario": "Workstation is actively beaconing to a C2 server",
-          "bestOption": "Network-isolate host (EDR containment) before wiping",
-          "why": "Stops lateral movement/exfiltration while preserving volatile forensic evidence",
-          "trap": "Immediately unplugging power or reimaging before capturing volatile memory/logs"
-        },
-        {
-          "scenario": "Legal team requires logs as court-admissible evidence",
-          "bestOption": "SHA-256 hash + signed chain-of-custody log",
-          "why": "Proves evidence integrity and tracks every custodian",
-          "trap": "Emailing unhashed log excerpts"
-        }
-      ],
+      "matrix": {
+        "title": "Incident Response Containment, Log Correlation & Forensic Chain-of-Custody — Decision Matrix",
+        "columns": [
+          "Scenario",
+          "Best Option",
+          "Why",
+          "Exam Trap"
+        ],
+        "rows": [
+          [
+            "Workstation is actively beaconing to a C2 server",
+            "Network-isolate host (EDR containment) before wiping",
+            "Stops lateral movement/exfiltration while preserving volatile forensic evidence",
+            "Immediately unplugging power or reimaging before capturing volatile memory/logs"
+          ],
+          [
+            "Legal team requires logs as court-admissible evidence",
+            "SHA-256 hash + signed chain-of-custody log",
+            "Proves evidence integrity and tracks every custodian",
+            "Emailing unhashed log excerpts"
+          ]
+        ]
+      },
       "scenarios": [
         {
           "id": "secplus-dp-4-3-1",
@@ -1657,20 +1684,29 @@
       ]
     },
     "secplus-lab-5-2": {
-      "matrix": [
-        {
-          "scenario": "Onboarding a SaaS vendor processing EU customer PII",
-          "bestOption": "Require SOC 2 Type II + signed DPA + breach-notification SLA + right-to-audit",
-          "why": "Establishes verifiable control effectiveness and legal accountability",
-          "trap": "Accepting a self-attested marketing brochure or SOC 2 Type I point-in-time report as continuous proof"
-        },
-        {
-          "scenario": "Setting mandatory password length across all corporate systems",
-          "bestOption": "Security Standard (backed by Access Control Policy)",
-          "why": "Standards define mandatory technical baselines; guidelines are optional recommendations",
-          "trap": "Publishing mandatory rules as a non-binding Guideline"
-        }
-      ],
+      "matrix": {
+        "title": "Security Governance Policy Evaluation & Third-Party Vendor Risk Assessment — Decision Matrix",
+        "columns": [
+          "Scenario",
+          "Best Option",
+          "Why",
+          "Exam Trap"
+        ],
+        "rows": [
+          [
+            "Onboarding a SaaS vendor processing EU customer PII",
+            "Require SOC 2 Type II + signed DPA + breach-notification SLA + right-to-audit",
+            "Establishes verifiable control effectiveness and legal accountability",
+            "Accepting a self-attested marketing brochure or SOC 2 Type I point-in-time report as continuous proof"
+          ],
+          [
+            "Setting mandatory password length across all corporate systems",
+            "Security Standard (backed by Access Control Policy)",
+            "Standards define mandatory technical baselines; guidelines are optional recommendations",
+            "Publishing mandatory rules as a non-binding Guideline"
+          ]
+        ]
+      },
       "scenarios": [
         {
           "id": "secplus-dp-5-2-1",

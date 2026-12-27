@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.3.2",
+  "version": "1.3.3",
   "id": "gitlab-cicd",
   "code": "GitLab CI/CD",
   "title": "GitLab Certified CI/CD & DevSecOps Workbench",
@@ -1139,14 +1139,23 @@
       ]
     },
     "gitlab-lab-2-2": {
-      "matrix": [
-        {
-          "scenario": "Downstream lint job waits for slow build stage even though it needs no build output",
-          "bestOption": "Add needs: [] (or needs: [{job: build, artifacts: false}])",
-          "why": "Starts job immediately or skips downloading large artifacts",
-          "trap": "Leaving default stage ordering and downloading multi-hundred-MB build artifacts unnecessarily"
-        }
-      ],
+      "matrix": {
+        "title": "DAG Cycle Detection, Artifact Expiration Governance & Selective needs[] Downloads — Decision Matrix",
+        "columns": [
+          "Scenario",
+          "Best Option",
+          "Why",
+          "Exam Trap"
+        ],
+        "rows": [
+          [
+            "Downstream lint job waits for slow build stage even though it needs no build output",
+            "Add needs: [] (or needs: [{job: build, artifacts: false}])",
+            "Starts job immediately or skips downloading large artifacts",
+            "Leaving default stage ordering and downloading multi-hundred-MB build artifacts unnecessarily"
+          ]
+        ]
+      },
       "scenarios": [
         {
           "id": "gitlab-dp-2-2-1",
@@ -1164,14 +1173,23 @@
       ]
     },
     "gitlab-lab-3-2": {
-      "matrix": [
-        {
-          "scenario": "Two merges to main trigger overlapping production deploys that corrupt state",
-          "bestOption": "Set resource_group: production on the deploy job",
-          "why": "GitLab serializes jobs sharing the same resource_group across pipelines",
-          "trap": "Relying only on stage ordering (which only serializes within a single pipeline)"
-        }
-      ],
+      "matrix": {
+        "title": "Protected Environments, resource_group Serialization & Blocking Manual Gates — Decision Matrix",
+        "columns": [
+          "Scenario",
+          "Best Option",
+          "Why",
+          "Exam Trap"
+        ],
+        "rows": [
+          [
+            "Two merges to main trigger overlapping production deploys that corrupt state",
+            "Set resource_group: production on the deploy job",
+            "GitLab serializes jobs sharing the same resource_group across pipelines",
+            "Relying only on stage ordering (which only serializes within a single pipeline)"
+          ]
+        ]
+      },
       "scenarios": [
         {
           "id": "gitlab-dp-3-2-1",
@@ -1189,14 +1207,23 @@
       ]
     },
     "gitlab-lab-4-2": {
-      "matrix": [
-        {
-          "scenario": "Secret Detection finds a leaked AWS key in a feature branch",
-          "bestOption": "Fail the MR gate, rotate/revoke the leaked credential immediately, and scrub/rewrite history",
-          "why": "Removing the line in a new commit still leaves the secret in Git history",
-          "trap": "Only deleting the secret in a follow-up commit without revoking the key"
-        }
-      ],
+      "matrix": {
+        "title": "DevSecOps Security Report Evaluation & Fail-Closed Vulnerability Quality Gate — Decision Matrix",
+        "columns": [
+          "Scenario",
+          "Best Option",
+          "Why",
+          "Exam Trap"
+        ],
+        "rows": [
+          [
+            "Secret Detection finds a leaked AWS key in a feature branch",
+            "Fail the MR gate, rotate/revoke the leaked credential immediately, and scrub/rewrite history",
+            "Removing the line in a new commit still leaves the secret in Git history",
+            "Only deleting the secret in a follow-up commit without revoking the key"
+          ]
+        ]
+      },
       "scenarios": [
         {
           "id": "gitlab-dp-4-2-1",

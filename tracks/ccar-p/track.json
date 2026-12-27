@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.3.0",
+  "version": "1.3.1",
   "id": "ccar-p",
   "code": "CCAR-P",
   "title": "Claude Certified Architect – Professional Workbench",
@@ -1265,20 +1265,29 @@
       ]
     },
     "ccar-p-lab-5-2": {
-      "matrix": [
-        {
-          "scenario": "Business unit requests skipping HITL approval on wire transfers for 6 months",
-          "bestOption": "Require CISO risk-owner sign-off, compensating dual-control limit, and strict expiry date (or deny)",
-          "why": "Prevents unapproved, indefinite high-risk control waivers",
-          "trap": "Allowing an engineering lead to self-approve permanent security exceptions"
-        },
-        {
-          "scenario": "External auditor requests proof that ZDR and PII redaction operated all quarter",
-          "bestOption": "Export SHA-256 sealed control evidence bundle with timestamps and finding SLAs",
-          "why": "Provides verifiable, tamper-evident operating-effectiveness evidence",
-          "trap": "Providing a screenshot of today's config only"
-        }
-      ],
+      "matrix": {
+        "title": "Control Evidence Collection, Risk Exceptions & Audit Findings Remediation — Decision Matrix",
+        "columns": [
+          "Scenario",
+          "Best Option",
+          "Why",
+          "Exam Trap"
+        ],
+        "rows": [
+          [
+            "Business unit requests skipping HITL approval on wire transfers for 6 months",
+            "Require CISO risk-owner sign-off, compensating dual-control limit, and strict expiry date (or deny)",
+            "Prevents unapproved, indefinite high-risk control waivers",
+            "Allowing an engineering lead to self-approve permanent security exceptions"
+          ],
+          [
+            "External auditor requests proof that ZDR and PII redaction operated all quarter",
+            "Export SHA-256 sealed control evidence bundle with timestamps and finding SLAs",
+            "Provides verifiable, tamper-evident operating-effectiveness evidence",
+            "Providing a screenshot of today's config only"
+          ]
+        ]
+      },
       "scenarios": [
         {
           "id": "ccar-p-dp-5-2-1",
@@ -1296,20 +1305,29 @@
       ]
     },
     "ccar-p-lab-6-2": {
-      "matrix": [
-        {
-          "scenario": "New Claude model is 60% cheaper but drops groundedness by 8% on regulated legal Q&A",
-          "bestOption": "Block promotion on regulated tier; evaluate hybrid routing or prompt refinement first",
-          "why": "Cost savings never justify silent quality/compliance regression on high-risk workflows",
-          "trap": "Migrating production traffic purely on lower per-token pricing"
-        },
-        {
-          "scenario": "Pinned Claude model version reaches deprecation notice in 90 days",
-          "bestOption": "Run golden eval suite against replacement snapshot, document TCO/latency delta, and stage canary cutover",
-          "why": "Prevents surprise breakage while giving executives clear sign-off evidence",
-          "trap": "Waiting until sunset day to swap model IDs without regression tests"
-        }
-      ],
+      "matrix": {
+        "title": "Model Version Lifecycle, Deprecation Regression Gate & Executive TCO Brief — Decision Matrix",
+        "columns": [
+          "Scenario",
+          "Best Option",
+          "Why",
+          "Exam Trap"
+        ],
+        "rows": [
+          [
+            "New Claude model is 60% cheaper but drops groundedness by 8% on regulated legal Q&A",
+            "Block promotion on regulated tier; evaluate hybrid routing or prompt refinement first",
+            "Cost savings never justify silent quality/compliance regression on high-risk workflows",
+            "Migrating production traffic purely on lower per-token pricing"
+          ],
+          [
+            "Pinned Claude model version reaches deprecation notice in 90 days",
+            "Run golden eval suite against replacement snapshot, document TCO/latency delta, and stage canary cutover",
+            "Prevents surprise breakage while giving executives clear sign-off evidence",
+            "Waiting until sunset day to swap model IDs without regression tests"
+          ]
+        ]
+      },
       "scenarios": [
         {
           "id": "ccar-p-dp-6-2-1",
@@ -1327,20 +1345,29 @@
       ]
     },
     "ccar-p-lab-7-2": {
-      "matrix": [
-        {
-          "scenario": "Preventing Claude Code from ever reading .env secrets or running rm -rf",
-          "bestOption": "Enforce deterministic PreToolUse hook (exit code 2) in repo settings",
-          "why": "Hooks execute deterministically outside the model's context window",
-          "trap": "Relying only on a sentence in CLAUDE.md asking the model not to read .env"
-        },
-        {
-          "scenario": "Hourly token spend spikes 3x after a prompt template edit broke prefix caching",
-          "bestOption": "Alert on spend burn-rate + cache-hit-ratio drop and roll back the dynamic prefix edit",
-          "why": "Dynamic timestamps/IDs at the top of system prompts invalidate prompt cache hits",
-          "trap": "Increasing the budget cap without diagnosing cache thrashing"
-        }
-      ],
+      "matrix": {
+        "title": "Enterprise Claude Code Enablement, Safety Hooks & SLO/Cost-Anomaly Runbook — Decision Matrix",
+        "columns": [
+          "Scenario",
+          "Best Option",
+          "Why",
+          "Exam Trap"
+        ],
+        "rows": [
+          [
+            "Preventing Claude Code from ever reading .env secrets or running rm -rf",
+            "Enforce deterministic PreToolUse hook (exit code 2) in repo settings",
+            "Hooks execute deterministically outside the model's context window",
+            "Relying only on a sentence in CLAUDE.md asking the model not to read .env"
+          ],
+          [
+            "Hourly token spend spikes 3x after a prompt template edit broke prefix caching",
+            "Alert on spend burn-rate + cache-hit-ratio drop and roll back the dynamic prefix edit",
+            "Dynamic timestamps/IDs at the top of system prompts invalidate prompt cache hits",
+            "Increasing the budget cap without diagnosing cache thrashing"
+          ]
+        ]
+      },
       "scenarios": [
         {
           "id": "ccar-p-dp-7-2-1",

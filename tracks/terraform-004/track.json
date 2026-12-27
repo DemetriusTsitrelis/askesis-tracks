@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.1",
+  "version": "1.2.2",
   "id": "terraform-004",
   "code": "Terraform 004",
   "title": "HashiCorp Terraform Associate (004) Workbench",
@@ -1214,20 +1214,29 @@
       ]
     },
     "tf004-lab-1-2": {
-      "matrix": [
-        {
-          "scenario": "Allow patch upgrades on provider 5.31.x without jumping to 5.32.0",
-          "bestOption": "version = \"~> 5.31.0\"",
-          "why": "Pessimistic constraint (~>) allows only the rightmost component to increment",
-          "trap": "Using \"~> 5.31\" (which allows 5.32..5.99) when only patches are intended"
-        },
-        {
-          "scenario": "Reproduce identical provider binaries across dev and CI",
-          "bestOption": "Commit .terraform.lock.hcl and run terraform init (without -upgrade)",
-          "why": "Enforces recorded provider versions and cryptographic h1:/zh: hashes",
-          "trap": "Git-ignoring .terraform.lock.hcl or running -upgrade on every CI build"
-        }
-      ],
+      "matrix": {
+        "title": "Provider Version Constraints, Dependency Graph (terraform graph) & Lockfile Upgrades — Decision Matrix",
+        "columns": [
+          "Scenario",
+          "Best Option",
+          "Why",
+          "Exam Trap"
+        ],
+        "rows": [
+          [
+            "Allow patch upgrades on provider 5.31.x without jumping to 5.32.0",
+            "version = \"~> 5.31.0\"",
+            "Pessimistic constraint (~>) allows only the rightmost component to increment",
+            "Using \"~> 5.31\" (which allows 5.32..5.99) when only patches are intended"
+          ],
+          [
+            "Reproduce identical provider binaries across dev and CI",
+            "Commit .terraform.lock.hcl and run terraform init (without -upgrade)",
+            "Enforces recorded provider versions and cryptographic h1:/zh: hashes",
+            "Git-ignoring .terraform.lock.hcl or running -upgrade on every CI build"
+          ]
+        ]
+      },
       "scenarios": [
         {
           "id": "tf004-dp-1-2-1",
@@ -1245,20 +1254,29 @@
       ]
     },
     "tf004-lab-2-2": {
-      "matrix": [
-        {
-          "scenario": "Prevent a database secret from leaking in CI logs AND from state",
-          "bestOption": "sensitive = true + encrypted remote backend with strict IAM (or ephemeral/write-only attributes)",
-          "why": "sensitive=true hides CLI output only; remote encryption + RBAC or ephemeral resources protect state",
-          "trap": "Believing sensitive=true encrypts values inside terraform.tfstate"
-        },
-        {
-          "scenario": "Replace a resource whenever a config-map version string changes",
-          "bestOption": "lifecycle { replace_triggered_by = [terraform_data.rev] }",
-          "why": "Declaratively forces recreation without external scripts",
-          "trap": "Using deprecated terraform taint in CI scripts"
-        }
-      ],
+      "matrix": {
+        "title": "Resource Lifecycle Rules (replace_triggered_by, ignore_changes) & Sensitive State Security — Decision Matrix",
+        "columns": [
+          "Scenario",
+          "Best Option",
+          "Why",
+          "Exam Trap"
+        ],
+        "rows": [
+          [
+            "Prevent a database secret from leaking in CI logs AND from state",
+            "sensitive = true + encrypted remote backend with strict IAM (or ephemeral/write-only attributes)",
+            "sensitive=true hides CLI output only; remote encryption + RBAC or ephemeral resources protect state",
+            "Believing sensitive=true encrypts values inside terraform.tfstate"
+          ],
+          [
+            "Replace a resource whenever a config-map version string changes",
+            "lifecycle { replace_triggered_by = [terraform_data.rev] }",
+            "Declaratively forces recreation without external scripts",
+            "Using deprecated terraform taint in CI scripts"
+          ]
+        ]
+      },
       "scenarios": [
         {
           "id": "tf004-dp-2-2-1",
@@ -1276,20 +1294,29 @@
       ]
     },
     "tf004-lab-3-3": {
-      "matrix": [
-        {
-          "scenario": "Recreate a single corrupted instance safely in CI",
-          "bestOption": "terraform apply -replace='aws_instance.app'",
-          "why": "Plans and executes replacement in one atomic workflow without pre-mutating state",
-          "trap": "Running deprecated terraform taint before plan"
-        },
-        {
-          "scenario": "Detect out-of-band console changes in a scheduled drift pipeline",
-          "bestOption": "terraform plan -refresh-only -detailed-exitcode",
-          "why": "Exit code 2 flags drift cleanly without modifying real infrastructure",
-          "trap": "Running terraform apply -auto-approve in a drift-check job"
-        }
-      ],
+      "matrix": {
+        "title": "Plan JSON Interpretation (terraform show -json) & Modern -replace Remediation — Decision Matrix",
+        "columns": [
+          "Scenario",
+          "Best Option",
+          "Why",
+          "Exam Trap"
+        ],
+        "rows": [
+          [
+            "Recreate a single corrupted instance safely in CI",
+            "terraform apply -replace='aws_instance.app'",
+            "Plans and executes replacement in one atomic workflow without pre-mutating state",
+            "Running deprecated terraform taint before plan"
+          ],
+          [
+            "Detect out-of-band console changes in a scheduled drift pipeline",
+            "terraform plan -refresh-only -detailed-exitcode",
+            "Exit code 2 flags drift cleanly without modifying real infrastructure",
+            "Running terraform apply -auto-approve in a drift-check job"
+          ]
+        ]
+      },
       "scenarios": [
         {
           "id": "tf004-dp-3-3-1",

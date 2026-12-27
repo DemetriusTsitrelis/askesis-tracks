@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.0",
+  "version": "1.1.1",
   "id": "helm-k8s",
   "code": "Helm",
   "title": "Helm & Kubernetes Packaging Workbench",
@@ -1238,14 +1238,23 @@
       ]
     },
     "helm-lab-2.2-templating-troubleshooting": {
-      "matrix": [
-        {
-          "scenario": "Template fails silently with empty string when operator forgets --set imageTag",
-          "bestOption": "Use {{ required \"imageTag is required\" .Values.imageTag }} + values.schema.json",
-          "why": "Fails fast at render time with an actionable message",
-          "trap": "Letting empty strings render into invalid Kubernetes YAML"
-        }
-      ],
+      "matrix": {
+        "title": "Template Troubleshooting (helm template --debug), required/fail Guardrails & Schema Validation — Decision Matrix",
+        "columns": [
+          "Scenario",
+          "Best Option",
+          "Why",
+          "Exam Trap"
+        ],
+        "rows": [
+          [
+            "Template fails silently with empty string when operator forgets --set imageTag",
+            "Use {{ required \"imageTag is required\" .Values.imageTag }} + values.schema.json",
+            "Fails fast at render time with an actionable message",
+            "Letting empty strings render into invalid Kubernetes YAML"
+          ]
+        ]
+      },
       "scenarios": [
         {
           "id": "helm-dp-2.2-1",
@@ -1263,14 +1272,23 @@
       ]
     },
     "helm-lab-4.2-dependency-management-lock": {
-      "matrix": [
-        {
-          "scenario": "Ensuring CI builds use exact locked subchart versions instead of floating SemVer ranges",
-          "bestOption": "Commit Chart.lock and run helm dependency build",
-          "why": "dependency build honors Chart.lock; dependency update re-resolves ranges",
-          "trap": "Running helm dependency update in reproducible release pipelines"
-        }
-      ],
+      "matrix": {
+        "title": "Subchart Dependency Management, Chart.lock & Conditional Toggles — Decision Matrix",
+        "columns": [
+          "Scenario",
+          "Best Option",
+          "Why",
+          "Exam Trap"
+        ],
+        "rows": [
+          [
+            "Ensuring CI builds use exact locked subchart versions instead of floating SemVer ranges",
+            "Commit Chart.lock and run helm dependency build",
+            "dependency build honors Chart.lock; dependency update re-resolves ranges",
+            "Running helm dependency update in reproducible release pipelines"
+          ]
+        ]
+      },
       "scenarios": [
         {
           "id": "helm-dp-4.2-1",
@@ -1288,14 +1306,23 @@
       ]
     },
     "helm-lab-3.2-release-strategy-rollback-debug": {
-      "matrix": [
-        {
-          "scenario": "CI runs helm upgrade and the new Deployment crashes in ImagePullBackOff",
-          "bestOption": "Pass --atomic --timeout <duration> on helm upgrade",
-          "why": "Automatically rolls back to the prior healthy revision on failure",
-          "trap": "Using --wait without --atomic (leaves release stuck in failed state)"
-        }
-      ],
+      "matrix": {
+        "title": "Release Strategy, Atomic Upgrade Failure Recovery & helm history Triage — Decision Matrix",
+        "columns": [
+          "Scenario",
+          "Best Option",
+          "Why",
+          "Exam Trap"
+        ],
+        "rows": [
+          [
+            "CI runs helm upgrade and the new Deployment crashes in ImagePullBackOff",
+            "Pass --atomic --timeout <duration> on helm upgrade",
+            "Automatically rolls back to the prior healthy revision on failure",
+            "Using --wait without --atomic (leaves release stuck in failed state)"
+          ]
+        ]
+      },
       "scenarios": [
         {
           "id": "helm-dp-3.2-1",

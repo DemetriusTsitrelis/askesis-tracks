@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.1",
+  "version": "1.1.2",
   "id": "ccar-f",
   "code": "CCAR-F",
   "title": "Claude Architect (CCAR-F) Workbench",
@@ -914,14 +914,23 @@
       ]
     },
     "ccar-lab-3-2": {
-      "matrix": [
-        {
-          "scenario": "Enforcing code style conventions vs. blocking secret file reads",
-          "bestOption": "Code style -> CLAUDE.md / .claude/rules; blocking .env reads -> PreToolUse hook",
-          "why": "Advisory conventions guide quality; security boundaries require deterministic code enforcement",
-          "trap": "Putting mandatory security blocks only in CLAUDE.md prose"
-        }
-      ],
+      "matrix": {
+        "title": "Deterministic PreToolUse Policy Hooks & Secret-Leakage Guardrails — Decision Matrix",
+        "columns": [
+          "Scenario",
+          "Best Option",
+          "Why",
+          "Exam Trap"
+        ],
+        "rows": [
+          [
+            "Enforcing code style conventions vs. blocking secret file reads",
+            "Code style -> CLAUDE.md / .claude/rules; blocking .env reads -> PreToolUse hook",
+            "Advisory conventions guide quality; security boundaries require deterministic code enforcement",
+            "Putting mandatory security blocks only in CLAUDE.md prose"
+          ]
+        ]
+      },
       "scenarios": [
         {
           "id": "ccar-f-dp-3-2-1",
@@ -939,14 +948,23 @@
       ]
     },
     "ccar-lab-5-2": {
-      "matrix": [
-        {
-          "scenario": "A tool returns 100KB of verbose debug logs inside an agent loop",
-          "bestOption": "Filter/compact to structured error fields before returning to Claude",
-          "why": "Preserves signal while preventing context saturation and latency/cost spikes",
-          "trap": "Appending raw 100KB logs verbatim to every turn"
-        }
-      ],
+      "matrix": {
+        "title": "Context-Budget Governance & Deterministic Evaluation Release Gate — Decision Matrix",
+        "columns": [
+          "Scenario",
+          "Best Option",
+          "Why",
+          "Exam Trap"
+        ],
+        "rows": [
+          [
+            "A tool returns 100KB of verbose debug logs inside an agent loop",
+            "Filter/compact to structured error fields before returning to Claude",
+            "Preserves signal while preventing context saturation and latency/cost spikes",
+            "Appending raw 100KB logs verbatim to every turn"
+          ]
+        ]
+      },
       "scenarios": [
         {
           "id": "ccar-f-dp-5-2-1",

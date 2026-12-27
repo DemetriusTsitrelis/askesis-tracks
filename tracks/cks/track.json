@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.1",
+  "version": "1.1.2",
   "id": "cks",
   "code": "CKS",
   "title": "Kubernetes CKS Workbench",
@@ -1560,20 +1560,29 @@
       ]
     },
     "cks-lab-2.2-apiserver-kubelet-hardening": {
-      "matrix": [
-        {
-          "scenario": "Unauthenticated curl to kube-apiserver succeeds with 200 OK",
-          "bestOption": "Set --anonymous-auth=false and audit system:anonymous ClusterRoleBindings",
-          "why": "Prevents anonymous discovery and privilege escalation on exposed API endpoints",
-          "trap": "Only adding a NetworkPolicy while leaving AlwaysAllow or anonymous bindings active"
-        },
-        {
-          "scenario": "Kubelet port 10255 exposes unauthenticated pod metadata",
-          "bestOption": "Set --read-only-port=0, anonymous.enabled=false, authorization.mode=Webhook",
-          "why": "Eliminates unauthenticated kubelet read/exec exposure",
-          "trap": "Leaving kubelet authorization.mode=AlwaysAllow"
-        }
-      ],
+      "matrix": {
+        "title": "API-Server, RBAC & Audit Posture Hardening Audit — Decision Matrix",
+        "columns": [
+          "Scenario",
+          "Best Option",
+          "Why",
+          "Exam Trap"
+        ],
+        "rows": [
+          [
+            "Unauthenticated curl to kube-apiserver succeeds with 200 OK",
+            "Set --anonymous-auth=false and audit system:anonymous ClusterRoleBindings",
+            "Prevents anonymous discovery and privilege escalation on exposed API endpoints",
+            "Only adding a NetworkPolicy while leaving AlwaysAllow or anonymous bindings active"
+          ],
+          [
+            "Kubelet port 10255 exposes unauthenticated pod metadata",
+            "Set --read-only-port=0, anonymous.enabled=false, authorization.mode=Webhook",
+            "Eliminates unauthenticated kubelet read/exec exposure",
+            "Leaving kubelet authorization.mode=AlwaysAllow"
+          ]
+        ]
+      },
       "scenarios": [
         {
           "id": "cks-dp-2.2-1",
@@ -1591,20 +1600,29 @@
       ]
     },
     "cks-lab-6.2-runtime-incident-investigation": {
-      "matrix": [
-        {
-          "scenario": "Suspicious pod is exfiltrating data and forensics team needs live state",
-          "bestOption": "Apply default-deny quarantine NetworkPolicy + capture ps/logs/audit before deletion",
-          "why": "Stops active damage immediately without wiping volatile memory/filesystem artifacts",
-          "trap": "Running kubectl delete pod immediately (destroys evidence and triggers Deployment respawn)"
-        },
-        {
-          "scenario": "Need real-time syscall detection for /etc/shadow reads across nodes",
-          "bestOption": "Falco kernel/eBPF DaemonSet on host kernel (drill-only outside nested k3s)",
-          "why": "Falco hooks Linux syscalls via eBPF/kernel module at runtime",
-          "trap": "Expecting kube-apiserver audit logs to capture in-container filesystem syscalls"
-        }
-      ],
+      "matrix": {
+        "title": "Live Runtime Incident Investigation, Evidence Capture & Pod Quarantine — Decision Matrix",
+        "columns": [
+          "Scenario",
+          "Best Option",
+          "Why",
+          "Exam Trap"
+        ],
+        "rows": [
+          [
+            "Suspicious pod is exfiltrating data and forensics team needs live state",
+            "Apply default-deny quarantine NetworkPolicy + capture ps/logs/audit before deletion",
+            "Stops active damage immediately without wiping volatile memory/filesystem artifacts",
+            "Running kubectl delete pod immediately (destroys evidence and triggers Deployment respawn)"
+          ],
+          [
+            "Need real-time syscall detection for /etc/shadow reads across nodes",
+            "Falco kernel/eBPF DaemonSet on host kernel (drill-only outside nested k3s)",
+            "Falco hooks Linux syscalls via eBPF/kernel module at runtime",
+            "Expecting kube-apiserver audit logs to capture in-container filesystem syscalls"
+          ]
+        ]
+      },
       "scenarios": [
         {
           "id": "cks-dp-6.2-1",

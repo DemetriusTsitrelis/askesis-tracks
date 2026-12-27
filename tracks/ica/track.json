@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.0",
+  "version": "1.2.1",
   "id": "ica",
   "code": "ICA",
   "title": "Istio ICA Workbench",
@@ -1045,20 +1045,29 @@
       ]
     },
     "ica-lab-2.2-header-routing-subset-debug": {
-      "matrix": [
-        {
-          "scenario": "Canary testing for internal QA without impacting general traffic",
-          "bestOption": "VirtualService header match (x-canary: true) -> DestinationRule subset v2",
-          "why": "Deterministic opt-in routing without percentage bleed",
-          "trap": "Using weight-based 50/50 split for internal-only testing"
-        },
-        {
-          "scenario": "Upstream service is slow and retries are multiplying load 10x",
-          "bestOption": "Cap retries.attempts + perTryTimeout <= overall timeout + DestinationRule outlierDetection",
-          "why": "Bounds retry amplification and ejects unhealthy endpoints",
-          "trap": "Setting attempts: 10 with no perTryTimeout or circuit breaker"
-        }
-      ],
+      "matrix": {
+        "title": "Header-Based Canary Routing, Bounded Retry Budgets & istioctl analyze — Decision Matrix",
+        "columns": [
+          "Scenario",
+          "Best Option",
+          "Why",
+          "Exam Trap"
+        ],
+        "rows": [
+          [
+            "Canary testing for internal QA without impacting general traffic",
+            "VirtualService header match (x-canary: true) -> DestinationRule subset v2",
+            "Deterministic opt-in routing without percentage bleed",
+            "Using weight-based 50/50 split for internal-only testing"
+          ],
+          [
+            "Upstream service is slow and retries are multiplying load 10x",
+            "Cap retries.attempts + perTryTimeout <= overall timeout + DestinationRule outlierDetection",
+            "Bounds retry amplification and ejects unhealthy endpoints",
+            "Setting attempts: 10 with no perTryTimeout or circuit breaker"
+          ]
+        ]
+      },
       "scenarios": [
         {
           "id": "ica-dp-2.2-1",
@@ -1076,14 +1085,23 @@
       ]
     },
     "ica-lab-4.2-sidecar-egress-scope": {
-      "matrix": [
-        {
-          "scenario": "Envoy proxies consume 2GB RAM each in a 500-service cluster",
-          "bestOption": "Apply namespace Sidecar resources limiting egress.hosts to needed namespaces",
-          "why": "Prevents istiod from pushing every cluster/route to every proxy",
-          "trap": "Increasing pod memory limits without scoping Sidecar xDS config"
-        }
-      ],
+      "matrix": {
+        "title": "Sidecar Egress Scope Isolation & External ServiceEntry Registration — Decision Matrix",
+        "columns": [
+          "Scenario",
+          "Best Option",
+          "Why",
+          "Exam Trap"
+        ],
+        "rows": [
+          [
+            "Envoy proxies consume 2GB RAM each in a 500-service cluster",
+            "Apply namespace Sidecar resources limiting egress.hosts to needed namespaces",
+            "Prevents istiod from pushing every cluster/route to every proxy",
+            "Increasing pod memory limits without scoping Sidecar xDS config"
+          ]
+        ]
+      },
       "scenarios": [
         {
           "id": "ica-dp-4.2-1",

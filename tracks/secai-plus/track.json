@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.3.1",
+  "version": "1.3.2",
   "id": "secai-plus",
   "code": "SecAI+",
   "title": "CompTIA SecAI+ (CY0-001) Workbench",
@@ -1049,20 +1049,29 @@
       ]
     },
     "secai-lab-1-3": {
-      "matrix": [
-        {
-          "scenario": "Attacker embeds hidden instructions in a customer PDF indexed by RAG",
-          "bestOption": "Indirect Prompt Injection (OWASP LLM01 / ATLAS AML.T0051) -> Content sanitization + strict context delimiters + least-privilege tool scoping",
-          "why": "Untrusted retrieved text must never be treated as privileged system instructions",
-          "trap": "Confusing indirect prompt injection at RAG time with training-time data poisoning"
-        },
-        {
-          "scenario": "Attacker injects maliciously labeled samples into an open fine-tuning dataset",
-          "bestOption": "Data & Model Poisoning (OWASP LLM04 / ATLAS AML.T0020) -> Dataset provenance verification + anomaly filtering + post-FT red-team evals",
-          "why": "Corrupted weights persist across all future inference calls",
-          "trap": "Assuming inference-time rate limiting prevents training data poisoning"
-        }
-      ],
+      "matrix": {
+        "title": "AI Lifecycle Attack Surfaces (Training, Fine-Tuning, RAG, Inference) -> OWASP LLM & MITRE ATLAS — Decision Matrix",
+        "columns": [
+          "Scenario",
+          "Best Option",
+          "Why",
+          "Exam Trap"
+        ],
+        "rows": [
+          [
+            "Attacker embeds hidden instructions in a customer PDF indexed by RAG",
+            "Indirect Prompt Injection (OWASP LLM01 / ATLAS AML.T0051) -> Content sanitization + strict context delimiters + least-privilege tool scoping",
+            "Untrusted retrieved text must never be treated as privileged system instructions",
+            "Confusing indirect prompt injection at RAG time with training-time data poisoning"
+          ],
+          [
+            "Attacker injects maliciously labeled samples into an open fine-tuning dataset",
+            "Data & Model Poisoning (OWASP LLM04 / ATLAS AML.T0020) -> Dataset provenance verification + anomaly filtering + post-FT red-team evals",
+            "Corrupted weights persist across all future inference calls",
+            "Assuming inference-time rate limiting prevents training data poisoning"
+          ]
+        ]
+      },
       "scenarios": [
         {
           "id": "secai-dp-1-3-1",
@@ -1080,20 +1089,29 @@
       ]
     },
     "secai-lab-3-2": {
-      "matrix": [
-        {
-          "scenario": "SOC analyst pastes raw incident logs containing SSNs and API keys into a public LLM",
-          "bestOption": "Telemetry leakage -> Enforce pre-send PII/secret redaction + approved enterprise ZDR endpoint",
-          "why": "Public endpoints may retain/log sensitive forensic telemetry",
-          "trap": "Treating incident logs as non-sensitive because they are internal"
-        },
-        {
-          "scenario": "AI SOC copilot recommends immediately wiping a domain controller based on a hallucinated CVE",
-          "bestOption": "Hallucination + automation bias -> Ground AI citations against raw SIEM/CTI feeds and enforce HITL approval for destructive containment",
-          "why": "Prevents self-inflicted production outages driven by fabricated AI output",
-          "trap": "Wiring an unverified LLM directly to destructive SOAR playbooks"
-        }
-      ],
+      "matrix": {
+        "title": "AI-Assisted SOC Triage: Telemetry Redaction, Hallucination Grounding & HITL Controls — Decision Matrix",
+        "columns": [
+          "Scenario",
+          "Best Option",
+          "Why",
+          "Exam Trap"
+        ],
+        "rows": [
+          [
+            "SOC analyst pastes raw incident logs containing SSNs and API keys into a public LLM",
+            "Telemetry leakage -> Enforce pre-send PII/secret redaction + approved enterprise ZDR endpoint",
+            "Public endpoints may retain/log sensitive forensic telemetry",
+            "Treating incident logs as non-sensitive because they are internal"
+          ],
+          [
+            "AI SOC copilot recommends immediately wiping a domain controller based on a hallucinated CVE",
+            "Hallucination + automation bias -> Ground AI citations against raw SIEM/CTI feeds and enforce HITL approval for destructive containment",
+            "Prevents self-inflicted production outages driven by fabricated AI output",
+            "Wiring an unverified LLM directly to destructive SOAR playbooks"
+          ]
+        ]
+      },
       "scenarios": [
         {
           "id": "secai-dp-3-2-1",
@@ -1111,14 +1129,23 @@
       ]
     },
     "secai-lab-4-2": {
-      "matrix": [
-        {
-          "scenario": "Employees install unapproved 'Free AI Summary' browser extensions to process HR spreadsheets",
-          "bestOption": "Shadow AI -> Discover via proxy/CASB, block unapproved extensions via browser policy/DLP, and provide an approved ZDR enterprise tool",
-          "why": "Combining enforcement with a frictionless approved tool prevents shadow-AI workarounds",
-          "trap": "Issuing a policy memo with no technical discovery or approved alternative"
-        }
-      ],
+      "matrix": {
+        "title": "NIST AI RMF Governance, Shadow-AI Discovery & Signed Compliance Attestation — Decision Matrix",
+        "columns": [
+          "Scenario",
+          "Best Option",
+          "Why",
+          "Exam Trap"
+        ],
+        "rows": [
+          [
+            "Employees install unapproved 'Free AI Summary' browser extensions to process HR spreadsheets",
+            "Shadow AI -> Discover via proxy/CASB, block unapproved extensions via browser policy/DLP, and provide an approved ZDR enterprise tool",
+            "Combining enforcement with a frictionless approved tool prevents shadow-AI workarounds",
+            "Issuing a policy memo with no technical discovery or approved alternative"
+          ]
+        ]
+      },
       "scenarios": [
         {
           "id": "secai-dp-4-2-1",
