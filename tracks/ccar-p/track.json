@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.0",
+  "version": "1.3.0",
   "id": "ccar-p",
   "code": "CCAR-P",
   "title": "Claude Certified Architect – Professional Workbench",
   "examName": "Claude Certified Architect – Professional",
   "shortBadge": "CCAR-P • Enterprise Stack",
   "contentVersion": "CCAR-P (Dec 2026 Official Exam Guide)",
-  "reviewedDate": "2026-12-26",
+  "reviewedDate": "2026-12-27",
   "provider": "container-compose",
   "resourcePrefix": "ccar-p",
   "composeStack": {
@@ -189,13 +189,13 @@
           "id": "ccar-p-6.1",
           "title": "Frame AI architecture trade-offs, TCO, and risk acceptance for executive stakeholders",
           "summary": "Align latency, cost, residency, and accuracy SLAs with business goals.",
-          "coverage": "drill"
+          "coverage": "lab"
         },
         {
           "id": "ccar-p-6.2",
           "title": "Manage Claude model version lifecycles, deprecation windows, and regression sign-off",
           "summary": "Plan shadow deployments and eval gates before cutting over model versions.",
-          "coverage": "drill"
+          "coverage": "lab"
         }
       ]
     },
@@ -211,13 +211,13 @@
           "id": "ccar-p-7.1",
           "title": "Standardize team Claude Code enablement with shared CLAUDE.md rules and safety hooks",
           "summary": "Establish repeatable repo conventions and automated pre-tool guardrails.",
-          "coverage": "drill"
+          "coverage": "lab"
         },
         {
           "id": "ccar-p-7.2",
           "title": "Establish operational runbooks, SLO alerting, and cost-anomaly response for Claude workloads",
           "summary": "Monitor rate limits, cache hit ratios, and failover events in production.",
-          "coverage": "drill"
+          "coverage": "lab"
         }
       ]
     }
@@ -697,6 +697,162 @@
           "command": "rm -rf /workspace/ccar-p-d7\ncurl -fsS -X POST \"$ANTHROPIC_BASE_URL/api/reset\" | jq ."
         }
       ]
+    },
+    {
+      "id": "ccar-p-lab-5-2",
+      "number": "5.2",
+      "domainId": "ccar-p-d5",
+      "title": "Control Evidence Collection, Risk Exceptions & Audit Findings Remediation",
+      "estimatedMinutes": 30,
+      "estimatedCost": "$0 (local workbench)",
+      "difficulty": "Advanced",
+      "taskIds": [
+        "ccar-p-5.1",
+        "ccar-p-5.2",
+        "ccar-p-5.3"
+      ],
+      "skillIds": [
+        "ccar-p-control-evidence",
+        "ccar-p-exception-management",
+        "ccar-p-audit-findings"
+      ],
+      "summary": "Implement a professional AI governance control-evaluation engine: collect control evidence across ZDR, PII redaction, HITL approvals, and third-party MCP DPAs, enforce time-bounded risk exception expiry with CISO approval checks, emit severity-ranked audit findings, and seal evidence with SHA-256 verification.",
+      "objectives": [
+        "Evaluate enterprise Claude deployment controls against mandatory compliance baselines.",
+        "Validate time-bounded risk exceptions and automatically fail expired or unapproved waivers.",
+        "Generate structured audit findings with remediation SLAs and a SHA-256 sealed evidence manifest."
+      ],
+      "examSignals": [
+        "Managing exceptions to mandatory AI security controls -> Exceptions must be time-bounded, include compensating controls, carry executive/risk-owner sign-off, and auto-fail on expiration.",
+        "Audit readiness for regulated Claude workloads -> Collect deterministic control evidence, link findings to remediation SLAs, and seal evidence bundles with tamper-evident SHA-256 manifests."
+      ],
+      "architectureDiagram": "┌────────────────────┐   evaluate   ┌──────────────────────────┐   seal    ┌───────────────────────┐\n│ Control Evidence & │ ───────────► │ Risk & Exception Engine  │ ────────► │ Audit Findings +      │\n│ Exception Register │              │ (Expiry + CISO Sign-off) │           │ SHA-256 Evidence Pack │\n└────────────────────┘              └──────────────────────────┘           └───────────────────────┘",
+      "steps": [
+        {
+          "id": "ccar-p-lab-5-2-s1",
+          "title": "Evaluate control evidence, enforce exception expiry, and seal audit findings",
+          "explanation": "Run deterministic control checks across ZDR, PII redaction, HITL gates, and third-party MCP vendor DPAs while rejecting expired or unapproved exceptions.",
+          "commands": [
+            {
+              "label": "Run control evidence evaluation, exception validation & SHA-256 sealing",
+              "command": "LAB=/workspace/ccar-p-lab-5-2 && rm -rf \"$LAB\" && mkdir -p \"$LAB\"\ncat << 'EOF' > \"$LAB/evidence.json\"\n{\"eval_date\":\"2026-12-27\",\"controls\":[{\"id\":\"CTRL-ZDR\",\"status\":\"PASS\",\"surface\":\"prod-eu\"},{\"id\":\"CTRL-PII\",\"status\":\"PASS\",\"surface\":\"prod-eu\"},{\"id\":\"CTRL-MCP-DPA\",\"status\":\"FAIL\",\"surface\":\"third-party-crm\",\"exception_id\":\"EXC-01\"},{\"id\":\"CTRL-HITL\",\"status\":\"FAIL\",\"surface\":\"billing-agent\",\"exception_id\":\"EXC-02\"}],\"exceptions\":{\"EXC-01\":{\"approved_by\":\"CISO\",\"compensating_control\":\"read-only-scope\",\"expires\":\"2027-03-01\"},\"EXC-02\":{\"approved_by\":\"team-lead\",\"compensating_control\":\"none\",\"expires\":\"2026-11-01\"}}}\nEOF\npython3 - << 'PY'\nimport hashlib, json\ndata = json.load(open(\"/workspace/ccar-p-lab-5-2/evidence.json\"))\ntoday = data[\"eval_date\"]\nfindings = []\nfor c in data[\"controls\"]:\n    if c[\"status\"] == \"PASS\": continue\n    ex = data[\"exceptions\"].get(c.get(\"exception_id\"), {})\n    valid_ex = ex.get(\"approved_by\") == \"CISO\" and ex.get(\"compensating_control\") not in (None, \"\", \"none\") and ex.get(\"expires\", \"\") >= today\n    findings.append({\"control\": c[\"id\"], \"surface\": c[\"surface\"], \"disposition\": \"ACCEPTED_EXCEPTION\" if valid_ex else \"OPEN_HIGH_FINDING\", \"sla_days\": 90 if valid_ex else 7})\nout = {\"eval_date\": today, \"findings\": findings, \"release_gate\": \"BLOCK\" if any(f[\"disposition\"]==\"OPEN_HIGH_FINDING\" for f in findings) else \"ALLOW\"}\nraw = json.dumps(out, indent=2, sort_keys=True).encode()\nopen(\"/workspace/ccar-p-lab-5-2/audit-findings.json\", \"wb\").write(raw)\nopen(\"/workspace/ccar-p-lab-5-2/audit-findings.sha256\", \"w\").write(hashlib.sha256(raw).hexdigest() + \"\\n\")\nprint(raw.decode())\nPY"
+            }
+          ],
+          "verification": {
+            "description": "Confirm valid CISO exception is accepted, expired/unapproved HITL exception triggers OPEN_HIGH_FINDING + BLOCK gate, and SHA-256 matches",
+            "command": "LAB=/workspace/ccar-p-lab-5-2\njq -e '.release_gate == \"BLOCK\" and (.findings[] | select(.control==\"CTRL-MCP-DPA\") | .disposition == \"ACCEPTED_EXCEPTION\") and (.findings[] | select(.control==\"CTRL-HITL\") | .disposition == \"OPEN_HIGH_FINDING\" and .sla_days == 7)' \"$LAB/audit-findings.json\" >/dev/null\n[ \"$(sha256sum \"$LAB/audit-findings.json\" | awk '{print $1}')\" = \"$(cat \"$LAB/audit-findings.sha256\")\" ]\necho \"CCAR_P_CONTROL_EVIDENCE_VERIFIED\"",
+            "expectedOutput": "CCAR_P_CONTROL_EVIDENCE_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove lab workspace",
+          "command": "rm -rf /workspace/ccar-p-lab-5-2"
+        }
+      ]
+    },
+    {
+      "id": "ccar-p-lab-6-2",
+      "number": "6.2",
+      "domainId": "ccar-p-d6",
+      "title": "Model Version Lifecycle, Deprecation Regression Gate & Executive TCO Brief",
+      "estimatedMinutes": 25,
+      "estimatedCost": "$0 (local workbench)",
+      "difficulty": "Advanced",
+      "taskIds": [
+        "ccar-p-6.1",
+        "ccar-p-6.2"
+      ],
+      "skillIds": [
+        "ccar-p-lifecycle-migration",
+        "ccar-p-tco-prioritization"
+      ],
+      "summary": "Manage a pinned Claude model deprecation migration: compare baseline vs. candidate model evaluation metrics (accuracy, groundedness, P95 latency, cost per 1k requests), block promotion on groundedness regression, compute projected monthly TCO savings, and generate an executive sign-off brief.",
+      "objectives": [
+        "Enforce deterministic regression gates before promoting a new pinned Claude model version.",
+        "Quantify TCO impact, latency trade-offs, and risk acceptance criteria for executive stakeholders."
+      ],
+      "examSignals": [
+        "Handling Claude model deprecations safely -> Pin exact model snapshots, run the full golden eval suite against the replacement model, and require zero safety/groundedness regression before traffic cutover.",
+        "Executive stakeholder communication -> Frame trade-offs in TCO, SLA/latency, risk reduction, and measurable quality metrics rather than raw model benchmarks."
+      ],
+      "architectureDiagram": "┌────────────────────┐   compare   ┌─────────────────────────┐   decide   ┌───────────────────────┐\n│ Golden Eval Results│ ──────────► │ Lifecycle Migration Gate│ ─────────► │ Executive TCO & Risk  │\n│ (Old vs Candidate) │             │ (Quality + Cost + P95)  │            │ Sign-Off Decision     │\n└────────────────────┘             └─────────────────────────┘            └───────────────────────┘",
+      "steps": [
+        {
+          "id": "ccar-p-lab-6-2-s1",
+          "title": "Run lifecycle regression gate and generate executive TCO sign-off report",
+          "explanation": "Compare a deprecating Claude snapshot against two candidate configurations (one with groundedness regression, one passing all SLAs) and compute monthly TCO savings.",
+          "commands": [
+            {
+              "label": "Evaluate model migration candidates & compute executive TCO decision",
+              "command": "LAB=/workspace/ccar-p-lab-6-2 && rm -rf \"$LAB\" && mkdir -p \"$LAB\"\ncat << 'EOF' > \"$LAB/migration.json\"\n{\"monthly_requests\":2000000,\"baseline\":{\"model\":\"claude-sonnet-4-5-20250929\",\"groundedness\":0.95,\"p95_ms\":1400,\"cost_per_1k_usd\":6.00},\"candidates\":[{\"name\":\"cand-fast-unverified\",\"model\":\"claude-haiku-4-5-20251001\",\"groundedness\":0.87,\"p95_ms\":650,\"cost_per_1k_usd\":1.50},{\"name\":\"cand-tiered-prod\",\"model\":\"claude-sonnet-4-6\",\"groundedness\":0.97,\"p95_ms\":1250,\"cost_per_1k_usd\":4.80}]}\nEOF\npython3 - << 'PY'\nimport json\nm = json.load(open(\"/workspace/ccar-p-lab-6-2/migration.json\"))\nbase = m[\"baseline\"]; req_k = m[\"monthly_requests\"] / 1000.0\nresults = []\nfor c in m[\"candidates\"]:\n    ok = c[\"groundedness\"] >= base[\"groundedness\"] and c[\"p95_ms\"] <= base[\"p95_ms\"]\n    savings = round((base[\"cost_per_1k_usd\"] - c[\"cost_per_1k_usd\"]) * req_k, 2)\n    results.append({\"name\": c[\"name\"], \"decision\": \"PROMOTE\" if ok else \"BLOCK_REGRESSION\", \"monthly_savings_usd\": savings, \"groundedness_delta\": round(c[\"groundedness\"] - base[\"groundedness\"], 3)})\njson.dump(results, open(\"/workspace/ccar-p-lab-6-2/exec-brief.json\", \"w\"), indent=2)\nprint(json.dumps(results, indent=2))\nPY"
+            }
+          ],
+          "verification": {
+            "description": "Confirm unverified cheap candidate is blocked for groundedness regression and compliant candidate is promoted with $2,400/mo TCO savings",
+            "command": "jq -e '(.[] | select(.name==\"cand-fast-unverified\") | .decision == \"BLOCK_REGRESSION\") and (.[] | select(.name==\"cand-tiered-prod\") | .decision == \"PROMOTE\" and .monthly_savings_usd == 2400)' /workspace/ccar-p-lab-6-2/exec-brief.json >/dev/null && echo \"CCAR_P_LIFECYCLE_TCO_VERIFIED\"",
+            "expectedOutput": "CCAR_P_LIFECYCLE_TCO_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove lab workspace",
+          "command": "rm -rf /workspace/ccar-p-lab-6-2"
+        }
+      ]
+    },
+    {
+      "id": "ccar-p-lab-7-2",
+      "number": "7.2",
+      "domainId": "ccar-p-d7",
+      "title": "Enterprise Claude Code Enablement, Safety Hooks & SLO/Cost-Anomaly Runbook",
+      "estimatedMinutes": 25,
+      "estimatedCost": "$0 (local workbench)",
+      "difficulty": "Advanced",
+      "taskIds": [
+        "ccar-p-7.1",
+        "ccar-p-7.2"
+      ],
+      "skillIds": [
+        "ccar-p-claude-code-enablement",
+        "ccar-p-slo-cost-ops"
+      ],
+      "summary": "Standardize team Claude Code adoption with repo-level CLAUDE.md + deterministic PreToolUse safety hooks blocking destructive commands and secret reads, and verify an operational SLO & token-spend anomaly alert script.",
+      "objectives": [
+        "Author and test a deterministic PreToolUse hook that denies destructive shell commands and .env secret reads.",
+        "Evaluate production Claude workload telemetry against P95 latency SLOs and hourly token-spend anomaly thresholds."
+      ],
+      "examSignals": [
+        "Enterprise Claude Code enablement -> Distribute version-controlled CLAUDE.md standards and enforce non-negotiable security boundaries via deterministic PreToolUse hooks rather than prose reminders.",
+        "Operational excellence -> Alert on token-spend burn rate, cache-hit-ratio drops, and P95 latency SLO breaches with automated circuit-breaker runbooks."
+      ],
+      "architectureDiagram": "┌────────────────────┐  PreToolUse  ┌───────────────────────┐   telemetry   ┌──────────────────────┐\n│ Team Claude Code   │ ───────────► │ Deterministic Hook    │ ────────────► │ SLO & Cost-Anomaly   │\n│ + Shared CLAUDE.md │              │ (Block rm -rf / .env) │               │ Alert / Circuit Break│\n└────────────────────┘              └───────────────────────┘               └──────────────────────┘",
+      "steps": [
+        {
+          "id": "ccar-p-lab-7-2-s1",
+          "title": "Test enterprise PreToolUse safety hook and run SLO/cost-anomaly monitor",
+          "explanation": "Verify the hook blocks destructive/secret tool calls with exit code 2, allows safe git status with exit code 0, and flags hourly token-spend & P95 SLO breaches.",
+          "commands": [
+            {
+              "label": "Scaffold CLAUDE.md, test PreToolUse hook & run SLO/cost-anomaly detector",
+              "command": "LAB=/workspace/ccar-p-lab-7-2 && rm -rf \"$LAB\" && mkdir -p \"$LAB/.claude/hooks\"\ncat << 'EOF' > \"$LAB/.claude/hooks/safety-guard.py\"\nimport json, re, sys\npayload = json.load(sys.stdin)\ncmd = payload.get(\"tool_input\", {}).get(\"command\", \"\")\nif re.search(r'(rm\\s+-rf|cat\\s+.*\\.env|curl.*\\|\\s*sh)', cmd):\n    print(json.dumps({\"decision\": \"block\", \"reason\": \"Blocked by enterprise safety hook\"}))\n    sys.exit(2)\nprint(json.dumps({\"decision\": \"allow\"}))\nEOF\nprintf '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"cat .env\"}}' | python3 \"$LAB/.claude/hooks/safety-guard.py\"; echo \"BLOCK_RC=$?\"\nprintf '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git status\"}}' | python3 \"$LAB/.claude/hooks/safety-guard.py\"; echo \"ALLOW_RC=$?\"\ncat << 'EOF' > \"$LAB/slo-metrics.json\"\n{\"hourly_spend_usd\":480,\"hourly_budget_usd\":200,\"p95_ms\":3400,\"slo_p95_ms\":2000,\"cache_hit_ratio\":0.18}\nEOF\njq '{alerts: [ (if .hourly_spend_usd > .hourly_budget_usd then \"COST_ANOMALY\" else empty end), (if .p95_ms > .slo_p95_ms then \"SLO_LATENCY_BREACH\" else empty end), (if .cache_hit_ratio < 0.50 then \"CACHE_THRASH\" else empty end) ]}' \"$LAB/slo-metrics.json\" > \"$LAB/slo-alerts.json\"\ncat \"$LAB/slo-alerts.json\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm PreToolUse hook exits 2 on secret read, exits 0 on git status, and SLO monitor fires all 3 operational alerts",
+            "command": "LAB=/workspace/ccar-p-lab-7-2\nset +e\nprintf '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"rm -rf /tmp/prod\"}}' | python3 \"$LAB/.claude/hooks/safety-guard.py\" >/dev/null; RC_BAD=$?\nprintf '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git diff --stat\"}}' | python3 \"$LAB/.claude/hooks/safety-guard.py\" >/dev/null; RC_OK=$?\nset -e\njq -e '(.alerts | length) == 3 and (.alerts | index(\"COST_ANOMALY\")) != null and (.alerts | index(\"SLO_LATENCY_BREACH\")) != null' \"$LAB/slo-alerts.json\" >/dev/null\n[ \"$RC_BAD\" -eq 2 ] && [ \"$RC_OK\" -eq 0 ] && echo \"CCAR_P_OPS_ENABLEMENT_VERIFIED\"",
+            "expectedOutput": "CCAR_P_OPS_ENABLEMENT_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove lab workspace",
+          "command": "rm -rf /workspace/ccar-p-lab-7-2"
+        }
+      ]
     }
   ],
   "decisionPractice": {
@@ -1105,6 +1261,99 @@
           ],
           "correctIndex": 0,
           "takeaway": "Enforce pre-request DLP/redaction and ZDR at the gateway, logging only tamper-evident metadata and redaction hashes."
+        }
+      ]
+    },
+    "ccar-p-lab-5-2": {
+      "matrix": [
+        {
+          "scenario": "Business unit requests skipping HITL approval on wire transfers for 6 months",
+          "bestOption": "Require CISO risk-owner sign-off, compensating dual-control limit, and strict expiry date (or deny)",
+          "why": "Prevents unapproved, indefinite high-risk control waivers",
+          "trap": "Allowing an engineering lead to self-approve permanent security exceptions"
+        },
+        {
+          "scenario": "External auditor requests proof that ZDR and PII redaction operated all quarter",
+          "bestOption": "Export SHA-256 sealed control evidence bundle with timestamps and finding SLAs",
+          "why": "Provides verifiable, tamper-evident operating-effectiveness evidence",
+          "trap": "Providing a screenshot of today's config only"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "ccar-p-dp-5-2-1",
+          "prompt": "A high-severity AI governance exception expired 14 days ago with no renewal or compensating control verification. What should an automated release gate do?",
+          "options": [
+            "Automatically extend the exception for 90 days",
+            "Fail closed (BLOCK release) and open a high-severity audit finding with a short remediation SLA",
+            "Downgrade the finding to informational",
+            "Ignore the exception until the annual audit"
+          ],
+          "correctIndex": 1,
+          "explanation": "Time-bounded risk exceptions must fail closed on expiration so temporary waivers never silently become permanent security debt.",
+          "trap": "Auto-renewing expired exceptions without fresh risk-owner sign-off."
+        }
+      ]
+    },
+    "ccar-p-lab-6-2": {
+      "matrix": [
+        {
+          "scenario": "New Claude model is 60% cheaper but drops groundedness by 8% on regulated legal Q&A",
+          "bestOption": "Block promotion on regulated tier; evaluate hybrid routing or prompt refinement first",
+          "why": "Cost savings never justify silent quality/compliance regression on high-risk workflows",
+          "trap": "Migrating production traffic purely on lower per-token pricing"
+        },
+        {
+          "scenario": "Pinned Claude model version reaches deprecation notice in 90 days",
+          "bestOption": "Run golden eval suite against replacement snapshot, document TCO/latency delta, and stage canary cutover",
+          "why": "Prevents surprise breakage while giving executives clear sign-off evidence",
+          "trap": "Waiting until sunset day to swap model IDs without regression tests"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "ccar-p-dp-6-2-1",
+          "prompt": "Executives ask whether to migrate a regulated support agent from Sonnet to Haiku to cut token spend by 70%. What evidence should drive the decision?",
+          "options": [
+            "Public marketing leaderboard scores only",
+            "Domain-specific golden evaluation results (groundedness, policy compliance, latency) paired with TCO and risk-tier analysis",
+            "Developer preference from 3 manual prompts",
+            "The lowest input-token price per million"
+          ],
+          "correctIndex": 1,
+          "explanation": "Professional architecture decisions pair golden domain evaluations with TCO and risk-tier thresholds.",
+          "trap": "Choosing models by price or generic benchmarks instead of task-specific golden evals."
+        }
+      ]
+    },
+    "ccar-p-lab-7-2": {
+      "matrix": [
+        {
+          "scenario": "Preventing Claude Code from ever reading .env secrets or running rm -rf",
+          "bestOption": "Enforce deterministic PreToolUse hook (exit code 2) in repo settings",
+          "why": "Hooks execute deterministically outside the model's context window",
+          "trap": "Relying only on a sentence in CLAUDE.md asking the model not to read .env"
+        },
+        {
+          "scenario": "Hourly token spend spikes 3x after a prompt template edit broke prefix caching",
+          "bestOption": "Alert on spend burn-rate + cache-hit-ratio drop and roll back the dynamic prefix edit",
+          "why": "Dynamic timestamps/IDs at the top of system prompts invalidate prompt cache hits",
+          "trap": "Increasing the budget cap without diagnosing cache thrashing"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "ccar-p-dp-7-2-1",
+          "prompt": "After a developer inserts `Current timestamp: ${Date.now()}` at line 1 of the shared system prompt, Claude API costs jump 4x overnight. What is the root cause?",
+          "options": [
+            "Anthropic raised token prices",
+            "Putting a dynamic value at the start of the prompt prefix busts prompt caching on every request",
+            "PreToolUse hooks doubled token usage",
+            "Message Batches became synchronous"
+          ],
+          "correctIndex": 1,
+          "explanation": "Prompt caching requires an identical static prefix; placing a changing timestamp at the start invalidates the entire cached prefix.",
+          "trap": "Placing dynamic per-request metadata before static cached instructions."
         }
       ]
     }
@@ -1550,7 +1799,7 @@
     "provider": "Anthropic",
     "blueprintVersion": "CCAR-P Dec 2026",
     "blueprintUrl": "https://anthropic-partners.skilljar.com/claude-certified-architect-professional-certification",
-    "reviewedDate": "2026-12-26",
+    "reviewedDate": "2026-12-27",
     "emulatorNote": "Labs validate architectural patterns against a local mock gateway emulator rather than Anthropic's production API."
   }
 }

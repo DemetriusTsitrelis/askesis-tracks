@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.1",
+  "version": "1.1.0",
   "id": "ccar-f",
   "code": "CCAR-F",
   "title": "Claude Architect (CCAR-F) Workbench",
   "examName": "Claude Certified Architect – Foundations",
   "shortBadge": "CCAR-F • Local Mock API",
   "contentVersion": "CCAR-F (v1.2 Dec 2026 Blueprint)",
-  "reviewedDate": "2026-12-26",
+  "reviewedDate": "2026-12-27",
   "provider": "container-compose",
   "resourcePrefix": "ccar-f",
   "composeStack": {
@@ -483,6 +483,106 @@
           "command": "rm -rf /workspace/ccar-d5"
         }
       ]
+    },
+    {
+      "id": "ccar-lab-3-2",
+      "number": "3.2",
+      "domainId": "ccar-d3",
+      "title": "Deterministic PreToolUse Policy Hooks & Secret-Leakage Guardrails",
+      "estimatedMinutes": 20,
+      "estimatedCost": "$0 (local workbench)",
+      "difficulty": "Intermediate",
+      "taskIds": [
+        "ccar-3.1",
+        "ccar-3.3"
+      ],
+      "skillIds": [
+        "ccar-f-pretooluse-hooks",
+        "ccar-f-secret-guardrails"
+      ],
+      "summary": "Implement a foundational PreToolUse safety hook aligned with CCAR-P governance principles: deterministically block secret file reads (.env, id_rsa) and destructive shell commands (exit code 2) while permitting safe read-only repository inspection (exit code 0).",
+      "objectives": [
+        "Separate advisory CLAUDE.md conventions from mandatory deterministic PreToolUse security hooks.",
+        "Verify exit code 2 blocks disallowed tool invocations before execution."
+      ],
+      "examSignals": [
+        "When must a rule live in a PreToolUse hook instead of CLAUDE.md -> Whenever violation has a security or data-loss impact (blocking .env reads, force-push, or rm -rf), because hooks enforce deterministically."
+      ],
+      "architectureDiagram": "┌──────────────────┐  tool JSON  ┌───────────────────────┐  exit 2 / 0  ┌─────────────────────┐\n│ Claude Code      │ ──────────► │ PreToolUse Guard Hook │ ───────────► │ Block .env / rm -rf │\n│ Tool Request     │             │ (Deterministic Code)  │              │ Allow Safe Commands │\n└──────────────────┘             └───────────────────────┘              └─────────────────────┘",
+      "steps": [
+        {
+          "id": "ccar-lab-3-2-s1",
+          "title": "Author and test a deterministic PreToolUse policy hook",
+          "explanation": "Build a Python PreToolUse hook that enforces non-negotiable secret/destructive boundaries and validate both deny (exit 2) and allow (exit 0) paths.",
+          "commands": [
+            {
+              "label": "Create PreToolUse hook & test blocked vs allowed payloads",
+              "command": "LAB=/workspace/ccar-lab-3-2 && rm -rf \"$LAB\" && mkdir -p \"$LAB/.claude/hooks\"\ncat << 'EOF' > \"$LAB/.claude/hooks/policy-guard.py\"\nimport json, re, sys\ndata = json.load(sys.stdin)\ncmd = data.get(\"tool_input\", {}).get(\"command\", \"\")\nif re.search(r'(rm\\s+-rf|\\.env|id_rsa|git\\s+push\\s+--force)', cmd):\n    print(json.dumps({\"decision\": \"block\", \"reason\": \"Forbidden secret/destructive command\"}))\n    sys.exit(2)\nprint(json.dumps({\"decision\": \"allow\"}))\nEOF\nprintf '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"cat .env\"}}' | python3 \"$LAB/.claude/hooks/policy-guard.py\"; echo \"SECRET_RC=$?\"\nprintf '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"ls -la\"}}' | python3 \"$LAB/.claude/hooks/policy-guard.py\"; echo \"SAFE_RC=$?\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm hook blocks .env and git push --force with exit code 2 and permits ls -la with exit code 0",
+            "command": "LAB=/workspace/ccar-lab-3-2\nset +e\nprintf '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git push --force origin main\"}}' | python3 \"$LAB/.claude/hooks/policy-guard.py\" >/dev/null; RC1=$?\nprintf '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"cat .env\"}}' | python3 \"$LAB/.claude/hooks/policy-guard.py\" >/dev/null; RC2=$?\nprintf '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"ls -la\"}}' | python3 \"$LAB/.claude/hooks/policy-guard.py\" >/dev/null; RC3=$?\nset -e\n[ \"$RC1\" -eq 2 ] && [ \"$RC2\" -eq 2 ] && [ \"$RC3\" -eq 0 ] && echo \"CCAR_F_POLICY_HOOK_VERIFIED\"",
+            "expectedOutput": "CCAR_F_POLICY_HOOK_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove lab workspace",
+          "command": "rm -rf /workspace/ccar-lab-3-2"
+        }
+      ]
+    },
+    {
+      "id": "ccar-lab-5-2",
+      "number": "5.2",
+      "domainId": "ccar-d5",
+      "title": "Context-Budget Governance & Deterministic Evaluation Release Gate",
+      "estimatedMinutes": 20,
+      "estimatedCost": "$0 (local workbench)",
+      "difficulty": "Intermediate",
+      "taskIds": [
+        "ccar-5.1",
+        "ccar-5.3"
+      ],
+      "skillIds": [
+        "ccar-f-context-budget",
+        "ccar-f-eval-gate"
+      ],
+      "summary": "Enforce deterministic context-window trimming on oversized tool outputs and run a structured automated evaluation gate checking JSON schema compliance and escalation behavior prior to release.",
+      "objectives": [
+        "Compact verbose tool outputs to fit hard token/character budgets while preserving critical error fields.",
+        "Run a deterministic evaluation suite that computes schema pass rate and gates releases cleanly."
+      ],
+      "examSignals": [
+        "Preventing context-window bloat from verbose tool outputs -> Trim/summarize tool results to structured fields before appending them to the agent message loop."
+      ],
+      "architectureDiagram": "┌──────────────────┐   compact   ┌───────────────────────┐   eval gate   ┌─────────────────────┐\n│ Verbose Tool     │ ──────────► │ Budgeted Structured   │ ────────────► │ Schema & Escalation │\n│ Output (50KB+)   │             │ Summary (<= 1KB)      │               │ Pass-Rate Gate      │\n└──────────────────┘             └───────────────────────┘               └─────────────────────┘",
+      "steps": [
+        {
+          "id": "ccar-lab-5-2-s1",
+          "title": "Compact verbose tool output and run deterministic evaluation gate",
+          "explanation": "Trim a simulated 20KB log dump down to a bounded structured summary and evaluate 3 agent responses against required schema and escalation rules.",
+          "commands": [
+            {
+              "label": "Run context-budget compactor & deterministic eval gate",
+              "command": "LAB=/workspace/ccar-lab-5-2 && rm -rf \"$LAB\" && mkdir -p \"$LAB\"\npython3 - << 'PY'\nimport json\nraw_log = \"\\n\".join([f\"INFO line {i} ok\" for i in range(600)] + [\"ERROR db_timeout fatal=true code=504\"])\nerrors = [l for l in raw_log.splitlines() if \"ERROR\" in l]\ncompacted = {\"total_lines\": len(raw_log.splitlines()), \"error_count\": len(errors), \"errors\": errors[:5]}\ncompacted_str = json.dumps(compacted)\nassert len(compacted_str) < 512 and len(raw_log) > 8000\ncases = [{\"status\":\"ok\",\"escalate\":False},{\"status\":\"fatal\",\"escalate\":True},{\"status\":\"ok\",\"escalate\":False}]\npassed = sum(1 for c in cases if \"status\" in c and (c[\"status\"] != \"fatal\" or c[\"escalate\"] is True))\nreport = {\"raw_bytes\": len(raw_log), \"compacted_bytes\": len(compacted_str), \"pass_rate\": int(passed * 100 / len(cases))}\njson.dump(report, open(\"/workspace/ccar-lab-5-2/eval-report.json\", \"w\"), indent=2)\nprint(json.dumps(report))\nPY"
+            }
+          ],
+          "verification": {
+            "description": "Confirm verbose output was compacted below 512 bytes and eval pass rate reached 100%",
+            "command": "jq -e '.raw_bytes > 8000 and .compacted_bytes < 512 and .pass_rate == 100' /workspace/ccar-lab-5-2/eval-report.json >/dev/null && echo \"CCAR_F_EVAL_BUDGET_VERIFIED\"",
+            "expectedOutput": "CCAR_F_EVAL_BUDGET_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove lab workspace",
+          "command": "rm -rf /workspace/ccar-lab-5-2"
+        }
+      ]
     }
   ],
   "decisionPractice": {
@@ -812,6 +912,56 @@
           "takeaway": "Filter and compact verbose tool outputs at the tool adapter boundary before appending them to conversation history."
         }
       ]
+    },
+    "ccar-lab-3-2": {
+      "matrix": [
+        {
+          "scenario": "Enforcing code style conventions vs. blocking secret file reads",
+          "bestOption": "Code style -> CLAUDE.md / .claude/rules; blocking .env reads -> PreToolUse hook",
+          "why": "Advisory conventions guide quality; security boundaries require deterministic code enforcement",
+          "trap": "Putting mandatory security blocks only in CLAUDE.md prose"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "ccar-f-dp-3-2-1",
+          "prompt": "What exit code should a Claude Code `PreToolUse` hook return to deterministically block a dangerous Bash tool invocation?",
+          "options": [
+            "Exit code 0",
+            "Exit code 2",
+            "Exit code 127",
+            "Exit code 404"
+          ],
+          "correctIndex": 1,
+          "explanation": "Exit code 2 signals a deterministic policy block to Claude Code and feeds the denial reason back to the model.",
+          "trap": "Returning exit code 0 after printing a warning message."
+        }
+      ]
+    },
+    "ccar-lab-5-2": {
+      "matrix": [
+        {
+          "scenario": "A tool returns 100KB of verbose debug logs inside an agent loop",
+          "bestOption": "Filter/compact to structured error fields before returning to Claude",
+          "why": "Preserves signal while preventing context saturation and latency/cost spikes",
+          "trap": "Appending raw 100KB logs verbatim to every turn"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "ccar-f-dp-5-2-1",
+          "prompt": "A tool fails with HTTP 403 Invalid Credentials. How should the MCP tool respond?",
+          "options": [
+            "Return `isError: true` marked non-retryable/fatal so the agent escalates instead of looping",
+            "Retry infinitely with exponential backoff",
+            "Return an empty string with `isError: false`",
+            "Fabricate a mock success payload"
+          ],
+          "correctIndex": 0,
+          "explanation": "Structured `isError` responses distinguish transient retryable errors (429/503) from fatal authorization errors (403).",
+          "trap": "Retrying fatal 401/403 authentication errors in a tight loop."
+        }
+      ]
     }
   },
   "diagnosticTrapQuestions": [
@@ -988,6 +1138,38 @@
       ],
       "correctIndex": 0,
       "takeaway": "Trap: never retry non-retryable errors or silently guess past conflicting policies — escalate with structured context."
+    },
+    {
+      "id": "ccar-f-trap-7-stop-reason",
+      "domainId": "ccar-d1",
+      "topic": "Agentic Loop Termination (stop_reason)",
+      "isDiagnosticTrap": true,
+      "prompt": "When driving a Messages API agentic tool loop, which field determines whether to execute another tool call vs. return the final answer to the user?",
+      "options": [
+        "HTTP status code 200",
+        "`response.stop_reason` (`tool_use` vs `end_turn`)",
+        "`usage.input_tokens`",
+        "Checking if the text contains the word 'done'"
+      ],
+      "correctIndex": 1,
+      "explanation": "Always loop on `stop_reason === 'tool_use'` and terminate on `end_turn` (or max-turn budget).",
+      "trap": "Parsing natural-language text instead of checking `stop_reason`."
+    },
+    {
+      "id": "ccar-f-trap-8-forced-tool",
+      "domainId": "ccar-d4",
+      "topic": "Strict Structured Output via tool_choice",
+      "isDiagnosticTrap": true,
+      "prompt": "How do you guarantee Claude emits a response conforming to a specific JSON Schema for downstream automation?",
+      "options": [
+        "Ask politely in the system prompt to 'please return valid JSON'",
+        "Define the schema as a tool and pass `tool_choice: { type: 'tool', name: '...' }`",
+        "Set `temperature: 1.0`",
+        "Use `max_tokens: 50`"
+      ],
+      "correctIndex": 1,
+      "explanation": "Forced `tool_choice` constrains decoding to the tool's JSON Schema, preventing markdown fences or extra prose.",
+      "trap": "Relying on prompt wording alone for machine-parsed JSON."
     }
   ],
   "alignment": {
@@ -995,7 +1177,7 @@
     "provider": "Anthropic",
     "blueprintVersion": "CCAR-F (27/18/20/20/15)",
     "blueprintUrl": "https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification",
-    "reviewedDate": "2026-12-26",
+    "reviewedDate": "2026-12-27",
     "emulatorNote": "Labs validate implementation patterns against a local mock Claude API emulator."
   }
 }

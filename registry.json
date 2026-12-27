@@ -30,22 +30,22 @@
       "title": "Claude Architect (CCAR-F) Workbench",
       "examName": "Claude Certified Architect – Foundations",
       "shortBadge": "CCAR-F • Local Mock API",
-      "version": "1.0.1",
+      "version": "1.1.0",
       "contentVersion": "CCAR-F (v1.2 Dec 2026 Blueprint)",
-      "reviewedDate": "2026-12-26",
+      "reviewedDate": "2026-12-27",
       "alignment": {
         "status": "official-aligned",
         "provider": "Anthropic",
         "blueprintVersion": "CCAR-F (27/18/20/20/15)",
         "blueprintUrl": "https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification",
-        "reviewedDate": "2026-12-26",
+        "reviewedDate": "2026-12-27",
         "emulatorNote": "Labs validate implementation patterns against a local mock Claude API emulator."
       },
       "provider": "container-compose",
       "domainsCount": 6,
-      "labsCount": 6,
+      "labsCount": 8,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ccar-f/track.json",
-      "trackSha256": "d24ee3d3e1ba7a237648558a80e79f62a95c98b708b3b0aae0d92a75bcecb9a4",
+      "trackSha256": "33e8d34da41bfbbf7b6c56ff29b65e58e35b8c7c31d2a2ad34d8032488ada4e4",
       "stackFiles": [
         {
           "path": "compose.yaml",
@@ -75,22 +75,22 @@
       "title": "Claude Certified Architect – Professional Workbench",
       "examName": "Claude Certified Architect – Professional",
       "shortBadge": "CCAR-P • Enterprise Stack",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "contentVersion": "CCAR-P (Dec 2026 Official Exam Guide)",
-      "reviewedDate": "2026-12-26",
+      "reviewedDate": "2026-12-27",
       "alignment": {
         "status": "official-partial",
         "provider": "Anthropic",
         "blueprintVersion": "CCAR-P Dec 2026",
         "blueprintUrl": "https://anthropic-partners.skilljar.com/claude-certified-architect-professional-certification",
-        "reviewedDate": "2026-12-26",
+        "reviewedDate": "2026-12-27",
         "emulatorNote": "Labs validate architectural patterns against a local mock gateway emulator rather than Anthropic's production API."
       },
       "provider": "container-compose",
       "domainsCount": 7,
-      "labsCount": 7,
+      "labsCount": 10,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ccar-p/track.json",
-      "trackSha256": "1c54f52e028a4a5eec0d01cb525da4fd48ed73be9cecb8110efec25be87244ee",
+      "trackSha256": "2514e759f4c51767c6e1852e7eb74dd5bbcf3884771566c54506371ae4d4fd75",
       "stackFiles": [
         {
           "path": "compose.yaml",
@@ -386,22 +386,22 @@
       "title": "CompTIA SecAI+ (CY0-001) Workbench",
       "examName": "CompTIA SecAI+ (CY0-001)",
       "shortBadge": "SecAI+ • Defensive AI Gateway",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "contentVersion": "CompTIA SecAI+ (CY0-001 Official 17/40/24/19)",
-      "reviewedDate": "2026-12-26",
+      "reviewedDate": "2026-12-27",
       "alignment": {
         "status": "official-partial",
         "provider": "CompTIA",
-        "blueprintVersion": "CY0-001",
+        "blueprintVersion": "CY0-001 (OWASP LLM Top 10 / MITRE ATLAS / NIST AI RMF)",
         "blueprintUrl": "https://www.comptia.org/en-us/certifications/secai/",
-        "reviewedDate": "2026-12-26",
+        "reviewedDate": "2026-12-27",
         "emulatorNote": "Labs validate defensive controls against a local AI gateway emulator rather than production LLM endpoints."
       },
       "provider": "container-compose",
       "domainsCount": 4,
-      "labsCount": 6,
+      "labsCount": 9,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/secai-plus/track.json",
-      "trackSha256": "02ccbc1f85a35247ff1aa16a7c346527feec994eb91bc56319e60907870a8262",
+      "trackSha256": "5dfccf771804f51fc81131c5155af992424bf11a41e5bbb3db4da523459f45bd",
       "stackFiles": [
         {
           "path": "ai-gateway/Containerfile",
@@ -431,7 +431,7 @@
       "title": "CompTIA Security+ (SY0-801) Workbench",
       "examName": "CompTIA Security+ (SY0-801 / V8)",
       "shortBadge": "SY0-801 • Local",
-      "version": "2.2.1",
+      "version": "2.2.2",
       "contentVersion": "SY0-801 (CompTIA Security+ V8 Exam Objectives)",
       "reviewedDate": "2026-12-26",
       "alignment": {
@@ -445,7 +445,7 @@
       "domainsCount": 5,
       "labsCount": 11,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/security-plus/track.json",
-      "trackSha256": "4cb4488a556d478e393c1dd505c707ce3f209688285653ec1576d538b71f14be",
+      "trackSha256": "bc84d475314616a3ce4fcd8770b707996bdfabef0e8481500b47c9a444cfdc32",
       "stackFiles": [
         {
           "path": "compose.yaml",

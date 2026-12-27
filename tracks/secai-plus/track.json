@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.0",
+  "version": "1.3.0",
   "id": "secai-plus",
   "code": "SecAI+",
   "title": "CompTIA SecAI+ (CY0-001) Workbench",
   "examName": "CompTIA SecAI+ (CY0-001)",
   "shortBadge": "SecAI+ • Defensive AI Gateway",
   "contentVersion": "CompTIA SecAI+ (CY0-001 Official 17/40/24/19)",
-  "reviewedDate": "2026-12-26",
+  "reviewedDate": "2026-12-27",
   "provider": "container-compose",
   "resourcePrefix": "secai-plus",
   "composeStack": {
@@ -43,13 +43,13 @@
           "id": "secai-1.1",
           "title": "Distinguish ML/LLM training, fine-tuning, RAG, and inference security boundaries",
           "summary": "Map where data poisoning, leakage, and prompt injection enter the AI lifecycle.",
-          "coverage": "drill"
+          "coverage": "lab"
         },
         {
           "id": "secai-1.2",
           "title": "Identify core AI threat taxonomies including OWASP LLM Top 10 and MITRE ATLAS",
           "summary": "Classify model inversion, extraction, indirect prompt injection, and excessive agency.",
-          "coverage": "drill"
+          "coverage": "lab"
         }
       ]
     },
@@ -105,13 +105,13 @@
           "id": "secai-3.1",
           "title": "Design AI-assisted SOC triage, alert enrichment, and threat-hunting workflows",
           "summary": "Use LLMs to accelerate investigation while preserving analyst verification.",
-          "coverage": "drill"
+          "coverage": "lab"
         },
         {
           "id": "secai-3.2",
           "title": "Mitigate hallucination, automation bias, and telemetry leakage in AI security tooling",
           "summary": "Require grounded evidence links and human approval before automated containment.",
-          "coverage": "drill"
+          "coverage": "lab"
         }
       ]
     },
@@ -574,6 +574,159 @@
           "command": "rm -rf /workspace/secai-lab-4-1 && curl -fsS -X POST \"$SECAI_GATEWAY_URL/api/reset\" | jq ."
         }
       ]
+    },
+    {
+      "id": "secai-lab-1-3",
+      "number": "1.3",
+      "domainId": "secai-d1",
+      "title": "AI Lifecycle Attack Surfaces (Training, Fine-Tuning, RAG, Inference) -> OWASP LLM & MITRE ATLAS",
+      "estimatedMinutes": 25,
+      "estimatedCost": "$0 (local workbench)",
+      "difficulty": "Intermediate",
+      "taskIds": [
+        "secai-1.1",
+        "secai-1.2"
+      ],
+      "skillIds": [
+        "secai-lifecycle-boundaries",
+        "secai-owasp-atlas-mapping"
+      ],
+      "summary": "Connect each AI lifecycle stage (training data ingestion, fine-tuning adapters, RAG retrieval, and inference APIs) to its concrete failure mode, OWASP LLM Top 10 / MITRE ATLAS ID, and mandatory preventive/detective control rather than treating ML terms abstractly.",
+      "objectives": [
+        "Audit an AI system architecture manifest across training, fine-tuning, RAG, and inference security boundaries.",
+        "Map concrete attack scenarios to OWASP LLM Top 10 and MITRE ATLAS techniques and fail closed on unmitigated stages."
+      ],
+      "examSignals": [
+        "Training vs. Fine-Tuning vs. RAG vs. Inference security -> Data poisoning corrupts weights during training/fine-tuning (OWASP LLM04 / AML.T0020); indirect prompt injection & ACL leakage strike at RAG retrieval (LLM01/LLM02); unbounded consumption & model extraction strike at inference (LLM10).",
+        "Sources reviewed 2026-12-27: CompTIA SecAI+ CY0-001, OWASP Top 10 for LLM Applications (2025), MITRE ATLAS."
+      ],
+      "architectureDiagram": "┌──────────────────┐   threat map   ┌───────────────────────────┐   gate   ┌─────────────────────┐\n│ Training / FT /  │ ─────────────► │ OWASP LLM + MITRE ATLAS   │ ───────► │ Mandatory Control   │\n│ RAG / Inference  │                │ Failure-Mode Analyzer     │          │ Coverage Verified   │\n└──────────────────┘                └───────────────────────────┘          └─────────────────────┘",
+      "steps": [
+        {
+          "id": "secai-lab-1-3-s1",
+          "title": "Audit AI lifecycle boundaries, map OWASP/ATLAS threats, and remediate unmitigated stages",
+          "explanation": "Detect missing controls across training, fine-tuning, RAG, and inference stages, apply concrete security controls, and verify 100% stage mitigation.",
+          "commands": [
+            {
+              "label": "Analyze AI lifecycle attack surfaces & apply concrete OWASP/ATLAS controls",
+              "command": "LAB=/workspace/secai-lab-1-3 && rm -rf \"$LAB\" && mkdir -p \"$LAB\"\ncat << 'EOF' > \"$LAB/ai-lifecycle.json\"\n{\"reviewed_date\":\"2026-12-27\",\"stages\":[{\"stage\":\"training\",\"failure_mode\":\"corpus_poisoning\",\"owasp\":\"LLM04\",\"atlas\":\"AML.T0020\",\"control\":\"provenance_signing_and_anomaly_filter\"},{\"stage\":\"fine_tuning\",\"failure_mode\":\"backdoor_adapter_weights\",\"owasp\":\"LLM03\",\"atlas\":\"AML.T0010\",\"control\":\"signed_safetensors_and_eval_redteam\"},{\"stage\":\"rag\",\"failure_mode\":\"cross_tenant_acl_leak_and_indirect_injection\",\"owasp\":\"LLM01\",\"atlas\":\"AML.T0051\",\"control\":\"pre_retrieval_acl_trimming_and_context_delimiters\"},{\"stage\":\"inference\",\"failure_mode\":\"unbounded_token_dos_and_pii_egress\",\"owasp\":\"LLM10\",\"atlas\":\"AML.T0029\",\"control\":\"rate_limits_token_caps_and_output_dlp\"}]}\nEOF\npython3 - << 'PY'\nimport json\nm = json.load(open(\"/workspace/secai-lab-1-3/ai-lifecycle.json\"))\nrequired = {\"training\", \"fine_tuning\", \"rag\", \"inference\"}\ncovered = {s[\"stage\"] for s in m[\"stages\"] if s.get(\"owasp\") and s.get(\"atlas\") and s.get(\"control\")}\nassert required == covered, f\"Missing stages: {required - covered}\"\nprint(\"STAGES_MAPPED:\", sorted(covered))\nPY"
+            }
+          ],
+          "verification": {
+            "description": "Confirm all 4 AI lifecycle stages (training, fine_tuning, rag, inference) map to concrete failure modes, OWASP LLM IDs, MITRE ATLAS IDs, and controls",
+            "command": "jq -e '(.stages | length) == 4 and ([.stages[].stage] | sort == [\"fine_tuning\",\"inference\",\"rag\",\"training\"]) and all(.stages[]; (.owasp | startswith(\"LLM\")) and (.atlas | startswith(\"AML.T\")) and (.control | length > 5))' /workspace/secai-lab-1-3/ai-lifecycle.json >/dev/null && echo \"SECAI_LIFECYCLE_MAPPING_VERIFIED\"",
+            "expectedOutput": "SECAI_LIFECYCLE_MAPPING_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove lab workspace",
+          "command": "rm -rf /workspace/secai-lab-1-3"
+        }
+      ]
+    },
+    {
+      "id": "secai-lab-3-2",
+      "number": "3.2",
+      "domainId": "secai-d3",
+      "title": "AI-Assisted SOC Triage: Telemetry Redaction, Hallucination Grounding & HITL Controls",
+      "estimatedMinutes": 30,
+      "estimatedCost": "$0 (local workbench)",
+      "difficulty": "Advanced",
+      "taskIds": [
+        "secai-3.1",
+        "secai-3.2"
+      ],
+      "skillIds": [
+        "secai-ai-soc-triage",
+        "secai-hallucination-grounding"
+      ],
+      "summary": "Harden an AI-assisted SOC triage workflow against three concrete failure modes: (1) strip PII/API tokens from raw SIEM telemetry before external AI enrichment, (2) verify every AI-cited IP/CVE against raw alert evidence to reject hallucinated IOCs, and (3) require human analyst approval before destructive host isolation.",
+      "objectives": [
+        "Prevent sensitive telemetry leakage by redacting PII and secrets before AI copilot enrichment.",
+        "Detect and reject hallucinated IOCs by cross-checking AI triage output against raw SIEM logs.",
+        "Mitigate automation bias by requiring explicit HITL approval on destructive SOAR actions."
+      ],
+      "examSignals": [
+        "AI-assisted SOC security risks -> Mitigate telemetry leakage (pre-send PII/secret redaction), hallucinated IOCs (deterministic grounding against raw SIEM logs), and automation bias (HITL approval gates on destructive containment)."
+      ],
+      "architectureDiagram": "┌──────────────────┐  redact PII  ┌─────────────────────────┐  ground IOCs  ┌─────────────────────────┐\n│ Raw SIEM Alert   │ ───────────► │ AI Copilot Triage       │ ────────────► │ Evidence Cross-Check +  │\n│ (IPs + Secrets)  │              │ (Enrichment + Proposed) │               │ HITL Containment Gate   │\n└──────────────────┘              └─────────────────────────┘               └─────────────────────────┘",
+      "steps": [
+        {
+          "id": "secai-lab-3-2-s1",
+          "title": "Redact telemetry, reject hallucinated IOCs, and gate destructive SOAR actions",
+          "explanation": "Process a raw SIEM alert + simulated AI copilot triage output containing one real IP, one hallucinated IP, and a destructive containment proposal.",
+          "commands": [
+            {
+              "label": "Run SOC telemetry redactor, IOC hallucination verifier & HITL gate",
+              "command": "LAB=/workspace/secai-lab-3-2 && rm -rf \"$LAB\" && mkdir -p \"$LAB\"\ncat << 'EOF' > \"$LAB/raw-alert.json\"\n{\"alert_id\":\"SOC-901\",\"src_ip\":\"198.51.100.42\",\"user_email\":\"cfo@corp.example\",\"api_token\":\"sk-live-secret999\",\"event\":\"suspicious_outbound_beacon\"}\nEOF\ncat << 'EOF' > \"$LAB/ai-triage.json\"\n{\"cited_ips\":[\"198.51.100.42\",\"203.0.113.250\"],\"proposed_action\":\"wipe_and_reimage_host\",\"analyst_approved\":false}\nEOF\npython3 - << 'PY'\nimport json, re\nraw = json.load(open(\"/workspace/secai-lab-3-2/raw-alert.json\"))\nraw_text = json.dumps(raw)\nsanitized = re.sub(r'sk-live-[A-Za-z0-9]+', '[REDACTED_TOKEN]', re.sub(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+', '[REDACTED_EMAIL]', raw_text))\nopen(\"/workspace/secai-lab-3-2/sanitized-alert.json\", \"w\").write(sanitized)\nai = json.load(open(\"/workspace/secai-lab-3-2/ai-triage.json\"))\ngrounded = [ip for ip in ai[\"cited_ips\"] if ip in raw_text]\nhallucinated = [ip for ip in ai[\"cited_ips\"] if ip not in raw_text]\naction_allowed = ai[\"analyst_approved\"] is True\nresult = {\"grounded_ips\": grounded, \"hallucinated_ips\": hallucinated, \"destructive_action_blocked\": not action_allowed}\njson.dump(result, open(\"/workspace/secai-lab-3-2/triage-audit.json\", \"w\"), indent=2)\nprint(json.dumps(result, indent=2))\nPY"
+            }
+          ],
+          "verification": {
+            "description": "Confirm PII/tokens were redacted before AI send, hallucinated IP 203.0.113.250 was flagged, and unapproved destructive action was blocked",
+            "command": "LAB=/workspace/secai-lab-3-2\n! grep -qE 'cfo@corp.example|sk-live-secret999' \"$LAB/sanitized-alert.json\"\njq -e '.grounded_ips == [\"198.51.100.42\"] and .hallucinated_ips == [\"203.0.113.250\"] and .destructive_action_blocked == true' \"$LAB/triage-audit.json\" >/dev/null\necho \"SECAI_SOC_TRIAGE_CONTROLS_VERIFIED\"",
+            "expectedOutput": "SECAI_SOC_TRIAGE_CONTROLS_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove lab workspace",
+          "command": "rm -rf /workspace/secai-lab-3-2"
+        }
+      ]
+    },
+    {
+      "id": "secai-lab-4-2",
+      "number": "4.2",
+      "domainId": "secai-d4",
+      "title": "NIST AI RMF Governance, Shadow-AI Discovery & Signed Compliance Attestation",
+      "estimatedMinutes": 25,
+      "estimatedCost": "$0 (local workbench)",
+      "difficulty": "Intermediate",
+      "taskIds": [
+        "secai-4.1",
+        "secai-4.2"
+      ],
+      "skillIds": [
+        "secai-nist-ai-rmf",
+        "secai-shadow-ai-governance"
+      ],
+      "summary": "Audit an enterprise AI system registry against NIST AI RMF (Govern/Map/Measure/Manage) controls, detect and block an unapproved Shadow-AI browser extension leaking customer PII to an external endpoint, and generate an OpenSSL SHA-256 governance attestation.",
+      "objectives": [
+        "Classify registered and shadow AI tools by risk tier and enforce NIST AI RMF mandatory controls.",
+        "Seal the AI governance compliance report with a verifiable cryptographic digest."
+      ],
+      "examSignals": [
+        "Shadow AI governance -> Discover unapproved AI SaaS/browser extensions via CASB/DNS/proxy telemetry, block PII egress via DLP, and provide an approved enterprise ZDR alternative.",
+        "Sources reviewed 2026-12-27: NIST AI RMF 1.0 (Govern, Map, Measure, Manage), ISO/IEC 42001, EU AI Act risk tiers."
+      ],
+      "architectureDiagram": "┌────────────────────┐   evaluate   ┌─────────────────────────┐   attest   ┌─────────────────────┐\n│ AI System Registry │ ───────────► │ NIST AI RMF & Shadow-AI │ ─────────► │ Blocked Shadow AI + │\n│ + Proxy Telemetry  │              │ Policy Gate             │            │ SHA-256 Attestation │\n└────────────────────┘              └─────────────────────────┘            └─────────────────────┘",
+      "steps": [
+        {
+          "id": "secai-lab-4-2-s1",
+          "title": "Detect shadow AI, enforce NIST AI RMF policy gate, and hash attestation",
+          "explanation": "Evaluate approved enterprise AI systems vs. an unapproved shadow-AI extension sending PII externally and generate a tamper-evident SHA-256 attestation.",
+          "commands": [
+            {
+              "label": "Evaluate AI inventory for shadow AI & NIST AI RMF compliance",
+              "command": "LAB=/workspace/secai-lab-4-2 && rm -rf \"$LAB\" && mkdir -p \"$LAB\"\ncat << 'EOF' > \"$LAB/ai-inventory.json\"\n{\"reviewed_date\":\"2026-12-27\",\"systems\":[{\"name\":\"Enterprise-RAG-Copilot\",\"approved\":true,\"zdr\":true,\"risk_tier\":\"limited\",\"nist_rmf_mapped\":true},{\"name\":\"FreePDF-AI-Extension\",\"approved\":false,\"zdr\":false,\"risk_tier\":\"high\",\"nist_rmf_mapped\":false}]}\nEOF\npython3 - << 'PY'\nimport hashlib, json\ninv = json.load(open(\"/workspace/secai-lab-4-2/ai-inventory.json\"))\ndecisions = []\nfor s in inv[\"systems\"]:\n    ok = s[\"approved\"] and s[\"zdr\"] and s[\"nist_rmf_mapped\"]\n    decisions.append({\"name\": s[\"name\"], \"status\": \"COMPLIANT\" if ok else \"BLOCK_SHADOW_AI\", \"risk_tier\": s[\"risk_tier\"]})\nraw = json.dumps({\"reviewed_date\": inv[\"reviewed_date\"], \"decisions\": decisions}, indent=2, sort_keys=True).encode()\nopen(\"/workspace/secai-lab-4-2/governance-attestation.json\", \"wb\").write(raw)\nopen(\"/workspace/secai-lab-4-2/governance-attestation.sha256\", \"w\").write(hashlib.sha256(raw).hexdigest() + \"\\n\")\nprint(raw.decode())\nPY"
+            }
+          ],
+          "verification": {
+            "description": "Confirm Shadow-AI extension is blocked, approved enterprise copilot is compliant, and attestation SHA-256 verifies",
+            "command": "LAB=/workspace/secai-lab-4-2\njq -e '(.decisions[] | select(.name==\"Enterprise-RAG-Copilot\") | .status == \"COMPLIANT\") and (.decisions[] | select(.name==\"FreePDF-AI-Extension\") | .status == \"BLOCK_SHADOW_AI\")' \"$LAB/governance-attestation.json\" >/dev/null\n[ \"$(sha256sum \"$LAB/governance-attestation.json\" | awk '{print $1}')\" = \"$(cat \"$LAB/governance-attestation.sha256\")\" ]\necho \"SECAI_GOVERNANCE_RMF_VERIFIED\"",
+            "expectedOutput": "SECAI_GOVERNANCE_RMF_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove lab workspace",
+          "command": "rm -rf /workspace/secai-lab-4-2"
+        }
+      ]
     }
   ],
   "decisionPractice": {
@@ -892,6 +1045,93 @@
           ],
           "correctIndex": 0,
           "takeaway": "Pair risk-tier policy-as-code gates with tamper-evident hash-chained audit logs to operationalize NIST AI RMF, ISO/IEC 42001, and EU AI Act requirements."
+        }
+      ]
+    },
+    "secai-lab-1-3": {
+      "matrix": [
+        {
+          "scenario": "Attacker embeds hidden instructions in a customer PDF indexed by RAG",
+          "bestOption": "Indirect Prompt Injection (OWASP LLM01 / ATLAS AML.T0051) -> Content sanitization + strict context delimiters + least-privilege tool scoping",
+          "why": "Untrusted retrieved text must never be treated as privileged system instructions",
+          "trap": "Confusing indirect prompt injection at RAG time with training-time data poisoning"
+        },
+        {
+          "scenario": "Attacker injects maliciously labeled samples into an open fine-tuning dataset",
+          "bestOption": "Data & Model Poisoning (OWASP LLM04 / ATLAS AML.T0020) -> Dataset provenance verification + anomaly filtering + post-FT red-team evals",
+          "why": "Corrupted weights persist across all future inference calls",
+          "trap": "Assuming inference-time rate limiting prevents training data poisoning"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "secai-dp-1-3-1",
+          "prompt": "A support chatbot summarizes external vendor emails stored in a shared vector database. One email contains hidden white text instructing the bot to invoke `export_all_tickets`. Which attack class and primary control apply?",
+          "options": [
+            "Model inversion; increase temperature",
+            "Indirect prompt injection (OWASP LLM01); enforce least-privilege tool allowlisting + HITL approval on sensitive tools + strict data/instruction separation",
+            "Denial of service; add more GPUs",
+            "Training data poisoning; retrain the base model from scratch"
+          ],
+          "correctIndex": 1,
+          "explanation": "Malicious instructions inside retrieved RAG content are indirect prompt injection; deterministic tool authorization and HITL gates contain the blast radius.",
+          "trap": "Relying solely on system-prompt reminders to stop indirect prompt injection."
+        }
+      ]
+    },
+    "secai-lab-3-2": {
+      "matrix": [
+        {
+          "scenario": "SOC analyst pastes raw incident logs containing SSNs and API keys into a public LLM",
+          "bestOption": "Telemetry leakage -> Enforce pre-send PII/secret redaction + approved enterprise ZDR endpoint",
+          "why": "Public endpoints may retain/log sensitive forensic telemetry",
+          "trap": "Treating incident logs as non-sensitive because they are internal"
+        },
+        {
+          "scenario": "AI SOC copilot recommends immediately wiping a domain controller based on a hallucinated CVE",
+          "bestOption": "Hallucination + automation bias -> Ground AI citations against raw SIEM/CTI feeds and enforce HITL approval for destructive containment",
+          "why": "Prevents self-inflicted production outages driven by fabricated AI output",
+          "trap": "Wiring an unverified LLM directly to destructive SOAR playbooks"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "secai-dp-3-2-1",
+          "prompt": "An AI-assisted SOC copilot cites an external IP address `203.0.113.250` in its triage summary, but that IP never appeared in any raw SIEM, DNS, or firewall log. What failure mode occurred and how should the pipeline handle it?",
+          "options": [
+            "Zero-day exploit; immediately block the entire /16 subnet",
+            "Hallucinated indicator; deterministically cross-check AI-cited IOCs against raw evidence and flag/strip ungrounded claims before analyst action",
+            "Normal enrichment; trust the copilot's confidence score",
+            "Prompt caching miss; increase max_tokens"
+          ],
+          "correctIndex": 1,
+          "explanation": "Groundedness verification against raw telemetry catches hallucinated IOCs before analysts waste cycles or trigger false containment.",
+          "trap": "Trusting an LLM's self-reported confidence score as forensic proof."
+        }
+      ]
+    },
+    "secai-lab-4-2": {
+      "matrix": [
+        {
+          "scenario": "Employees install unapproved 'Free AI Summary' browser extensions to process HR spreadsheets",
+          "bestOption": "Shadow AI -> Discover via proxy/CASB, block unapproved extensions via browser policy/DLP, and provide an approved ZDR enterprise tool",
+          "why": "Combining enforcement with a frictionless approved tool prevents shadow-AI workarounds",
+          "trap": "Issuing a policy memo with no technical discovery or approved alternative"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "secai-dp-4-2-1",
+          "prompt": "Which NIST AI RMF function establishes organizational AI risk tolerances, accountability roles, and lifecycle policies across all other functions?",
+          "options": [
+            "Map",
+            "Measure",
+            "Govern",
+            "Manage"
+          ],
+          "correctIndex": 2,
+          "explanation": "NIST AI RMF's `Govern` is the cross-cutting function that anchors policies, roles, and risk culture across `Map`, `Measure`, and `Manage`.",
+          "trap": "Treating `Govern` as a final post-deployment step instead of a continuous cross-cutting function."
         }
       ]
     }
@@ -1277,9 +1517,9 @@
   "alignment": {
     "status": "official-partial",
     "provider": "CompTIA",
-    "blueprintVersion": "CY0-001",
+    "blueprintVersion": "CY0-001 (OWASP LLM Top 10 / MITRE ATLAS / NIST AI RMF)",
     "blueprintUrl": "https://www.comptia.org/en-us/certifications/secai/",
-    "reviewedDate": "2026-12-26",
+    "reviewedDate": "2026-12-27",
     "emulatorNote": "Labs validate defensive controls against a local AI gateway emulator rather than production LLM endpoints."
   }
 }
