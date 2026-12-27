@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.1",
+  "version": "1.1.0",
   "id": "helm-k8s",
   "code": "Helm",
   "title": "Helm & Kubernetes Packaging Workbench",
   "examName": "Developing Helm Charts (SC104) & Kubernetes Packaging",
   "shortBadge": "Helm • Local k3s + OCI",
   "contentVersion": "Helm v3 (SC104 SkillCred + Askesis Packaging Curriculum)",
-  "reviewedDate": "2026-12-26",
+  "reviewedDate": "2026-12-27",
   "provider": "container-compose",
   "resourcePrefix": "helm-lab",
   "composeStack": {
@@ -673,6 +673,157 @@
           "command": "helm uninstall secure-app -n helm-lab-5-1 2>/dev/null || true\nkubectl delete namespace helm-lab-5-1 --ignore-not-found\nrm -rf /workspace/lab-5.1"
         }
       ]
+    },
+    {
+      "id": "helm-lab-2.2-templating-troubleshooting",
+      "number": "2.2",
+      "domainId": "helm-domain-2",
+      "title": "Template Troubleshooting (helm template --debug), required/fail Guardrails & Schema Validation",
+      "estimatedMinutes": 25,
+      "estimatedCost": "$0 (local workbench)",
+      "difficulty": "Intermediate",
+      "taskIds": [
+        "helm-2.1",
+        "helm-2.3"
+      ],
+      "skillIds": [
+        "helm-template-debug",
+        "helm-values-schema"
+      ],
+      "summary": "Author a chart with required() guardrails and values.schema.json type constraints, intentionally trigger both a missing-value failure and a schema-type failure using helm template --debug and helm lint --strict, then pass valid overrides and verify clean rendering.",
+      "objectives": [
+        "Diagnose template and schema failures cleanly with helm template --debug and helm lint --strict.",
+        "Enforce fail-fast input contracts using required() and values.schema.json."
+      ],
+      "examSignals": [
+        "Preventing broken Kubernetes manifests from reaching the cluster -> Combine values.schema.json (type/enum validation) with required() template guards and run helm lint --strict + helm template --debug in CI."
+      ],
+      "architectureDiagram": "┌──────────────────┐  bad values  ┌───────────────────────┐  valid values  ┌──────────────────────┐\n│ Chart +          │ ───────────► │ Fail-Fast Error       │ ─────────────► │ helm lint --strict + │\n│ values.schema    │              │ (required / schema)   │                │ Clean YAML Render    │\n└──────────────────┘              └───────────────────────┘                └──────────────────────┘",
+      "steps": [
+        {
+          "id": "helm-lab-2.2-s1",
+          "title": "Trigger required() & schema failures, then render cleanly with valid values",
+          "explanation": "Build a focused chart with values.schema.json + required(), prove invalid inputs fail closed, and verify strict lint + template succeed with valid values.",
+          "commands": [
+            {
+              "label": "Create chart with required() & values.schema.json, test negative & positive renders",
+              "command": "LAB=/workspace/helm-lab-2.2 && rm -rf \"$LAB\" && mkdir -p \"$LAB/guardchart/templates\"\ncat << 'EOF' > \"$LAB/guardchart/Chart.yaml\"\napiVersion: v2\nname: guardchart\nversion: 0.1.0\nappVersion: \"1.0.0\"\nEOF\ncat << 'EOF' > \"$LAB/guardchart/values.yaml\"\nreplicaCount: 2\nimageTag: \"\"\nEOF\ncat << 'EOF' > \"$LAB/guardchart/values.schema.json\"\n{\"$schema\":\"https://json-schema.org/draft-07/schema#\",\"type\":\"object\",\"required\":[\"replicaCount\",\"imageTag\"],\"properties\":{\"replicaCount\":{\"type\":\"integer\",\"minimum\":1,\"maximum\":10},\"imageTag\":{\"type\":\"string\"}}}\nEOF\ncat << 'EOF' > \"$LAB/guardchart/templates/cm.yaml\"\napiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: {{ .Release.Name }}-cfg\ndata:\n  replicas: {{ .Values.replicaCount | quote }}\n  tag: {{ required \"imageTag must be set!\" .Values.imageTag | quote }}\nEOF\n! helm template demo \"$LAB/guardchart\" --debug >/dev/null 2>&1 && echo \"MISSING_REQUIRED_CAUGHT\"\n! helm template demo \"$LAB/guardchart\" --set replicaCount=99 --set imageTag=v1 >/dev/null 2>&1 && echo \"SCHEMA_VIOLATION_CAUGHT\"\nhelm lint --strict \"$LAB/guardchart\" --set imageTag=v1.2.0\nhelm template demo \"$LAB/guardchart\" --set replicaCount=3 --set imageTag=v1.2.0 > \"$LAB/rendered.yaml\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm invalid values fail both required() and schema validation while valid values pass helm lint --strict and render tag v1.2.0",
+            "command": "LAB=/workspace/helm-lab-2.2\n! helm template demo \"$LAB/guardchart\" >/dev/null 2>&1\n! helm template demo \"$LAB/guardchart\" --set replicaCount=99 --set imageTag=v1 >/dev/null 2>&1\nhelm lint --strict \"$LAB/guardchart\" --set imageTag=v1.2.0 >/dev/null\ngrep -q 'tag: \"v1.2.0\"' \"$LAB/rendered.yaml\" && echo \"HELM_TEMPLATE_DEBUG_VERIFIED\"",
+            "expectedOutput": "HELM_TEMPLATE_DEBUG_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove lab workspace",
+          "command": "rm -rf /workspace/helm-lab-2.2"
+        }
+      ]
+    },
+    {
+      "id": "helm-lab-4.2-dependency-management-lock",
+      "number": "4.2",
+      "domainId": "helm-domain-4",
+      "title": "Subchart Dependency Management, Chart.lock & Conditional Toggles",
+      "estimatedMinutes": 25,
+      "estimatedCost": "$0 (local workbench)",
+      "difficulty": "Intermediate",
+      "taskIds": [
+        "helm-4.2",
+        "helm-4.3"
+      ],
+      "skillIds": [
+        "helm-dependency-lock",
+        "helm-subchart-conditions"
+      ],
+      "summary": "Assemble an umbrella chart declaring local subchart dependencies (file://) with condition and alias fields, lock exact dependency digests via helm dependency update/build (Chart.lock), and verify conditional subchart inclusion/exclusion via helm template.",
+      "objectives": [
+        "Generate and verify Chart.lock from local file:// subchart dependencies.",
+        "Toggle subcharts cleanly using Chart.yaml condition flags and verify rendered output."
+      ],
+      "examSignals": [
+        "Reproducible umbrella chart builds -> Commit Chart.lock and run helm dependency build in CI (uses exact locked versions) rather than helm dependency update (which resolves latest matching ranges)."
+      ],
+      "architectureDiagram": "┌──────────────────┐  dependency build  ┌───────────────────────┐  condition toggle  ┌───────────────────┐\n│ Umbrella Chart   │ ─────────────────► │ Chart.lock + charts/  │ ─────────────────► │ Subchart Rendered │\n│ (file:// deps)   │                    │ (Locked Digest)       │                    │ or Skipped Cleanly│\n└──────────────────┘                    └───────────────────────┘                    └───────────────────┘",
+      "steps": [
+        {
+          "id": "helm-lab-4.2-s1",
+          "title": "Build umbrella chart dependencies, verify Chart.lock, and test condition toggle",
+          "explanation": "Create a local subchart + umbrella chart with condition: cache.enabled, run helm dependency update, and assert conditional rendering both enabled and disabled.",
+          "commands": [
+            {
+              "label": "Build local subchart, generate Chart.lock & verify conditional rendering",
+              "command": "LAB=/workspace/helm-lab-4.2 && rm -rf \"$LAB\" && mkdir -p \"$LAB/subcache/templates\" \"$LAB/umbrella/templates\"\ncat << 'EOF' > \"$LAB/subcache/Chart.yaml\"\napiVersion: v2\nname: subcache\nversion: 0.1.0\nEOF\ncat << 'EOF' > \"$LAB/subcache/templates/cm.yaml\"\napiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: {{ .Release.Name }}-subcache\ndata:\n  role: cache\nEOF\ncat << 'EOF' > \"$LAB/umbrella/Chart.yaml\"\napiVersion: v2\nname: umbrella\nversion: 0.1.0\ndependencies:\n- name: subcache\n  version: \"0.1.0\"\n  repository: \"file://../subcache\"\n  condition: cache.enabled\nEOF\ncat << 'EOF' > \"$LAB/umbrella/values.yaml\"\ncache:\n  enabled: true\nEOF\nhelm dependency update \"$LAB/umbrella\"\nhelm template rel \"$LAB/umbrella\" > \"$LAB/with-cache.yaml\"\nhelm template rel \"$LAB/umbrella\" --set cache.enabled=false > \"$LAB/no-cache.yaml\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm Chart.lock exists, cache.enabled=true renders rel-subcache, and cache.enabled=false omits it",
+            "command": "LAB=/workspace/helm-lab-4.2\n[ -f \"$LAB/umbrella/Chart.lock\" ]\ngrep -q \"name: rel-subcache\" \"$LAB/with-cache.yaml\"\n! grep -q \"name: rel-subcache\" \"$LAB/no-cache.yaml\"\necho \"HELM_DEPS_LOCK_VERIFIED\"",
+            "expectedOutput": "HELM_DEPS_LOCK_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove lab workspace",
+          "command": "rm -rf /workspace/helm-lab-4.2"
+        }
+      ]
+    },
+    {
+      "id": "helm-lab-3.2-release-strategy-rollback-debug",
+      "number": "3.2",
+      "domainId": "helm-domain-3",
+      "title": "Release Strategy, Atomic Upgrade Failure Recovery & helm history Triage",
+      "estimatedMinutes": 25,
+      "estimatedCost": "$0 (local k3s stack)",
+      "difficulty": "Intermediate",
+      "taskIds": [
+        "helm-3.1",
+        "helm-3.2",
+        "helm-3.3"
+      ],
+      "skillIds": [
+        "helm-atomic-rollback",
+        "helm-release-troubleshooting"
+      ],
+      "summary": "Install release v1 into local k3s namespace helm-strat, verify healthy deployment, trigger a deliberately failing v2 upgrade with --atomic --timeout 20s so Helm automatically rolls back to v1, and inspect helm history and helm status to confirm automated recovery.",
+      "objectives": [
+        "Execute a live --atomic upgrade against k3s and observe automatic rollback on pod readiness failure.",
+        "Audit revision state with helm history and helm get values to confirm clean v1 restoration."
+      ],
+      "examSignals": [
+        "Safe automated upgrades in CI/CD -> Use helm upgrade --install --atomic --timeout <duration> so failed upgrades automatically roll back to the last known-good revision."
+      ],
+      "architectureDiagram": "┌──────────────────┐  upgrade --atomic  ┌───────────────────────┐  probe fail  ┌──────────────────────┐\n│ Release Rev 1    │ ─────────────────► │ Rev 2 (Bad Image/Probe│ ───────────► │ Auto-Rollback Rev 3  │\n│ (Healthy v1)     │                    │ Timeout 20s)          │              │ (Restored v1 Config) │\n└──────────────────┘                    └───────────────────────┘              └──────────────────────┘",
+      "steps": [
+        {
+          "id": "helm-lab-3.2-s1",
+          "title": "Install v1, trigger --atomic failure rollback on v2, and audit helm history",
+          "explanation": "Install a valid ConfigMap/Deployment chart v1 in k3s, attempt an --atomic upgrade with a deliberately nonexistent image, and verify Helm rolls back automatically.",
+          "commands": [
+            {
+              "label": "Install v1, run failing --atomic upgrade & inspect helm history",
+              "command": "sync-kubeconfig\nLAB=/workspace/helm-lab-3.2 && rm -rf \"$LAB\" && mkdir -p \"$LAB/appchart/templates\"\ncat << 'EOF' > \"$LAB/appchart/Chart.yaml\"\napiVersion: v2\nname: appchart\nversion: 0.1.0\nEOF\ncat << 'EOF' > \"$LAB/appchart/values.yaml\"\nimage: busybox:1.36\nreleaseTag: v1\nEOF\ncat << 'EOF' > \"$LAB/appchart/templates/deploy.yaml\"\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: {{ .Release.Name }}-web\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: {{ .Release.Name }}-web\n  template:\n    metadata:\n      labels:\n        app: {{ .Release.Name }}-web\n    spec:\n      containers:\n      - name: web\n        image: {{ .Values.image }}\n        command: [\"/bin/sh\",\"-c\",\"sleep 3600\"]\nEOF\nkubectl create namespace helm-strat --dry-run=client -o yaml | kubectl apply -f -\nhelm upgrade --install strat \"$LAB/appchart\" -n helm-strat --wait --timeout 60s\nset +e\nhelm upgrade strat \"$LAB/appchart\" -n helm-strat --set image=nonexistent.invalid/broken:999 --set releaseTag=v2 --atomic --timeout 20s; UPGRADE_RC=$?\nset -e\necho \"FAILED_ATOMIC_RC=$UPGRADE_RC\"\nhelm history strat -n helm-strat"
+            }
+          ],
+          "verification": {
+            "description": "Confirm release strat automatically rolled back to revision 3 with deployed status and busybox:1.36 image",
+            "command": "sync-kubeconfig\nhelm status strat -n helm-strat -o json | jq -e '.info.status == \"deployed\" and .version >= 3' >/dev/null\nkubectl -n helm-strat get deploy strat-web -o jsonpath='{.spec.template.spec.containers[0].image}' | grep -q \"busybox:1.36\"\necho \"HELM_ATOMIC_ROLLBACK_VERIFIED\"",
+            "expectedOutput": "HELM_ATOMIC_ROLLBACK_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Uninstall release & delete namespace",
+          "command": "sync-kubeconfig && helm uninstall strat -n helm-strat --ignore-not-found && kubectl delete namespace helm-strat --ignore-not-found && rm -rf /workspace/helm-lab-3.2"
+        }
+      ]
     }
   ],
   "decisionPractice": {
@@ -1085,6 +1236,81 @@
           "takeaway": "OCI registries replace `helm repo add`/`index.yaml` with `helm registry login`, `helm push`, and direct `oci://` chart URLs."
         }
       ]
+    },
+    "helm-lab-2.2-templating-troubleshooting": {
+      "matrix": [
+        {
+          "scenario": "Template fails silently with empty string when operator forgets --set imageTag",
+          "bestOption": "Use {{ required \"imageTag is required\" .Values.imageTag }} + values.schema.json",
+          "why": "Fails fast at render time with an actionable message",
+          "trap": "Letting empty strings render into invalid Kubernetes YAML"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "helm-dp-2.2-1",
+          "prompt": "Which command renders a Helm chart locally with debug YAML output WITHOUT requiring a running Kubernetes cluster?",
+          "options": [
+            "helm install --wait",
+            "helm template <name> <chart> --debug",
+            "helm history",
+            "helm rollback"
+          ],
+          "correctIndex": 1,
+          "explanation": "`helm template --debug` renders manifests client-side and prints partial output even on template errors to pinpoint the failing line.",
+          "trap": "Running `helm install` against a live cluster just to debug Go template syntax."
+        }
+      ]
+    },
+    "helm-lab-4.2-dependency-management-lock": {
+      "matrix": [
+        {
+          "scenario": "Ensuring CI builds use exact locked subchart versions instead of floating SemVer ranges",
+          "bestOption": "Commit Chart.lock and run helm dependency build",
+          "why": "dependency build honors Chart.lock; dependency update re-resolves ranges",
+          "trap": "Running helm dependency update in reproducible release pipelines"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "helm-dp-4.2-1",
+          "prompt": "What is the key difference between `helm dependency build` and `helm dependency update`?",
+          "options": [
+            "There is no difference",
+            "`build` reconstructs `charts/` from the pinned versions in `Chart.lock`; `update` resolves latest versions matching `Chart.yaml` and rewrites `Chart.lock`",
+            "`build` uploads charts to OCI",
+            "`update` deletes `Chart.yaml`"
+          ],
+          "correctIndex": 1,
+          "explanation": "Use `helm dependency build` for deterministic builds from `Chart.lock`.",
+          "trap": "Using `update` in CI when reproducible locked builds are required."
+        }
+      ]
+    },
+    "helm-lab-3.2-release-strategy-rollback-debug": {
+      "matrix": [
+        {
+          "scenario": "CI runs helm upgrade and the new Deployment crashes in ImagePullBackOff",
+          "bestOption": "Pass --atomic --timeout <duration> on helm upgrade",
+          "why": "Automatically rolls back to the prior healthy revision on failure",
+          "trap": "Using --wait without --atomic (leaves release stuck in failed state)"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "helm-dp-3.2-1",
+          "prompt": "After a failed `helm upgrade --atomic` automatically rolls back a release from revision 2 back to revision 1's configuration, what revision number does `helm history` assign to the rollback?",
+          "options": [
+            "Revision 1 (overwrites it)",
+            "Revision 3 (rollbacks create a new immutable revision)",
+            "Revision 0",
+            "Revision 2 is deleted"
+          ],
+          "correctIndex": 1,
+          "explanation": "Helm release history is append-only; rolling back to revision 1's state creates revision 3.",
+          "trap": "Expecting rollback to decrement the revision counter."
+        }
+      ]
     }
   },
   "diagnosticTrapQuestions": [
@@ -1424,8 +1650,8 @@
   "alignment": {
     "status": "custom",
     "provider": "Linux Foundation / Askesis",
-    "blueprintVersion": "SC104 + Custom Packaging",
+    "blueprintVersion": "Linux Foundation SC104 + Custom Kubernetes Packaging (non-CNCF)",
     "blueprintUrl": "https://training.linuxfoundation.org/skillcred/helm/",
-    "reviewedDate": "2026-12-26"
+    "reviewedDate": "2026-12-27"
   }
 }

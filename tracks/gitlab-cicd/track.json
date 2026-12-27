@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.1",
+  "version": "1.3.0",
   "id": "gitlab-cicd",
   "code": "GitLab CI/CD",
   "title": "GitLab Certified CI/CD & DevSecOps Workbench",
   "examName": "GitLab Certified CI/CD & DevSecOps",
   "shortBadge": "GitLab CI/CD • Local Stack",
   "contentVersion": "GitLab CI/CD & DevSecOps (2026 Blueprint)",
-  "reviewedDate": "2026-12-26",
+  "reviewedDate": "2026-12-27",
   "provider": "container-compose",
   "resourcePrefix": "gitlab-cicd",
   "composeStack": {
@@ -651,6 +651,157 @@
           "command": "rm -rf /workspace/lab5-repo /tmp/lab5.env"
         }
       ]
+    },
+    {
+      "id": "gitlab-lab-2-2",
+      "number": "2.2",
+      "domainId": "gitlab-d2",
+      "title": "DAG Cycle Detection, Artifact Expiration Governance & Selective needs[] Downloads",
+      "estimatedMinutes": 25,
+      "estimatedCost": "$0 (local workbench)",
+      "difficulty": "Intermediate",
+      "taskIds": [
+        "gitlab-2.1",
+        "gitlab-2.3"
+      ],
+      "skillIds": [
+        "gitlab-dag-validation",
+        "gitlab-artifact-governance"
+      ],
+      "summary": "Parse .gitlab-ci.yml DAG definitions with PyYAML to detect circular needs: dependencies (rejecting cycles and approving valid DAGs), enforce mandatory artifacts.expire_in governance, and verify selective artifact suppression via needs[].artifacts: false.",
+      "objectives": [
+        "Detect circular needs: dependencies before pushing broken DAG pipelines.",
+        "Enforce artifact expiration bounds and disable unnecessary artifact downloads on downstream jobs."
+      ],
+      "examSignals": [
+        "DAG performance & safety -> Use needs: to run jobs out of stage order, set artifacts: false when downstream jobs do not need upstream build files, and always set artifacts.expire_in to prevent storage bloat."
+      ],
+      "architectureDiagram": "┌──────────────────┐   parse YAML   ┌───────────────────────┐   validate   ┌────────────────────┐\n│ .gitlab-ci.yml   │ ─────────────► │ DAG Cycle & Artifact  │ ───────────► │ Cycle Rejected /   │\n│ (needs: + expire)│                │ Policy Validator      │              │ Clean DAG Approved │\n└──────────────────┘                └───────────────────────┘              └────────────────────┘",
+      "steps": [
+        {
+          "id": "gitlab-lab-2-2-s1",
+          "title": "Validate acyclic DAGs, reject cyclic needs:, and verify artifact expiration rules",
+          "explanation": "Test a Python/PyYAML DAG validator against both a cyclic pipeline (rejected) and a clean pipeline using expire_in and artifacts: false (approved).",
+          "commands": [
+            {
+              "label": "Run GitLab DAG cycle detector & artifact expiration policy check",
+              "command": "LAB=/workspace/gitlab-lab-2-2 && rm -rf \"$LAB\" && mkdir -p \"$LAB\"\ncat << 'EOF' > \"$LAB/good-ci.yml\"\nstages: [build, test, deploy]\nbuild_app:\n  stage: build\n  script: [\"echo build\"]\n  artifacts:\n    paths: [\"dist/\"]\n    expire_in: 7 days\nlint_docs:\n  stage: test\n  needs: [{job: build_app, artifacts: false}]\n  script: [\"echo lint\"]\nEOF\ncat << 'EOF' > \"$LAB/bad-cycle.yml\"\njob_a: {needs: [job_b], script: [\"echo a\"]}\njob_b: {needs: [job_a], script: [\"echo b\"]}\nEOF\npython3 - << 'PY'\nimport json, yaml\ndef has_cycle(cfg):\n    g = {}\n    for k, v in cfg.items():\n        if isinstance(v, dict) and \"script\" in v:\n            deps = [n[\"job\"] if isinstance(n, dict) else n for n in v.get(\"needs\", [])]\n            g[k] = deps\n    vis, stack = set(), set()\n    def dfs(u):\n        vis.add(u); stack.add(u)\n        for w in g.get(u, []):\n            if w in stack or (w not in vis and dfs(w)): return True\n        stack.remove(u); return False\n    return any(u not in vis and dfs(u) for u in g)\ngood = yaml.safe_load(open(\"/workspace/gitlab-lab-2-2/good-ci.yml\"))\nbad = yaml.safe_load(open(\"/workspace/gitlab-lab-2-2/bad-cycle.yml\"))\nres = {\"bad_has_cycle\": has_cycle(bad), \"good_has_cycle\": has_cycle(good), \"expire_in\": good[\"build_app\"][\"artifacts\"][\"expire_in\"], \"selective_no_artifacts\": good[\"lint_docs\"][\"needs\"][0][\"artifacts\"] is False}\njson.dump(res, open(\"/workspace/gitlab-lab-2-2/dag-check.json\", \"w\"), indent=2)\nprint(json.dumps(res, indent=2))\nPY"
+            }
+          ],
+          "verification": {
+            "description": "Confirm cyclic pipeline is rejected, valid DAG passes, expire_in is set, and needs[].artifacts: false is enforced",
+            "command": "jq -e '.bad_has_cycle == true and .good_has_cycle == false and .expire_in == \"7 days\" and .selective_no_artifacts == true' /workspace/gitlab-lab-2-2/dag-check.json >/dev/null && echo \"GITLAB_DAG_ARTIFACTS_VERIFIED\"",
+            "expectedOutput": "GITLAB_DAG_ARTIFACTS_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove lab workspace",
+          "command": "rm -rf /workspace/gitlab-lab-2-2"
+        }
+      ]
+    },
+    {
+      "id": "gitlab-lab-3-2",
+      "number": "3.2",
+      "domainId": "gitlab-d3",
+      "title": "Protected Environments, resource_group Serialization & Blocking Manual Gates",
+      "estimatedMinutes": 25,
+      "estimatedCost": "$0 (local workbench)",
+      "difficulty": "Intermediate",
+      "taskIds": [
+        "gitlab-3.2",
+        "gitlab-3.3"
+      ],
+      "skillIds": [
+        "gitlab-deployment-gates",
+        "gitlab-resource-groups"
+      ],
+      "summary": "Author and structurally validate a production GitLab CI deployment pipeline enforcing resource_group serialization, protected deployment_tier: production, blocking manual approvals (when: manual + allow_failure: false), and automated on_stop teardown for ephemeral Review Apps.",
+      "objectives": [
+        "Prevent race-condition production deployments using resource_group.",
+        "Configure blocking manual approval gates and Review App on_stop cleanup jobs."
+      ],
+      "examSignals": [
+        "Blocking vs. non-blocking manual jobs in GitLab CI -> By default when: manual sets allow_failure: true (non-blocking); set allow_failure: false explicitly to block subsequent stages until approved."
+      ],
+      "architectureDiagram": "┌──────────────────┐  on_stop  ┌───────────────────────┐  when:manual  ┌──────────────────────┐\n│ Review App Env   │ ────────► │ Staging Verify        │ ────────────► │ Production Deploy    │\n│ (auto_stop_in)   │           │ (blocking gate)       │               │ (resource_group)     │\n└──────────────────┘           └───────────────────────┘               └──────────────────────┘",
+      "steps": [
+        {
+          "id": "gitlab-lab-3-2-s1",
+          "title": "Validate Review App lifecycle + blocking manual production gate + resource_group",
+          "explanation": "Author a deployment pipeline YAML and validate every production safety invariant structurally with PyYAML.",
+          "commands": [
+            {
+              "label": "Create & validate protected environment deployment pipeline",
+              "command": "LAB=/workspace/gitlab-lab-3-2 && rm -rf \"$LAB\" && mkdir -p \"$LAB\"\ncat << 'EOF' > \"$LAB/deploy-ci.yml\"\nstages: [review, approve, deploy]\ndeploy_review:\n  stage: review\n  script: [\"echo review\"]\n  environment:\n    name: review/$CI_COMMIT_REF_SLUG\n    deployment_tier: development\n    on_stop: stop_review\n    auto_stop_in: 1 day\nstop_review:\n  stage: review\n  script: [\"echo stop\"]\n  when: manual\n  environment:\n    name: review/$CI_COMMIT_REF_SLUG\n    action: stop\nprod_gate:\n  stage: approve\n  script: [\"echo approved\"]\n  when: manual\n  allow_failure: false\ndeploy_prod:\n  stage: deploy\n  tags: [protected-prod]\n  resource_group: production-us\n  script: [\"echo deploy prod\"]\n  environment:\n    name: production\n    deployment_tier: production\nEOF\npython3 - << 'PY'\nimport json, yaml\nc = yaml.safe_load(open(\"/workspace/gitlab-lab-3-2/deploy-ci.yml\"))\nassert c[\"deploy_review\"][\"environment\"][\"on_stop\"] == \"stop_review\"\nassert c[\"stop_review\"][\"environment\"][\"action\"] == \"stop\"\nassert c[\"prod_gate\"][\"when\"] == \"manual\" and c[\"prod_gate\"][\"allow_failure\"] is False\nassert c[\"deploy_prod\"][\"resource_group\"] == \"production-us\" and c[\"deploy_prod\"][\"environment\"][\"deployment_tier\"] == \"production\"\nprint(\"DEPLOY_POLICY_OK\")\nPY"
+            }
+          ],
+          "verification": {
+            "description": "Confirm blocking manual gate, resource_group serialization, protected runner tag, and Review App on_stop job are present",
+            "command": "python3 -c 'import yaml; c=yaml.safe_load(open(\"/workspace/gitlab-lab-3-2/deploy-ci.yml\")); assert c[\"prod_gate\"][\"when\"]==\"manual\" and c[\"prod_gate\"][\"allow_failure\"] is False and c[\"deploy_prod\"][\"resource_group\"]==\"production-us\" and \"protected-prod\" in c[\"deploy_prod\"][\"tags\"] and c[\"deploy_review\"][\"environment\"][\"on_stop\"]==\"stop_review\"; print(\"GITLAB_DEPLOY_GATES_VERIFIED\")'",
+            "expectedOutput": "GITLAB_DEPLOY_GATES_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove lab workspace",
+          "command": "rm -rf /workspace/gitlab-lab-3-2"
+        }
+      ]
+    },
+    {
+      "id": "gitlab-lab-4-2",
+      "number": "4.2",
+      "domainId": "gitlab-d4",
+      "title": "DevSecOps Security Report Evaluation & Fail-Closed Vulnerability Quality Gate",
+      "estimatedMinutes": 25,
+      "estimatedCost": "$0 (local workbench)",
+      "difficulty": "Intermediate",
+      "taskIds": [
+        "gitlab-4.1",
+        "gitlab-4.2",
+        "gitlab-4.3"
+      ],
+      "skillIds": [
+        "gitlab-secscan-gate",
+        "gitlab-devsecops-remediation"
+      ],
+      "summary": "Run the local gitlab-secscan CLI against a repository containing an intentional hardcoded secret, verify that the quality gate fails closed on Critical/High findings, remediate the finding, re-scan, and verify the clean 0-Critical/0-High security report.",
+      "objectives": [
+        "Execute local SAST/secret scanning and parse structured GitLab JSON security reports.",
+        "Prove fail-closed gating blocks vulnerable commits and passes after remediation."
+      ],
+      "examSignals": [
+        "Enforcing DevSecOps gates -> Parse SAST/Secret/Dependency JSON reports and fail the pipeline on any Critical or High finding before merge/deploy."
+      ],
+      "architectureDiagram": "┌──────────────────┐   secscan   ┌───────────────────────┐   remediate   ┌──────────────────────┐\n│ Vulnerable Repo  │ ──────────► │ Gate FAILS (Critical) │ ────────────► │ Re-Scan PASSES (0)   │\n│ (Hardcoded Key)  │             │ gl-sast/secret JSON   │               │ Merge Permitted      │\n└──────────────────┘             └───────────────────────┘               └──────────────────────┘",
+      "steps": [
+        {
+          "id": "gitlab-lab-4-2-s1",
+          "title": "Scan vulnerable code, verify fail-closed gate, remediate, and re-verify",
+          "explanation": "Run gitlab-secscan before and after removing a hardcoded secret so both negative (fail) and positive (pass) quality-gate paths are proven.",
+          "commands": [
+            {
+              "label": "Run gitlab-secscan on vulnerable file, remediate & re-scan",
+              "command": "LAB=/workspace/gitlab-lab-4-2 && rm -rf \"$LAB\" && mkdir -p \"$LAB/src\"\nprintf 'API_KEY = \"AKIAIOSFODNN7EXAMPLE\"\\n' > \"$LAB/src/app.py\"\nset +e\ngitlab-secscan \"$LAB\" > \"$LAB/scan-before.json\" 2>&1; BEFORE_RC=$?\nset -e\necho \"BEFORE_RC=$BEFORE_RC\"\nprintf 'import os\\nAPI_KEY = os.environ.get(\"API_KEY\", \"\")\\n' > \"$LAB/src/app.py\"\ngitlab-secscan \"$LAB\" > \"$LAB/scan-after.json\"\necho \"AFTER_RC=$?\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm remediated repository passes gitlab-secscan cleanly with zero hardcoded AWS key patterns",
+            "command": "LAB=/workspace/gitlab-lab-4-2\n! grep -q \"AKIAIOSFODNN7EXAMPLE\" \"$LAB/src/app.py\"\ngitlab-secscan \"$LAB\" >/dev/null && echo \"GITLAB_DEVSECOPS_GATE_VERIFIED\"",
+            "expectedOutput": "GITLAB_DEVSECOPS_GATE_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove lab workspace",
+          "command": "rm -rf /workspace/gitlab-lab-4-2"
+        }
+      ]
     }
   ],
   "decisionPractice": {
@@ -984,6 +1135,81 @@
           ],
           "correctIndex": 0,
           "takeaway": "Prefer GitLab OIDC id_tokens: over static cloud access keys for short-lived, branch-scoped cloud authentication."
+        }
+      ]
+    },
+    "gitlab-lab-2-2": {
+      "matrix": [
+        {
+          "scenario": "Downstream lint job waits for slow build stage even though it needs no build output",
+          "bestOption": "Add needs: [] (or needs: [{job: build, artifacts: false}])",
+          "why": "Starts job immediately or skips downloading large artifacts",
+          "trap": "Leaving default stage ordering and downloading multi-hundred-MB build artifacts unnecessarily"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "gitlab-dp-2-2-1",
+          "prompt": "A `docs_lint` job in stage `test` does not depend on any `build` job or build artifacts. How should it start immediately alongside `build`?",
+          "options": [
+            "Set `when: always`",
+            "Set `needs: []`",
+            "Set `allow_failure: true`",
+            "Remove `stages:` completely"
+          ],
+          "correctIndex": 1,
+          "explanation": "`needs: []` tells GitLab's DAG scheduler the job has zero upstream dependencies and can run immediately when the pipeline starts.",
+          "trap": "Assuming `when: always` bypasses stage ordering."
+        }
+      ]
+    },
+    "gitlab-lab-3-2": {
+      "matrix": [
+        {
+          "scenario": "Two merges to main trigger overlapping production deploys that corrupt state",
+          "bestOption": "Set resource_group: production on the deploy job",
+          "why": "GitLab serializes jobs sharing the same resource_group across pipelines",
+          "trap": "Relying only on stage ordering (which only serializes within a single pipeline)"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "gitlab-dp-3-2-1",
+          "prompt": "You add a `when: manual` approval job before `deploy_prod`, yet `deploy_prod` still runs automatically without waiting. Why?",
+          "options": [
+            "GitLab ignores `when: manual` on protected branches",
+            "Manual jobs default to `allow_failure: true` (non-blocking) unless you explicitly set `allow_failure: false`",
+            "`resource_group` overrides manual jobs",
+            "Manual jobs only work in stage 1"
+          ],
+          "correctIndex": 1,
+          "explanation": "Setting `allow_failure: false` turns a manual job into a blocking deployment gate.",
+          "trap": "Forgetting `allow_failure: false` on a `when: manual` approval job."
+        }
+      ]
+    },
+    "gitlab-lab-4-2": {
+      "matrix": [
+        {
+          "scenario": "Secret Detection finds a leaked AWS key in a feature branch",
+          "bestOption": "Fail the MR gate, rotate/revoke the leaked credential immediately, and scrub/rewrite history",
+          "why": "Removing the line in a new commit still leaves the secret in Git history",
+          "trap": "Only deleting the secret in a follow-up commit without revoking the key"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "gitlab-dp-4-2-1",
+          "prompt": "Why must a secret caught by Secret Detection in a pushed branch be rotated even if the next commit deletes it?",
+          "options": [
+            "GitLab runners cache deleted files forever",
+            "The original commit object remains accessible in Git history and any clones/forks",
+            "Secret Detection only scans `.env` files",
+            "It breaks `gitlab-ci.yml` syntax"
+          ],
+          "correctIndex": 1,
+          "explanation": "Once a credential is pushed to a remote repository, treat it as compromised and revoke/rotate it immediately.",
+          "trap": "Assuming a follow-up commit removes exposure."
         }
       ]
     }
@@ -1341,8 +1567,8 @@
   "alignment": {
     "status": "custom",
     "provider": "GitLab / Askesis",
-    "blueprintVersion": "GitLab CI/CD Associate + Hands-On DevSecOps",
+    "blueprintVersion": "GitLab CI/CD Associate + Custom DevSecOps (scoped non-official)",
     "blueprintUrl": "https://university.gitlab.com/pages/certifications",
-    "reviewedDate": "2026-12-26"
+    "reviewedDate": "2026-12-27"
   }
 }

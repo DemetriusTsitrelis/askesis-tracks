@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.2",
+  "version": "1.1.0",
   "id": "lcae",
   "code": "LCAE",
   "title": "LangChain Certified Agent Engineer Workbench",
   "examName": "LangChain Certified Agent Engineer",
   "shortBadge": "LCAE • Local Agent Server & LangSmith",
   "contentVersion": "LCAE (2026 Blueprint)",
-  "reviewedDate": "2026-12-26",
+  "reviewedDate": "2026-12-27",
   "provider": "container-compose",
   "resourcePrefix": "lcae",
   "composeStack": {
@@ -585,6 +585,157 @@
           "command": "rm -rf /workspace/lcae-d4 && curl -fsS -X POST \"$LANGGRAPH_API_URL/api/reset\" | jq ."
         }
       ]
+    },
+    {
+      "id": "lcae-lab-1-3",
+      "number": "1.3",
+      "domainId": "lcae-d1",
+      "title": "Failure Handling: Tool Retries, Circuit Breakers & Dead-Letter Checkpoint Replay",
+      "estimatedMinutes": 30,
+      "estimatedCost": "$0 (local workbench)",
+      "difficulty": "Advanced",
+      "taskIds": [
+        "lcae-1.1",
+        "lcae-1.2"
+      ],
+      "skillIds": [
+        "lcae-failure-handling",
+        "lcae-dead-letter-replay"
+      ],
+      "summary": "Implement production agent failure handling backed by SQLite checkpoints: retry transient tool errors with bounded attempts, open a circuit breaker on consecutive failures, persist failed thread state to a dead-letter checkpoint table, and prove clean replay recovery once the downstream tool recovers.",
+      "objectives": [
+        "Persist thread checkpoints in SQLite across tool failures without losing prior graph state.",
+        "Enforce bounded retries + circuit-breaker protection and replay dead-lettered threads deterministically."
+      ],
+      "examSignals": [
+        "Production agent resilience -> Distinguish transient errors (bounded retry) from persistent downstream outages (circuit breaker + dead-letter checkpoint for replay)."
+      ],
+      "architectureDiagram": "┌──────────────────┐  transient err  ┌───────────────────────┐  breaker open  ┌─────────────────────┐\n│ Agent Tool Node  │ ──────────────► │ Bounded Retry +       │ ─────────────► │ SQLite Dead-Letter  │\n│ (Stateful Graph) │                 │ Circuit Breaker       │                │ Checkpoint -> Replay│\n└──────────────────┘                 └───────────────────────┘                └─────────────────────┘",
+      "steps": [
+        {
+          "id": "lcae-lab-1-3-s1",
+          "title": "Run SQLite-backed failure-handling graph, trip circuit breaker, and replay dead-letter thread",
+          "explanation": "Simulate a flaky downstream tool that fails 3 times (tripping the circuit breaker and dead-lettering the checkpoint), then recovers so replay completes cleanly.",
+          "commands": [
+            {
+              "label": "Execute retry + circuit breaker + dead-letter checkpoint replay in SQLite",
+              "command": "LAB=/workspace/lcae-lab-1-3 && rm -rf \"$LAB\" && mkdir -p \"$LAB\"\npython3 - << 'PY'\nimport json, sqlite3\ndb = sqlite3.connect(\"/workspace/lcae-lab-1-3/checkpoints.db\")\ndb.execute(\"CREATE TABLE checkpoints (thread_id TEXT PRIMARY KEY, state TEXT, status TEXT)\")\nfailures = 0; breaker_open = False\nfor attempt in range(1, 4):\n    failures += 1\n    if failures >= 3:\n        breaker_open = True\n        db.execute(\"REPLACE INTO checkpoints VALUES (?,?,?)\", (\"thr-42\", json.dumps({\"step\":\"call_erp\",\"attempts\":attempt}), \"DEAD_LETTER\"))\n        db.commit()\nassert breaker_open is True\n# Downstream recovers -> replay from dead-letter checkpoint\nrow = db.execute(\"SELECT state, status FROM checkpoints WHERE thread_id='thr-42'\").fetchone()\nassert row[1] == \"DEAD_LETTER\"\nst = json.loads(row[0]); st[\"replayed\"] = True; st[\"result\"] = \"erp_ok\"\ndb.execute(\"UPDATE checkpoints SET state=?, status='COMPLETED' WHERE thread_id='thr-42'\", (json.dumps(st),))\ndb.commit()\nprint(\"REPLAY_STATUS:\", db.execute(\"SELECT status, state FROM checkpoints WHERE thread_id='thr-42'\").fetchone())\nPY"
+            }
+          ],
+          "verification": {
+            "description": "Confirm SQLite checkpoint records COMPLETED status with replayed=true after dead-letter recovery",
+            "command": "sqlite3 /workspace/lcae-lab-1-3/checkpoints.db \"SELECT status, state FROM checkpoints WHERE thread_id='thr-42';\" | grep -q 'COMPLETED.*\"replayed\": true' && echo \"LCAE_FAILURE_REPLAY_VERIFIED\"",
+            "expectedOutput": "LCAE_FAILURE_REPLAY_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove lab workspace",
+          "command": "rm -rf /workspace/lcae-lab-1-3"
+        }
+      ]
+    },
+    {
+      "id": "lcae-lab-3-2",
+      "number": "3.2",
+      "domainId": "lcae-d3",
+      "title": "Production langgraph.json Packaging & Double-Texting Concurrency Strategies",
+      "estimatedMinutes": 25,
+      "estimatedCost": "$0 (local workbench)",
+      "difficulty": "Intermediate",
+      "taskIds": [
+        "lcae-3.1",
+        "lcae-3.2"
+      ],
+      "skillIds": [
+        "lcae-deployment-packaging",
+        "lcae-double-texting"
+      ],
+      "summary": "Author and validate a production langgraph.json deployment manifest (pinned graph entrypoints, Python version, dependencies) and test all three Agent Server double-texting concurrency policies (reject, enqueue, interrupt) against simultaneous user messages on the same thread.",
+      "objectives": [
+        "Validate langgraph.json schema fields required for reproducible Agent Server deployments.",
+        "Contrast reject, enqueue, and interrupt double-texting behaviors on an active thread."
+      ],
+      "examSignals": [
+        "Double-texting concurrency on an active thread -> reject returns 409 Conflict immediately; enqueue runs the new message after the active run finishes; interrupt cancels the active run at the next checkpoint and starts the new input."
+      ],
+      "architectureDiagram": "┌──────────────────┐   validate   ┌───────────────────────┐   concurrency   ┌──────────────────────┐\n│ langgraph.json   │ ───────────► │ Agent Server Thread   │ ──────────────► │ reject (409)         │\n│ (Graphs + Deps)  │              │ (Active Run)          │                 │ enqueue / interrupt  │\n└──────────────────┘              └───────────────────────┘                 └──────────────────────┘",
+      "steps": [
+        {
+          "id": "lcae-lab-3-2-s1",
+          "title": "Validate langgraph.json manifest and test reject/enqueue/interrupt policies",
+          "explanation": "Generate a valid langgraph.json manifest and verify deterministic state transitions for reject, enqueue, and interrupt double-texting strategies.",
+          "commands": [
+            {
+              "label": "Validate langgraph.json & simulate reject/enqueue/interrupt double-texting",
+              "command": "LAB=/workspace/lcae-lab-3-2 && rm -rf \"$LAB\" && mkdir -p \"$LAB\"\ncat << 'EOF' > \"$LAB/langgraph.json\"\n{\"python_version\":\"3.13\",\"dependencies\":[\".\"],\"graphs\":{\"support_agent\":\"./agent/graph.py:graph\"},\"env\":\".env\"}\nEOF\npython3 - << 'PY'\nimport json\ncfg = json.load(open(\"/workspace/lcae-lab-3-2/langgraph.json\"))\nassert all(k in cfg for k in (\"python_version\",\"dependencies\",\"graphs\")) and \":\" in cfg[\"graphs\"][\"support_agent\"]\ndef handle_double_text(strategy, active_run, incoming):\n    if strategy == \"reject\": return {\"http\": 409, \"ran\": [active_run]}\n    if strategy == \"enqueue\": return {\"http\": 200, \"ran\": [active_run, incoming]}\n    if strategy == \"interrupt\": return {\"http\": 200, \"cancelled\": active_run, \"ran\": [incoming]}\nout = {s: handle_double_text(s, \"run-1\", \"run-2\") for s in (\"reject\",\"enqueue\",\"interrupt\")}\njson.dump(out, open(\"/workspace/lcae-lab-3-2/concurrency.json\", \"w\"), indent=2)\nprint(json.dumps(out, indent=2))\nPY"
+            }
+          ],
+          "verification": {
+            "description": "Confirm langgraph.json is valid and reject (409), enqueue (both runs), and interrupt (run-1 cancelled) behave as specified",
+            "command": "jq -e '.graphs.support_agent | contains(\":\")' /workspace/lcae-lab-3-2/langgraph.json >/dev/null\njq -e '.reject.http == 409 and .enqueue.ran == [\"run-1\",\"run-2\"] and .interrupt.cancelled == \"run-1\"' /workspace/lcae-lab-3-2/concurrency.json >/dev/null\necho \"LCAE_DEPLOY_CONCURRENCY_VERIFIED\"",
+            "expectedOutput": "LCAE_DEPLOY_CONCURRENCY_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove lab workspace",
+          "command": "rm -rf /workspace/lcae-lab-3-2"
+        }
+      ]
+    },
+    {
+      "id": "lcae-lab-4-2",
+      "number": "4.2",
+      "domainId": "lcae-d4",
+      "title": "Production Observability: P95 Span Bottleneck Analysis & Trace-to-Dataset Promotion",
+      "estimatedMinutes": 25,
+      "estimatedCost": "$0 (local workbench)",
+      "difficulty": "Advanced",
+      "taskIds": [
+        "lcae-4.1",
+        "lcae-4.2",
+        "lcae-4.3"
+      ],
+      "skillIds": [
+        "lcae-p95-span-analytics",
+        "lcae-trace-dataset-loop"
+      ],
+      "summary": "Analyze hierarchical production agent traces (chain -> llm -> tool spans) to compute P95 latency per span type, identify the exact tool causing an SLO breach, and automatically promote traces with negative user feedback into a versioned offline regression dataset.",
+      "objectives": [
+        "Compute P95 latency and token cost per span type to pinpoint production bottlenecks.",
+        "Close the observability flywheel by promoting failing/negative-feedback traces into regression datasets."
+      ],
+      "examSignals": [
+        "Production agent observability loop -> Instrument hierarchical spans -> isolate P95 bottleneck span -> promote failing/low-feedback traces directly into golden evaluation datasets to prevent regressions."
+      ],
+      "architectureDiagram": "┌──────────────────┐   analyze   ┌───────────────────────┐   promote   ┌─────────────────────┐\n│ Hierarchical     │ ──────────► │ P95 Span Profiler     │ ──────────► │ Golden Regression   │\n│ Trace Spans      │             │ (Isolate Slow Tool)   │             │ Dataset (JSONL)     │\n└──────────────────┘             └───────────────────────┘             └─────────────────────┘",
+      "steps": [
+        {
+          "id": "lcae-lab-4-2-s1",
+          "title": "Profile span P95 latencies and promote failing traces to regression dataset",
+          "explanation": "Compute per-span P95 latency over trace spans, isolate the bottleneck span, and export negative-feedback traces to a regression dataset.",
+          "commands": [
+            {
+              "label": "Run P95 span profiler & promote failing traces to golden dataset",
+              "command": "LAB=/workspace/lcae-lab-4-2 && rm -rf \"$LAB\" && mkdir -p \"$LAB\"\ncat << 'EOF' > \"$LAB/traces.jsonl\"\n{\"trace_id\":\"t1\",\"span\":\"llm.plan\",\"latency_ms\":420,\"feedback\":1,\"input\":\"reset password\"}\n{\"trace_id\":\"t1\",\"span\":\"tool.crm_lookup\",\"latency_ms\":2850,\"feedback\":1,\"input\":\"reset password\"}\n{\"trace_id\":\"t2\",\"span\":\"llm.plan\",\"latency_ms\":390,\"feedback\":0,\"input\":\"refund duplicate charge\"}\n{\"trace_id\":\"t2\",\"span\":\"tool.crm_lookup\",\"latency_ms\":3400,\"feedback\":0,\"input\":\"refund duplicate charge\"}\nEOF\npython3 - << 'PY'\nimport collections, json\nrows = [json.loads(l) for l in open(\"/workspace/lcae-lab-4-2/traces.jsonl\")]\nby_span = collections.defaultdict(list)\nfor r in rows: by_span[r[\"span\"]].append(r[\"latency_ms\"])\np95 = {k: sorted(v)[int(0.95*(len(v)-1))] if len(v)>1 else v[0] for k,v in by_span.items()}\nmax_span = max(by_span, key=lambda k: max(by_span[k]))\nregressions = sorted({r[\"trace_id\"]: {\"trace_id\":r[\"trace_id\"],\"input\":r[\"input\"]} for r in rows if r[\"feedback\"]==0}.values(), key=lambda x: x[\"trace_id\"])\njson.dump({\"bottleneck_span\": max_span, \"max_ms\": max(by_span[max_span]), \"promoted_count\": len(regressions)}, open(\"/workspace/lcae-lab-4-2/obs-summary.json\", \"w\"), indent=2)\nopen(\"/workspace/lcae-lab-4-2/regression-dataset.jsonl\", \"w\").write(\"\\n\".join(json.dumps(x) for x in regressions) + \"\\n\")\nprint(\"BOTTLENECK:\", max_span, \"PROMOTED:\", len(regressions))\nPY"
+            }
+          ],
+          "verification": {
+            "description": "Confirm tool.crm_lookup is identified as the bottleneck span and failing trace t2 was promoted into regression-dataset.jsonl",
+            "command": "jq -e '.bottleneck_span == \"tool.crm_lookup\" and .promoted_count == 1' /workspace/lcae-lab-4-2/obs-summary.json >/dev/null\ngrep -q '\"trace_id\": \"t2\"' /workspace/lcae-lab-4-2/regression-dataset.jsonl\necho \"LCAE_OBSERVABILITY_FLYWHEEL_VERIFIED\"",
+            "expectedOutput": "LCAE_OBSERVABILITY_FLYWHEEL_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove lab workspace",
+          "command": "rm -rf /workspace/lcae-lab-4-2"
+        }
+      ]
     }
   ],
   "decisionPractice": {
@@ -908,6 +1059,81 @@
           ],
           "correctIndex": 0,
           "takeaway": "Use hierarchical trace trees and span-type breakdowns to isolate whether latency/errors come from LLM, tool, or retriever spans."
+        }
+      ]
+    },
+    "lcae-lab-1-3": {
+      "matrix": [
+        {
+          "scenario": "Downstream ERP API returns 503 for 20 minutes during an agent workflow",
+          "bestOption": "Bounded retries -> open circuit breaker -> persist dead-letter checkpoint for replay",
+          "why": "Prevents runaway LLM/tool retry loops while preserving thread state",
+          "trap": "Infinite retries inside the agent loop until token budget is exhausted"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "lcae-dp-1-3-1",
+          "prompt": "Why should a production LangGraph agent persist checkpoints before invoking an external side-effecting tool?",
+          "options": [
+            "To make prompts longer",
+            "So failed runs can resume or replay deterministically without duplicating completed upstream steps",
+            "To disable HITL interrupts",
+            "To bypass state reducers"
+          ],
+          "correctIndex": 1,
+          "explanation": "Durable checkpoints enable fault-tolerant resume, HITL pause/resume, and dead-letter replay without re-running earlier nodes.",
+          "trap": "Keeping thread state only in ephemeral process RAM."
+        }
+      ]
+    },
+    "lcae-lab-3-2": {
+      "matrix": [
+        {
+          "scenario": "User sends a correction message while a slow agent run is still executing",
+          "bestOption": "interrupt strategy (cancel in-flight run at next checkpoint, start with corrected input)",
+          "why": "Avoids wasting tokens finishing an obsolete request",
+          "trap": "Using reject when UX expects the latest user correction to take over"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "lcae-dp-3-2-1",
+          "prompt": "In an Agent Server deployment, which double-texting strategy queues the second message to execute strictly after the first run finishes?",
+          "options": [
+            "reject",
+            "enqueue",
+            "interrupt",
+            "rollback"
+          ],
+          "correctIndex": 1,
+          "explanation": "`enqueue` serializes concurrent thread inputs so the second run starts only after the active run completes.",
+          "trap": "Confusing `enqueue` (wait and run sequentially) with `interrupt` (cancel active run)."
+        }
+      ]
+    },
+    "lcae-lab-4-2": {
+      "matrix": [
+        {
+          "scenario": "End-to-end agent latency jumped from 1.2s to 4.5s in production",
+          "bestOption": "Inspect hierarchical span tree P95 latencies (llm vs tool spans) to isolate the bottleneck",
+          "why": "Separates model generation latency from slow external tool/retriever calls",
+          "trap": "Swapping to a smaller LLM before checking whether a tool span caused the latency"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "lcae-dp-4-2-1",
+          "prompt": "Users downvote 15 production traces where the agent misrouted refund requests. What is the highest-leverage next step in the LCAE lifecycle?",
+          "options": [
+            "Delete the traces to keep dashboards clean",
+            "Promote those failing traces into a golden offline evaluation dataset and gate prompt/graph fixes against it in CI",
+            "Increase LLM temperature",
+            "Turn off tracing to save storage"
+          ],
+          "correctIndex": 1,
+          "explanation": "Turning real production failures into permanent regression test cases closes the observability-to-evaluation flywheel.",
+          "trap": "Tweaking prompts ad-hoc without locking failures into a repeatable regression dataset."
         }
       ]
     }
@@ -1267,7 +1493,7 @@
     "provider": "LangChain",
     "blueprintVersion": "LCAE",
     "blueprintUrl": "https://academy.langchain.com/pages/certifications-lcae",
-    "reviewedDate": "2026-12-26",
+    "reviewedDate": "2026-12-27",
     "emulatorNote": "Labs run against a local deterministic agent-server emulator."
   }
 }

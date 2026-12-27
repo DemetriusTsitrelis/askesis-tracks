@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "id": "ica",
   "code": "ICA",
   "title": "Istio ICA Workbench",
   "examName": "Istio Certified Associate",
   "shortBadge": "ICA • Local Istio",
   "contentVersion": "ICA (CNCF 4-Domain Curriculum 20/35/25/20)",
-  "reviewedDate": "2026-12-26",
+  "reviewedDate": "2026-12-27",
   "provider": "container-compose",
   "resourcePrefix": "ica",
   "composeStack": {
@@ -600,6 +600,107 @@
           "command": "kubectl -n ica-mesh delete serviceentry external-api-example --ignore-not-found"
         }
       ]
+    },
+    {
+      "id": "ica-lab-2.2-header-routing-subset-debug",
+      "number": "2.2",
+      "domainId": "ica-domain-2",
+      "title": "Header-Based Canary Routing, Bounded Retry Budgets & istioctl analyze",
+      "estimatedMinutes": 25,
+      "estimatedCost": "$0 (local k3s stack)",
+      "difficulty": "Intermediate",
+      "taskIds": [
+        "ica-2.2",
+        "ica-3.2"
+      ],
+      "skillIds": [
+        "ica-header-routing",
+        "ica-retry-budgets"
+      ],
+      "summary": "Configure a DestinationRule with v1/v2 subsets and a VirtualService enforcing header-based canary routing (x-canary: true -> v2) with bounded request timeout (2s) and retry budget (2 attempts x 1s perTryTimeout), then verify zero mesh warnings via istioctl analyze.",
+      "objectives": [
+        "Define DestinationRule subsets and route canary traffic deterministically using HTTP header matching.",
+        "Configure timeout and retry budgets that prevent retry storms and pass istioctl analyze cleanly."
+      ],
+      "examSignals": [
+        "Preventing Istio retry storms -> Ensure retries.attempts * retries.perTryTimeout does not exceed the overall VirtualService timeout, and scope retryOn to idempotent/transient errors (5xx, connect-failure, reset)."
+      ],
+      "architectureDiagram": "┌──────────────────┐  x-canary:true  ┌───────────────────────┐  timeout:2s  ┌──────────────────┐\n│ VirtualService   │ ──────────────► │ DestinationRule       │ ───────────► │ Service Subsets  │\n│ (Header Match)   │                 │ (v1 / v2 Subsets)     │              │ (v1 stable / v2) │\n└──────────────────┘                 └───────────────────────┘              └──────────────────┘",
+      "steps": [
+        {
+          "id": "ica-lab-2.2-s1",
+          "title": "Apply DestinationRule subsets + header-routed VirtualService and run istioctl analyze",
+          "explanation": "Create namespace ica-canary with a backend Service, DestinationRule subsets, and a VirtualService with header matching and bounded retry/timeout policy.",
+          "commands": [
+            {
+              "label": "Deploy Service, DestinationRule subsets & header-routed VirtualService",
+              "command": "sync-kubeconfig\nkubectl create namespace ica-canary --dry-run=client -o yaml | kubectl apply -f -\ncat << 'EOF' | kubectl apply -f -\napiVersion: v1\nkind: Service\nmetadata:\n  name: checkout\n  namespace: ica-canary\nspec:\n  ports:\n  - name: http\n    port: 80\n    targetPort: 8080\n  selector:\n    app: checkout\n---\napiVersion: networking.istio.io/v1\nkind: DestinationRule\nmetadata:\n  name: checkout-subsets\n  namespace: ica-canary\nspec:\n  host: checkout\n  subsets:\n  - name: v1\n    labels:\n      version: v1\n  - name: v2\n    labels:\n      version: v2\n---\napiVersion: networking.istio.io/v1\nkind: VirtualService\nmetadata:\n  name: checkout-routing\n  namespace: ica-canary\nspec:\n  hosts:\n  - checkout\n  http:\n  - match:\n    - headers:\n        x-canary:\n          exact: \"true\"\n    route:\n    - destination:\n        host: checkout\n        subset: v2\n    timeout: 2s\n    retries:\n      attempts: 2\n      perTryTimeout: 1s\n      retryOn: 5xx,reset,connect-failure\n  - route:\n    - destination:\n        host: checkout\n        subset: v1\nEOF\nistioctl analyze -n ica-canary"
+            }
+          ],
+          "verification": {
+            "description": "Confirm DestinationRule defines v1/v2 subsets, VirtualService enforces x-canary header match + 2s timeout + 2 retries, and istioctl analyze succeeds",
+            "command": "sync-kubeconfig\nkubectl -n ica-canary get dr checkout-subsets -o json | jq -e '([.spec.subsets[].name] | sort) == [\"v1\",\"v2\"]' >/dev/null\nkubectl -n ica-canary get vs checkout-routing -o json | jq -e '.spec.http[0].match[0].headers[\"x-canary\"].exact == \"true\" and .spec.http[0].timeout == \"2s\" and .spec.http[0].retries.attempts == 2' >/dev/null\nistioctl analyze -n ica-canary >/dev/null\necho \"ICA_HEADER_CANARY_VERIFIED\"",
+            "expectedOutput": "ICA_HEADER_CANARY_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Delete ica-canary namespace",
+          "command": "sync-kubeconfig && kubectl delete namespace ica-canary --ignore-not-found"
+        }
+      ]
+    },
+    {
+      "id": "ica-lab-4.2-sidecar-egress-scope",
+      "number": "4.2",
+      "domainId": "ica-domain-5",
+      "title": "Sidecar Egress Scope Isolation & External ServiceEntry Registration",
+      "estimatedMinutes": 25,
+      "estimatedCost": "$0 (local k3s stack)",
+      "difficulty": "Intermediate",
+      "taskIds": [
+        "ica-5.1",
+        "ica-5.3"
+      ],
+      "skillIds": [
+        "ica-sidecar-scope",
+        "ica-serviceentry-egress"
+      ],
+      "summary": "Limit Envoy xDS config push blast radius and memory usage using a namespace-scoped Sidecar resource (egress hosts restricted to ./* and istio-system/*), register an external HTTPS dependency via ServiceEntry, and validate clean mesh analysis with istioctl analyze.",
+      "objectives": [
+        "Restrict sidecar xDS visibility with a Sidecar resource to prevent full-mesh cluster config bloat.",
+        "Register an external HTTPS API with ServiceEntry (MESH_EXTERNAL) and verify zero istioctl analyze errors."
+      ],
+      "examSignals": [
+        "Reduce Envoy memory and istiod xDS push overhead in large clusters -> Apply a Sidecar resource specifying explicit egress.hosts (e.g. ./* and istio-system/*).",
+        "Allow controlled egress under REGISTRY_ONLY mode -> Register external hosts explicitly via ServiceEntry (location: MESH_EXTERNAL)."
+      ],
+      "architectureDiagram": "┌──────────────────┐   egress scope   ┌───────────────────────┐   MESH_EXTERNAL   ┌──────────────────┐\n│ Sidecar Resource │ ───────────────► │ ./* + istio-system/*  │ ────────────────► │ ServiceEntry     │\n│ (xDS Isolation)  │                  │ (Reduced Envoy Memory)│                   │ api.external.test│\n└──────────────────┘                  └───────────────────────┘                   └──────────────────┘",
+      "steps": [
+        {
+          "id": "ica-lab-4.2-s1",
+          "title": "Apply Sidecar egress isolation + ServiceEntry and run istioctl analyze",
+          "explanation": "Create namespace ica-scope, apply a default Sidecar restricting egress visibility, register an external ServiceEntry, and validate via istioctl analyze.",
+          "commands": [
+            {
+              "label": "Apply Sidecar egress scope & external ServiceEntry",
+              "command": "sync-kubeconfig\nkubectl create namespace ica-scope --dry-run=client -o yaml | kubectl apply -f -\ncat << 'EOF' | kubectl apply -f -\napiVersion: networking.istio.io/v1\nkind: Sidecar\nmetadata:\n  name: default-egress-scope\n  namespace: ica-scope\nspec:\n  egress:\n  - hosts:\n    - \"./*\"\n    - \"istio-system/*\"\n---\napiVersion: networking.istio.io/v1\nkind: ServiceEntry\nmetadata:\n  name: external-payments-api\n  namespace: ica-scope\nspec:\n  hosts:\n  - api.payments.example\n  location: MESH_EXTERNAL\n  ports:\n  - number: 443\n    name: https\n    protocol: TLS\n  resolution: DNS\nEOF\nistioctl analyze -n ica-scope"
+            }
+          ],
+          "verification": {
+            "description": "Confirm Sidecar restricts egress hosts to ./* and istio-system/*, ServiceEntry registers api.payments.example as MESH_EXTERNAL, and istioctl analyze passes",
+            "command": "sync-kubeconfig\nkubectl -n ica-scope get sidecar default-egress-scope -o json | jq -e '(.spec.egress[0].hosts | index(\"./*\")) != null and (.spec.egress[0].hosts | index(\"istio-system/*\")) != null' >/dev/null\nkubectl -n ica-scope get serviceentry external-payments-api -o json | jq -e '.spec.location == \"MESH_EXTERNAL\" and (.spec.hosts | index(\"api.payments.example\")) != null' >/dev/null\nistioctl analyze -n ica-scope >/dev/null\necho \"ICA_SIDECAR_SCOPE_VERIFIED\"",
+            "expectedOutput": "ICA_SIDECAR_SCOPE_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Delete ica-scope namespace",
+          "command": "sync-kubeconfig && kubectl delete namespace ica-scope --ignore-not-found"
+        }
+      ]
     }
   ],
   "decisionPractice": {
@@ -942,6 +1043,62 @@
           "takeaway": "Start every Istio troubleshooting task with `istioctl analyze`, then verify xDS sync with `proxy-status` and `proxy-config`."
         }
       ]
+    },
+    "ica-lab-2.2-header-routing-subset-debug": {
+      "matrix": [
+        {
+          "scenario": "Canary testing for internal QA without impacting general traffic",
+          "bestOption": "VirtualService header match (x-canary: true) -> DestinationRule subset v2",
+          "why": "Deterministic opt-in routing without percentage bleed",
+          "trap": "Using weight-based 50/50 split for internal-only testing"
+        },
+        {
+          "scenario": "Upstream service is slow and retries are multiplying load 10x",
+          "bestOption": "Cap retries.attempts + perTryTimeout <= overall timeout + DestinationRule outlierDetection",
+          "why": "Bounds retry amplification and ejects unhealthy endpoints",
+          "trap": "Setting attempts: 10 with no perTryTimeout or circuit breaker"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "ica-dp-2.2-1",
+          "prompt": "A VirtualService references `subset: v2` for host `checkout`, but `kubectl get dr` shows no DestinationRule defines `v2`. What happens at runtime?",
+          "options": [
+            "Istio automatically creates subset v2",
+            "Requests matching the v2 route fail with HTTP 503 (no healthy upstream) and `istioctl analyze` flags IST0101",
+            "Traffic silently falls back to v1",
+            "Envoy ignores the VirtualService completely"
+          ],
+          "correctIndex": 1,
+          "explanation": "Every VirtualService subset must exist in a matching DestinationRule; otherwise Envoy has no target cluster and returns 503.",
+          "trap": "Applying a VirtualService with subsets before creating the corresponding DestinationRule."
+        }
+      ]
+    },
+    "ica-lab-4.2-sidecar-egress-scope": {
+      "matrix": [
+        {
+          "scenario": "Envoy proxies consume 2GB RAM each in a 500-service cluster",
+          "bestOption": "Apply namespace Sidecar resources limiting egress.hosts to needed namespaces",
+          "why": "Prevents istiod from pushing every cluster/route to every proxy",
+          "trap": "Increasing pod memory limits without scoping Sidecar xDS config"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "ica-dp-4.2-1",
+          "prompt": "Under `outboundTrafficPolicy.mode: REGISTRY_ONLY`, a pod in namespace `app` gets connection refused when calling `https://api.stripe.com`. What Istio resource enables controlled egress?",
+          "options": [
+            "PeerAuthentication",
+            "ServiceEntry (`location: MESH_EXTERNAL`)",
+            "RequestAuthentication",
+            "Telemetry"
+          ],
+          "correctIndex": 1,
+          "explanation": "`ServiceEntry` registers external destinations in Istio's internal service registry so Envoy permits and observes outbound traffic.",
+          "trap": "Switching the entire mesh back to `ALLOW_ANY` instead of registering explicit `ServiceEntry` hosts."
+        }
+      ]
     }
   },
   "diagnosticTrapQuestions": [
@@ -1252,6 +1409,7 @@
     "provider": "CNCF / Linux Foundation",
     "blueprintVersion": "ICA 2025/2026",
     "blueprintUrl": "https://github.com/cncf/curriculum/blob/master/ica/README.md",
-    "reviewedDate": "2026-12-26"
+    "reviewedDate": "2026-12-27",
+    "emulatorNote": "Labs run against a real local k3s cluster with real istioctl and Envoy sidecars. Multi-cluster East-West gateways and cloud provider load balancers are outside single-cluster local k3s and covered as diagnostic drills."
   }
 }
