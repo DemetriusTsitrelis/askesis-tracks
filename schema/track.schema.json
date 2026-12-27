@@ -465,8 +465,7 @@
               ],
               "anyOf": [
                 { "required": ["correctIndex"] },
-                { "required": ["correctIndices"] },
-                { "required": ["correctOptionId"] }
+                { "required": ["correctIndices"] }
               ],
               "properties": {
                 "id": {
@@ -528,8 +527,7 @@
         ],
         "anyOf": [
           { "required": ["correctIndex"] },
-          { "required": ["correctIndices"] },
-          { "required": ["correctOptionId"] }
+          { "required": ["correctIndices"] }
         ],
         "properties": {
           "id": {
