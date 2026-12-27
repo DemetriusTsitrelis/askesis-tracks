@@ -36,6 +36,21 @@ function loadStore() {
   }
 }
 
+let persistenceError = null;
+
+function checkDataDirWritable() {
+  try {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    const probe = path.join(DATA_DIR, `.write-probe-${process.pid}-${Date.now()}`);
+    fs.writeFileSync(probe, 'ok', 'utf8');
+    fs.unlinkSync(probe);
+    persistenceError = null;
+  } catch (err) {
+    persistenceError = `State directory ${DATA_DIR} is not writable: ${err.message}`;
+    console.error(`[state-backend] ${persistenceError}`);
+  }
+}
+
 function saveStore() {
   try {
     fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -52,11 +67,15 @@ function saveStore() {
     );
     fs.writeFileSync(tmp, payload, 'utf8');
     fs.renameSync(tmp, STORE_FILE);
+    persistenceError = null;
   } catch (err) {
-    console.warn(`[state-backend] Could not persist store to ${STORE_FILE}:`, err.message);
+    persistenceError = `Could not persist store to ${STORE_FILE}: ${err.message}`;
+    console.error(`[state-backend] ${persistenceError}`);
+    throw new Error(persistenceError);
   }
 }
 
+checkDataDirWritable();
 loadStore();
 
 function pushEvent(entry) {
@@ -367,6 +386,14 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (method === 'GET' && pathname === '/health') {
+      if (persistenceError) {
+        sendJson(res, 503, {
+          ok: false,
+          service: 'terraform-004-state-backend',
+          error: persistenceError,
+        });
+        return;
+      }
       sendJson(res, 200, {
         ok: true,
         service: 'terraform-004-state-backend',
