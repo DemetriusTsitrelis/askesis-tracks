@@ -42,12 +42,14 @@
         {
           "id": "secai-1.1",
           "title": "Distinguish ML/LLM training, fine-tuning, RAG, and inference security boundaries",
-          "summary": "Map where data poisoning, leakage, and prompt injection enter the AI lifecycle."
+          "summary": "Map where data poisoning, leakage, and prompt injection enter the AI lifecycle.",
+          "coverage": "drill"
         },
         {
           "id": "secai-1.2",
           "title": "Identify core AI threat taxonomies including OWASP LLM Top 10 and MITRE ATLAS",
-          "summary": "Classify model inversion, extraction, indirect prompt injection, and excessive agency."
+          "summary": "Classify model inversion, extraction, indirect prompt injection, and excessive agency.",
+          "coverage": "drill"
         }
       ]
     },
@@ -62,27 +64,32 @@
         {
           "id": "secai-2.1",
           "title": "Harden AI inference endpoints with authentication, rate limiting, and PII redaction",
-          "summary": "Protect APIs from abuse and redact restricted data with provenance hashing."
+          "summary": "Protect APIs from abuse and redact restricted data with provenance hashing.",
+          "coverage": "lab"
         },
         {
           "id": "secai-2.2",
           "title": "Enforce multi-tenant RAG ACL isolation and classification boundaries",
-          "summary": "Prevent cross-tenant or over-classified document leakage during retrieval."
+          "summary": "Prevent cross-tenant or over-classified document leakage during retrieval.",
+          "coverage": "lab"
         },
         {
           "id": "secai-2.3",
           "title": "Deploy input prompt-injection guardrails and output DLP/schema filtering",
-          "summary": "Block role-override probes and prevent sensitive data exfiltration in responses."
+          "summary": "Block role-override probes and prevent sensitive data exfiltration in responses.",
+          "coverage": "lab"
         },
         {
           "id": "secai-2.4",
           "title": "Enforce least-privilege MCP tool allowlisting, parameter validation, and HITL gates",
-          "summary": "Prevent excessive agency with default-deny tool policies."
+          "summary": "Prevent excessive agency with default-deny tool policies.",
+          "coverage": "lab"
         },
         {
           "id": "secai-2.5",
           "title": "Secure AI model supply chains using OpenSSL manifest signing and fail-closed AI-BOM checks",
-          "summary": "Block tampered model artifacts and unapproved dependencies before promotion."
+          "summary": "Block tampered model artifacts and unapproved dependencies before promotion.",
+          "coverage": "lab"
         }
       ]
     },
@@ -97,12 +104,14 @@
         {
           "id": "secai-3.1",
           "title": "Design AI-assisted SOC triage, alert enrichment, and threat-hunting workflows",
-          "summary": "Use LLMs to accelerate investigation while preserving analyst verification."
+          "summary": "Use LLMs to accelerate investigation while preserving analyst verification.",
+          "coverage": "drill"
         },
         {
           "id": "secai-3.2",
           "title": "Mitigate hallucination, automation bias, and telemetry leakage in AI security tooling",
-          "summary": "Require grounded evidence links and human approval before automated containment."
+          "summary": "Require grounded evidence links and human approval before automated containment.",
+          "coverage": "drill"
         }
       ]
     },
@@ -117,12 +126,14 @@
         {
           "id": "secai-4.1",
           "title": "Classify AI systems by risk tier and enforce policy-as-code compliance baselines",
-          "summary": "Evaluate AI deployment manifests against mandatory governance controls."
+          "summary": "Evaluate AI deployment manifests against mandatory governance controls.",
+          "coverage": "lab"
         },
         {
           "id": "secai-4.2",
           "title": "Maintain and verify SHA-256 hash-chained audit trails for AI governance",
-          "summary": "Prove audit-log integrity and detect tampering deterministically."
+          "summary": "Prove audit-log integrity and detect tampering deterministically.",
+          "coverage": "lab"
         }
       ]
     }

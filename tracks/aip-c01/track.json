@@ -21,7 +21,8 @@
       "tasks": [
         {
           "id": "0.1",
-          "title": "Isolate Sandbox Account, SSO & $50 Budget Guardrail"
+          "title": "Isolate Sandbox Account, SSO & $50 Budget Guardrail",
+          "coverage": "lab"
         }
       ]
     },
@@ -35,11 +36,13 @@
       "tasks": [
         {
           "id": "1.1",
-          "title": "Integrate Foundation Models via Unified APIs"
+          "title": "Integrate Foundation Models via Unified APIs",
+          "coverage": "lab"
         },
         {
           "id": "1.2",
-          "title": "Prepare & Govern RAG Knowledge Corpora"
+          "title": "Prepare & Govern RAG Knowledge Corpora",
+          "coverage": "lab"
         }
       ]
     },
@@ -53,11 +56,13 @@
       "tasks": [
         {
           "id": "2.1",
-          "title": "Manage Versioned Prompts & Workflows"
+          "title": "Manage Versioned Prompts & Workflows",
+          "coverage": "lab"
         },
         {
           "id": "2.2",
-          "title": "Implement Structured Tool Use & Agents"
+          "title": "Implement Structured Tool Use & Agents",
+          "coverage": "lab"
         }
       ]
     },
@@ -71,11 +76,13 @@
       "tasks": [
         {
           "id": "3.1",
-          "title": "Enforce Runtime AI Safety Policies"
+          "title": "Enforce Runtime AI Safety Policies",
+          "coverage": "lab"
         },
         {
           "id": "3.2",
-          "title": "Isolate & Govern GenAI Network and Data Flows"
+          "title": "Isolate & Govern GenAI Network and Data Flows",
+          "coverage": "lab"
         }
       ]
     },
@@ -89,11 +96,13 @@
       "tasks": [
         {
           "id": "4.1",
-          "title": "Scale Throughput & Allocate Tenant Costs"
+          "title": "Scale Throughput & Allocate Tenant Costs",
+          "coverage": "lab"
         },
         {
           "id": "4.2",
-          "title": "Optimize Token Cost & Latency"
+          "title": "Optimize Token Cost & Latency",
+          "coverage": "lab"
         }
       ]
     },
@@ -107,11 +116,13 @@
       "tasks": [
         {
           "id": "5.1",
-          "title": "Evaluate Model & RAG Quality Continuously"
+          "title": "Evaluate Model & RAG Quality Continuously",
+          "coverage": "lab"
         },
         {
           "id": "5.2",
-          "title": "Monitor & Troubleshoot GenAI Production Workloads"
+          "title": "Monitor & Troubleshoot GenAI Production Workloads",
+          "coverage": "lab"
         }
       ]
     }

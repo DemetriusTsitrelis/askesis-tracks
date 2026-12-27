@@ -52,7 +52,8 @@
       "tasks": [
         {
           "id": "gitlab-0.1",
-          "title": "Verify local GitLab CE readiness, OAuth2 API auth, and GitLab Runner connectivity on :8095"
+          "title": "Verify local GitLab CE readiness, OAuth2 API auth, and GitLab Runner connectivity on :8095",
+          "coverage": "lab"
         }
       ]
     },
@@ -66,15 +67,18 @@
       "tasks": [
         {
           "id": "gitlab-1.1",
-          "title": "Author multi-stage .gitlab-ci.yml pipelines with stages, default, before_script, script, and after_script"
+          "title": "Author multi-stage .gitlab-ci.yml pipelines with stages, default, before_script, script, and after_script",
+          "coverage": "lab"
         },
         {
           "id": "gitlab-1.2",
-          "title": "Configure global vs job-level variable precedence and validate schemas with CI Lint"
+          "title": "Configure global vs job-level variable precedence and validate schemas with CI Lint",
+          "coverage": "lab"
         },
         {
           "id": "gitlab-1.3",
-          "title": "Control job failure behavior using allow_failure and when: on_failure / always"
+          "title": "Control job failure behavior using allow_failure and when: on_failure / always",
+          "coverage": "lab"
         }
       ]
     },
@@ -88,15 +92,18 @@
       "tasks": [
         {
           "id": "gitlab-2.1",
-          "title": "Build Directed Acyclic Graph (DAG) pipelines with needs: and needs: [] and detect cycles"
+          "title": "Build Directed Acyclic Graph (DAG) pipelines with needs: and needs: [] and detect cycles",
+          "coverage": "lab"
         },
         {
           "id": "gitlab-2.2",
-          "title": "Configure lockfile-keyed cache (key.files, policy: pull-push vs pull, fallback_keys)"
+          "title": "Configure lockfile-keyed cache (key.files, policy: pull-push vs pull, fallback_keys)",
+          "coverage": "lab"
         },
         {
           "id": "gitlab-2.3",
-          "title": "Pass build outputs and dynamic variables via artifacts paths, reports.dotenv, and needs[].artifacts: false"
+          "title": "Pass build outputs and dynamic variables via artifacts paths, reports.dotenv, and needs[].artifacts: false",
+          "coverage": "lab"
         }
       ]
     },
@@ -110,15 +117,18 @@
       "tasks": [
         {
           "id": "gitlab-3.1",
-          "title": "Prevent duplicate branch and merge request pipelines with workflow:rules and conditional job rules"
+          "title": "Prevent duplicate branch and merge request pipelines with workflow:rules and conditional job rules",
+          "coverage": "lab"
         },
         {
           "id": "gitlab-3.2",
-          "title": "Manage ephemeral Review App and production environment lifecycles (on_stop, deployment_tier)"
+          "title": "Manage ephemeral Review App and production environment lifecycles (on_stop, deployment_tier)",
+          "coverage": "lab"
         },
         {
           "id": "gitlab-3.3",
-          "title": "Serialize deployments with resource_group and gate production rollouts with when: manual"
+          "title": "Serialize deployments with resource_group and gate production rollouts with when: manual",
+          "coverage": "lab"
         }
       ]
     },
@@ -132,15 +142,18 @@
       "tasks": [
         {
           "id": "gitlab-4.1",
-          "title": "Run defensive SAST and Secret Detection scans and inspect GitLab JSON security reports"
+          "title": "Run defensive SAST and Secret Detection scans and inspect GitLab JSON security reports",
+          "coverage": "lab"
         },
         {
           "id": "gitlab-4.2",
-          "title": "Execute Dependency Scanning and generate CycloneDX 1.5 SBOM artifacts"
+          "title": "Execute Dependency Scanning and generate CycloneDX 1.5 SBOM artifacts",
+          "coverage": "lab"
         },
         {
           "id": "gitlab-4.3",
-          "title": "Scan Containerfile manifests and enforce zero-critical/zero-high quality gates"
+          "title": "Scan Containerfile manifests and enforce zero-critical/zero-high quality gates",
+          "coverage": "lab"
         }
       ]
     },
@@ -154,15 +167,18 @@
       "tasks": [
         {
           "id": "gitlab-5.1",
-          "title": "Route jobs with runner tags and enforce protected-runner isolation on protected branches"
+          "title": "Route jobs with runner tags and enforce protected-runner isolation on protected branches",
+          "coverage": "lab"
         },
         {
           "id": "gitlab-5.2",
-          "title": "Compose modular CI templates with include: local, extends:, and !reference tags"
+          "title": "Compose modular CI templates with include: local, extends:, and !reference tags",
+          "coverage": "lab"
         },
         {
           "id": "gitlab-5.3",
-          "title": "Generate deterministic SHA-256 build provenance manifests for supply-chain governance"
+          "title": "Generate deterministic SHA-256 build provenance manifests for supply-chain governance",
+          "coverage": "lab"
         }
       ]
     }

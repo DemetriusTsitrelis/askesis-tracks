@@ -43,17 +43,20 @@
         {
           "id": "1.1",
           "title": "Compare and contrast various types of security controls",
-          "summary": "Understand how technical, managerial, operational, and physical controls layer together."
+          "summary": "Understand how technical, managerial, operational, and physical controls layer together.",
+          "coverage": "drill"
         },
         {
           "id": "1.2",
           "title": "Demonstrate the impact of change management processes on security",
-          "summary": "Apply planning, testing, approvals, and documentation to maintain secure environments."
+          "summary": "Apply planning, testing, approvals, and documentation to maintain secure environments.",
+          "coverage": "drill"
         },
         {
           "id": "1.3",
           "title": "Explain the importance of using appropriate cryptographic solutions",
-          "summary": "Apply encryption, X.509 certificates, CRLs, hashing, HMAC, digital signatures, and key management."
+          "summary": "Apply encryption, X.509 certificates, CRLs, hashing, HMAC, digital signatures, and key management.",
+          "coverage": "lab"
         }
       ]
     },
@@ -68,27 +71,32 @@
         {
           "id": "2.1",
           "title": "Compare and contrast common threat actors and motivations",
-          "summary": "Identify nation-state, cybercriminal, insider, and hacktivist motivations."
+          "summary": "Identify nation-state, cybercriminal, insider, and hacktivist motivations.",
+          "coverage": "drill"
         },
         {
           "id": "2.2",
           "title": "Explain common threat vectors and attack surfaces",
-          "summary": "Identify attacks targeting users, applications, networks, cloud resources, and supply chains."
+          "summary": "Identify attacks targeting users, applications, networks, cloud resources, and supply chains.",
+          "coverage": "drill"
         },
         {
           "id": "2.3",
           "title": "Analyze indicators of malicious activity",
-          "summary": "Detect brute-force, privilege escalation, malware, and data exfiltration indicators in logs."
+          "summary": "Detect brute-force, privilege escalation, malware, and data exfiltration indicators in logs.",
+          "coverage": "lab"
         },
         {
           "id": "2.4",
           "title": "Examine common vulnerabilities and associated risks",
-          "summary": "Evaluate software, configuration, and architectural vulnerabilities to prioritize remediation."
+          "summary": "Evaluate software, configuration, and architectural vulnerabilities to prioritize remediation.",
+          "coverage": "drill"
         },
         {
           "id": "2.5",
           "title": "Explain the security risks associated with artificial intelligence (AI)",
-          "summary": "Identify risks related to AI systems, models, prompts, privacy, and data exposure."
+          "summary": "Identify risks related to AI systems, models, prompts, privacy, and data exposure.",
+          "coverage": "drill"
         }
       ]
     },
@@ -103,22 +111,26 @@
         {
           "id": "3.1",
           "title": "Compare and contrast security implications of different architecture models",
-          "summary": "Assess cloud, hybrid, serverless, container, on-premises, and OT security models."
+          "summary": "Assess cloud, hybrid, serverless, container, on-premises, and OT security models.",
+          "coverage": "drill"
         },
         {
           "id": "3.2",
           "title": "Apply security principles to secure enterprise infrastructure",
-          "summary": "Enforce network segmentation, least-privilege firewall zones, and secure connectivity."
+          "summary": "Enforce network segmentation, least-privilege firewall zones, and secure connectivity.",
+          "coverage": "lab"
         },
         {
           "id": "3.3",
           "title": "Understand concepts related to data protection",
-          "summary": "Protect data at rest, in transit, and in use through classification and DLP."
+          "summary": "Protect data at rest, in transit, and in use through classification and DLP.",
+          "coverage": "drill"
         },
         {
           "id": "3.4",
           "title": "Explain the importance of resilience and recovery in security architectures",
-          "summary": "Support continuity through backups, redundancy, failover, and recovery testing."
+          "summary": "Support continuity through backups, redundancy, failover, and recovery testing.",
+          "coverage": "drill"
         }
       ]
     },
@@ -133,42 +145,50 @@
         {
           "id": "4.1",
           "title": "Apply common security techniques to computing resources",
-          "summary": "Harden SSH, endpoints, networks, applications, and baseline configurations."
+          "summary": "Harden SSH, endpoints, networks, applications, and baseline configurations.",
+          "coverage": "lab"
         },
         {
           "id": "4.2",
           "title": "Explain asset management concepts and practices",
-          "summary": "Track hardware, software, and SBOM inventories throughout their lifecycle."
+          "summary": "Track hardware, software, and SBOM inventories throughout their lifecycle.",
+          "coverage": "lab"
         },
         {
           "id": "4.3",
           "title": "Analyze indicators of vulnerabilities and implement appropriate mitigation strategies",
-          "summary": "Prioritize CVEs using CVSS, KEV, and exposure context and validate remediation."
+          "summary": "Prioritize CVEs using CVSS, KEV, and exposure context and validate remediation.",
+          "coverage": "lab"
         },
         {
           "id": "4.4",
           "title": "Describe security monitoring and alerting concepts",
-          "summary": "Use SIEM logs, alerts, and dashboards to detect threats."
+          "summary": "Use SIEM logs, alerts, and dashboards to detect threats.",
+          "coverage": "drill"
         },
         {
           "id": "4.5",
           "title": "Manage identity and access controls",
-          "summary": "Enforce key-based authentication, MFA, least privilege, federation, and PAM."
+          "summary": "Enforce key-based authentication, MFA, least privilege, federation, and PAM.",
+          "coverage": "lab"
         },
         {
           "id": "4.6",
           "title": "Explain the importance of automation and orchestration in security operations",
-          "summary": "Automate vulnerability triage, SOAR playbooks, and AI-assisted workflows."
+          "summary": "Automate vulnerability triage, SOAR playbooks, and AI-assisted workflows.",
+          "coverage": "lab"
         },
         {
           "id": "4.7",
           "title": "Implement incident response activities",
-          "summary": "Execute preparation, detection, containment, eradication, recovery, and lessons learned."
+          "summary": "Execute preparation, detection, containment, eradication, recovery, and lessons learned.",
+          "coverage": "drill"
         },
         {
           "id": "4.8",
           "title": "Use data sources to support investigations",
-          "summary": "Analyze forensic logs, packet captures, and telemetry during investigations."
+          "summary": "Analyze forensic logs, packet captures, and telemetry during investigations.",
+          "coverage": "drill"
         }
       ]
     },
@@ -183,32 +203,38 @@
         {
           "id": "5.1",
           "title": "Define elements of an effective security governance program",
-          "summary": "Establish policies, standards, procedures, and security oversight."
+          "summary": "Establish policies, standards, procedures, and security oversight.",
+          "coverage": "drill"
         },
         {
           "id": "5.2",
           "title": "Manage security risk management processes and concepts",
-          "summary": "Quantify SLE/ALE, compute safeguard ROI, and select risk responses."
+          "summary": "Quantify SLE/ALE, compute safeguard ROI, and select risk responses.",
+          "coverage": "lab"
         },
         {
           "id": "5.3",
           "title": "Explain third-party risk management concepts",
-          "summary": "Evaluate vendor security posture, SLAs, and supply-chain risks."
+          "summary": "Evaluate vendor security posture, SLAs, and supply-chain risks.",
+          "coverage": "drill"
         },
         {
           "id": "5.4",
           "title": "Support security compliance and privacy considerations",
-          "summary": "Meet regulatory, legal, contractual, and privacy attestation requirements."
+          "summary": "Meet regulatory, legal, contractual, and privacy attestation requirements.",
+          "coverage": "lab"
         },
         {
           "id": "5.5",
           "title": "Compare and contrast audits and assessments",
-          "summary": "Execute internal/external audits, control attestations, and penetration tests."
+          "summary": "Execute internal/external audits, control attestations, and penetration tests.",
+          "coverage": "lab"
         },
         {
           "id": "5.6",
           "title": "Promote security awareness practices",
-          "summary": "Strengthen organizational resilience through phishing simulations and training."
+          "summary": "Strengthen organizational resilience through phishing simulations and training.",
+          "coverage": "drill"
         }
       ]
     }

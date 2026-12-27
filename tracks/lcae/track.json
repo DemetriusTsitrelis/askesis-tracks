@@ -46,15 +46,18 @@
       "tasks": [
         {
           "id": "lcae-1.1",
-          "title": "Build stateful LangGraph StateGraphs with typed reducers, conditional edges, and tool-calling loops"
+          "title": "Build stateful LangGraph StateGraphs with typed reducers, conditional edges, and tool-calling loops",
+          "coverage": "lab"
         },
         {
           "id": "lcae-1.2",
-          "title": "Persist multi-turn thread state with checkpointers and implement human-in-the-loop (HITL) interrupts and resume"
+          "title": "Persist multi-turn thread state with checkpointers and implement human-in-the-loop (HITL) interrupts and resume",
+          "coverage": "lab"
         },
         {
           "id": "lcae-1.3",
-          "title": "Compose modular multi-agent subgraphs with scoped state schemas and deterministic guardrails"
+          "title": "Compose modular multi-agent subgraphs with scoped state schemas and deterministic guardrails",
+          "coverage": "lab"
         }
       ]
     },
@@ -68,15 +71,18 @@
       "tasks": [
         {
           "id": "lcae-2.1",
-          "title": "Curate deterministic golden datasets and execute repeatable offline evaluation experiments"
+          "title": "Curate deterministic golden datasets and execute repeatable offline evaluation experiments",
+          "coverage": "lab"
         },
         {
           "id": "lcae-2.2",
-          "title": "Evaluate agent tool trajectories (exact, subset, order-sensitive) and final-answer correctness"
+          "title": "Evaluate agent tool trajectories (exact, subset, order-sensitive) and final-answer correctness",
+          "coverage": "lab"
         },
         {
           "id": "lcae-2.3",
-          "title": "Configure LLM-as-judge rubric evaluators and automated CI regression quality gates"
+          "title": "Configure LLM-as-judge rubric evaluators and automated CI regression quality gates",
+          "coverage": "lab"
         }
       ]
     },
@@ -90,15 +96,18 @@
       "tasks": [
         {
           "id": "lcae-3.1",
-          "title": "Package and validate Agent Server deployment manifests (langgraph.json) and versioned assistants"
+          "title": "Package and validate Agent Server deployment manifests (langgraph.json) and versioned assistants",
+          "coverage": "lab"
         },
         {
           "id": "lcae-3.2",
-          "title": "Manage durable threads, background runs, and double-texting concurrency strategies (reject, enqueue, interrupt)"
+          "title": "Manage durable threads, background runs, and double-texting concurrency strategies (reject, enqueue, interrupt)",
+          "coverage": "lab"
         },
         {
           "id": "lcae-3.3",
-          "title": "Stream real-time agent events via Server-Sent Events (SSE) and inspect checkpoint state history"
+          "title": "Stream real-time agent events via Server-Sent Events (SSE) and inspect checkpoint state history",
+          "coverage": "lab"
         }
       ]
     },
@@ -112,15 +121,18 @@
       "tasks": [
         {
           "id": "lcae-4.1",
-          "title": "Instrument hierarchical trace trees (chain -> llm -> tool spans) with tags, metadata, and token/latency accounting"
+          "title": "Instrument hierarchical trace trees (chain -> llm -> tool spans) with tags, metadata, and token/latency accounting",
+          "coverage": "lab"
         },
         {
           "id": "lcae-4.2",
-          "title": "Analyze latency percentiles (P50/P95), token spend, and error-rate dashboards to isolate bottleneck spans"
+          "title": "Analyze latency percentiles (P50/P95), token spend, and error-rate dashboards to isolate bottleneck spans",
+          "coverage": "lab"
         },
         {
           "id": "lcae-4.3",
-          "title": "Attach user and online-evaluator feedback scores and promote failing production traces to regression datasets"
+          "title": "Attach user and online-evaluator feedback scores and promote failing production traces to regression datasets",
+          "coverage": "lab"
         }
       ]
     }

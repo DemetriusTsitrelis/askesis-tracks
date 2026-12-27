@@ -41,7 +41,8 @@
       "tasks": [
         {
           "id": "ccar-0.1",
-          "title": "Verify local workbench runtime and Messages API emulator health"
+          "title": "Verify local workbench runtime and Messages API emulator health",
+          "coverage": "lab"
         }
       ]
     },
@@ -55,15 +56,18 @@
       "tasks": [
         {
           "id": "ccar-1.1",
-          "title": "Implement stop_reason-driven agentic loops (tool_use vs end_turn)"
+          "title": "Implement stop_reason-driven agentic loops (tool_use vs end_turn)",
+          "coverage": "lab"
         },
         {
           "id": "ccar-1.2",
-          "title": "Orchestrate coordinator-subagent hub-and-spoke delegation with isolated context"
+          "title": "Orchestrate coordinator-subagent hub-and-spoke delegation with isolated context",
+          "coverage": "lab"
         },
         {
           "id": "ccar-1.3",
-          "title": "Enforce deterministic business policies via hooks rather than prompt-only guidance"
+          "title": "Enforce deterministic business policies via hooks rather than prompt-only guidance",
+          "coverage": "lab"
         }
       ]
     },
@@ -77,15 +81,18 @@
       "tasks": [
         {
           "id": "ccar-2.1",
-          "title": "Design clear tool schemas, enums, and descriptions to prevent tool misselection"
+          "title": "Design clear tool schemas, enums, and descriptions to prevent tool misselection",
+          "coverage": "lab"
         },
         {
           "id": "ccar-2.2",
-          "title": "Implement and inspect a stdio JSON-RPC 2.0 MCP server and .mcp.json config"
+          "title": "Implement and inspect a stdio JSON-RPC 2.0 MCP server and .mcp.json config",
+          "coverage": "lab"
         },
         {
           "id": "ccar-2.3",
-          "title": "Return structured isError tool responses distinguishing retryable vs fatal failures"
+          "title": "Return structured isError tool responses distinguishing retryable vs fatal failures",
+          "coverage": "lab"
         }
       ]
     },
@@ -99,15 +106,18 @@
       "tasks": [
         {
           "id": "ccar-3.1",
-          "title": "Organize CLAUDE.md hierarchy and conditional .claude/rules/ path-scoped globs"
+          "title": "Organize CLAUDE.md hierarchy and conditional .claude/rules/ path-scoped globs",
+          "coverage": "lab"
         },
         {
           "id": "ccar-3.2",
-          "title": "Author reusable custom slash commands (.claude/commands/) and skills (.claude/skills/)"
+          "title": "Author reusable custom slash commands (.claude/commands/) and skills (.claude/skills/)",
+          "coverage": "lab"
         },
         {
           "id": "ccar-3.3",
-          "title": "Configure PreToolUse hook guardrails blocking destructive shell patterns"
+          "title": "Configure PreToolUse hook guardrails blocking destructive shell patterns",
+          "coverage": "lab"
         }
       ]
     },
@@ -121,15 +131,18 @@
       "tasks": [
         {
           "id": "ccar-4.1",
-          "title": "Enforce strict JSON Schema structured outputs via forced tool_choice"
+          "title": "Enforce strict JSON Schema structured outputs via forced tool_choice",
+          "coverage": "lab"
         },
         {
           "id": "ccar-4.2",
-          "title": "Structure stable prompt prefixes with ephemeral cache_control and verify cache hits"
+          "title": "Structure stable prompt prefixes with ephemeral cache_control and verify cache hits",
+          "coverage": "lab"
         },
         {
           "id": "ccar-4.3",
-          "title": "Submit and inspect asynchronous Message Batches for non-latency-sensitive workloads"
+          "title": "Submit and inspect asynchronous Message Batches for non-latency-sensitive workloads",
+          "coverage": "lab"
         }
       ]
     },
@@ -143,15 +156,18 @@
       "tasks": [
         {
           "id": "ccar-5.1",
-          "title": "Trim and compact verbose tool outputs to stay within context budgets"
+          "title": "Trim and compact verbose tool outputs to stay within context budgets",
+          "coverage": "lab"
         },
         {
           "id": "ccar-5.2",
-          "title": "Implement exponential backoff for transient 429 errors and escalate on fatal tool failures"
+          "title": "Implement exponential backoff for transient 429 errors and escalate on fatal tool failures",
+          "coverage": "lab"
         },
         {
           "id": "ccar-5.3",
-          "title": "Build and run a deterministic automated eval harness over structured agent outputs"
+          "title": "Build and run a deterministic automated eval harness over structured agent outputs",
+          "coverage": "lab"
         }
       ]
     }

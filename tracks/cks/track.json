@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.1",
+  "version": "1.0.2",
   "id": "cks",
   "code": "CKS",
   "title": "Kubernetes CKS Workbench",
@@ -40,7 +40,8 @@
       "tasks": [
         {
           "id": "cks-0.1",
-          "title": "Verify local k3s API server, audit log volume, and security CLI tools"
+          "title": "Verify local k3s API server, audit log volume, and security CLI tools",
+          "coverage": "lab"
         }
       ]
     },
@@ -54,19 +55,23 @@
       "tasks": [
         {
           "id": "cks-1.1",
-          "title": "Use Network security policies to restrict cluster-level access"
+          "title": "Use Network security policies to restrict cluster-level access",
+          "coverage": "lab"
         },
         {
           "id": "cks-1.2",
-          "title": "Use CIS benchmark to review security configuration of Kubernetes components"
+          "title": "Use CIS benchmark to review security configuration of Kubernetes components",
+          "coverage": "lab"
         },
         {
           "id": "cks-1.3",
-          "title": "Properly set up Ingress objects with security control (TLS termination)"
+          "title": "Properly set up Ingress objects with security control (TLS termination)",
+          "coverage": "lab"
         },
         {
           "id": "cks-1.4",
-          "title": "Verify platform binaries and protect node metadata/endpoints"
+          "title": "Verify platform binaries and protect node metadata/endpoints",
+          "coverage": "lab"
         }
       ]
     },
@@ -80,15 +85,18 @@
       "tasks": [
         {
           "id": "cks-2.1",
-          "title": "Use Role Based Access Controls to minimize exposure"
+          "title": "Use Role Based Access Controls to minimize exposure",
+          "coverage": "lab"
         },
         {
           "id": "cks-2.2",
-          "title": "Exercise caution in using service accounts (disable defaults, minimal permissions)"
+          "title": "Exercise caution in using service accounts (disable defaults, minimal permissions)",
+          "coverage": "lab"
         },
         {
           "id": "cks-2.3",
-          "title": "Restrict access to Kubernetes API"
+          "title": "Restrict access to Kubernetes API",
+          "coverage": "lab"
         }
       ]
     },
@@ -102,15 +110,18 @@
       "tasks": [
         {
           "id": "cks-3.1",
-          "title": "Minimize host OS footprint and reduce attack surface"
+          "title": "Minimize host OS footprint and reduce attack surface",
+          "coverage": "lab"
         },
         {
           "id": "cks-3.2",
-          "title": "Use kernel hardening tools such as AppArmor and seccomp"
+          "title": "Use kernel hardening tools such as AppArmor and seccomp",
+          "coverage": "lab"
         },
         {
           "id": "cks-3.3",
-          "title": "Minimize IAM/Linux roles and capabilities per workload"
+          "title": "Minimize IAM/Linux roles and capabilities per workload",
+          "coverage": "lab"
         }
       ]
     },
@@ -124,19 +135,23 @@
       "tasks": [
         {
           "id": "cks-4.1",
-          "title": "Use appropriate pod security standards (Pod Security Admission)"
+          "title": "Use appropriate pod security standards (Pod Security Admission)",
+          "coverage": "lab"
         },
         {
           "id": "cks-4.2",
-          "title": "Manage Kubernetes secrets securely"
+          "title": "Manage Kubernetes secrets securely",
+          "coverage": "lab"
         },
         {
           "id": "cks-4.3",
-          "title": "Enforce admission guardrails with ValidatingAdmissionPolicy / OPA"
+          "title": "Enforce admission guardrails with ValidatingAdmissionPolicy / OPA",
+          "coverage": "lab"
         },
         {
           "id": "cks-4.4",
-          "title": "Use container runtime sandboxes in multi-tenant environments"
+          "title": "Use container runtime sandboxes in multi-tenant environments",
+          "coverage": "drill"
         }
       ]
     },
@@ -150,19 +165,23 @@
       "tasks": [
         {
           "id": "cks-5.1",
-          "title": "Minimize base image footprint and use distroless/minimal images"
+          "title": "Minimize base image footprint and use distroless/minimal images",
+          "coverage": "lab"
         },
         {
           "id": "cks-5.2",
-          "title": "Whitelist allowed image registries and pin immutable @sha256 digests"
+          "title": "Whitelist allowed image registries and pin immutable @sha256 digests",
+          "coverage": "lab"
         },
         {
           "id": "cks-5.3",
-          "title": "Use static analysis of user workloads and scan images for known vulnerabilities"
+          "title": "Use static analysis of user workloads and scan images for known vulnerabilities",
+          "coverage": "lab"
         },
         {
           "id": "cks-5.4",
-          "title": "Sign and validate container image provenance (cosign / Notation)"
+          "title": "Sign and validate container image provenance (cosign / Notation)",
+          "coverage": "lab"
         }
       ]
     },
@@ -176,15 +195,18 @@
       "tasks": [
         {
           "id": "cks-6.1",
-          "title": "Perform behavioral analytics of syscall process and file activities (Falco)"
+          "title": "Perform behavioral analytics of syscall process and file activities (Falco)",
+          "coverage": "drill"
         },
         {
           "id": "cks-6.2",
-          "title": "Ensure immutability of containers at runtime"
+          "title": "Ensure immutability of containers at runtime",
+          "coverage": "lab"
         },
         {
           "id": "cks-6.3",
-          "title": "Use Audit Logs to monitor access and detect threats"
+          "title": "Use Audit Logs to monitor access and detect threats",
+          "coverage": "lab"
         }
       ]
     }
@@ -1800,7 +1822,7 @@
     }
   ],
   "alignment": {
-    "status": "official-aligned",
+    "status": "official-partial",
     "provider": "CNCF / Linux Foundation",
     "blueprintVersion": "CKS (2025/2026 Curriculum)",
     "blueprintUrl": "https://github.com/cncf/curriculum/blob/master/cks/README.md",

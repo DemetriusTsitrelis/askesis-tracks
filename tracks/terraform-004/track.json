@@ -50,15 +50,18 @@
       "tasks": [
         {
           "id": "tf004-1.1",
-          "title": "Verify local Terraform runtime, offline provider mirror, and HTTP state backend health"
+          "title": "Verify local Terraform runtime, offline provider mirror, and HTTP state backend health",
+          "coverage": "lab"
         },
         {
           "id": "tf004-1.2",
-          "title": "Execute the core Terraform workflow (fmt, init, validate, plan -out, apply, destroy) and inspect saved plans"
+          "title": "Execute the core Terraform workflow (fmt, init, validate, plan -out, apply, destroy) and inspect saved plans",
+          "coverage": "lab"
         },
         {
           "id": "tf004-1.3",
-          "title": "Configure required_providers version constraints and inspect .terraform.lock.hcl checksums"
+          "title": "Configure required_providers version constraints and inspect .terraform.lock.hcl checksums",
+          "coverage": "lab"
         }
       ]
     },
@@ -72,15 +75,18 @@
       "tasks": [
         {
           "id": "tf004-2.1",
-          "title": "Configure typed variables, precedence (tfvars, TF_VAR_*, -var), validation rules, and sensitive outputs"
+          "title": "Configure typed variables, precedence (tfvars, TF_VAR_*, -var), validation rules, and sensitive outputs",
+          "coverage": "lab"
         },
         {
           "id": "tf004-2.2",
-          "title": "Author dynamic HCL using locals, for_each, for expressions, and built-in functions (merge, jsonencode)"
+          "title": "Author dynamic HCL using locals, for_each, for expressions, and built-in functions (merge, jsonencode)",
+          "coverage": "lab"
         },
         {
           "id": "tf004-2.3",
-          "title": "Control resource behavior with implicit/explicit dependencies and lifecycle meta-arguments (prevent_destroy, create_before_destroy)"
+          "title": "Control resource behavior with implicit/explicit dependencies and lifecycle meta-arguments (prevent_destroy, create_before_destroy)",
+          "coverage": "lab"
         }
       ]
     },
@@ -94,15 +100,18 @@
       "tasks": [
         {
           "id": "tf004-3.1",
-          "title": "Configure a remote HTTP backend with state locking, verify 423 Locked protection, and recover with force-unlock"
+          "title": "Configure a remote HTTP backend with state locking, verify 423 Locked protection, and recover with force-unlock",
+          "coverage": "lab"
         },
         {
           "id": "tf004-3.2",
-          "title": "Inspect state with terraform state list/show and isolate environments using CLI workspaces"
+          "title": "Inspect state with terraform state list/show and isolate environments using CLI workspaces",
+          "coverage": "lab"
         },
         {
           "id": "tf004-3.3",
-          "title": "Detect and remediate out-of-band drift using plan -refresh-only and -detailed-exitcode"
+          "title": "Detect and remediate out-of-band drift using plan -refresh-only and -detailed-exitcode",
+          "coverage": "lab"
         }
       ]
     },
@@ -116,15 +125,18 @@
       "tasks": [
         {
           "id": "tf004-4.1",
-          "title": "Author and consume reusable local modules with typed variables, outputs, and module for_each"
+          "title": "Author and consume reusable local modules with typed variables, outputs, and module for_each",
+          "coverage": "lab"
         },
         {
           "id": "tf004-4.2",
-          "title": "Refactor resource addresses without recreation using declarative moved blocks"
+          "title": "Refactor resource addresses without recreation using declarative moved blocks",
+          "coverage": "lab"
         },
         {
           "id": "tf004-4.3",
-          "title": "Adopt unmanaged resources via declarative import blocks and detach resources safely via removed blocks"
+          "title": "Adopt unmanaged resources via declarative import blocks and detach resources safely via removed blocks",
+          "coverage": "lab"
         }
       ]
     },
@@ -138,15 +150,18 @@
       "tasks": [
         {
           "id": "tf004-5.1",
-          "title": "Write and execute native terraform test (.tftest.hcl) suites with assert and expect_failures blocks"
+          "title": "Write and execute native terraform test (.tftest.hcl) suites with assert and expect_failures blocks",
+          "coverage": "lab"
         },
         {
           "id": "tf004-5.2",
-          "title": "Enforce invariants using lifecycle precondition/postcondition and continuous check blocks"
+          "title": "Enforce invariants using lifecycle precondition/postcondition and continuous check blocks",
+          "coverage": "lab"
         },
         {
           "id": "tf004-5.3",
-          "title": "Export JSON plans (terraform show -json) and enforce automated Policy-as-Code gates prior to apply"
+          "title": "Export JSON plans (terraform show -json) and enforce automated Policy-as-Code gates prior to apply",
+          "coverage": "lab"
         }
       ]
     }

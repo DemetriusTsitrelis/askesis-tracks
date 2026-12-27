@@ -67,6 +67,24 @@ function validateTrack(dirName, track, trackDir) {
 
   const domainIds = new Set(track.domains.map((d) => d.id));
   const taskIds = new Set(track.domains.flatMap((d) => d.tasks.map((t) => t.id)));
+  const labMappedTaskIds = new Set(track.labs.flatMap((l) => l.taskIds || []));
+  for (const d of track.domains) {
+    for (const task of d.tasks) {
+      if (task.coverage !== undefined) {
+        assert(
+          ['lab', 'drill', 'reading', 'uncovered'].includes(task.coverage),
+          `${dirName}: invalid task coverage ${task.coverage} on ${task.id}`
+        );
+      }
+      if (task.coverage === 'lab') {
+        assert(labMappedTaskIds.has(task.id), `${dirName}: task ${task.id} declares coverage="lab" but is not mapped to any lab`);
+      }
+      assert(
+        labMappedTaskIds.has(task.id) || typeof task.coverage === 'string',
+        `${dirName}: task ${task.id} is unmapped and must declare an explicit coverage modality`
+      );
+    }
+  }
   const labIds = new Set();
   const stepIds = new Set();
 
