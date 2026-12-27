@@ -22,6 +22,10 @@ Askesis fetches `registry.json`, compares installed vs. available track versions
 
 ## Updating or Adding a Track
 
+See **[CONTRIBUTING.md](./CONTRIBUTING.md)** for the full authoring guide, minimal `track.json` template, Compose/GHCR conventions, and PR checklist.
+
+Quick commands:
+
 1. Edit or create `tracks/<id>/track.json` (and bump its semver `version`).
 2. Run `node scripts/validate-and-build.mjs` to validate all invariants (domain weights = 100%, unique IDs, valid task references) and regenerate `registry.json`.
 3. Open a PR — CI runs `node scripts/validate-and-build.mjs --check`.
