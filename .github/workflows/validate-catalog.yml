@@ -18,5 +18,79 @@ jobs:
         with:
           node-version: '22'
 
-      - name: Validate tracks & registry.json
+      - name: Validate tracks & catalog integrity
         run: node scripts/validate-and-build.mjs --check
+
+      - name: Validate tracks against JSON Schema (Ajv)
+        run: |
+          npm install --no-save ajv@8
+          node -e '
+            const fs = require("fs");
+            const Ajv = require("ajv");
+            const schema = JSON.parse(fs.readFileSync("schema/track.schema.json", "utf8"));
+            const validate = new Ajv({ allErrors: true, allowUnionTypes: true }).compile(schema);
+            let failed = 0;
+            for (const id of fs.readdirSync("tracks").sort()) {
+              const p = `tracks/${id}/track.json`;
+              if (!fs.existsSync(p)) continue;
+              const data = JSON.parse(fs.readFileSync(p, "utf8"));
+              if (!validate(data)) {
+                console.error(`Schema error in ${id}:`, validate.errors.slice(0, 5));
+                failed++;
+              }
+            }
+            if (failed > 0) process.exit(1);
+            console.log("Ajv schema validation passed for all tracks.");
+          '
+
+      - name: Syntax-check embedded bash commands (bash -n)
+        run: |
+          python3 - <<'PY'
+          import glob, json, subprocess, sys
+          total = 0
+          failed = 0
+          for p in sorted(glob.glob('tracks/*/track.json')):
+              t = json.load(open(p, encoding='utf-8'))
+              for lab in t.get('labs', []):
+                  for step in lab.get('steps', []):
+                      for c in step.get('commands', []):
+                          total += 1
+                          r = subprocess.run(['bash', '-n'], input=c['command'], text=True, capture_output=True)
+                          if r.returncode != 0:
+                              print(f"FAIL {p} {lab['id']}/{step['id']}: {r.stderr.strip()}")
+                              failed += 1
+                      v = step.get('verification')
+                      if isinstance(v, dict) and v.get('command'):
+                          total += 1
+                          r = subprocess.run(['bash', '-n'], input=v['command'], text=True, capture_output=True)
+                          if r.returncode != 0:
+                              print(f"FAIL {p} {lab['id']}/{step['id']} verification: {r.stderr.strip()}")
+                              failed += 1
+                  for td in lab.get('teardownCommands', []):
+                      total += 1
+                      r = subprocess.run(['bash', '-n'], input=td['command'], text=True, capture_output=True)
+                      if r.returncode != 0:
+                          print(f"FAIL {p} {lab['id']} teardown: {r.stderr.strip()}")
+                          failed += 1
+          print(f"Checked {total} embedded bash commands ({failed} failed)")
+          sys.exit(1 if failed else 0)
+          PY
+
+      - name: Validate Compose manifests (docker compose config -q)
+        run: |
+          for f in tracks/*/stack/compose.yaml; do
+            echo "Checking $f"
+            docker compose -f "$f" config -q
+          done
+
+      - name: Syntax-check helper services (Node.js & Python)
+        run: |
+          for f in $(find tracks -type f \( -name '*.mjs' -o -name '*.js' \)); do
+            echo "node --check $f"
+            node --check "$f"
+          done
+          for f in $(find tracks -type f -name '*.py'); do
+            echo "py_compile $f"
+            python3 -m py_compile "$f"
+          done
+          python3 -m py_compile tracks/gitlab-cicd/stack/workbench/gitlab-secscan

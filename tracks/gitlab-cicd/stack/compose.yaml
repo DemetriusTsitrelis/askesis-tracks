@@ -59,6 +59,9 @@ services:
     command:
       - |
         set -euo pipefail
+        if ! command -v python3 >/dev/null 2>&1; then
+          apt-get update -qq && apt-get install -y -qq --no-install-recommends python3 >/dev/null 2>&1 || true
+        fi
         until curl -fsS "$$CI_SERVER_URL/-/readiness" | grep -q '"status":"ok"'; do
           echo "Waiting for GitLab CE before registering runner..."
           sleep 5
@@ -87,6 +90,7 @@ services:
         exec gitlab-runner run --user=gitlab-runner --working-directory=/home/gitlab-runner
     volumes:
       - gitlab-runner-config:/etc/gitlab-runner
+      - ./workbench/gitlab-secscan:/usr/local/bin/gitlab-secscan:ro
     networks:
       - gitlab-cicd-net
 

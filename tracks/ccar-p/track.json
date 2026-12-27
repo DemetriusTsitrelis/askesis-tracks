@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.3.5",
+  "version": "1.3.6",
   "id": "ccar-p",
   "code": "CCAR-P",
   "title": "Claude Certified Architect – Professional Workbench",
@@ -741,7 +741,7 @@
           "verification": {
             "description": "Confirm valid CISO exception is accepted, expired/unapproved HITL exception triggers OPEN_HIGH_FINDING + BLOCK gate, and SHA-256 matches",
             "command": "LAB=/workspace/ccar-p-lab-5-2\njq -e '.release_gate == \"BLOCK\" and (.findings[] | select(.control==\"CTRL-MCP-DPA\") | .disposition == \"ACCEPTED_EXCEPTION\") and (.findings[] | select(.control==\"CTRL-HITL\") | .disposition == \"OPEN_HIGH_FINDING\" and .sla_days == 7)' \"$LAB/audit-findings.json\" >/dev/null\n[ \"$(sha256sum \"$LAB/audit-findings.json\" | awk '{print $1}')\" = \"$(cat \"$LAB/audit-findings.sha256\")\" ]\necho \"CCAR_P_CONTROL_EVIDENCE_VERIFIED\"",
-            "expectedOutput": "CCAR_P_CONTROL_EVIDENCE_VERIFIED"
+            "expectContains": "CCAR_P_CONTROL_EVIDENCE_VERIFIED"
           }
         }
       ],
@@ -792,7 +792,7 @@
           "verification": {
             "description": "Confirm unverified cheap candidate is blocked for groundedness regression and compliant candidate is promoted with $2,400/mo TCO savings",
             "command": "jq -e '(.[] | select(.name==\"cand-fast-unverified\") | .decision == \"BLOCK_REGRESSION\") and (.[] | select(.name==\"cand-tiered-prod\") | .decision == \"PROMOTE\" and .monthly_savings_usd == 2400)' /workspace/ccar-p-lab-6-2/exec-brief.json >/dev/null && echo \"CCAR_P_LIFECYCLE_TCO_VERIFIED\"",
-            "expectedOutput": "CCAR_P_LIFECYCLE_TCO_VERIFIED"
+            "expectContains": "CCAR_P_LIFECYCLE_TCO_VERIFIED"
           }
         }
       ],
@@ -843,7 +843,7 @@
           "verification": {
             "description": "Confirm PreToolUse hook exits 2 on secret read, exits 0 on git status, and SLO monitor fires all 3 operational alerts",
             "command": "LAB=/workspace/ccar-p-lab-7-2\nset +e\nprintf '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"rm -rf /tmp/prod\"}}' | python3 \"$LAB/.claude/hooks/safety-guard.py\" >/dev/null; RC_BAD=$?\nprintf '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git diff --stat\"}}' | python3 \"$LAB/.claude/hooks/safety-guard.py\" >/dev/null; RC_OK=$?\nset -e\njq -e '(.alerts | length) == 3 and (.alerts | index(\"COST_ANOMALY\")) != null and (.alerts | index(\"SLO_LATENCY_BREACH\")) != null' \"$LAB/slo-alerts.json\" >/dev/null\n[ \"$RC_BAD\" -eq 2 ] && [ \"$RC_OK\" -eq 0 ] && echo \"CCAR_P_OPS_ENABLEMENT_VERIFIED\"",
-            "expectedOutput": "CCAR_P_OPS_ENABLEMENT_VERIFIED"
+            "expectContains": "CCAR_P_OPS_ENABLEMENT_VERIFIED"
           }
         }
       ],
@@ -1311,7 +1311,7 @@
             }
           ],
           "correctIndex": 0,
-          "trapNote": "Auto-renewing expired exceptions without fresh risk-owner sign-off."
+          "takeaway": "Auto-renewing expired exceptions without fresh risk-owner sign-off."
         }
       ]
     },
@@ -1362,7 +1362,7 @@
             }
           ],
           "correctIndex": 0,
-          "trapNote": "Choosing models by price or generic benchmarks instead of task-specific golden evals."
+          "takeaway": "Choosing models by price or generic benchmarks instead of task-specific golden evals."
         }
       ]
     },
@@ -1413,7 +1413,7 @@
             }
           ],
           "correctIndex": 0,
-          "trapNote": "Placing dynamic per-request metadata before static cached instructions."
+          "takeaway": "Placing dynamic per-request metadata before static cached instructions."
         }
       ]
     }
@@ -1849,7 +1849,8 @@
       "correctIndex": 1,
       "officialTask": "ccar-p-6.2",
       "prompt": "A regulated financial enterprise plans to migrate a production Claude workflow to a newly released minor model version before an upcoming deprecation deadline. Which rollout strategy best manages stakeholder risk?",
-      "trapNote": "Skipping automated regression evals or waiting for hard deprecation creates unmeasured accuracy and compliance risk; shadow evaluation plus phased canary sign-off aligns technical verification with stakeholder governance."
+      "takeaway": "Skipping automated regression evals or waiting for hard deprecation creates unmeasured accuracy and compliance risk; shadow evaluation plus phased canary sign-off aligns technical verification with stakeholder governance.",
+      "topic": "Lifecycle & Comms"
     },
     {
       "id": "ccar-p-diag-d7-enablement",
@@ -1875,7 +1876,8 @@
       "correctIndex": 2,
       "officialTask": "ccar-p-7.1",
       "prompt": "An organization rolling out Claude Code across 40 microservices wants every repository to enforce consistent test commands, architectural rules, and a hard block against editing production migration files. What is the most maintainable approach?",
-      "trapNote": "Prompt instructions alone are advisory; combining version-controlled CLAUDE.md conventions with deterministic tool hooks delivers repeatable team productivity and hard operational guardrails."
+      "takeaway": "Prompt instructions alone are advisory; combining version-controlled CLAUDE.md conventions with deterministic tool hooks delivers repeatable team productivity and hard operational guardrails.",
+      "topic": "Dev Productivity"
     },
     {
       "id": "ccar-p-bank-d2-1",
@@ -1899,7 +1901,9 @@
           "explanation": "Variable content before the stable prefix breaks cache reuse."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 0,
+      "takeaway": "Caching reuses the processed stable prefix across requests.",
+      "topic": "Models & Context"
     },
     {
       "id": "ccar-p-bank-d3-1",
@@ -1923,7 +1927,9 @@
           "explanation": "Streaming adds no value for offline jobs and risks rate limits."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 0,
+      "takeaway": "Batch processing is discounted and designed for large asynchronous workloads.",
+      "topic": "Integration"
     },
     {
       "id": "ccar-p-bank-d3-2",
@@ -1947,7 +1953,9 @@
           "explanation": "429/529 are transient and retryable."
         }
       ],
-      "correctIndex": 1
+      "correctIndex": 1,
+      "takeaway": "Backoff with jitter avoids synchronized retry storms.",
+      "topic": "Integration"
     },
     {
       "id": "ccar-p-bank-d5-1",
@@ -1971,7 +1979,9 @@
           "explanation": "Over-privileged tools maximize injection blast radius."
         }
       ],
-      "correctIndex": 2
+      "correctIndex": 2,
+      "takeaway": "Defense in depth limits impact even if an injection partly succeeds.",
+      "topic": "Governance & Risk"
     },
     {
       "id": "ccar-p-bank-d1-1",
@@ -1995,7 +2005,9 @@
           "explanation": "Correct — tiered model routing optimizes cost and latency without sacrificing quality."
         }
       ],
-      "correctIndex": 3
+      "correctIndex": 3,
+      "takeaway": "Tiered model routing optimizes cost and latency without sacrificing quality.",
+      "topic": "Solution Design"
     }
   ],
   "alignment": {

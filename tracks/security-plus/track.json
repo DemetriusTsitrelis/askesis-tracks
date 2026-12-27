@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "2.2.9",
+  "version": "2.2.10",
   "id": "security-plus",
   "code": "SY0-801",
   "title": "CompTIA Security+ (SY0-801) Workbench",
@@ -815,7 +815,7 @@
           "verification": {
             "description": "Confirm TLS 1.3, disabled debug/default admin, patched critical CVE, and 0600 key permissions",
             "command": "python3 - << 'PY'\nimport json, os\ncfg = json.load(open(\"/workspace/secplus-lab-2-2/service-config.json\"))\nmode = os.stat(\"/workspace/secplus-lab-2-2/api.key\").st_mode & 0o777\nassert cfg[\"tls_min_version\"] == \"1.3\"\nassert cfg[\"debug_endpoint\"] is False and cfg[\"default_admin_enabled\"] is False\nassert all(p[\"cvss\"] < 7.0 for p in cfg[\"packages\"])\nassert mode == 0o600\nprint(\"SECPLUS_VULN_HARDENING_VERIFIED\")\nPY",
-            "expectedOutput": "SECPLUS_VULN_HARDENING_VERIFIED"
+            "expectContains": "SECPLUS_VULN_HARDENING_VERIFIED"
           },
           "explanation": "Detect and remediate weak TLS, default credentials, world-readable private keys, and critical unpatched packages."
         }
@@ -865,7 +865,7 @@
           "verification": {
             "description": "Confirm HMAC-SHA256 authenticates ciphertext, key is separated from backup directory, restored plaintext matches original SHA-256, and measured RTO <= 30s",
             "command": "LAB=/workspace/secplus-lab-3-2 && KEYDIR=/tmp/secplus-kms-key\nCALC_MAC=$(openssl dgst -sha256 -hmac \"$(cat \"$KEYDIR/mac.key\")\" \"$LAB/backup/customers.json.enc\" | awk '{print $2}')\n[ \"$CALC_MAC\" = \"$(cat \"$LAB/backup/customers.json.enc.hmac\")\" ]\n[ ! -f \"$LAB/backup.key\" ] && [ -f \"$KEYDIR/enc.key\" ]\nORIG=$(cat \"$LAB/backup/customers.sha256\")\nREST=$(sha256sum \"$LAB/restored/customers.json\" | awk '{print $1}')\nPRIM=$(sha256sum \"$LAB/primary/customers.json\" | awk '{print $1}')\nRTO=$(cat \"$LAB/restored/rto_seconds.txt\")\n! grep -q \"alice@example.org\" \"$LAB/backup/customers.json.enc\"\n[ \"$ORIG\" = \"$REST\" ] && [ \"$ORIG\" != \"$PRIM\" ] && [ \"$RTO\" -le 30 ] && echo \"SECPLUS_DATA_RESILIENCE_VERIFIED\"",
-            "expectedOutput": "SECPLUS_DATA_RESILIENCE_VERIFIED"
+            "expectContains": "SECPLUS_DATA_RESILIENCE_VERIFIED"
           },
           "explanation": "Encrypt data at rest, protect an offline backup copy with integrity hashing, and prove full recovery."
         }
@@ -916,7 +916,7 @@
           "verification": {
             "description": "Confirm compromised host/user/IPs are isolated in containment.json and SHA-256 chain-of-custody matches raw evidence",
             "command": "LAB=/workspace/secplus-lab-4-3\nREAL_SHA=$(sha256sum \"$LAB/evidence/telemetry.jsonl\" | awk '{print $1}')\nCOC_SHA=$(jq -r '.sha256' \"$LAB/chain-of-custody.json\")\njq -e '(.isolated_hosts | index(\"wkst-14\")) != null and (.disabled_users | index(\"jdoe\")) != null and (.blocked_ips | index(\"198.51.100.77\")) != null and (.blocked_ips | index(\"203.0.113.99\")) != null' \"$LAB/containment.json\" >/dev/null\n[ \"$REAL_SHA\" = \"$COC_SHA\" ] && echo \"SECPLUS_IR_FORENSICS_VERIFIED\"",
-            "expectedOutput": "SECPLUS_IR_FORENSICS_VERIFIED"
+            "expectContains": "SECPLUS_IR_FORENSICS_VERIFIED"
           },
           "explanation": "Identify the compromised account/host across auth + DNS + firewall logs, isolate it, and record chain-of-custody hashes."
         }
@@ -966,7 +966,7 @@
           "verification": {
             "description": "Confirm compliant vendor is approved and non-compliant vendor is blocked with all 4 governance gaps identified",
             "command": "jq -e '(.[] | select(.vendor==\"Acme-Payroll\") | .decision == \"APPROVE\") and (.[] | select(.vendor==\"ShadowCRM\") | .decision == \"BLOCK_REMEDIATE\" and (.gaps | length) == 4)' /workspace/secplus-lab-5-2/vendor-report.json >/dev/null && echo \"SECPLUS_VENDOR_GOVERNANCE_VERIFIED\"",
-            "expectedOutput": "SECPLUS_VENDOR_GOVERNANCE_VERIFIED"
+            "expectContains": "SECPLUS_VENDOR_GOVERNANCE_VERIFIED"
           },
           "explanation": "Score vendor compliance against mandatory policy controls (SOC 2 Type II, MFA, <=24h breach notice, right-to-audit)."
         }
@@ -1610,7 +1610,7 @@
             }
           ],
           "correctIndex": 3,
-          "trapNote": "Ignoring reachability/exposure and active-exploitation intelligence when prioritizing CVEs."
+          "takeaway": "Ignoring reachability/exposure and active-exploitation intelligence when prioritizing CVEs."
         }
       ]
     },
@@ -1661,7 +1661,7 @@
             }
           ],
           "correctIndex": 3,
-          "trapNote": "Swapping RPO and RTO definitions."
+          "takeaway": "Swapping RPO and RTO definitions."
         }
       ]
     },
@@ -1712,7 +1712,7 @@
             }
           ],
           "correctIndex": 1,
-          "trapNote": "Imaging disk or rebooting first, destroying volatile memory."
+          "takeaway": "Imaging disk or rebooting first, destroying volatile memory."
         }
       ]
     },
@@ -1763,7 +1763,7 @@
             }
           ],
           "correctIndex": 3,
-          "trapNote": "Treating SOC 2 Type I and Type II as interchangeable."
+          "takeaway": "Treating SOC 2 Type I and Type II as interchangeable."
         }
       ]
     }
@@ -2141,7 +2141,8 @@
       "correctIndex": 2,
       "officialTask": "2.5",
       "prompt": "Employees paste confidential customer source code and PII into an unapproved public generative AI web chat to summarize tickets. Which Security+ (SY0-801) risk category does this primarily represent?",
-      "trapNote": "SY0-801 Objective 2.5 explicitly covers AI security risks including shadow AI usage, prompt data exposure, privacy leakage, and model/prompt manipulation."
+      "takeaway": "SY0-801 Objective 2.5 explicitly covers AI security risks including shadow AI usage, prompt data exposure, privacy leakage, and model/prompt manipulation.",
+      "topic": "Threats & Attacks"
     },
     {
       "id": "secplus-diag-v8-soar-ai",
@@ -2167,7 +2168,8 @@
       "correctIndex": 0,
       "officialTask": "4.6",
       "prompt": "A security operations team introduces AI-assisted SOAR playbooks to enrich alerts and propose firewall blocks. Which safeguard best prevents automated false-positive outages?",
-      "trapNote": "SY0-801 Objective 4.6 emphasizes safe automation and AI-assisted security orchestration with validation guardrails and human approval for high-impact actions."
+      "takeaway": "SY0-801 Objective 4.6 emphasizes safe automation and AI-assisted security orchestration with validation guardrails and human approval for high-impact actions.",
+      "topic": "Security Ops"
     },
     {
       "id": "secplus-trap-15-control-types",
@@ -2194,7 +2196,7 @@
         }
       ],
       "correctIndex": 3,
-      "trapNote": "Confusing Deterrent (discourages) with Preventive (physically blocks)."
+      "takeaway": "Confusing Deterrent (discourages) with Preventive (physically blocks)."
     },
     {
       "id": "secplus-trap-16-change-mgmt",
@@ -2221,7 +2223,7 @@
         }
       ],
       "correctIndex": 1,
-      "trapNote": "Assuming emergency changes skip documentation and peer verification entirely."
+      "takeaway": "Assuming emergency changes skip documentation and peer verification entirely."
     },
     {
       "id": "secplus-trap-17-threat-actors",
@@ -2248,7 +2250,7 @@
         }
       ],
       "correctIndex": 1,
-      "trapNote": "Conflating financially motivated ransomware groups with espionage-driven nation-state APTs."
+      "takeaway": "Conflating financially motivated ransomware groups with espionage-driven nation-state APTs."
     },
     {
       "id": "secplus-trap-18-threat-vectors",
@@ -2275,7 +2277,7 @@
         }
       ],
       "correctIndex": 0,
-      "trapNote": "Confusing watering-hole (compromising a website targets visit) with supply-chain compromise."
+      "takeaway": "Confusing watering-hole (compromising a website targets visit) with supply-chain compromise."
     },
     {
       "id": "secplus-trap-19-arch-models",
@@ -2302,7 +2304,7 @@
         }
       ],
       "correctIndex": 0,
-      "trapNote": "Assuming a corporate VPN alone satisfies Zero Trust."
+      "takeaway": "Assuming a corporate VPN alone satisfies Zero Trust."
     },
     {
       "id": "secplus-trap-20-security-awareness",
@@ -2329,7 +2331,7 @@
         }
       ],
       "correctIndex": 0,
-      "trapNote": "Using punitive actions instead of measurable, role-based awareness improvement."
+      "takeaway": "Using punitive actions instead of measurable, role-based awareness improvement."
     },
     {
       "id": "secplus-bank-d3-1",
@@ -2353,7 +2355,9 @@
           "explanation": "Correct — segmentation limits lateral movement to sensitive systems."
         }
       ],
-      "correctIndex": 3
+      "correctIndex": 3,
+      "takeaway": "Segmentation limits lateral movement to sensitive systems.",
+      "topic": "Architecture"
     },
     {
       "id": "secplus-bank-d5-1",
@@ -2377,7 +2381,9 @@
           "explanation": "MTBF measures reliability."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 0,
+      "takeaway": "RPO defines acceptable data loss window.",
+      "topic": "Governance & Risk"
     },
     {
       "id": "secplus-bank-d1-1",
@@ -2401,7 +2407,9 @@
           "explanation": "Training is not a technical mechanism."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 0,
+      "takeaway": "Training is an administrative control intended to prevent incidents.",
+      "topic": "General Concepts"
     }
   ],
   "alignment": {

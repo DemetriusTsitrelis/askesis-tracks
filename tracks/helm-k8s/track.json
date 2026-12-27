@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.5",
+  "version": "1.1.6",
   "id": "helm-k8s",
   "code": "Helm",
   "title": "Helm & Kubernetes Packaging Workbench",
@@ -713,7 +713,7 @@
           "verification": {
             "description": "Confirm invalid values fail both required() and schema validation while valid values pass helm lint --strict and render tag v1.2.0",
             "command": "LAB=/workspace/helm-lab-2.2\n! helm template demo \"$LAB/guardchart\" >/dev/null 2>&1\n! helm template demo \"$LAB/guardchart\" --set replicaCount=99 --set imageTag=v1 >/dev/null 2>&1\nhelm lint --strict \"$LAB/guardchart\" --set imageTag=v1.2.0 >/dev/null\ngrep -q 'tag: \"v1.2.0\"' \"$LAB/rendered.yaml\" && echo \"HELM_TEMPLATE_DEBUG_VERIFIED\"",
-            "expectedOutput": "HELM_TEMPLATE_DEBUG_VERIFIED"
+            "expectContains": "HELM_TEMPLATE_DEBUG_VERIFIED"
           }
         }
       ],
@@ -763,7 +763,7 @@
           "verification": {
             "description": "Confirm Chart.lock exists, cache.enabled=true renders rel-subcache, and cache.enabled=false omits it",
             "command": "LAB=/workspace/helm-lab-4.2\n[ -f \"$LAB/umbrella/Chart.lock\" ]\ngrep -q \"name: rel-subcache\" \"$LAB/with-cache.yaml\"\n! grep -q \"name: rel-subcache\" \"$LAB/no-cache.yaml\"\necho \"HELM_DEPS_LOCK_VERIFIED\"",
-            "expectedOutput": "HELM_DEPS_LOCK_VERIFIED"
+            "expectContains": "HELM_DEPS_LOCK_VERIFIED"
           }
         }
       ],
@@ -814,7 +814,7 @@
           "verification": {
             "description": "Confirm release strat automatically rolled back to revision 3 with deployed status and busybox:1.36 image",
             "command": "sync-kubeconfig\nhelm status strat -n helm-strat -o json | jq -e '.info.status == \"deployed\" and .version >= 3' >/dev/null\nkubectl -n helm-strat get deploy strat-web -o jsonpath='{.spec.template.spec.containers[0].image}' | grep -q \"busybox:1.36\"\necho \"HELM_ATOMIC_ROLLBACK_VERIFIED\"",
-            "expectedOutput": "HELM_ATOMIC_ROLLBACK_VERIFIED"
+            "expectContains": "HELM_ATOMIC_ROLLBACK_VERIFIED"
           }
         }
       ],
@@ -1278,7 +1278,7 @@
             }
           ],
           "correctIndex": 2,
-          "trapNote": "Running `helm install` against a live cluster just to debug Go template syntax."
+          "takeaway": "Running `helm install` against a live cluster just to debug Go template syntax."
         }
       ]
     },
@@ -1323,7 +1323,7 @@
             }
           ],
           "correctIndex": 0,
-          "trapNote": "Using `update` in CI when reproducible locked builds are required."
+          "takeaway": "Using `update` in CI when reproducible locked builds are required."
         }
       ]
     },
@@ -1368,7 +1368,7 @@
             }
           ],
           "correctIndex": 0,
-          "trapNote": "Expecting rollback to decrement the revision counter."
+          "takeaway": "Expecting rollback to decrement the revision counter."
         }
       ]
     }
@@ -1728,7 +1728,9 @@
           "explanation": "`version` is required."
         }
       ],
-      "correctIndex": 1
+      "correctIndex": 1,
+      "takeaway": "Chart version must bump on every chart change; appVersion tracks the app.",
+      "topic": "Chart Structure"
     },
     {
       "id": "helm-bank-d2-1",
@@ -1752,7 +1754,9 @@
           "explanation": "The schema validates values; it does not supply them."
         }
       ],
-      "correctIndex": 2
+      "correctIndex": 2,
+      "takeaway": "`--set` overrides `-f` files, which override chart `values.yaml`.",
+      "topic": "Templates & Values"
     },
     {
       "id": "helm-bank-d3-1",
@@ -1776,7 +1780,9 @@
           "explanation": "Correct — rolling back to a deployed revision clears the pending state safely."
         }
       ],
-      "correctIndex": 3
+      "correctIndex": 3,
+      "takeaway": "Rolling back to a deployed revision clears the pending state safely.",
+      "topic": "Release Lifecycle"
     },
     {
       "id": "helm-bank-d4-1",
@@ -1800,7 +1806,9 @@
           "explanation": "Post-install runs after initial install, not before upgrades."
         }
       ],
-      "correctIndex": 2
+      "correctIndex": 2,
+      "takeaway": "Pre-upgrade hooks run before resources update; the delete policy cleans up on success.",
+      "topic": "Hooks & Subcharts"
     },
     {
       "id": "helm-bank-d5-1",
@@ -1824,7 +1832,9 @@
           "explanation": "OCI registries do not use `helm repo add` index.yaml repositories."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 0,
+      "takeaway": "OCI support is GA, and `helm push` uploads to an `oci://` reference.",
+      "topic": "OCI & Security"
     }
   ],
   "alignment": {

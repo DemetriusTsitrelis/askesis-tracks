@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.6",
+  "version": "1.1.7",
   "id": "cks",
   "code": "CKS",
   "title": "Kubernetes CKS Workbench",
@@ -917,7 +917,7 @@
           "verification": {
             "description": "Confirm unauthenticated kube-system Secret probe returns 401 or 403, zero anonymous cluster-admin bindings exist, and API audit log is writable/present",
             "command": "sync-kubeconfig\nANON_STATUS=$(curl -sk -o /dev/null -w \"%{http_code}\" https://k3s:6443/api/v1/namespaces/kube-system/secrets)\nBAD_CRB=$(kubectl get clusterrolebindings -o json | jq '[.items[] | select((.subjects // [])[] | .name==\"system:anonymous\" or .name==\"system:unauthenticated\") | select(.roleRef.name==\"cluster-admin\")] | length')\n([ \"$ANON_STATUS\" = \"401\" ] || [ \"$ANON_STATUS\" = \"403\" ]) && [ \"$BAD_CRB\" -eq 0 ] && [ -f /var/log/k8s-audit/audit.log ] && echo \"CKS_APISERVER_HARDENING_VERIFIED\"",
-            "expectedOutput": "CKS_APISERVER_HARDENING_VERIFIED"
+            "expectContains": "CKS_APISERVER_HARDENING_VERIFIED"
           },
           "explanation": "Verify unauthenticated Secret reads return 401/403 and zero ClusterRoleBindings grant privileged access to anonymous/unauthenticated subjects."
         }
@@ -967,7 +967,7 @@
           "verification": {
             "description": "Confirm forensic artifacts (ps, beacon, API audit events) + SHA256SUMS exist, suspect pod remains preserved, and quarantine NetworkPolicy blocks both Ingress and Egress",
             "command": "sync-kubeconfig\ngrep -q \"EXFIL_MARKER_99\" /workspace/cks-ir-evidence/beacon.txt\n[ -s /workspace/cks-ir-evidence/audit-events.jsonl ]\nsha256sum -c /workspace/cks-ir-evidence/SHA256SUMS >/dev/null\nkubectl -n cks-ir get netpol quarantine-suspect-pods -o json | jq -e '.spec.podSelector.matchLabels.quarantine == \"true\" and (.spec.policyTypes | index(\"Ingress\")) != null and (.spec.policyTypes | index(\"Egress\")) != null' >/dev/null\nkubectl -n cks-ir get pod suspect-app -o jsonpath='{.status.phase}' | grep -q Running\necho \"CKS_RUNTIME_IR_VERIFIED\"",
-            "expectedOutput": "CKS_RUNTIME_IR_VERIFIED"
+            "expectContains": "CKS_RUNTIME_IR_VERIFIED"
           },
           "explanation": "Preserve process/filesystem evidence from a running pod and isolate all ingress/egress traffic via a quarantine NetworkPolicy."
         }
@@ -1606,7 +1606,7 @@
             }
           ],
           "correctIndex": 0,
-          "trapNote": "Assuming RBAC still enforces denials when `AlwaysAllow` is listed."
+          "takeaway": "Assuming RBAC still enforces denials when `AlwaysAllow` is listed."
         }
       ]
     },
@@ -1657,7 +1657,7 @@
             }
           ],
           "correctIndex": 0,
-          "trapNote": "Deleting a single pod managed by a controller without quarantining or scaling down."
+          "takeaway": "Deleting a single pod managed by a controller without quarantining or scaling down."
         }
       ]
     }
@@ -2047,7 +2047,7 @@
         }
       ],
       "correctIndex": 0,
-      "trapNote": "Assuming namespaces/seccomp replace kernel-level isolation from gVisor or Kata."
+      "takeaway": "Assuming namespaces/seccomp replace kernel-level isolation from gVisor or Kata."
     },
     {
       "id": "cks-trap-15-falco-syscalls",
@@ -2074,7 +2074,7 @@
         }
       ],
       "correctIndex": 2,
-      "trapNote": "Confusing Kubernetes API audit logs with in-container Linux syscall monitoring."
+      "takeaway": "Confusing Kubernetes API audit logs with in-container Linux syscall monitoring."
     },
     {
       "id": "cks-bank-d1-1",
@@ -2098,7 +2098,9 @@
           "explanation": "Services do not restrict traffic."
         }
       ],
-      "correctIndex": 1
+      "correctIndex": 1,
+      "takeaway": "Selecting all Pods with no allow rules denies all ingress.",
+      "topic": "Cluster Setup"
     },
     {
       "id": "cks-bank-d3-1",
@@ -2122,7 +2124,9 @@
           "explanation": "Correct — this sets `no_new_privs` on the container process."
         }
       ],
-      "correctIndex": 3
+      "correctIndex": 3,
+      "takeaway": "This sets `no_new_privs` on the container process.",
+      "topic": "System Hardening"
     },
     {
       "id": "cks-bank-d5-1",
@@ -2146,7 +2150,9 @@
           "explanation": "Pull policy does not verify signatures."
         }
       ],
-      "correctIndex": 2
+      "correctIndex": 2,
+      "takeaway": "Admission-time signature verification blocks unsigned or tampered images.",
+      "topic": "Minimize base image footprint and use distroless/minimal images"
     },
     {
       "id": "cks-bank-d2-1",
@@ -2170,7 +2176,9 @@
           "explanation": "Deleting namespaces is disruptive and unnecessary."
         }
       ],
-      "correctIndex": 1
+      "correctIndex": 1,
+      "takeaway": "Removing unneeded tokens limits credential theft impact.",
+      "topic": "Cluster Hardening"
     }
   ],
   "alignment": {

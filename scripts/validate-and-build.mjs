@@ -127,7 +127,24 @@ function validateTrack(dirName, track, trackDir) {
       q.correctIndices.length > 0 &&
       q.correctIndices.every((idx) => Number.isInteger(idx) && idx >= 0 && idx < q.options.length);
     assert(hasCi || hasCis, `${dirName}: ${loc} (${q.id}) missing valid correctIndex/correctIndices`);
+    assert(typeof q.takeaway === 'string' && q.takeaway.trim().length > 0, `${dirName}: ${loc} (${q.id}) missing non-empty takeaway`);
+    assert(!('examTakeaway' in q) && !('trapNote' in q), `${dirName}: ${loc} (${q.id}) must use takeaway instead of examTakeaway/trapNote`);
   };
+
+  for (const lab of track.labs || []) {
+    for (const step of lab.steps || []) {
+      if (step.verification) {
+        assert(
+          typeof step.verification.command === 'string' && step.verification.command.trim().length > 0,
+          `${dirName}: step ${step.id} verification missing command`
+        );
+        assert(
+          !('expectedOutput' in step.verification),
+          `${dirName}: step ${step.id} verification uses unsupported expectedOutput (use expectContains)`
+        );
+      }
+    }
+  }
 
   if (track.decisionPractice && typeof track.decisionPractice === 'object') {
     for (const [labKey, entry] of Object.entries(track.decisionPractice)) {
@@ -139,6 +156,7 @@ function validateTrack(dirName, track, trackDir) {
   }
   for (const q of track.diagnosticTrapQuestions || []) {
     validateQuestion(q, 'diagnosticTrapQuestions');
+    assert(typeof q.topic === 'string' && q.topic.trim().length > 0, `${dirName}: diagnosticTrapQuestions (${q.id}) missing non-empty topic`);
     assert(domainIds.has(q.domainId), `${dirName}: diagnosticTrapQuestions (${q.id}) unknown domainId ${q.domainId}`);
   }
 

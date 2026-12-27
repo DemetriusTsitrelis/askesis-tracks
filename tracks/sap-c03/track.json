@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.5",
+  "version": "1.1.6",
   "id": "sap-c03",
   "code": "SAP-C03",
   "title": "AWS SAP-C03 Workbench",
@@ -6183,7 +6183,7 @@
             }
           ],
           "correctIndex": 2,
-          "trapNote": "Always pair private IPv6 outbound egress with an Egress-Only Internet Gateway, never a NAT Gateway."
+          "takeaway": "Always pair private IPv6 outbound egress with an Egress-Only Internet Gateway, never a NAT Gateway."
         },
         {
           "id": "sap-dp-1.11-2",
@@ -6207,7 +6207,7 @@
             }
           ],
           "correctIndex": 3,
-          "trapNote": "Share Route 53 Resolver rules via AWS RAM from a central network account instead of duplicating endpoints per account."
+          "takeaway": "Share Route 53 Resolver rules via AWS RAM from a central network account instead of duplicating endpoints per account."
         }
       ]
     },
@@ -6264,7 +6264,7 @@
             }
           ],
           "correctIndex": 2,
-          "trapNote": "When an exam prompt mentions hundreds of tables and growing teams in a Glue/Athena lake, LF-TBAC is the scalable governance answer."
+          "takeaway": "When an exam prompt mentions hundreds of tables and growing teams in a Glue/Athena lake, LF-TBAC is the scalable governance answer."
         },
         {
           "id": "sap-dp-1.12-2",
@@ -6288,7 +6288,7 @@
             }
           ],
           "correctIndex": 1,
-          "trapNote": "DAX = DynamoDB API-compatible microsecond caching; ElastiCache = custom data structures or non-DynamoDB/SQL caching."
+          "takeaway": "DAX = DynamoDB API-compatible microsecond caching; ElastiCache = custom data structures or non-DynamoDB/SQL caching."
         }
       ]
     },
@@ -6345,7 +6345,7 @@
             }
           ],
           "correctIndex": 0,
-          "trapNote": "SCPs restrict your principals; RCPs restrict access TO your resources (including from external principals)."
+          "takeaway": "SCPs restrict your principals; RCPs restrict access TO your resources (including from external principals)."
         },
         {
           "id": "sap-dp-2.9-2",
@@ -6369,7 +6369,7 @@
             }
           ],
           "correctIndex": 0,
-          "trapNote": "Pair RCPs for preventive org-wide resource guardrails with IAM Access Analyzer for pre-deploy policy validation."
+          "takeaway": "Pair RCPs for preventive org-wide resource guardrails with IAM Access Analyzer for pre-deploy policy validation."
         }
       ]
     }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.5",
+  "version": "1.1.6",
   "id": "aip-c01",
   "code": "AIP-C01",
   "title": "AWS AIP-C01 Workbench",
@@ -1346,7 +1346,7 @@
             }
           ],
           "correctIndex": 2,
-          "trapNote": "Always pin production to immutable Bedrock Prompt Versions, never DRAFT."
+          "takeaway": "Always pin production to immutable Bedrock Prompt Versions, never DRAFT."
         },
         {
           "id": "aip-dp-2.2-2",
@@ -1370,7 +1370,7 @@
             }
           ],
           "correctIndex": 2,
-          "trapNote": "High volume of simple + complex queries -> Bedrock Intelligent Prompt Routing across model tiers."
+          "takeaway": "High volume of simple + complex queries -> Bedrock Intelligent Prompt Routing across model tiers."
         }
       ]
     },
@@ -1427,7 +1427,7 @@
             }
           ],
           "correctIndex": 3,
-          "trapNote": "Runtime RAG hallucination blocking = Bedrock Guardrails Contextual Grounding Check."
+          "takeaway": "Runtime RAG hallucination blocking = Bedrock Guardrails Contextual Grounding Check."
         },
         {
           "id": "aip-dp-3.3-2",
@@ -1451,7 +1451,7 @@
             }
           ],
           "correctIndex": 3,
-          "trapNote": "Deterministic PII masking/blocking on inputs & outputs = Bedrock Guardrails Sensitive Information Filters."
+          "takeaway": "Deterministic PII masking/blocking on inputs & outputs = Bedrock Guardrails Sensitive Information Filters."
         }
       ]
     },
@@ -1508,7 +1508,7 @@
             }
           ],
           "correctIndex": 0,
-          "trapNote": "Pair versioned S3 golden datasets with Bedrock Model Evaluation + threshold gates for GenAI CI/CD."
+          "takeaway": "Pair versioned S3 golden datasets with Bedrock Model Evaluation + threshold gates for GenAI CI/CD."
         },
         {
           "id": "aip-dp-5.2-2",
@@ -1532,7 +1532,7 @@
             }
           ],
           "correctIndex": 2,
-          "trapNote": "HTTP 200 != good GenAI output; monitor Bedrock Invocation Logs + quality metric alarms."
+          "takeaway": "HTTP 200 != good GenAI output; monitor Bedrock Invocation Logs + quality metric alarms."
         }
       ]
     }
@@ -1770,7 +1770,7 @@
         }
       ],
       "correctIndex": 2,
-      "trapNote": "Structured/long documents with cross-paragraph context benefit from hierarchical or semantic chunking."
+      "takeaway": "Structured/long documents with cross-paragraph context benefit from hierarchical or semantic chunking."
     },
     {
       "id": "aip-trap-d1-hybrid-search",
@@ -1797,7 +1797,7 @@
         }
       ],
       "correctIndex": 3,
-      "trapNote": "Exact IDs/error codes + conceptual queries in RAG = Hybrid Search (BM25 + vector) + reranker."
+      "takeaway": "Exact IDs/error codes + conceptual queries in RAG = Hybrid Search (BM25 + vector) + reranker."
     },
     {
       "id": "aip-trap-d1-rag-vs-finetune",
@@ -1824,7 +1824,7 @@
         }
       ],
       "correctIndex": 2,
-      "trapNote": "Dynamic facts + citations + access control = RAG; consistent tone/output format = fine-tuning."
+      "takeaway": "Dynamic facts + citations + access control = RAG; consistent tone/output format = fine-tuning."
     },
     {
       "id": "aip-trap-d1-metadata-filtering",
@@ -1851,7 +1851,7 @@
         }
       ],
       "correctIndex": 1,
-      "trapNote": "Enforce tenant/role document isolation at retrieval time via mandatory metadata filters (or separate indexes), never via prompt instructions."
+      "takeaway": "Enforce tenant/role document isolation at retrieval time via mandatory metadata filters (or separate indexes), never via prompt instructions."
     },
     {
       "id": "aip-trap-d1-embedding-mismatch",
@@ -1878,7 +1878,7 @@
         }
       ],
       "correctIndex": 0,
-      "trapNote": "Always re-index the entire corpus whenever you change the embedding model or vector dimension."
+      "takeaway": "Always re-index the entire corpus whenever you change the embedding model or vector dimension."
     },
     {
       "id": "aip-trap-d2-bedrock-agents-action-groups",
@@ -1905,7 +1905,7 @@
         }
       ],
       "correctIndex": 2,
-      "trapNote": "Bedrock Agents execute live backend tools via Action Groups (OpenAPI/function schema + Lambda)."
+      "takeaway": "Bedrock Agents execute live backend tools via Action Groups (OpenAPI/function schema + Lambda)."
     },
     {
       "id": "aip-trap-d2-converse-api-portability",
@@ -1932,7 +1932,7 @@
         }
       ],
       "correctIndex": 3,
-      "trapNote": "Model-agnostic chat, streaming, and tool use on Bedrock = Converse / ConverseStream API."
+      "takeaway": "Model-agnostic chat, streaming, and tool use on Bedrock = Converse / ConverseStream API."
     },
     {
       "id": "aip-trap-d2-streaming-ttft",
@@ -1959,7 +1959,7 @@
         }
       ],
       "correctIndex": 1,
-      "trapNote": "Interactive UX latency -> ConverseStream / InvokeModelWithResponseStream to optimize TTFT."
+      "takeaway": "Interactive UX latency -> ConverseStream / InvokeModelWithResponseStream to optimize TTFT."
     },
     {
       "id": "aip-trap-d2-step-functions-agent-workflow",
@@ -1986,7 +1986,7 @@
         }
       ],
       "correctIndex": 1,
-      "trapNote": "Strict deterministic compliance workflows with HITL pauses = AWS Step Functions + Bedrock states."
+      "takeaway": "Strict deterministic compliance workflows with HITL pauses = AWS Step Functions + Bedrock states."
     },
     {
       "id": "aip-trap-d3-privatelink-bedrock",
@@ -2013,7 +2013,7 @@
         }
       ],
       "correctIndex": 3,
-      "trapNote": "Private VPC-to-Bedrock invocation without internet egress = PrivateLink Interface Endpoint (bedrock-runtime)."
+      "takeaway": "Private VPC-to-Bedrock invocation without internet egress = PrivateLink Interface Endpoint (bedrock-runtime)."
     },
     {
       "id": "aip-trap-d4-batch-inference-cost",
@@ -2040,7 +2040,7 @@
         }
       ],
       "correctIndex": 1,
-      "trapNote": "Large offline/overnight GenAI processing at ~50% lower cost = Bedrock Batch Inference."
+      "takeaway": "Large offline/overnight GenAI processing at ~50% lower cost = Bedrock Batch Inference."
     },
     {
       "id": "aip-trap-d4-prompt-caching-prefix",
@@ -2067,7 +2067,7 @@
         }
       ],
       "correctIndex": 1,
-      "trapNote": "Prompt caching requires an immutable static prefix BEFORE any dynamic per-request variables."
+      "takeaway": "Prompt caching requires an immutable static prefix BEFORE any dynamic per-request variables."
     }
   ],
   "alignment": {

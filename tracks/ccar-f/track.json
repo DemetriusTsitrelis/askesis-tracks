@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.6",
+  "version": "1.1.7",
   "id": "ccar-f",
   "code": "CCAR-F",
   "title": "Claude Architect (CCAR-F) Workbench",
@@ -37,7 +37,7 @@
       "title": "Module 0: Local CCAR-F Stack & Messages API Emulator",
       "shortTitle": "Local CCAR-F Stack",
       "examWeight": 0,
-      "description": "Start the unprivileged $0 local Compose stack (Node.js 22 + Python 3 workbench + local Anthropic Messages API emulator & Trace Inspector UI on :8090).",
+      "description": "Start the unprivileged $0 local Compose stack (Node.js 24 + Python 3 workbench + local Anthropic Messages API emulator & Trace Inspector UI on :8090).",
       "tasks": [
         {
           "id": "ccar-0.1",
@@ -178,7 +178,7 @@
       "domainId": "ccar-m0",
       "number": "0.1",
       "title": "Local CCAR-F Stack & Anthropic Messages API Verification",
-      "summary": "Verify the unprivileged $0 CCAR-F Compose stack: Node.js 22 + Python 3 workbench and the local Anthropic Messages API emulator + Trace Inspector UI on http://localhost:8090.",
+      "summary": "Verify the unprivileged $0 CCAR-F Compose stack: Node.js 24 + Python 3 workbench and the local Anthropic Messages API emulator + Trace Inspector UI on http://localhost:8090.",
       "estimatedMinutes": 5,
       "estimatedCost": "$0 (100% local containers)",
       "taskIds": [
@@ -189,7 +189,7 @@
       ],
       "architectureDiagram": "  ┌──────────────────────────────────────────────────────────┐\n  │  CCAR-F Compose Stack (ccar-f-net, unprivileged)         │\n  │                                                          │\n  │  ┌──────────────────────┐   HTTP    ┌─────────────────┐  │\n  │  │  workbench           │──────────▶│  mock-claude    │  │\n  │  │  node 22, python3,   │ /v1/      │  Messages API   │  │\n  │  │  jq, rg, git         │ messages  │  + Trace UI     │  │\n  │  └──────────────────────┘           └────────┬────────┘  │\n  └──────────────────────────────────────────────┼───────────┘\n                                                 │ 127.0.0.1:8090\n                                      Askesis Embedded Browser",
       "objectives": [
-        "Confirm Node.js 22, Python 3, jq, and ripgrep are ready inside the CCAR-F workbench container.",
+        "Confirm Node.js 24, Python 3, jq, and ripgrep are ready inside the CCAR-F workbench container.",
         "Verify the local Messages API emulator responds to /health and POST /v1/messages.",
         "Inspect recorded traces in the embedded browser at http://localhost:8090."
       ],
@@ -523,7 +523,7 @@
           "verification": {
             "description": "Confirm hook blocks .env and git push --force with exit code 2 and permits ls -la with exit code 0",
             "command": "LAB=/workspace/ccar-lab-3-2\nset +e\nprintf '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git push --force origin main\"}}' | python3 \"$LAB/.claude/hooks/policy-guard.py\" >/dev/null; RC1=$?\nprintf '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"cat .env\"}}' | python3 \"$LAB/.claude/hooks/policy-guard.py\" >/dev/null; RC2=$?\nprintf '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"ls -la\"}}' | python3 \"$LAB/.claude/hooks/policy-guard.py\" >/dev/null; RC3=$?\nset -e\n[ \"$RC1\" -eq 2 ] && [ \"$RC2\" -eq 2 ] && [ \"$RC3\" -eq 0 ] && echo \"CCAR_F_POLICY_HOOK_VERIFIED\"",
-            "expectedOutput": "CCAR_F_POLICY_HOOK_VERIFIED"
+            "expectContains": "CCAR_F_POLICY_HOOK_VERIFIED"
           }
         }
       ],
@@ -573,7 +573,7 @@
           "verification": {
             "description": "Confirm verbose output was compacted below 512 bytes and eval pass rate reached 100%",
             "command": "jq -e '.raw_bytes > 8000 and .compacted_bytes < 512 and .pass_rate == 100 and .negative_schema_rejected == true' /workspace/ccar-lab-5-2/eval-report.json >/dev/null && echo \"CCAR_F_EVAL_BUDGET_VERIFIED\"",
-            "expectedOutput": "CCAR_F_EVAL_BUDGET_VERIFIED"
+            "expectContains": "CCAR_F_EVAL_BUDGET_VERIFIED"
           }
         }
       ],
@@ -954,7 +954,7 @@
             }
           ],
           "correctIndex": 0,
-          "trapNote": "Returning exit code 0 after printing a warning message."
+          "takeaway": "Returning exit code 0 after printing a warning message."
         }
       ]
     },
@@ -999,7 +999,7 @@
             }
           ],
           "correctIndex": 1,
-          "trapNote": "Retrying fatal 401/403 authentication errors in a tight loop."
+          "takeaway": "Retrying fatal 401/403 authentication errors in a tight loop."
         }
       ]
     }
@@ -1204,7 +1204,7 @@
         }
       ],
       "correctIndex": 3,
-      "trapNote": "Parsing natural-language text instead of checking `stop_reason`."
+      "takeaway": "Parsing natural-language text instead of checking `stop_reason`."
     },
     {
       "id": "ccar-f-trap-8-forced-tool",
@@ -1231,7 +1231,7 @@
         }
       ],
       "correctIndex": 1,
-      "trapNote": "Relying on prompt wording alone for machine-parsed JSON."
+      "takeaway": "Relying on prompt wording alone for machine-parsed JSON."
     },
     {
       "id": "ccar-f-bank-d1-1",
@@ -1255,7 +1255,9 @@
           "explanation": "Correct — isolating subagent failures prevents discarding completed work and limits blast radius."
         }
       ],
-      "correctIndex": 3
+      "correctIndex": 3,
+      "takeaway": "Isolating subagent failures prevents discarding completed work and limits blast radius.",
+      "topic": "Agentic Architecture"
     },
     {
       "id": "ccar-f-bank-d1-2",
@@ -1279,7 +1281,9 @@
           "explanation": "Prompt instructions alone are probabilistic and cannot replace deterministic authorization gates."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 0,
+      "takeaway": "High-impact irreversible actions should require explicit out-of-band human confirmation.",
+      "topic": "Agentic Architecture"
     },
     {
       "id": "ccar-f-bank-d1-3",
@@ -1303,7 +1307,9 @@
           "explanation": "Correct — deterministic pipelines offer lower latency, lower cost, and auditable execution when autonomy is unnecessary."
         }
       ],
-      "correctIndex": 3
+      "correctIndex": 3,
+      "takeaway": "Deterministic pipelines offer lower latency, lower cost, and auditable execution when autonomy is unnecessary.",
+      "topic": "Agentic Architecture"
     },
     {
       "id": "ccar-f-bank-d1-4",
@@ -1327,7 +1333,9 @@
           "explanation": "Hiding tool errors causes silent fabrication and broken state."
         }
       ],
-      "correctIndex": 1
+      "correctIndex": 1,
+      "takeaway": "Deterministic step caps and loop detection guarantee termination.",
+      "topic": "Agentic Architecture"
     },
     {
       "id": "ccar-f-bank-d2-1",
@@ -1351,7 +1359,9 @@
           "explanation": "Correct — tool clarity, distinct responsibilities, and crisp schemas dramatically improve tool selection accuracy."
         }
       ],
-      "correctIndex": 3
+      "correctIndex": 3,
+      "takeaway": "Tool clarity, distinct responsibilities, and crisp schemas dramatically improve tool selection accuracy.",
+      "topic": "Tool Design & MCP"
     },
     {
       "id": "ccar-f-bank-d2-2",
@@ -1375,7 +1385,9 @@
           "explanation": "Returning the same volume across more turns still exhausts the context window."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 0,
+      "takeaway": "Keeping tool outputs compact preserves context budget and improves reasoning quality.",
+      "topic": "Tool Design & MCP"
     },
     {
       "id": "ccar-f-bank-d2-3",
@@ -1399,7 +1411,9 @@
           "explanation": "Correct — actionable tool errors let the model self-correct on the next turn."
         }
       ],
-      "correctIndex": 3
+      "correctIndex": 3,
+      "takeaway": "Actionable tool errors let the model self-correct on the next turn.",
+      "topic": "Tool Design & MCP"
     },
     {
       "id": "ccar-f-bank-d3-1",
@@ -1423,7 +1437,9 @@
           "explanation": "Personal shell history is not shared or loaded as project instructions."
         }
       ],
-      "correctIndex": 1
+      "correctIndex": 1,
+      "takeaway": "CLAUDE.md is automatically loaded by Claude Code and versioned alongside the codebase.",
+      "topic": "Claude Code Config"
     },
     {
       "id": "ccar-f-bank-d3-2",
@@ -1447,7 +1463,9 @@
           "explanation": "Skipping permissions weakens safety controls and does not run linters."
         }
       ],
-      "correctIndex": 2
+      "correctIndex": 2,
+      "takeaway": "Hooks run deterministically on tool lifecycle events rather than relying on model memory.",
+      "topic": "Claude Code Config"
     },
     {
       "id": "ccar-f-bank-d3-3",
@@ -1471,7 +1489,9 @@
           "explanation": "Disabling audit logs removes visibility into automated changes."
         }
       ],
-      "correctIndex": 1
+      "correctIndex": 1,
+      "takeaway": "Scoped allowlists with explicit deny rules enforce least privilege.",
+      "topic": "Claude Code Config"
     },
     {
       "id": "ccar-f-bank-d4-1",
@@ -1495,7 +1515,9 @@
           "explanation": "Free-text formatting instructions can still occasionally include prose or invalid fields."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 0,
+      "takeaway": "Schema-constrained output plus runtime validation eliminates free-text parsing failures.",
+      "topic": "Prompts & Structured Output"
     },
     {
       "id": "ccar-f-bank-d4-2",
@@ -1519,7 +1541,9 @@
           "explanation": "Removing definitions increases inconsistency."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 0,
+      "takeaway": "Targeted few-shot examples anchor classification boundaries far better than vague rules.",
+      "topic": "Prompts & Structured Output"
     },
     {
       "id": "ccar-f-bank-d4-3",
@@ -1543,7 +1567,9 @@
           "explanation": "XML tags provide structure, not encryption."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 0,
+      "takeaway": "Explicit delimiters help Claude distinguish untrusted data from developer instructions.",
+      "topic": "Prompts & Structured Output"
     },
     {
       "id": "ccar-f-bank-d5-1",
@@ -1567,7 +1593,9 @@
           "explanation": "Waiting for overflow degrades reasoning and crashes mid-task."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 0,
+      "takeaway": "Deliberate compaction preserves high-signal state while shedding stale noise.",
+      "topic": "Context & Reliability"
     },
     {
       "id": "ccar-f-bank-d5-2",
@@ -1591,7 +1619,9 @@
           "explanation": "Hiding citations masks errors instead of fixing retrieval quality."
         }
       ],
-      "correctIndex": 2
+      "correctIndex": 2,
+      "takeaway": "Metadata-aware retrieval prevents stale chunks from entering context.",
+      "topic": "Context & Reliability"
     }
   ],
   "alignment": {

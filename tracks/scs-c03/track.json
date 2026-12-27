@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.4",
+  "version": "1.1.5",
   "id": "scs-c03",
   "code": "SCS-C03",
   "title": "AWS SCS-C03 Workbench",
@@ -1424,7 +1424,7 @@
             }
           ],
           "correctIndex": 3,
-          "trapNote": "OCSF + multi-account AWS/third-party security log lake = Amazon Security Lake."
+          "takeaway": "OCSF + multi-account AWS/third-party security log lake = Amazon Security Lake."
         },
         {
           "id": "scs-dp-1.2-2",
@@ -1448,7 +1448,7 @@
             }
           ],
           "correctIndex": 0,
-          "trapNote": "Real-time CloudWatch Logs alerting uses Metric Filters + Alarms (or EventBridge for API calls directly)."
+          "takeaway": "Real-time CloudWatch Logs alerting uses Metric Filters + Alarms (or EventBridge for API calls directly)."
         }
       ]
     },
@@ -1505,7 +1505,7 @@
             }
           ],
           "correctIndex": 2,
-          "trapNote": "StrictOrder = deterministic top-down priority evaluation + explicit default drop actions in AWS Network Firewall."
+          "takeaway": "StrictOrder = deterministic top-down priority evaluation + explicit default drop actions in AWS Network Firewall."
         },
         {
           "id": "scs-dp-3.2-2",
@@ -1529,7 +1529,7 @@
             }
           ],
           "correctIndex": 0,
-          "trapNote": "Inline VPC FQDN egress filtering + Suricata IPS = AWS Network Firewall."
+          "takeaway": "Inline VPC FQDN egress filtering + Suricata IPS = AWS Network Firewall."
         }
       ]
     },
@@ -1586,7 +1586,7 @@
             }
           ],
           "correctIndex": 2,
-          "trapNote": "On-prem X.509 PKI -> temporary AWS credentials = IAM Roles Anywhere."
+          "takeaway": "On-prem X.509 PKI -> temporary AWS credentials = IAM Roles Anywhere."
         },
         {
           "id": "scs-dp-4.2-2",
@@ -1610,7 +1610,7 @@
             }
           ],
           "correctIndex": 0,
-          "trapNote": "Always constrain IAM Roles Anywhere trust policies with Trust Anchor ARN + x509Subject/x509SAN PrincipalTag conditions."
+          "takeaway": "Always constrain IAM Roles Anywhere trust policies with Trust Anchor ARN + x509Subject/x509SAN PrincipalTag conditions."
         }
       ]
     },
@@ -1667,7 +1667,7 @@
             }
           ],
           "correctIndex": 3,
-          "trapNote": "Security Hub CSPM controls require AWS Config to be enabled in every monitored account and Region."
+          "takeaway": "Security Hub CSPM controls require AWS Config to be enabled in every monitored account and Region."
         },
         {
           "id": "scs-dp-6.3-2",
@@ -1691,7 +1691,7 @@
             }
           ],
           "correctIndex": 0,
-          "trapNote": "Event-driven Security Hub remediation always routes through EventBridge (\"Security Hub Findings - Imported\")."
+          "takeaway": "Event-driven Security Hub remediation always routes through EventBridge (\"Security Hub Findings - Imported\")."
         }
       ]
     }
@@ -1929,7 +1929,7 @@
         }
       ],
       "correctIndex": 0,
-      "trapNote": "Scanning newly uploaded S3 objects for malware = GuardDuty Malware Protection for S3."
+      "takeaway": "Scanning newly uploaded S3 objects for malware = GuardDuty Malware Protection for S3."
     },
     {
       "id": "scs-trap-d1-cloudtrail-validation",
@@ -1956,7 +1956,7 @@
         }
       ],
       "correctIndex": 2,
-      "trapNote": "Cryptographic proof of unmodified CloudTrail logs = Log File Integrity Validation (and pair with S3 Object Lock for immutability)."
+      "takeaway": "Cryptographic proof of unmodified CloudTrail logs = Log File Integrity Validation (and pair with S3 Object Lock for immutability)."
     },
     {
       "id": "scs-trap-d2-ec2-forensics-isolation",
@@ -1983,7 +1983,7 @@
         }
       ],
       "correctIndex": 2,
-      "trapNote": "Contain EC2 compromises via isolation Security Group + EBS snapshots + IAM session revocation — never terminate or reboot first."
+      "takeaway": "Contain EC2 compromises via isolation Security Group + EBS snapshots + IAM session revocation — never terminate or reboot first."
     },
     {
       "id": "scs-trap-d2-compromised-iam-role",
@@ -2010,7 +2010,7 @@
         }
       ],
       "correctIndex": 2,
-      "trapNote": "Immediate STS role session revocation uses an explicit Deny conditioned on aws:TokenIssueTime (and enforce IMDSv2 to prevent recurrence)."
+      "takeaway": "Immediate STS role session revocation uses an explicit Deny conditioned on aws:TokenIssueTime (and enforce IMDSv2 to prevent recurrence)."
     },
     {
       "id": "scs-trap-d2-imds-v2-remediation",
@@ -2037,7 +2037,7 @@
         }
       ],
       "correctIndex": 0,
-      "trapNote": "Block SSRF metadata theft with IMDSv2 (HttpTokens=required) + SCP enforcement."
+      "takeaway": "Block SSRF metadata theft with IMDSv2 (HttpTokens=required) + SCP enforcement."
     },
     {
       "id": "scs-trap-d3-cloudfront-oac",
@@ -2064,7 +2064,7 @@
         }
       ],
       "correctIndex": 2,
-      "trapNote": "Private CloudFront + S3 + SSE-KMS = Origin Access Control (OAC) with aws:SourceArn on both bucket and KMS policies."
+      "takeaway": "Private CloudFront + S3 + SSE-KMS = Origin Access Control (OAC) with aws:SourceArn on both bucket and KMS policies."
     },
     {
       "id": "scs-trap-d3-ssm-session-manager",
@@ -2091,7 +2091,7 @@
         }
       ],
       "correctIndex": 2,
-      "trapNote": "No bastion + no port 22 + audited shell logs = SSM Session Manager."
+      "takeaway": "No bastion + no port 22 + audited shell logs = SSM Session Manager."
     },
     {
       "id": "scs-trap-d4-permissions-boundary",
@@ -2118,7 +2118,7 @@
         }
       ],
       "correctIndex": 2,
-      "trapNote": "Delegated IAM role creation without privilege escalation = mandatory iam:PermissionsBoundary condition on iam:CreateRole."
+      "takeaway": "Delegated IAM role creation without privilege escalation = mandatory iam:PermissionsBoundary condition on iam:CreateRole."
     },
     {
       "id": "scs-trap-d4-cognito-identity-vs-user-pool",
@@ -2145,7 +2145,7 @@
         }
       ],
       "correctIndex": 3,
-      "trapNote": "User Pool = authentication (JWTs); Identity Pool = authorization to AWS APIs via temporary STS credentials."
+      "takeaway": "User Pool = authentication (JWTs); Identity Pool = authorization to AWS APIs via temporary STS credentials."
     },
     {
       "id": "scs-trap-d5-kms-key-policy-delegation",
@@ -2172,7 +2172,7 @@
         }
       ],
       "correctIndex": 3,
-      "trapNote": "KMS IAM identity policies ONLY take effect if the KMS Key Policy delegates to the account root (or grants the principal directly)."
+      "takeaway": "KMS IAM identity policies ONLY take effect if the KMS Key Policy delegates to the account root (or grants the principal directly)."
     },
     {
       "id": "scs-trap-d5-kms-imported-material-deletion",
@@ -2199,7 +2199,7 @@
         }
       ],
       "correctIndex": 1,
-      "trapNote": "Automatic rotation + AWS-managed durability = AWS_KMS origin (EXTERNAL imported keys do NOT support automatic rotation)."
+      "takeaway": "Automatic rotation + AWS-managed durability = AWS_KMS origin (EXTERNAL imported keys do NOT support automatic rotation)."
     },
     {
       "id": "scs-trap-d5-secrets-manager-vs-ssm",
@@ -2226,7 +2226,7 @@
         }
       ],
       "correctIndex": 3,
-      "trapNote": "Built-in database credential rotation + multi-Region replication = AWS Secrets Manager."
+      "takeaway": "Built-in database credential rotation + multi-Region replication = AWS Secrets Manager."
     }
   ],
   "alignment": {

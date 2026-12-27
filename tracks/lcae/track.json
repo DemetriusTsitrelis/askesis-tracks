@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.5",
+  "version": "1.1.6",
   "id": "lcae",
   "code": "LCAE",
   "title": "LangChain Certified Agent Engineer Workbench",
@@ -416,8 +416,8 @@
           ],
           "verification": {
             "description": "Confirm degraded candidate exits with code 1.",
-            "command": "python3 /workspace/lcae-d2/judge_regression_gate.py degraded",
-            "expectExitCode": 1
+            "command": "python3 /workspace/lcae-d2/judge_regression_gate.py degraded; rc=$?; [ \"$rc\" -eq 1 ] && echo \"DEGRADED_BLOCKED_RC_1\"",
+            "expectContains": "DEGRADED_BLOCKED_RC_1"
           }
         }
       ],
@@ -625,7 +625,7 @@
           "verification": {
             "description": "Confirm SQLite checkpoint records COMPLETED status with replayed=true after dead-letter recovery",
             "command": "sqlite3 /workspace/lcae-lab-1-3/checkpoints.db \"SELECT status, state FROM checkpoints WHERE thread_id='thr-42';\" | grep -q 'COMPLETED.*\"replayed\": true' && echo \"LCAE_FAILURE_REPLAY_VERIFIED\"",
-            "expectedOutput": "LCAE_FAILURE_REPLAY_VERIFIED"
+            "expectContains": "LCAE_FAILURE_REPLAY_VERIFIED"
           }
         }
       ],
@@ -675,7 +675,7 @@
           "verification": {
             "description": "Confirm langgraph.json is valid and reject (409), enqueue (both runs), and interrupt (run-1 cancelled) behave as specified",
             "command": "jq -e '.graphs.support_agent | contains(\":\")' /workspace/lcae-lab-3-2/langgraph.json >/dev/null\njq -e '.reject.http == 409 and .enqueue.ran == [\"run-1\",\"run-2\"] and .interrupt.cancelled == \"run-1\"' /workspace/lcae-lab-3-2/concurrency.json >/dev/null\necho \"LCAE_DEPLOY_CONCURRENCY_VERIFIED\"",
-            "expectedOutput": "LCAE_DEPLOY_CONCURRENCY_VERIFIED"
+            "expectContains": "LCAE_DEPLOY_CONCURRENCY_VERIFIED"
           }
         }
       ],
@@ -726,7 +726,7 @@
           "verification": {
             "description": "Confirm tool.crm_lookup is identified as the bottleneck span and failing trace t2 was promoted into regression-dataset.jsonl",
             "command": "jq -e '.bottleneck_span == \"tool.crm_lookup\" and .promoted_count == 1' /workspace/lcae-lab-4-2/obs-summary.json >/dev/null\ngrep -q '\"trace_id\": \"t2\"' /workspace/lcae-lab-4-2/regression-dataset.jsonl\necho \"LCAE_OBSERVABILITY_FLYWHEEL_VERIFIED\"",
-            "expectedOutput": "LCAE_OBSERVABILITY_FLYWHEEL_VERIFIED"
+            "expectContains": "LCAE_OBSERVABILITY_FLYWHEEL_VERIFIED"
           }
         }
       ],
@@ -1103,7 +1103,7 @@
             }
           ],
           "correctIndex": 3,
-          "trapNote": "Keeping thread state only in ephemeral process RAM."
+          "takeaway": "Keeping thread state only in ephemeral process RAM."
         }
       ]
     },
@@ -1148,7 +1148,7 @@
             }
           ],
           "correctIndex": 2,
-          "trapNote": "Confusing `enqueue` (wait and run sequentially) with `interrupt` (cancel active run)."
+          "takeaway": "Confusing `enqueue` (wait and run sequentially) with `interrupt` (cancel active run)."
         }
       ]
     },
@@ -1193,7 +1193,7 @@
             }
           ],
           "correctIndex": 3,
-          "trapNote": "Tweaking prompts ad-hoc without locking failures into a repeatable regression dataset."
+          "takeaway": "Tweaking prompts ad-hoc without locking failures into a repeatable regression dataset."
         }
       ]
     }
@@ -1569,7 +1569,9 @@
           "explanation": "Disabling checkpointing does not fix state key merge semantics."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 0,
+      "takeaway": "Reducers merge concurrent updates from parallel branches instead of last-write-wins replacement.",
+      "topic": "Building Agents"
     },
     {
       "id": "lcae-bank-d1-2",
@@ -1593,7 +1595,9 @@
           "explanation": "Backend graph execution cannot resume from client-only localStorage without a checkpointer."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 0,
+      "takeaway": "Checkpointers + `interrupt()` support durable human-in-the-loop pause/resume across processes and hours.",
+      "topic": "Building Agents"
     },
     {
       "id": "lcae-bank-d2-1",
@@ -1617,7 +1621,9 @@
           "explanation": "You still need representative test datasets and expectations."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 0,
+      "takeaway": "Evaluating both intermediate tool trajectory and final output catches efficiency, safety, and accuracy regressions.",
+      "topic": "Testing Agents"
     },
     {
       "id": "lcae-bank-d2-2",
@@ -1641,7 +1647,9 @@
           "explanation": "Ad-hoc manual spot-checks miss regressions on edge cases."
         }
       ],
-      "correctIndex": 2
+      "correctIndex": 2,
+      "takeaway": "Dataset-backed experiments give repeatable side-by-side regression metrics in CI.",
+      "topic": "Testing Agents"
     },
     {
       "id": "lcae-bank-d2-3",
@@ -1665,7 +1673,9 @@
           "explanation": "Correct — binary/rubric-grounded judges calibrated against human labels are far more consistent than vague 1–10 holistic scores."
         }
       ],
-      "correctIndex": 3
+      "correctIndex": 3,
+      "takeaway": "Binary/rubric-grounded judges calibrated against human labels are far more consistent than vague 1–10 holistic scores.",
+      "topic": "Testing Agents"
     },
     {
       "id": "lcae-bank-d3-1",
@@ -1689,7 +1699,9 @@
           "explanation": "Blocking hides progress and yields high perceived latency."
         }
       ],
-      "correctIndex": 2
+      "correctIndex": 2,
+      "takeaway": "Combining token streaming with node updates delivers low time-to-first-token and live tool-step progress.",
+      "topic": "Deploying Agents"
     },
     {
       "id": "lcae-bank-d3-2",
@@ -1713,7 +1725,9 @@
           "explanation": "Restarting per request destroys throughput and scalability."
         }
       ],
-      "correctIndex": 2
+      "correctIndex": 2,
+      "takeaway": "Checkpointer state is partitioned by `thread_id`, preventing cross-user context leakage.",
+      "topic": "Deploying Agents"
     },
     {
       "id": "lcae-bank-d3-3",
@@ -1737,7 +1751,9 @@
           "explanation": "Blocking the event loop stalls all concurrent users."
         }
       ],
-      "correctIndex": 2
+      "correctIndex": 2,
+      "takeaway": "Timeouts, bounded retries, and `recursion_limit` bound resource usage and guarantee clean failure modes.",
+      "topic": "Deploying Agents"
     },
     {
       "id": "lcae-bank-d4-1",
@@ -1761,7 +1777,9 @@
           "explanation": "Raising timeouts masks the bottleneck instead of diagnosing it."
         }
       ],
-      "correctIndex": 1
+      "correctIndex": 1,
+      "takeaway": "Hierarchical trace waterfalls immediately isolate whether latency comes from an LLM call, retriever, or slow tool.",
+      "topic": "Monitoring Agents"
     },
     {
       "id": "lcae-bank-d4-2",
@@ -1785,7 +1803,9 @@
           "explanation": "Infrastructure metrics cannot detect semantic hallucinations or tool-choice regressions."
         }
       ],
-      "correctIndex": 1
+      "correctIndex": 1,
+      "takeaway": "Online evaluators + alerts detect live quality regressions and feed failing traces into regression datasets.",
+      "topic": "Monitoring Agents"
     },
     {
       "id": "lcae-bank-d4-3",
@@ -1809,7 +1829,9 @@
           "explanation": "Tags are optional best practices for observability."
         }
       ],
-      "correctIndex": 2
+      "correctIndex": 2,
+      "takeaway": "Structured tags/metadata make before-vs-after release comparison and cost attribution effortless.",
+      "topic": "Monitoring Agents"
     }
   ],
   "alignment": {

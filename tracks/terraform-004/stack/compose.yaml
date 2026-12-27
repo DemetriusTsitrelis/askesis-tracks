@@ -22,6 +22,10 @@ services:
       dockerfile: Containerfile
     container_name: cert-workbench-terraform-004-state-backend
     restart: unless-stopped
+    environment:
+      - STATE_DATA_DIR=/data
+    volumes:
+      - terraform-004-state:/data
     ports:
       - "127.0.0.1:8097:8097"
     networks:
@@ -64,3 +68,4 @@ networks:
 
 volumes:
   terraform-004-workspace:
+  terraform-004-state:

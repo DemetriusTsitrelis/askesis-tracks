@@ -1,13 +1,63 @@
+import fs from 'fs';
 import http from 'http';
+import path from 'path';
 import { URL } from 'url';
 
 const PORT = Number(process.env.PORT || 8097);
+const DATA_DIR = process.env.STATE_DATA_DIR || '/data';
+const STORE_FILE = path.join(DATA_DIR, 'store.json');
 
-// In-memory store keyed by state name (e.g. "prod-app", "env-dev")
+// Persistent store keyed by state name (e.g. "prod-app", "env-dev")
 const states = new Map();
 const locks = new Map();
 const driftReports = new Map();
 const events = [];
+
+function loadStore() {
+  try {
+    if (!fs.existsSync(STORE_FILE)) return;
+    const data = JSON.parse(fs.readFileSync(STORE_FILE, 'utf8'));
+    if (data && typeof data === 'object') {
+      if (data.states && typeof data.states === 'object') {
+        for (const [k, v] of Object.entries(data.states)) states.set(k, v);
+      }
+      if (data.locks && typeof data.locks === 'object') {
+        for (const [k, v] of Object.entries(data.locks)) locks.set(k, v);
+      }
+      if (data.driftReports && typeof data.driftReports === 'object') {
+        for (const [k, v] of Object.entries(data.driftReports)) driftReports.set(k, v);
+      }
+      if (Array.isArray(data.events)) {
+        events.push(...data.events.slice(0, 80));
+      }
+    }
+  } catch (err) {
+    console.warn(`[state-backend] Could not load persisted store from ${STORE_FILE}:`, err.message);
+  }
+}
+
+function saveStore() {
+  try {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    const tmp = `${STORE_FILE}.${process.pid}.${Date.now()}.tmp`;
+    const payload = JSON.stringify(
+      {
+        states: Object.fromEntries(states.entries()),
+        locks: Object.fromEntries(locks.entries()),
+        driftReports: Object.fromEntries(driftReports.entries()),
+        events,
+      },
+      null,
+      2
+    );
+    fs.writeFileSync(tmp, payload, 'utf8');
+    fs.renameSync(tmp, STORE_FILE);
+  } catch (err) {
+    console.warn(`[state-backend] Could not persist store to ${STORE_FILE}:`, err.message);
+  }
+}
+
+loadStore();
 
 function pushEvent(entry) {
   events.unshift({ timestamp: new Date().toISOString(), ...entry });
@@ -336,6 +386,7 @@ const server = http.createServer(async (req, res) => {
       locks.clear();
       driftReports.clear();
       events.length = 0;
+      saveStore();
       sendJson(res, 200, { ok: true, reset: true });
       return;
     }
@@ -353,6 +404,7 @@ const server = http.createServer(async (req, res) => {
       };
       driftReports.set(name, report);
       pushEvent({ method: 'DRIFT', path: `/state/${name}`, status: 200, detail: report.drifted ? 'drift detected' : 'in sync' });
+      saveStore();
       sendJson(res, 200, { ok: true, report });
       return;
     }
@@ -362,6 +414,7 @@ const server = http.createServer(async (req, res) => {
       const name = decodeURIComponent(forceUnlockMatch[1]);
       const hadLock = locks.delete(name);
       pushEvent({ method: 'FORCE_UNLOCK', path: `/state/${name}`, status: 200, detail: hadLock ? 'lock cleared' : 'no active lock' });
+      saveStore();
       sendJson(res, 200, { ok: true, name, unlocked: hadLock });
       return;
     }
@@ -394,6 +447,7 @@ const server = http.createServer(async (req, res) => {
       };
       locks.set(name, lockObj);
       pushEvent({ method, path: pathname, status: 200, detail: `acquired ${lockObj.ID}` });
+      saveStore();
       sendJson(res, 200, lockObj);
       return;
     }
@@ -418,6 +472,7 @@ const server = http.createServer(async (req, res) => {
       }
       locks.delete(name);
       pushEvent({ method, path: pathname, status: 200, detail: `released ${existing?.ID || 'none'}` });
+      saveStore();
       sendJson(res, 200, { ok: true, unlocked: true });
       return;
     }
@@ -456,6 +511,7 @@ const server = http.createServer(async (req, res) => {
           updatedAt: new Date().toISOString(),
         });
         pushEvent({ method, path: pathname, status: 200, detail: `saved serial #${summary.serial} (${summary.resourcesCount} res)` });
+        saveStore();
         sendJson(res, 200, { ok: true, serial: summary.serial, resourcesCount: summary.resourcesCount });
         return;
       }
@@ -470,6 +526,7 @@ const server = http.createServer(async (req, res) => {
         }
         states.delete(name);
         pushEvent({ method, path: pathname, status: 200, detail: 'state deleted' });
+        saveStore();
         sendJson(res, 200, { ok: true, deleted: true });
         return;
       }

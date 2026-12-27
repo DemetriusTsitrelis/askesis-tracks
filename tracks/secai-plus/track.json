@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.3.4",
+  "version": "1.3.5",
   "id": "secai-plus",
   "code": "SecAI+",
   "title": "CompTIA SecAI+ (CY0-001) Workbench",
@@ -615,7 +615,7 @@
           "verification": {
             "description": "Confirm all 4 AI lifecycle stages (training, fine_tuning, rag, inference) map to concrete failure modes, OWASP LLM IDs, MITRE ATLAS IDs, and controls",
             "command": "jq -e '(.stages | length) == 4 and ([.stages[].stage] | sort == [\"fine_tuning\",\"inference\",\"rag\",\"training\"]) and all(.stages[]; (.owasp | startswith(\"LLM\")) and (.atlas | startswith(\"AML.T\")) and (.control | length > 5))' /workspace/secai-lab-1-3/ai-lifecycle.json >/dev/null && echo \"SECAI_LIFECYCLE_MAPPING_VERIFIED\"",
-            "expectedOutput": "SECAI_LIFECYCLE_MAPPING_VERIFIED"
+            "expectContains": "SECAI_LIFECYCLE_MAPPING_VERIFIED"
           }
         }
       ],
@@ -666,7 +666,7 @@
           "verification": {
             "description": "Confirm PII/tokens were redacted before AI send, hallucinated IP 203.0.113.250 was flagged, and unapproved destructive action was blocked",
             "command": "LAB=/workspace/secai-lab-3-2\n! grep -qE 'cfo@corp.example|sk-live-secret999' \"$LAB/sanitized-alert.json\"\njq -e '.grounded_ips == [\"198.51.100.42\"] and .hallucinated_ips == [\"203.0.113.250\"] and .destructive_action_blocked == true' \"$LAB/triage-audit.json\" >/dev/null\necho \"SECAI_SOC_TRIAGE_CONTROLS_VERIFIED\"",
-            "expectedOutput": "SECAI_SOC_TRIAGE_CONTROLS_VERIFIED"
+            "expectContains": "SECAI_SOC_TRIAGE_CONTROLS_VERIFIED"
           }
         }
       ],
@@ -717,7 +717,7 @@
           "verification": {
             "description": "Confirm Shadow-AI PII egress was denied (DENY_PII_EGRESS), Ed25519 signature verifies on original attestation, and tampered attestation fails signature verification",
             "command": "LAB=/workspace/secai-lab-4-2\njq -e '(.decisions[] | select(.name==\"FreePDF-AI-Extension\") | .status == \"BLOCK_SHADOW_AI\") and (.egress_enforcement[] | select(.tool==\"FreePDF-AI-Extension\") | .action == \"DENY_PII_EGRESS\" and .has_pii == true)' \"$LAB/governance-attestation.json\" >/dev/null\nopenssl pkeyutl -verify -pubin -inkey \"$LAB/gov-signing.pub\" -rawin -in \"$LAB/governance-attestation.json\" -sigfile \"$LAB/governance-attestation.sig\" >/dev/null\nsed 's/BLOCK_SHADOW_AI/COMPLIANT/' \"$LAB/governance-attestation.json\" > \"$LAB/tampered.json\"\n! openssl pkeyutl -verify -pubin -inkey \"$LAB/gov-signing.pub\" -rawin -in \"$LAB/tampered.json\" -sigfile \"$LAB/governance-attestation.sig\" >/dev/null 2>&1\necho \"SECAI_GOVERNANCE_RMF_VERIFIED\"",
-            "expectedOutput": "SECAI_GOVERNANCE_RMF_VERIFIED"
+            "expectContains": "SECAI_GOVERNANCE_RMF_VERIFIED"
           }
         }
       ],
@@ -1095,7 +1095,7 @@
             }
           ],
           "correctIndex": 3,
-          "trapNote": "Relying solely on system-prompt reminders to stop indirect prompt injection."
+          "takeaway": "Relying solely on system-prompt reminders to stop indirect prompt injection."
         }
       ]
     },
@@ -1146,7 +1146,7 @@
             }
           ],
           "correctIndex": 0,
-          "trapNote": "Trusting an LLM's self-reported confidence score as forensic proof."
+          "takeaway": "Trusting an LLM's self-reported confidence score as forensic proof."
         }
       ]
     },
@@ -1191,7 +1191,7 @@
             }
           ],
           "correctIndex": 3,
-          "trapNote": "Treating `Govern` as a final post-deployment step instead of a continuous cross-cutting function."
+          "takeaway": "Treating `Govern` as a final post-deployment step instead of a continuous cross-cutting function."
         }
       ]
     }
@@ -1569,7 +1569,8 @@
       "correctIndex": 1,
       "officialTask": "secai-1.2",
       "prompt": "How does indirect prompt injection differ from direct prompt injection in a Retrieval-Augmented Generation (RAG) architecture?",
-      "trapNote": "In RAG and agentic workflows, untrusted external data fetched into context can hijack model behavior even when the end user is completely benign."
+      "takeaway": "In RAG and agentic workflows, untrusted external data fetched into context can hijack model behavior even when the end user is completely benign.",
+      "topic": "AI Concepts"
     },
     {
       "id": "secai-diag-d3-assisted",
@@ -1595,7 +1596,8 @@
       "correctIndex": 1,
       "officialTask": "secai-3.2",
       "prompt": "A SOC deploys an LLM copilot to triage SIEM alerts and recommend host isolation. Which control best mitigates hallucination and automation bias during incident response?",
-      "trapNote": "AI-assisted security accelerates triage, but grounded evidence citations and HITL gates are essential so hallucinated IOCs never trigger destructive false-positive containment."
+      "takeaway": "AI-assisted security accelerates triage, but grounded evidence citations and HITL gates are essential so hallucinated IOCs never trigger destructive false-positive containment.",
+      "topic": "AI-Assisted Sec"
     },
     {
       "id": "secai-trap-d1-rag-vs-weights",
@@ -1622,7 +1624,7 @@
         }
       ],
       "correctIndex": 1,
-      "trapNote": "Inference does not update weights — focus on zero-data-retention policies, DLP, and RAG access control."
+      "takeaway": "Inference does not update weights — focus on zero-data-retention policies, DLP, and RAG access control."
     },
     {
       "id": "secai-trap-d1-embedding-inversion",
@@ -1649,7 +1651,7 @@
         }
       ],
       "correctIndex": 3,
-      "trapNote": "Embeddings are NOT cryptographic hashes — protect vector DBs with encryption, auth, and tenant isolation."
+      "takeaway": "Embeddings are NOT cryptographic hashes — protect vector DBs with encryption, auth, and tenant isolation."
     },
     {
       "id": "secai-trap-d1-hallucination-vs-poisoning",
@@ -1676,7 +1678,7 @@
         }
       ],
       "correctIndex": 1,
-      "trapNote": "Distinguish benign probabilistic hallucination from adversarial training-data poisoning."
+      "takeaway": "Distinguish benign probabilistic hallucination from adversarial training-data poisoning."
     },
     {
       "id": "secai-trap-d1-agentic-excessive-agency",
@@ -1703,7 +1705,7 @@
         }
       ],
       "correctIndex": 3,
-      "trapNote": "Over-privileged agent tools + no HITL gate = OWASP Excessive Agency."
+      "takeaway": "Over-privileged agent tools + no HITL gate = OWASP Excessive Agency."
     },
     {
       "id": "secai-trap-d3-siem-triage-grounding",
@@ -1730,7 +1732,7 @@
         }
       ],
       "correctIndex": 2,
-      "trapNote": "Always verify AI-extracted IOCs deterministically against raw SIEM telemetry."
+      "takeaway": "Always verify AI-extracted IOCs deterministically against raw SIEM telemetry."
     },
     {
       "id": "secai-trap-d3-automated-containment-hitl",
@@ -1757,7 +1759,7 @@
         }
       ],
       "correctIndex": 2,
-      "trapNote": "Automate low-risk read-only enrichment; gate destructive/high-blast-radius containment with deterministic checks + HITL."
+      "takeaway": "Automate low-risk read-only enrichment; gate destructive/high-blast-radius containment with deterministic checks + HITL."
     },
     {
       "id": "secai-trap-d3-ai-code-review-sast",
@@ -1784,7 +1786,7 @@
         }
       ],
       "correctIndex": 3,
-      "trapNote": "AI code review complements — never replaces — deterministic SAST, SCA, and secret scanning."
+      "takeaway": "AI code review complements — never replaces — deterministic SAST, SCA, and secret scanning."
     },
     {
       "id": "secai-trap-d3-alert-prompt-injection",
@@ -1811,7 +1813,7 @@
         }
       ],
       "correctIndex": 3,
-      "trapNote": "Attackers can inject prompts via HTTP headers/logs; never let an untrusted-log summarizer directly close tickets or run privileged actions."
+      "takeaway": "Attackers can inject prompts via HTTP headers/logs; never let an untrusted-log summarizer directly close tickets or run privileged actions."
     },
     {
       "id": "secai-trap-d3-ml-anomaly-drift",
@@ -1838,7 +1840,7 @@
         }
       ],
       "correctIndex": 1,
-      "trapNote": "Post-deployment false-positive spikes after legitimate org changes = data/concept drift -> re-baseline and monitor precision/recall."
+      "takeaway": "Post-deployment false-positive spikes after legitimate org changes = data/concept drift -> re-baseline and monitor precision/recall."
     },
     {
       "id": "secai-trap-d3-phishing-telemetry-privacy",
@@ -1865,7 +1867,7 @@
         }
       ],
       "correctIndex": 2,
-      "trapNote": "Never send raw PII to consumer AI tools; redact/tokenize PII first and use zero-retention enterprise endpoints."
+      "takeaway": "Never send raw PII to consumer AI tools; redact/tokenize PII first and use zero-retention enterprise endpoints."
     }
   ],
   "alignment": {

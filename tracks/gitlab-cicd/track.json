@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.3.7",
+  "version": "1.3.8",
   "id": "gitlab-cicd",
   "code": "GitLab CI/CD",
   "title": "GitLab Certified CI/CD & DevSecOps Workbench",
@@ -287,7 +287,7 @@
             },
             {
               "label": "Push .gitlab-ci.yml to GitLab CE and wait for local GitLab Runner to execute all jobs",
-              "command": "source /tmp/lab1.env && rm -rf /workspace/lab1-repo && glab repo clone root/lab1-fundamentals /workspace/lab1-repo && cp /workspace/lab1/.gitlab-ci.yml /workspace/lab1-repo/.gitlab-ci.yml && cd /workspace/lab1-repo && git config user.name \"Learner\" && git config user.email \"learner@local\" && git add .gitlab-ci.yml && git commit -m \"Add multi-stage pipeline\" && git push origin HEAD && for i in $(seq 1 45); do ST=$(glab api \"projects/$PROJECT_ID/pipelines?per_page=1\" | jq -r '.[0].status // empty'); echo \"Pipeline status: ${ST:-pending}\"; [ \"$ST\" = \"success\" ] && break; [ \"$ST\" = \"failed\" ] && break; sleep 3; done && PID_PIPE=$(glab api \"projects/$PROJECT_ID/pipelines?per_page=1\" | jq -r '.[0].id') && glab api \"projects/$PROJECT_ID/pipelines/$PID_PIPE/jobs\" | jq '.[] | {name, stage, status}'"
+              "command": "source /tmp/lab1.env && rm -rf /workspace/lab1-repo && glab repo clone root/lab1-fundamentals /workspace/lab1-repo && cp /workspace/lab1/.gitlab-ci.yml /workspace/lab1-repo/.gitlab-ci.yml && cd /workspace/lab1-repo && git config user.name \"Learner\" && git config user.email \"learner@local\" && git add .gitlab-ci.yml && (git diff --cached --quiet || git commit -m \"Add multi-stage pipeline\") && git push origin HEAD && for i in $(seq 1 45); do ST=$(glab api \"projects/$PROJECT_ID/pipelines?per_page=1\" | jq -r '.[0].status // empty'); echo \"Pipeline status: ${ST:-pending}\"; [ \"$ST\" = \"success\" ] && break; [ \"$ST\" = \"failed\" ] && break; sleep 3; done && PID_PIPE=$(glab api \"projects/$PROJECT_ID/pipelines?per_page=1\" | jq -r '.[0].id') && glab api \"projects/$PROJECT_ID/pipelines/$PID_PIPE/jobs\" | jq '.[] | {name, stage, status}'"
             }
           ],
           "consoleUrl": "http://localhost:8095/root/lab1-fundamentals/-/pipelines",
@@ -317,8 +317,8 @@
       ],
       "teardownCommands": [
         {
-          "label": "Clean up Lab 1 local workspace files",
-          "command": "rm -rf /workspace/lab1 /workspace/lab1-repo /tmp/lab1.env"
+          "label": "Delete Lab 1 GitLab project and local workspace files",
+          "command": "gitlab-token --glab >/dev/null 2>&1 && glab api --method DELETE projects/root%2Flab1-fundamentals >/dev/null 2>&1 || true; rm -rf /workspace/lab1 /workspace/lab1-repo /tmp/lab1.env"
         }
       ]
     },
@@ -615,7 +615,7 @@
           "commands": [
             {
               "label": "Create project lab5-governance and push modular CI templates",
-              "command": "gitlab-token --glab >/dev/null && PID=$(glab api projects/root%2Flab5-governance 2>/dev/null | jq -r \".id // empty\") && [ -n \"$PID\" ] || PID=$(glab api --method POST projects -f name=lab5-governance -f initialize_with_readme=true | jq -r \".id\") && echo \"PROJECT_ID=$PID\" > /tmp/lab5.env && rm -rf /workspace/lab5-repo && glab repo clone root/lab5-governance /workspace/lab5-repo && mkdir -p /workspace/lab5-repo/templates && cat <<'YAML' > /workspace/lab5-repo/templates/base.yml\n.security_base:\n  tags: [docker, security]\n  before_script:\n    - echo \"Verifying runner posture\"\nYAML\ncat <<'YAML' > /workspace/lab5-repo/.gitlab-ci.yml\nstages: [build, attest]\n\ninclude:\n  - local: \"templates/base.yml\"\n\nbuild-release:\n  stage: build\n  extends: .security_base\n  script:\n    - !reference [.security_base, before_script]\n    - echo \"Building signed artifact\"\n\nattest-provenance:\n  stage: attest\n  tags: [docker, security]\n  script:\n    - sha256sum .gitlab-ci.yml templates/base.yml > provenance.sha256\nYAML\ncd /workspace/lab5-repo && git config user.name \"Learner\" && git config user.email \"learner@local\" && git add templates/base.yml .gitlab-ci.yml && git commit -m \"Add modular templates\" && git push origin HEAD && sha256sum .gitlab-ci.yml templates/base.yml > /workspace/lab5-repo/provenance.sha256 && cat /workspace/lab5-repo/provenance.sha256"
+              "command": "gitlab-token --glab >/dev/null && PID=$(glab api projects/root%2Flab5-governance 2>/dev/null | jq -r \".id // empty\") && [ -n \"$PID\" ] || PID=$(glab api --method POST projects -f name=lab5-governance -f initialize_with_readme=true | jq -r \".id\") && echo \"PROJECT_ID=$PID\" > /tmp/lab5.env && rm -rf /workspace/lab5-repo && glab repo clone root/lab5-governance /workspace/lab5-repo && mkdir -p /workspace/lab5-repo/templates && cat <<'YAML' > /workspace/lab5-repo/templates/base.yml\n.security_base:\n  tags: [docker, security]\n  before_script:\n    - echo \"Verifying runner posture\"\nYAML\ncat <<'YAML' > /workspace/lab5-repo/.gitlab-ci.yml\nstages: [build, attest]\n\ninclude:\n  - local: \"templates/base.yml\"\n\nbuild-release:\n  stage: build\n  extends: .security_base\n  script:\n    - !reference [.security_base, before_script]\n    - echo \"Building signed artifact\"\n\nattest-provenance:\n  stage: attest\n  tags: [docker, security]\n  script:\n    - sha256sum .gitlab-ci.yml templates/base.yml > provenance.sha256\nYAML\ncd /workspace/lab5-repo && git config user.name \"Learner\" && git config user.email \"learner@local\" && git add templates/base.yml .gitlab-ci.yml && (git diff --cached --quiet || git commit -m \"Add modular templates\") && git push origin HEAD && sha256sum .gitlab-ci.yml templates/base.yml > /workspace/lab5-repo/provenance.sha256 && cat /workspace/lab5-repo/provenance.sha256"
             }
           ],
           "consoleUrl": "http://localhost:8095/root/lab5-governance",
@@ -647,8 +647,8 @@
       ],
       "teardownCommands": [
         {
-          "label": "Clean up Lab 5 local workspace files",
-          "command": "rm -rf /workspace/lab5-repo /tmp/lab5.env"
+          "label": "Delete Lab 5 GitLab project, runner, and local workspace files",
+          "command": "gitlab-token --glab >/dev/null 2>&1 && { [ -f /tmp/lab5.env ] && source /tmp/lab5.env; [ -n \"${RUNNER_ID:-}\" ] && glab api --method DELETE \"runners/$RUNNER_ID\" >/dev/null 2>&1 || true; glab api --method DELETE projects/root%2Flab5-governance >/dev/null 2>&1 || true; } || true; rm -rf /workspace/lab5-repo /tmp/lab5.env"
         }
       ]
     },
@@ -691,7 +691,7 @@
           "verification": {
             "description": "Confirm cyclic pipeline is rejected, valid DAG passes, expire_in is set, and needs[].artifacts: false is enforced",
             "command": "jq -e '.bad_has_cycle == true and .good_has_cycle == false and .expire_in == \"7 days\" and .selective_no_artifacts == true' /workspace/gitlab-lab-2-2/dag-check.json >/dev/null && echo \"GITLAB_DAG_ARTIFACTS_VERIFIED\"",
-            "expectedOutput": "GITLAB_DAG_ARTIFACTS_VERIFIED"
+            "expectContains": "GITLAB_DAG_ARTIFACTS_VERIFIED"
           }
         }
       ],
@@ -741,7 +741,7 @@
           "verification": {
             "description": "Confirm blocking manual gate, resource_group serialization, protected runner tag, and Review App on_stop job are present",
             "command": "python3 -c 'import yaml; c=yaml.safe_load(open(\"/workspace/gitlab-lab-3-2/deploy-ci.yml\")); assert c[\"prod_gate\"][\"when\"]==\"manual\" and c[\"prod_gate\"][\"allow_failure\"] is False and c[\"deploy_prod\"][\"resource_group\"]==\"production-us\" and \"protected-prod\" in c[\"deploy_prod\"][\"tags\"] and c[\"deploy_review\"][\"environment\"][\"on_stop\"]==\"stop_review\"; print(\"GITLAB_DEPLOY_GATES_VERIFIED\")'",
-            "expectedOutput": "GITLAB_DEPLOY_GATES_VERIFIED"
+            "expectContains": "GITLAB_DEPLOY_GATES_VERIFIED"
           }
         }
       ],
@@ -792,7 +792,7 @@
           "verification": {
             "description": "Confirm remediated repository passes gitlab-secscan cleanly with zero hardcoded AWS key patterns",
             "command": "LAB=/workspace/gitlab-lab-4-2\n! grep -q \"AKIAIOSFODNN7EXAMPLE\" \"$LAB/src/app.py\"\ngitlab-secscan \"$LAB\" >/dev/null && echo \"GITLAB_DEVSECOPS_GATE_VERIFIED\"",
-            "expectedOutput": "GITLAB_DEVSECOPS_GATE_VERIFIED"
+            "expectContains": "GITLAB_DEVSECOPS_GATE_VERIFIED"
           }
         }
       ],
@@ -807,26 +807,26 @@
   "decisionPractice": {
     "gitlab-lab-0-1": {
       "matrix": {
-        "title": "Local Pipeline Validation vs Live GitLab Instance",
+        "title": "Local GitLab CE (:8095) vs GitLab SaaS / Self-Managed",
         "columns": [
           "Capability",
-          "Local Simulator (:8095)",
+          "Local GitLab CE (:8095)",
           "GitLab SaaS / Self-Managed"
         ],
         "rows": [
           [
             "CI Lint & DAG validation",
-            "POST /api/lint (instant, offline, $0)",
+            "glab ci lint / POST /api/v4/projects/:id/ci/lint (offline, $0)",
             "CI/CD Editor Validate tab & /api/v4/projects/:id/ci/lint"
           ],
           [
             "Rules & workflow testing",
-            "POST /api/rules/evaluate with simulated CI_* contexts",
+            "Real local GitLab Runner pipelines + CI Lint merged YAML",
             "Pipeline simulation in CI/CD Editor"
           ],
           [
             "DevSecOps report inspection",
-            "POST /api/security/scan + UI at :8095",
+            "gitlab-secscan (workbench & runner) + CI job artifacts at :8095",
             "MR Security Widget & Vulnerability Report"
           ]
         ]
@@ -1179,7 +1179,7 @@
             }
           ],
           "correctIndex": 3,
-          "trapNote": "Assuming `when: always` bypasses stage ordering."
+          "takeaway": "Assuming `when: always` bypasses stage ordering."
         }
       ]
     },
@@ -1224,7 +1224,7 @@
             }
           ],
           "correctIndex": 3,
-          "trapNote": "Forgetting `allow_failure: false` on a `when: manual` approval job."
+          "takeaway": "Forgetting `allow_failure: false` on a `when: manual` approval job."
         }
       ]
     },
@@ -1269,7 +1269,7 @@
             }
           ],
           "correctIndex": 2,
-          "trapNote": "Assuming a follow-up commit removes exposure."
+          "takeaway": "Assuming a follow-up commit removes exposure."
         }
       ]
     }
@@ -1645,7 +1645,9 @@
           "explanation": "Global YAML variables have lower precedence than both job YAML and project UI variables."
         }
       ],
-      "correctIndex": 2
+      "correctIndex": 2,
+      "takeaway": "GitLab variable precedence puts Project/Group UI variables above `.gitlab-ci.yml` global and job variables.",
+      "topic": "Pipeline Fundamentals"
     },
     {
       "id": "gitlab-bank-d1-2",
@@ -1669,7 +1671,9 @@
           "explanation": "`before_script` always runs before `script`."
         }
       ],
-      "correctIndex": 2
+      "correctIndex": 2,
+      "takeaway": "Job-level `before_script` overrides (does not append to) `default: before_script` unless you use `!reference`.",
+      "topic": "Pipeline Fundamentals"
     },
     {
       "id": "gitlab-bank-d1-3",
@@ -1693,7 +1697,9 @@
           "explanation": "Correct — `after_script` executes on both success and failure (unless the job is canceled or timed out), in a fresh shell."
         }
       ],
-      "correctIndex": 3
+      "correctIndex": 3,
+      "takeaway": "`after_script` executes on both success and failure (unless the job is canceled or timed out), in a fresh shell.",
+      "topic": "Pipeline Fundamentals"
     },
     {
       "id": "gitlab-bank-d2-1",
@@ -1717,7 +1723,9 @@
           "explanation": "Other downstream jobs may still require `build`'s artifacts."
         }
       ],
-      "correctIndex": 1
+      "correctIndex": 1,
+      "takeaway": "`artifacts: false` on a `needs:` entry keeps the DAG ordering while skipping artifact download.",
+      "topic": "DAGs, Cache & Artifacts"
     },
     {
       "id": "gitlab-bank-d3-1",
@@ -1741,7 +1749,9 @@
           "explanation": "`allow_failure` only affects job failure severity, not pipeline creation."
         }
       ],
-      "correctIndex": 2
+      "correctIndex": 2,
+      "takeaway": "`workflow: rules:` controls whole-pipeline creation and eliminates branch+MR duplicates.",
+      "topic": "Rules & Deployments"
     },
     {
       "id": "gitlab-bank-d4-1",
@@ -1765,7 +1775,9 @@
           "explanation": "Correct — security scanners default to `allow_failure: true` and report JSON artifacts; MR Approval Policies enforce merge gates."
         }
       ],
-      "correctIndex": 3
+      "correctIndex": 3,
+      "takeaway": "Security scanners default to `allow_failure: true` and report JSON artifacts; MR Approval Policies enforce merge gates.",
+      "topic": "DevSecOps Scanning"
     },
     {
       "id": "gitlab-bank-d4-2",
@@ -1789,7 +1801,9 @@
           "explanation": "Feature branches can still exfiltrate masked values unless the variable is also Protected."
         }
       ],
-      "correctIndex": 1
+      "correctIndex": 1,
+      "takeaway": "Combining Protected + Masked prevents untrusted feature branches from reading secrets and prevents accidental log leakage.",
+      "topic": "DevSecOps Scanning"
     },
     {
       "id": "gitlab-bank-d4-3",
@@ -1813,7 +1827,9 @@
           "explanation": "Dotenv passes environment variables between jobs."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 0,
+      "takeaway": "`container_scanning` report artifacts feed GitLab's Vulnerability Report and MR security widget.",
+      "topic": "DevSecOps Scanning"
     },
     {
       "id": "gitlab-bank-d5-1",
@@ -1837,7 +1853,9 @@
           "explanation": "Runner tag matching is AND, not OR."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 0,
+      "takeaway": "GitLab matches a job only to runners whose tag set is a superset of the job's `tags:`.",
+      "topic": "Runners & Templates"
     },
     {
       "id": "gitlab-bank-d5-2",
@@ -1861,7 +1879,9 @@
           "explanation": "Correct — `!reference` lets you compose selected keys from hidden templates alongside job-specific commands."
         }
       ],
-      "correctIndex": 3
+      "correctIndex": 3,
+      "takeaway": "`!reference` lets you compose selected keys from hidden templates alongside job-specific commands.",
+      "topic": "Runners & Templates"
     },
     {
       "id": "gitlab-bank-d5-3",
@@ -1885,7 +1905,9 @@
           "explanation": "Running as root weakens isolation and does not provide keyless cloud auth."
         }
       ],
-      "correctIndex": 1
+      "correctIndex": 1,
+      "takeaway": "GitLab `id_tokens` provides scoped OIDC JWTs for keyless cloud authentication.",
+      "topic": "Runners & Templates"
     }
   ],
   "alignment": {

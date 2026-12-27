@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.6",
+  "version": "1.2.7",
   "id": "terraform-004",
   "code": "Terraform 004",
   "title": "HashiCorp Terraform Associate (004) Workbench",
@@ -679,7 +679,7 @@
         {
           "id": "tf004-7-1-floci-apply",
           "title": "Configure hashicorp/aws against Floci and provision S3, DynamoDB, and SQS",
-          "explanation": "Verify Floci is healthy on http://floci:4566/_floci/health, author a Terraform configuration using the official hashicorp/aws provider directed at Floci, initialize (pulling hashicorp/aws while keeping local/null/random/http mirrored), and apply.",
+          "explanation": "Verify Floci is healthy on http://floci:4566/_floci/health, author a Terraform configuration using the official hashicorp/aws provider directed at Floci, initialize (one-time internet download of hashicorp/aws from the Terraform Registry while local/null/random/http remain pre-mirrored; all API calls target local Floci at $0 AWS cost), and apply.",
           "commands": [
             {
               "label": "Verify Floci AWS emulator health",
@@ -751,7 +751,7 @@
           "verification": {
             "description": "Confirm graph.dot encodes both implicit (primary -> seed) and explicit (audit -> primary) edges and .terraform.lock.hcl records both providers",
             "command": "cd /workspace/tf004-lab-1-2\ngrep -q 'local_file.primary.*random_id.seed' graph.dot\ngrep -q 'local_file.audit.*local_file.primary' graph.dot\ngrep -q 'provider \"registry.terraform.io/hashicorp/local\"' .terraform.lock.hcl\ngrep -q 'provider \"registry.terraform.io/hashicorp/random\"' .terraform.lock.hcl\necho \"TF004_GRAPH_LOCKFILE_VERIFIED\"",
-            "expectedOutput": "TF004_GRAPH_LOCKFILE_VERIFIED"
+            "expectContains": "TF004_GRAPH_LOCKFILE_VERIFIED"
           },
           "explanation": "Confirm implicit and explicit dependency edges in terraform graph and validate .terraform.lock.hcl hashes across init -upgrade."
         }
@@ -801,7 +801,7 @@
           "verification": {
             "description": "Confirm CLI output masks sensitive output, state holds rotated 20-char password, db.secret is 0600, and changing external_tag produces exit code 0 due to ignore_changes",
             "command": "cd /workspace/tf004-lab-2-2\nOUT_LINE=$(terraform output -no-color)\necho \"$OUT_LINE\" | grep -q \"(sensitive value)\"\nSTATE_VAL=$(jq -r '.resources[] | select(.type==\"random_password\") | .instances[0].attributes.result' terraform.tfstate)\nFILE_VAL=$(cat db.secret)\nMODE=$(stat -c \"%a\" db.secret)\nterraform plan -detailed-exitcode -no-color -var=\"rotation_epoch=v2\" -var=\"external_tag=changed-externally\" >/dev/null\n[ \"${#STATE_VAL}\" -eq 20 ] && [ \"$STATE_VAL\" = \"$FILE_VAL\" ] && [ \"$MODE\" = \"600\" ] && echo \"TF004_LIFECYCLE_STATE_SECURITY_VERIFIED\"",
-            "expectedOutput": "TF004_LIFECYCLE_STATE_SECURITY_VERIFIED"
+            "expectContains": "TF004_LIFECYCLE_STATE_SECURITY_VERIFIED"
           },
           "explanation": "Trigger deterministic replacement via terraform_data + replace_triggered_by and verify CLI masking vs. plaintext state exposure."
         }
@@ -852,7 +852,7 @@
           "verification": {
             "description": "Confirm saved plan recorded delete+create on random_id.node and subsequent plan -detailed-exitcode returns 0 (zero drift)",
             "command": "cd /workspace/tf004-lab-3-3\njq -e '.resource_changes[] | select(.address==\"random_id.node\") | .change.actions == [\"delete\",\"create\"]' replace.plan.json >/dev/null\nterraform plan -detailed-exitcode -no-color >/dev/null\necho \"TF004_PLAN_REPLACE_VERIFIED\"",
-            "expectedOutput": "TF004_PLAN_REPLACE_VERIFIED"
+            "expectContains": "TF004_PLAN_REPLACE_VERIFIED"
           },
           "explanation": "Verify that -replace produces a [delete, create] action in terraform show -json and leaves exit code 0 after apply."
         }
@@ -1260,7 +1260,7 @@
             }
           ],
           "correctIndex": 1,
-          "trapNote": "Deleting the dependency lockfile instead of populating multi-platform hashes."
+          "takeaway": "Deleting the dependency lockfile instead of populating multi-platform hashes."
         }
       ]
     },
@@ -1311,7 +1311,7 @@
             }
           ],
           "correctIndex": 0,
-          "trapNote": "Assuming `sensitive = true` protects `terraform.tfstate`."
+          "takeaway": "Assuming `sensitive = true` protects `terraform.tfstate`."
         }
       ]
     },
@@ -1362,7 +1362,7 @@
             }
           ],
           "correctIndex": 3,
-          "trapNote": "Treating exit code 2 as a fatal Terraform error."
+          "takeaway": "Treating exit code 2 as a fatal Terraform error."
         }
       ]
     }
@@ -1738,7 +1738,9 @@
           "explanation": "Re-downloading without a lock file can resolve newer versions."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 0,
+      "takeaway": "The dependency lock file records exact provider versions and checksums.",
+      "topic": "IaC & Core Workflow"
     },
     {
       "id": "tf004-bank-d1-2",
@@ -1762,7 +1764,9 @@
           "explanation": "Correct — refresh-only reconciles state with reality without modifying infrastructure."
         }
       ],
-      "correctIndex": 3
+      "correctIndex": 3,
+      "takeaway": "Refresh-only reconciles state with reality without modifying infrastructure.",
+      "topic": "IaC & Core Workflow"
     },
     {
       "id": "tf004-bank-d2-1",
@@ -1786,7 +1790,9 @@
           "explanation": "Lifecycle ordering does not create one instance per user."
         }
       ],
-      "correctIndex": 2
+      "correctIndex": 2,
+      "takeaway": "`for_each` keys instances by value, so removals do not shift other addresses.",
+      "topic": "HCL & Expressions"
     },
     {
       "id": "tf004-bank-d2-2",
@@ -1810,7 +1816,9 @@
           "explanation": "Nullability does not redact output."
         }
       ],
-      "correctIndex": 1
+      "correctIndex": 1,
+      "takeaway": "Sensitive values are redacted in CLI output, though still stored in state.",
+      "topic": "HCL & Expressions"
     },
     {
       "id": "tf004-bank-d3-1",
@@ -1834,7 +1842,9 @@
           "explanation": "Validation does not coordinate concurrent writers."
         }
       ],
-      "correctIndex": 1
+      "correctIndex": 1,
+      "takeaway": "Locking serializes writes so only one apply mutates state at a time.",
+      "topic": "State, Locks & Drift"
     },
     {
       "id": "tf004-bank-d4-1",
@@ -1858,7 +1868,9 @@
           "explanation": "That makes the plan fail but does not migrate the address."
         }
       ],
-      "correctIndex": 2
+      "correctIndex": 2,
+      "takeaway": "`moved` refactors state addresses declaratively without replacement.",
+      "topic": "Modules & Refactoring"
     },
     {
       "id": "tf004-bank-d4-2",
@@ -1882,7 +1894,9 @@
           "explanation": "Correct — config-driven import is planned, reviewable, and repeatable."
         }
       ],
-      "correctIndex": 3
+      "correctIndex": 3,
+      "takeaway": "Config-driven import is planned, reviewable, and repeatable.",
+      "topic": "Modules & Refactoring"
     },
     {
       "id": "tf004-bank-d5-1",
@@ -1906,7 +1920,9 @@
           "explanation": "Correct — plan-mode runs and mock providers validate logic without real infrastructure."
         }
       ],
-      "correctIndex": 3
+      "correctIndex": 3,
+      "takeaway": "Plan-mode runs and mock providers validate logic without real infrastructure.",
+      "topic": "Testing & Governance"
     },
     {
       "id": "tf004-bank-d5-2",
@@ -1930,7 +1946,9 @@
           "explanation": "Provisioners run after creation and are a last resort."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 0,
+      "takeaway": "Custom conditions fail fast during plan with a clear error message.",
+      "topic": "Testing & Governance"
     }
   ],
   "alignment": {
