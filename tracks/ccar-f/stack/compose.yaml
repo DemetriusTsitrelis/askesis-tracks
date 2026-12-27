@@ -2,7 +2,7 @@ name: cert-workbench-ccar-f
 
 services:
   mock-claude:
-    image: ghcr.io/demetriustsitrelis/askesis-tracks/ccar-f-mock-claude:latest
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/ccar-f-mock-claude:sha-67b88e2b1cbb
     build:
       context: ./mock-claude
       dockerfile: Containerfile
@@ -19,7 +19,7 @@ services:
       retries: 12
 
   workbench:
-    image: ghcr.io/demetriustsitrelis/askesis-tracks/ccar-f-workbench:latest
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/ccar-f-workbench:sha-67b88e2b1cbb
     build:
       context: ./workbench
       dockerfile: Containerfile

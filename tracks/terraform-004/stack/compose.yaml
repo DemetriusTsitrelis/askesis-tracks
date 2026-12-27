@@ -16,7 +16,7 @@ services:
       retries: 20
 
   state-backend:
-    image: ghcr.io/demetriustsitrelis/askesis-tracks/terraform-004-state-backend:latest
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/terraform-004-state-backend:sha-67b88e2b1cbb
     build:
       context: ./state-backend
       dockerfile: Containerfile
@@ -33,7 +33,7 @@ services:
       retries: 12
 
   workbench:
-    image: ghcr.io/demetriustsitrelis/askesis-tracks/terraform-004-workbench:latest
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/terraform-004-workbench:sha-67b88e2b1cbb
     build:
       context: ./workbench
       dockerfile: Containerfile

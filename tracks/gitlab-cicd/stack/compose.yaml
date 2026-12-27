@@ -56,7 +56,7 @@ services:
       - gitlab-cicd-net
 
   workbench:
-    image: ghcr.io/demetriustsitrelis/askesis-tracks/gitlab-cicd-workbench:latest
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/gitlab-cicd-workbench:sha-67b88e2b1cbb
     build:
       context: ./workbench
       dockerfile: Containerfile

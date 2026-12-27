@@ -1,0 +1,44 @@
+name: Publish Immutable Track Catalog Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag (e.g. catalog-v1.0.1)'
+        required: true
+        type: string
+  push:
+    tags:
+      - 'catalog-*'
+
+permissions:
+  contents: write
+
+jobs:
+  publish-catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '24'
+
+      - name: Generate commit-pinned registry.json
+        env:
+          CATALOG_REF: ${{ github.sha }}
+        run: |
+          node scripts/validate-and-build.mjs
+          sha256sum registry.json > registry.json.sha256
+
+      - name: Publish GitHub Release with commit-pinned registry.json
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ inputs.tag || github.ref_name }}
+        run: |
+          gh release create "$TAG" registry.json registry.json.sha256 \
+            --title "Askesis Track Catalog ${TAG}" \
+            --notes "Immutable commit-pinned track catalog built from commit \`${{ github.sha }}\`." \
+            --verify-tag || gh release upload "$TAG" registry.json registry.json.sha256 --clobber

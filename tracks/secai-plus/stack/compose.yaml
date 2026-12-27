@@ -2,7 +2,7 @@ name: cert-workbench-secai-plus
 
 services:
   ai-gateway:
-    image: ghcr.io/demetriustsitrelis/askesis-tracks/secai-plus-ai-gateway:latest
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/secai-plus-ai-gateway:sha-67b88e2b1cbb
     build:
       context: ./ai-gateway
       dockerfile: Containerfile
@@ -22,7 +22,7 @@ services:
       retries: 12
 
   workbench:
-    image: ghcr.io/demetriustsitrelis/askesis-tracks/secai-plus-workbench:latest
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/secai-plus-workbench:sha-67b88e2b1cbb
     build:
       context: ./workbench
       dockerfile: Containerfile
