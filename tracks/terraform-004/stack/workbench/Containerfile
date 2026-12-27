@@ -1,0 +1,78 @@
+FROM debian:bookworm-slim
+
+ARG TARGETARCH
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      bash \
+      bash-completion \
+      ca-certificates \
+      curl \
+      git \
+      jq \
+      less \
+      python3 \
+      unzip \
+      vim-tiny \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install HashiCorp Terraform 1.17.3 (multi-arch amd64/arm64 with SHA-256 verification)
+RUN ARCH="${TARGETARCH:-$(dpkg --print-architecture)}" \
+    && case "${ARCH}" in \
+         amd64) TF_SHA="c020da3e2b9e6ab1484119034bfe4233aa2b1669fc10e2455edded020ccd0510" ;; \
+         arm64) TF_SHA="f776c79bfd8ab9c2ddef36a2a2c27b8b44f9cd0ab56f7e6ce1e39e5884a985db" ;; \
+         *) echo "Unsupported arch: ${ARCH}" && exit 1 ;; \
+       esac \
+    && curl -fsSL "https://releases.hashicorp.com/terraform/1.17.3/terraform_1.17.3_linux_${ARCH}.zip" -o /tmp/terraform.zip \
+    && echo "${TF_SHA}  /tmp/terraform.zip" | sha256sum -c \
+    && unzip -o /tmp/terraform.zip -d /usr/local/bin terraform \
+    && chmod +x /usr/local/bin/terraform \
+    && rm -f /tmp/terraform.zip
+
+# Pre-mirror local/null/random/http providers for 100% offline terraform init & terraform test
+RUN mkdir -p /tmp/tf-mirror-seed /usr/local/share/terraform/plugins
+RUN cat <<'EOF' > /tmp/tf-mirror-seed/versions.tf
+terraform {
+  required_providers {
+    local = {
+      source = "hashicorp/local"
+    }
+    null = {
+      source = "hashicorp/null"
+    }
+    random = {
+      source = "hashicorp/random"
+    }
+    http = {
+      source = "hashicorp/http"
+    }
+  }
+}
+EOF
+RUN ARCH="${TARGETARCH:-$(dpkg --print-architecture)}" \
+    && cd /tmp/tf-mirror-seed \
+    && terraform providers mirror -platform="linux_${ARCH}" /usr/local/share/terraform/plugins \
+    && rm -rf /tmp/tf-mirror-seed
+
+RUN cat <<'EOF' > /etc/terraform.rc
+provider_installation {
+  filesystem_mirror {
+    path    = "/usr/local/share/terraform/plugins"
+    include = ["registry.terraform.io/hashicorp/*"]
+  }
+  direct {
+    exclude = ["registry.terraform.io/hashicorp/*"]
+  }
+}
+EOF
+
+ENV TF_CLI_CONFIG_FILE=/etc/terraform.rc
+
+RUN useradd -m -s /bin/bash learner \
+    && mkdir -p /workspace \
+    && chown -R learner:learner /workspace \
+    && echo 'alias tf=terraform' >> /home/learner/.bashrc
+
+USER learner
+WORKDIR /workspace
+
+CMD ["/bin/bash", "-c", "exec sleep infinity"]

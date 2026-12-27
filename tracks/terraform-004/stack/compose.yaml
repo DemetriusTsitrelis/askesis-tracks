@@ -1,0 +1,45 @@
+name: cert-workbench-terraform-004
+
+services:
+  state-backend:
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/terraform-004-state-backend:latest
+    build:
+      context: ./state-backend
+      dockerfile: Containerfile
+    container_name: cert-workbench-terraform-004-state-backend
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8097:8097"
+    networks:
+      - terraform-004-net
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8097/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  workbench:
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/terraform-004-workbench:latest
+    build:
+      context: ./workbench
+      dockerfile: Containerfile
+    container_name: cert-workbench-terraform-004-workbench
+    depends_on:
+      state-backend:
+        condition: service_healthy
+    restart: unless-stopped
+    environment:
+      - TF_BACKEND_URL=http://state-backend:8097
+      - TF_CLI_CONFIG_FILE=/etc/terraform.rc
+      - TF_IN_AUTOMATION=false
+    volumes:
+      - terraform-004-workspace:/workspace
+    networks:
+      - terraform-004-net
+
+networks:
+  terraform-004-net:
+    driver: bridge
+
+volumes:
+  terraform-004-workspace:

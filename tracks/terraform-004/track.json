@@ -1,0 +1,1317 @@
+{
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "id": "terraform-004",
+  "code": "Terraform 004",
+  "title": "HashiCorp Terraform Associate (004) Workbench",
+  "examName": "HashiCorp Certified: Terraform Associate (004)",
+  "shortBadge": "Terraform 004 • Local HTTP Backend",
+  "contentVersion": "Terraform Associate (004) (2026 Blueprint)",
+  "reviewedDate": "2026-12-26",
+  "provider": "container-compose",
+  "resourcePrefix": "tf004",
+  "composeStack": {
+    "id": "terraform-004",
+    "label": "Terraform 004 Workbench + HTTP State Backend & Drift UI",
+    "projectName": "cert-workbench-terraform-004",
+    "learnerService": "workbench",
+    "learnerContainerName": "cert-workbench-terraform-004-workbench",
+    "defaultBrowserUrl": "http://localhost:8097",
+    "quickLinks": [
+      {
+        "label": "State Backend & Drift UI (:8097)",
+        "url": "http://localhost:8097"
+      }
+    ],
+    "defaultEnv": [
+      "TERM=xterm-256color",
+      "HOME=/home/learner",
+      "TF_BACKEND_URL=http://state-backend:8097",
+      "TF_CLI_CONFIG_FILE=/etc/terraform.rc"
+    ]
+  },
+  "domains": [
+    {
+      "id": "tf004-d1",
+      "number": 1,
+      "title": "Domain 1: IaC Concepts, Providers & Core Terraform Workflow",
+      "shortTitle": "IaC & Core Workflow",
+      "examWeight": 20,
+      "description": "Infrastructure as Code principles, declarative vs imperative models, provider plugin architecture, dependency lock files (.terraform.lock.hcl), and the core write-plan-apply-destroy workflow.",
+      "tasks": [
+        {
+          "id": "tf004-1.1",
+          "title": "Verify local Terraform runtime, offline provider mirror, and HTTP state backend health"
+        },
+        {
+          "id": "tf004-1.2",
+          "title": "Execute the core Terraform workflow (fmt, init, validate, plan -out, apply, destroy) and inspect saved plans"
+        },
+        {
+          "id": "tf004-1.3",
+          "title": "Configure required_providers version constraints and inspect .terraform.lock.hcl checksums"
+        }
+      ]
+    },
+    {
+      "id": "tf004-d2",
+      "number": 2,
+      "title": "Domain 2: HCL Configuration, Variables, Outputs & Expressions",
+      "shortTitle": "HCL & Expressions",
+      "examWeight": 22,
+      "description": "Typed input variables, precedence order, validation blocks, sensitive outputs, locals, for_each/count/for expressions, built-in functions, dependencies, and lifecycle meta-arguments.",
+      "tasks": [
+        {
+          "id": "tf004-2.1",
+          "title": "Configure typed variables, precedence (tfvars, TF_VAR_*, -var), validation rules, and sensitive outputs"
+        },
+        {
+          "id": "tf004-2.2",
+          "title": "Author dynamic HCL using locals, for_each, for expressions, and built-in functions (merge, jsonencode)"
+        },
+        {
+          "id": "tf004-2.3",
+          "title": "Control resource behavior with implicit/explicit dependencies and lifecycle meta-arguments (prevent_destroy, create_before_destroy)"
+        }
+      ]
+    },
+    {
+      "id": "tf004-d3",
+      "number": 3,
+      "title": "Domain 3: State Management, Locking, Workspaces & Drift Detection",
+      "shortTitle": "State, Locks & Drift",
+      "examWeight": 23,
+      "description": "Remote state backends, automatic state locking and contention recovery, CLI state inspection, workspace isolation, and out-of-band drift detection and remediation.",
+      "tasks": [
+        {
+          "id": "tf004-3.1",
+          "title": "Configure a remote HTTP backend with state locking, verify 423 Locked protection, and recover with force-unlock"
+        },
+        {
+          "id": "tf004-3.2",
+          "title": "Inspect state with terraform state list/show and isolate environments using CLI workspaces"
+        },
+        {
+          "id": "tf004-3.3",
+          "title": "Detect and remediate out-of-band drift using plan -refresh-only and -detailed-exitcode"
+        }
+      ]
+    },
+    {
+      "id": "tf004-d4",
+      "number": 4,
+      "title": "Domain 4: Modules, Registry & Refactoring (moved, import, removed)",
+      "shortTitle": "Modules & Refactoring",
+      "examWeight": 20,
+      "description": "Building reusable child modules with clean input/output contracts, calling modules with for_each, and performing zero-downtime state refactoring with moved, import, and removed blocks.",
+      "tasks": [
+        {
+          "id": "tf004-4.1",
+          "title": "Author and consume reusable local modules with typed variables, outputs, and module for_each"
+        },
+        {
+          "id": "tf004-4.2",
+          "title": "Refactor resource addresses without recreation using declarative moved blocks"
+        },
+        {
+          "id": "tf004-4.3",
+          "title": "Adopt unmanaged resources via declarative import blocks and detach resources safely via removed blocks"
+        }
+      ]
+    },
+    {
+      "id": "tf004-d5",
+      "number": 5,
+      "title": "Domain 5: Policy-as-Code, Testing (terraform test) & Governance",
+      "shortTitle": "Testing & Governance",
+      "examWeight": 15,
+      "description": "Native Terraform test suites (.tftest.hcl), continuous validation with precondition/postcondition/check blocks, and automated Policy-as-Code evaluation over JSON execution plans.",
+      "tasks": [
+        {
+          "id": "tf004-5.1",
+          "title": "Write and execute native terraform test (.tftest.hcl) suites with assert and expect_failures blocks"
+        },
+        {
+          "id": "tf004-5.2",
+          "title": "Enforce invariants using lifecycle precondition/postcondition and continuous check blocks"
+        },
+        {
+          "id": "tf004-5.3",
+          "title": "Export JSON plans (terraform show -json) and enforce automated Policy-as-Code gates prior to apply"
+        }
+      ]
+    }
+  ],
+  "labs": [
+    {
+      "id": "tf004-lab-1-1",
+      "domainId": "tf004-d1",
+      "number": "1.1",
+      "title": "Local Workbench Verification, Provider Lockfile & Core Terraform Workflow",
+      "summary": "Verify the $0 offline Terraform 004 stack, inspect the pre-mirrored provider plugin cache and .terraform.lock.hcl, and execute the full fmt -> init -> validate -> plan -> apply -> destroy lifecycle.",
+      "estimatedMinutes": 15,
+      "estimatedCost": "$0 (100% local containers)",
+      "taskIds": [
+        "tf004-1.1",
+        "tf004-1.2",
+        "tf004-1.3"
+      ],
+      "skillIds": [
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "architectureDiagram": "  ┌────────────────────────────────────────────────────────────┐\n  │  Terraform 004 Compose Stack (terraform-004-net)           │\n  │                                                            │\n  │  ┌───────────────────────┐   HTTP    ┌──────────────────┐  │\n  │  │  workbench            │──────────▶│  state-backend   │  │\n  │  │  terraform 1.17.3     │ /state/*  │  HTTP Backend +  │  │\n  │  │  offline mirror, jq,  │ /lock     │  Lock & Drift UI │  │\n  │  │  python3, git         │           └────────┬─────────┘  │\n  │  └───────────────────────┘                    │            │\n  └───────────────────────────────────────────────┼────────────┘\n                                                  │ 127.0.0.1:8097\n                                       Askesis Embedded Browser",
+      "objectives": [
+        "Confirm Terraform 1.17.3, Python 3, jq, the offline provider mirror (/etc/terraform.rc), and the HTTP State Backend UI (:8097) are healthy.",
+        "Initialize a project with pinned required_providers constraints and inspect .terraform.lock.hcl.",
+        "Run terraform fmt -check, validate, plan -out=tfplan, apply tfplan, verify idempotency with -detailed-exitcode, and cleanly destroy."
+      ],
+      "examSignals": [
+        {
+          "signal": "Team needs reproducible provider binaries across macOS, Linux, and CI runners",
+          "architecture": "Commit .terraform.lock.hcl to version control (and use terraform providers lock for multi-platform hashes)",
+          "distractorTrap": "Adding .terraform.lock.hcl to .gitignore alongside the .terraform/ directory"
+        },
+        {
+          "signal": "CI/CD pipeline must guarantee the exact reviewed changes are applied without re-planning",
+          "architecture": "Save a binary plan file via terraform plan -out=tfplan and pass it to terraform apply tfplan",
+          "distractorTrap": "Running terraform apply -auto-approve without a saved plan file"
+        }
+      ],
+      "steps": [
+        {
+          "id": "tf004-1-1-s1",
+          "title": "Verify Terraform CLI, offline provider mirror, and HTTP State Backend health",
+          "explanation": "Confirm Terraform, Python 3, and jq are installed, verify /etc/terraform.rc points at the offline filesystem_mirror, and check the local HTTP state backend health endpoint.",
+          "commands": [
+            {
+              "label": "Check CLI versions, offline mirror config, and state-backend /health",
+              "command": "terraform version\npython3 --version && jq --version\ncat \"$TF_CLI_CONFIG_FILE\"\ncurl -fsS \"$TF_BACKEND_URL/health\" | jq ."
+            }
+          ],
+          "consoleLabel": "Open State Backend & Drift UI (:8097)",
+          "consoleUrl": "http://localhost:8097",
+          "verification": {
+            "description": "Confirm terraform CLI and state-backend /health are ready.",
+            "command": "terraform version | grep -q 'Terraform v1\\.' && \\\ncurl -fsS \"$TF_BACKEND_URL/health\" | jq -e '.ok == true' >/dev/null && \\\necho \"TF004_STACK_READY\"",
+            "expectContains": "TF004_STACK_READY"
+          }
+        },
+        {
+          "id": "tf004-1-1-s2",
+          "title": "Write HCL config, inspect .terraform.lock.hcl, and run fmt -> init -> validate -> plan -> apply",
+          "explanation": "Create a local configuration using hashicorp/local and hashicorp/random with explicit required_providers constraints, initialize offline, verify formatting and validation, save a binary plan, and apply it.",
+          "commands": [
+            {
+              "label": "Create /workspace/lab-1-1 and run the core workflow",
+              "command": "mkdir -p /workspace/lab-1-1 && cd /workspace/lab-1-1\ncat <<'EOF' > main.tf\nterraform {\n  required_version = \">= 1.6.0\"\n  required_providers {\n    local = {\n      source  = \"hashicorp/local\"\n      version = \">= 2.0.0\"\n    }\n    random = {\n      source  = \"hashicorp/random\"\n      version = \">= 3.0.0\"\n    }\n  }\n}\n\nresource \"random_id\" \"release\" {\n  byte_length = 4\n}\n\nresource \"local_file\" \"manifest\" {\n  filename = \"${path.module}/out/release.json\"\n  content = jsonencode({\n    service    = \"checkout-api\"\n    release_id = random_id.release.hex\n  })\n}\n\noutput \"release_id\" {\n  value = random_id.release.hex\n}\nEOF\nterraform fmt -check\nterraform init\nhead -n 25 .terraform.lock.hcl\nterraform validate\nterraform plan -out=tfplan\nterraform apply tfplan\ncat out/release.json && echo"
+            }
+          ],
+          "verification": {
+            "description": "Confirm .terraform.lock.hcl exists, release.json was created, and a follow-up plan reports zero changes (exit code 0).",
+            "command": "cd /workspace/lab-1-1 && \\\ntest -f .terraform.lock.hcl && \\\njq -e '.service == \"checkout-api\" and (.release_id | length == 8)' out/release.json >/dev/null && \\\nterraform plan -detailed-exitcode >/dev/null && \\\necho \"WORKFLOW_IDEMPOTENT_OK\"",
+            "expectContains": "WORKFLOW_IDEMPOTENT_OK"
+          }
+        },
+        {
+          "id": "tf004-1-1-s3",
+          "title": "Destroy managed resources cleanly and confirm empty state",
+          "explanation": "Run terraform destroy to tear down all managed resources tracked in state and verify the generated file is removed.",
+          "commands": [
+            {
+              "label": "Destroy managed resources and inspect state",
+              "command": "cd /workspace/lab-1-1\nterraform destroy -auto-approve\nterraform state list"
+            }
+          ],
+          "verification": {
+            "description": "Confirm out/release.json is deleted and terraform state list is empty.",
+            "command": "cd /workspace/lab-1-1 && \\\ntest ! -f out/release.json && \\\ntest -z \"$(terraform state list)\" && \\\necho \"DESTROY_CLEAN_OK\"",
+            "expectContains": "DESTROY_CLEAN_OK"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove /workspace/lab-1-1",
+          "command": "rm -rf /workspace/lab-1-1"
+        }
+      ]
+    },
+    {
+      "id": "tf004-lab-2-1",
+      "domainId": "tf004-d2",
+      "number": "2.1",
+      "title": "HCL Variables, Precedence, Validation Guardrails, Expressions & Lifecycle Rules",
+      "summary": "Practice variable precedence (tfvars vs TF_VAR_* vs -var), custom validation blocks, sensitive outputs, for_each with for expressions and built-in functions, and lifecycle prevent_destroy enforcement.",
+      "estimatedMinutes": 20,
+      "estimatedCost": "$0 (100% local containers)",
+      "taskIds": [
+        "tf004-2.1",
+        "tf004-2.2",
+        "tf004-2.3"
+      ],
+      "skillIds": [
+        "2.1",
+        "2.2",
+        "2.3"
+      ],
+      "architectureDiagram": "  Variable Precedence (lowest ──▶ highest)\n  default ──▶ terraform.tfvars ──▶ TF_VAR_* ──▶ -var / -var-file\n                                                      │\n                                            variable validation {}\n                                                      ▼\n  locals { for k, v in var.services } ──▶ local_file.svc[for_each]\n                                      └──▶ local_file.audit_guard (prevent_destroy = true)",
+      "objectives": [
+        "Prove Terraform variable precedence order across defaults, terraform.tfvars, TF_VAR_*, and -var flags.",
+        "Verify a custom variable validation block rejects disallowed environments before any apply occurs.",
+        "Use locals, for_each, for expressions, merge(), and jsonencode() to generate per-service configs, and verify lifecycle { prevent_destroy = true } blocks deletion."
+      ],
+      "examSignals": [
+        {
+          "signal": "Removing an element from the middle of a list resource causes all subsequent resources to be destroyed and recreated",
+          "architecture": "Replace count with for_each keyed by a stable map/set identifier",
+          "distractorTrap": "Adding lifecycle { create_before_destroy = true } while keeping count over a mutable list"
+        },
+        {
+          "signal": "Output marked sensitive = true should hide values in CLI output",
+          "architecture": "Sensitive values are redacted in CLI stdout/logs, but are STILL stored in plaintext inside terraform.tfstate",
+          "distractorTrap": "Assuming sensitive = true encrypts the value inside the state file"
+        }
+      ],
+      "steps": [
+        {
+          "id": "tf004-2-1-s1",
+          "title": "Author typed variables, validation guardrails, for_each expressions, and lifecycle rules",
+          "explanation": "Build /workspace/lab-2-1 with typed variables, a validation block restricting environment to dev|staging|prod, a sensitive output, for_each over a service map, and a protected audit file using prevent_destroy = true.",
+          "commands": [
+            {
+              "label": "Create /workspace/lab-2-1 HCL files and initialize",
+              "command": "mkdir -p /workspace/lab-2-1 && cd /workspace/lab-2-1\ncat <<'EOF' > variables.tf\nvariable \"environment\" {\n  type    = string\n  default = \"dev\"\n  validation {\n    condition     = contains([\"dev\", \"staging\", \"prod\"], var.environment)\n    error_message = \"environment must be one of: dev, staging, prod.\"\n  }\n}\n\nvariable \"api_token\" {\n  type      = string\n  sensitive = true\n  default   = \"local-mock-token-004\"\n}\n\nvariable \"services\" {\n  type = map(object({\n    port     = number\n    replicas = number\n  }))\n  default = {\n    auth    = { port = 8081, replicas = 2 }\n    billing = { port = 8082, replicas = 3 }\n  }\n}\nEOF\n\ncat <<'EOF' > terraform.tfvars\nenvironment = \"staging\"\nEOF\n\ncat <<'EOF' > main.tf\nterraform {\n  required_providers {\n    local = { source = \"hashicorp/local\" }\n  }\n}\n\nlocals {\n  base_labels = { managed_by = \"terraform\", env = var.environment }\n  normalized_services = {\n    for name, cfg in var.services : name => merge(local.base_labels, {\n      service  = name\n      endpoint = \"http://${name}.internal:${cfg.port}\"\n      replicas = cfg.replicas\n    })\n  }\n}\n\nresource \"local_file\" \"service_cfg\" {\n  for_each = local.normalized_services\n  filename = \"${path.module}/rendered/${each.key}.json\"\n  content  = jsonencode(each.value)\n  lifecycle {\n    create_before_destroy = true\n  }\n}\n\nresource \"local_file\" \"audit_guard\" {\n  filename = \"${path.module}/rendered/audit.lock\"\n  content  = \"env=${var.environment}\\n\"\n  lifecycle {\n    prevent_destroy = true\n  }\n}\n\noutput \"endpoints\" {\n  value = { for k, v in local.normalized_services : k => v.endpoint }\n}\n\noutput \"token_preview\" {\n  value     = var.api_token\n  sensitive = true\n}\nEOF\nterraform init"
+            }
+          ],
+          "verification": {
+            "description": "Confirm variable validation rejects an invalid environment ('sandbox') with a non-zero exit code.",
+            "command": "cd /workspace/lab-2-1 && \\\nif terraform plan -var='environment=sandbox' >/tmp/tf-val.log 2>&1; then exit 1; fi && \\\ngrep -q 'environment must be one of: dev, staging, prod' /tmp/tf-val.log && \\\necho \"VALIDATION_REJECTED_INVALID_ENV\"",
+            "expectContains": "VALIDATION_REJECTED_INVALID_ENV"
+          }
+        },
+        {
+          "id": "tf004-2-1-s2",
+          "title": "Verify variable precedence (-var > TF_VAR_* > tfvars) and test prevent_destroy enforcement",
+          "explanation": "Apply with both TF_VAR_environment=dev and -var='environment=prod' to prove -var wins over TF_VAR_* and terraform.tfvars, inspect sensitive output redaction, and confirm terraform destroy is blocked by prevent_destroy = true.",
+          "commands": [
+            {
+              "label": "Apply with precedence overrides, inspect outputs, and test prevent_destroy block",
+              "command": "cd /workspace/lab-2-1\nTF_VAR_environment=dev terraform apply -auto-approve -var='environment=prod'\nterraform output\ncat rendered/auth.json && echo\nterraform destroy -auto-approve -var='environment=prod' || echo \"Destroy blocked as expected by prevent_destroy\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm -var='environment=prod' won precedence, rendered files exist, sensitive output is redacted in CLI, and destroy fails due to prevent_destroy.",
+            "command": "cd /workspace/lab-2-1 && \\\njq -e '.env == \"prod\" and .endpoint == \"http://auth.internal:8081\"' rendered/auth.json >/dev/null && \\\nterraform output | grep -q 'token_preview = <sensitive>' && \\\nif terraform destroy -auto-approve -var='environment=prod' >/tmp/tf-pd.log 2>&1; then exit 1; fi && \\\ngrep -qi 'prevent_destroy' /tmp/tf-pd.log && \\\necho \"PRECEDENCE_AND_LIFECYCLE_OK\"",
+            "expectContains": "PRECEDENCE_AND_LIFECYCLE_OK"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove /workspace/lab-2-1",
+          "command": "rm -rf /workspace/lab-2-1 /tmp/tf-val.log /tmp/tf-pd.log"
+        }
+      ]
+    },
+    {
+      "id": "tf004-lab-3-1",
+      "domainId": "tf004-d3",
+      "number": "3.1",
+      "title": "Remote HTTP State Backend, Automatic Locking (423 Locked) & Force-Unlock Recovery",
+      "summary": "Configure Terraform's remote HTTP backend against http://state-backend:8097, inspect live state snapshots in the Inspector UI, prove concurrent lock contention blocks writes with HTTP 423, and safely recover with terraform force-unlock.",
+      "estimatedMinutes": 20,
+      "estimatedCost": "$0 (100% local containers)",
+      "taskIds": [
+        "tf004-3.1",
+        "tf004-3.2"
+      ],
+      "skillIds": [
+        "3.1",
+        "3.2"
+      ],
+      "architectureDiagram": "  ┌──────────────────┐   LOCK /state/prod-app/lock    ┌───────────────────────┐\n  │  Terraform CLI   │───────────────────────────────▶│  state-backend (:8097)│\n  │  (workbench)     │◀───────────────────────────────│  • Remote State JSON  │\n  │                  │   200 OK or 423 Locked         │  • Active Lock Table  │\n  └──────────────────┘   POST /state/prod-app?ID=...  │  • Live Inspector UI  │\n                                                      └───────────────────────┘",
+      "objectives": [
+        "Configure backend \"http\" with address, lock_address, and unlock_address pointing to http://state-backend:8097/state/prod-app.",
+        "Apply resources, inspect state via terraform state list/show and the live browser UI at http://localhost:8097.",
+        "Simulate a stale lock, verify Terraform refuses to plan/apply with HTTP 423 Locked, and recover cleanly with terraform force-unlock."
+      ],
+      "examSignals": [
+        {
+          "signal": "Two engineers run terraform apply simultaneously against a shared remote backend",
+          "architecture": "Remote backend acquires a state lock automatically; the second run fails fast with a lock error instead of corrupting state",
+          "distractorTrap": "Running terraform apply -lock=false in production to bypass lock contention"
+        },
+        {
+          "signal": "A CI runner crashes mid-apply leaving a stale lock behind after confirming no active process is running",
+          "architecture": "Run terraform force-unlock <LOCK_ID> using the exact Lock ID shown in the error output",
+          "distractorTrap": "Deleting the remote state file or running terraform init -reconfigure"
+        }
+      ],
+      "steps": [
+        {
+          "id": "tf004-3-1-s1",
+          "title": "Configure remote HTTP backend, apply state, and inspect it in CLI and UI (:8097)",
+          "explanation": "Create /workspace/lab-3-1 with backend \"http\" pointing at state-backend:8097, initialize, apply two resources, and inspect both CLI state commands and the live State Backend UI.",
+          "commands": [
+            {
+              "label": "Configure backend \"http\", apply, and inspect remote state",
+              "command": "mkdir -p /workspace/lab-3-1 && cd /workspace/lab-3-1\ncat <<'EOF' > main.tf\nterraform {\n  required_providers {\n    local  = { source = \"hashicorp/local\" }\n    random = { source = \"hashicorp/random\" }\n  }\n  backend \"http\" {\n    address        = \"http://state-backend:8097/state/prod-app\"\n    lock_address   = \"http://state-backend:8097/state/prod-app/lock\"\n    unlock_address = \"http://state-backend:8097/state/prod-app/unlock\"\n    lock_method    = \"LOCK\"\n    unlock_method  = \"UNLOCK\"\n  }\n}\n\nresource \"random_pet\" \"cluster\" {\n  length = 2\n}\n\nresource \"local_file\" \"cluster_info\" {\n  filename = \"${path.module}/cluster.txt\"\n  content  = \"cluster=${random_pet.cluster.id}\\n\"\n}\nEOF\nterraform init\nterraform apply -auto-approve\nterraform state list\nterraform state show local_file.cluster_info\ncurl -fsS \"$TF_BACKEND_URL/api/states\" | jq '.states[] | select(.name == \"prod-app\") | {name, serial: .summary.serial, resources: .summary.resourceAddresses}'"
+            }
+          ],
+          "consoleLabel": "Inspect Remote State in UI (:8097)",
+          "consoleUrl": "http://localhost:8097",
+          "verification": {
+            "description": "Confirm prod-app remote state is stored in state-backend with 2 resources and serial >= 1.",
+            "command": "curl -fsS \"$TF_BACKEND_URL/api/states\" | jq -e '.states[] | select(.name == \"prod-app\" and .summary.resourcesCount == 2 and .summary.serial >= 1)' >/dev/null && \\\necho \"REMOTE_HTTP_STATE_OK\"",
+            "expectContains": "REMOTE_HTTP_STATE_OK"
+          }
+        },
+        {
+          "id": "tf004-3-1-s2",
+          "title": "Trigger HTTP 423 state-lock contention and recover with terraform force-unlock",
+          "explanation": "Simulate a stuck lock from a crashed CI job by calling LOCK on /state/prod-app/lock, verify terraform plan is blocked by the lock (negative check), then release it with terraform force-unlock -force and confirm terraform plan succeeds again.",
+          "commands": [
+            {
+              "label": "Acquire simulated stale lock, observe lock failure, then force-unlock",
+              "command": "cd /workspace/lab-3-1\ncurl -fsS -X LOCK \"$TF_BACKEND_URL/state/prod-app/lock\" \\\n  -H 'content-type: application/json' \\\n  -d '{\"ID\":\"stale-ci-lock-004\",\"Operation\":\"OperationTypeApply\",\"Who\":\"ci-runner@build-42\"}' | jq .\nterraform plan || echo \"Blocked by active lock as expected\"\nterraform force-unlock -force stale-ci-lock-004\nterraform plan -detailed-exitcode"
+            }
+          ],
+          "verification": {
+            "description": "Confirm state-backend recorded a 423 Locked event during contention, no active lock remains, and terraform plan succeeds cleanly.",
+            "command": "cd /workspace/lab-3-1 && \\\ncurl -fsS \"$TF_BACKEND_URL/api/states\" | jq -e '(.events | map(select(.status == 423)) | length) >= 1 and .activeLocksCount == 0' >/dev/null && \\\nterraform plan -detailed-exitcode >/dev/null && \\\necho \"LOCK_CONTENTION_AND_RECOVERY_OK\"",
+            "expectContains": "LOCK_CONTENTION_AND_RECOVERY_OK"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Destroy lab-3-1 resources and reset state-backend",
+          "command": "cd /workspace/lab-3-1 && terraform destroy -auto-approve 2>/dev/null || true\nrm -rf /workspace/lab-3-1\ncurl -fsS -X POST \"$TF_BACKEND_URL/api/reset\" | jq ."
+        }
+      ]
+    },
+    {
+      "id": "tf004-lab-3-2",
+      "domainId": "tf004-d3",
+      "number": "3.2",
+      "title": "Workspace Isolation & Out-of-Band Drift Detection (-refresh-only & -detailed-exitcode)",
+      "summary": "Isolate dev and prod configurations using CLI workspaces (terraform.workspace), introduce out-of-band file drift, detect it with -refresh-only and -detailed-exitcode (exit code 2), report it to the Drift Inspector UI, and remediate.",
+      "estimatedMinutes": 20,
+      "estimatedCost": "$0 (100% local containers)",
+      "taskIds": [
+        "tf004-3.2",
+        "tf004-3.3"
+      ],
+      "skillIds": [
+        "3.2",
+        "3.3"
+      ],
+      "architectureDiagram": "  Same HCL Codebase ──▶ terraform workspace select dev  ──▶ terraform.tfstate.d/dev/\n                    └──▶ terraform workspace select prod ──▶ terraform.tfstate.d/prod/\n                                                                      │\n  Out-of-Band Edit ──▶ plan -refresh-only -detailed-exitcode (RC=2) ──▶ Drift UI (:8097)\n                   └──▶ terraform apply (reconciles back to HCL, RC=0)",
+      "objectives": [
+        "Create and switch between dev and prod workspaces and derive per-workspace settings via terraform.workspace.",
+        "Simulate out-of-band drift on a managed file and detect it using terraform plan -refresh-only -detailed-exitcode (exit code 2).",
+        "Publish the drift status to the local Drift Inspector UI (:8097) and reconcile back to desired state."
+      ],
+      "examSignals": [
+        {
+          "signal": "Need to inspect drift without risking accidental resource modification or legacy state mutation",
+          "architecture": "Run terraform plan -refresh-only (preferred replacement for deprecated terraform refresh)",
+          "distractorTrap": "Running deprecated terraform refresh, which silently overwrites state without a reviewable plan"
+        },
+        {
+          "signal": "CI drift-detection job needs a machine-readable exit code distinguishing no-op, error, and drift",
+          "architecture": "Use terraform plan -detailed-exitcode (0 = no changes, 1 = error, 2 = changes/drift present)",
+          "distractorTrap": "Grepping human-formatted stdout text while ignoring exit codes"
+        }
+      ],
+      "steps": [
+        {
+          "id": "tf004-3-2-s1",
+          "title": "Create dev and prod workspaces and verify isolated state files",
+          "explanation": "Write a workspace-aware configuration in /workspace/lab-3-2, create dev and prod workspaces, apply both, and inspect terraform.tfstate.d/ to confirm complete state separation.",
+          "commands": [
+            {
+              "label": "Create workspace-aware HCL and apply in dev and prod workspaces",
+              "command": "mkdir -p /workspace/lab-3-2 && cd /workspace/lab-3-2\ncat <<'EOF' > main.tf\nterraform {\n  required_providers {\n    local = { source = \"hashicorp/local\" }\n  }\n}\n\nlocals {\n  replicas = terraform.workspace == \"prod\" ? 4 : 1\n}\n\nresource \"local_file\" \"env_cfg\" {\n  filename = \"${path.module}/envs/${terraform.workspace}.json\"\n  content = jsonencode({\n    workspace = terraform.workspace\n    replicas  = local.replicas\n  })\n}\nEOF\nterraform init\nterraform workspace new dev\nterraform apply -auto-approve\nterraform workspace new prod\nterraform apply -auto-approve\nterraform workspace list\nls -la terraform.tfstate.d/ envs/"
+            }
+          ],
+          "verification": {
+            "description": "Confirm both dev (replicas=1) and prod (replicas=4) files and isolated workspace state directories exist.",
+            "command": "cd /workspace/lab-3-2 && \\\njq -e '.workspace == \"dev\" and .replicas == 1' envs/dev.json >/dev/null && \\\njq -e '.workspace == \"prod\" and .replicas == 4' envs/prod.json >/dev/null && \\\ntest -f terraform.tfstate.d/dev/terraform.tfstate && \\\ntest -f terraform.tfstate.d/prod/terraform.tfstate && \\\necho \"WORKSPACES_ISOLATED_OK\"",
+            "expectContains": "WORKSPACES_ISOLATED_OK"
+          }
+        },
+        {
+          "id": "tf004-3-2-s2",
+          "title": "Introduce out-of-band drift, detect exit code 2, report to Drift UI, and remediate",
+          "explanation": "Manually delete envs/prod.json outside Terraform to simulate out-of-band drift, run terraform plan -refresh-only -detailed-exitcode to confirm exit code 2, publish the drift status to :8097, then reconcile with terraform apply.",
+          "commands": [
+            {
+              "label": "Simulate drift, detect with -refresh-only -detailed-exitcode, report to UI, and reconcile",
+              "command": "cd /workspace/lab-3-2\nterraform workspace select prod\nrm -f envs/prod.json\nset +e\nterraform plan -refresh-only -detailed-exitcode\nDRIFT_RC=$?\nset -e\necho \"Refresh-only exit code: $DRIFT_RC\"\ncurl -fsS -X POST \"$TF_BACKEND_URL/api/drift\" \\\n  -H 'content-type: application/json' \\\n  -d \"{\\\"state\\\":\\\"ws-prod\\\",\\\"drifted\\\":true,\\\"driftedResources\\\":[\\\"local_file.env_cfg\\\"],\\\"summary\\\":\\\"envs/prod.json deleted out-of-band (exit code $DRIFT_RC)\\\"}\" | jq .\nterraform apply -auto-approve\ncurl -fsS -X POST \"$TF_BACKEND_URL/api/drift\" \\\n  -H 'content-type: application/json' \\\n  -d '{\"state\":\"ws-prod\",\"drifted\":false,\"driftedResources\":[],\"summary\":\"Reconciled via terraform apply\"}' | jq ."
+            }
+          ],
+          "consoleLabel": "Check Drift Status in UI (:8097)",
+          "consoleUrl": "http://localhost:8097",
+          "verification": {
+            "description": "Confirm prod workspace is reconciled (exit code 0), envs/prod.json is restored, and Drift Inspector recorded ws-prod as in-sync.",
+            "command": "cd /workspace/lab-3-2 && \\\nterraform workspace select prod >/dev/null && \\\njq -e '.replicas == 4' envs/prod.json >/dev/null && \\\nterraform plan -detailed-exitcode >/dev/null && \\\ncurl -fsS \"$TF_BACKEND_URL/api/states\" | jq -e '.states[] | select(.name == \"ws-prod\" and .drift.drifted == false)' >/dev/null && \\\necho \"DRIFT_RECONCILED_OK\"",
+            "expectContains": "DRIFT_RECONCILED_OK"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove /workspace/lab-3-2",
+          "command": "rm -rf /workspace/lab-3-2"
+        }
+      ]
+    },
+    {
+      "id": "tf004-lab-4-1",
+      "domainId": "tf004-d4",
+      "number": "4.1",
+      "title": "Reusable Modules & Safe Refactoring (moved, import, removed)",
+      "summary": "Author a reusable child module invoked with for_each, refactor a resource address without destruction using a declarative moved block, adopt an existing resource via a declarative import block, and detach a legacy file from state using a removed block.",
+      "estimatedMinutes": 25,
+      "estimatedCost": "$0 (100% local containers)",
+      "taskIds": [
+        "tf004-4.1",
+        "tf004-4.2",
+        "tf004-4.3"
+      ],
+      "skillIds": [
+        "4.1",
+        "4.2",
+        "4.3"
+      ],
+      "architectureDiagram": "  Root Module ──▶ module.svc[\"api\"]     ──▶ ./modules/service_config\n              ├──▶ module.svc[\"worker\"] ──▶ ./modules/service_config\n              ├──▶ moved { from = local_file.v1, to = local_file.v2 }  (0 destroy)\n              ├──▶ import { to = random_integer.port, id = \"8443,8000,9000\" }\n              └──▶ removed { from = local_file.legacy, lifecycle { destroy = false } }",
+      "objectives": [
+        "Create a reusable local module with typed input variables and outputs, and instantiate it via for_each.",
+        "Rename a managed resource using a declarative moved block and verify 0 resources are destroyed or recreated.",
+        "Adopt an existing resource with a declarative import block and cleanly forget a resource from state using a removed block while keeping its file on disk."
+      ],
+      "examSignals": [
+        {
+          "signal": "Renaming a resource or moving it into a child module without causing downtime or manual CLI state surgery",
+          "architecture": "Add a declarative moved { from = ...; to = ... } block reviewed in PR and applied in normal CI/CD",
+          "distractorTrap": "Running manual terraform state mv on a developer laptop or letting Terraform destroy and recreate"
+        },
+        {
+          "signal": "Stop managing a resource in Terraform without deleting the real underlying infrastructure",
+          "architecture": "Use a declarative removed { from = ...; lifecycle { destroy = false } } block (modern replacement for terraform state rm)",
+          "distractorTrap": "Deleting the resource block directly from HCL, which schedules destruction of the real object"
+        }
+      ],
+      "steps": [
+        {
+          "id": "tf004-4-1-s1",
+          "title": "Build a reusable child module and instantiate it with for_each",
+          "explanation": "Create ./modules/service_config with inputs/outputs, call it for api and worker via module for_each, and also create two root resources (local_file.v1 and local_file.legacy) that you will refactor in the next steps.",
+          "commands": [
+            {
+              "label": "Create child module, root config, init, and apply",
+              "command": "mkdir -p /workspace/lab-4-1/modules/service_config && cd /workspace/lab-4-1\ncat <<'EOF' > modules/service_config/main.tf\nvariable \"name\" { type = string }\nvariable \"port\" { type = number }\nvariable \"out_dir\" { type = string }\n\nresource \"local_file\" \"cfg\" {\n  filename = \"${var.out_dir}/${var.name}.conf\"\n  content  = \"service=${var.name}\\nport=${var.port}\\n\"\n}\n\noutput \"path\" {\n  value = local_file.cfg.filename\n}\nEOF\n\ncat <<'EOF' > main.tf\nterraform {\n  required_providers {\n    local  = { source = \"hashicorp/local\" }\n    random = { source = \"hashicorp/random\" }\n  }\n}\n\nlocals {\n  apps = { api = 8080, worker = 9090 }\n}\n\nmodule \"svc\" {\n  source   = \"./modules/service_config\"\n  for_each = local.apps\n  name     = each.key\n  port     = each.value\n  out_dir  = \"${path.module}/rendered\"\n}\n\nresource \"local_file\" \"v1\" {\n  filename = \"${path.module}/rendered/app.txt\"\n  content  = \"stable-content\\n\"\n}\n\nresource \"local_file\" \"legacy\" {\n  filename = \"${path.module}/rendered/legacy.txt\"\n  content  = \"keep-on-disk\\n\"\n}\n\noutput \"module_paths\" {\n  value = { for k, m in module.svc : k => m.path }\n}\nEOF\nterraform init\nterraform apply -auto-approve\nterraform state list"
+            }
+          ],
+          "verification": {
+            "description": "Confirm module.svc[\"api\"] and module.svc[\"worker\"] files and state entries exist.",
+            "command": "cd /workspace/lab-4-1 && \\\ntest -f rendered/api.conf && test -f rendered/worker.conf && \\\nterraform state list | grep -q 'module.svc\\[\"api\"\\].local_file.cfg' && \\\necho \"MODULE_FOR_EACH_OK\"",
+            "expectContains": "MODULE_FOR_EACH_OK"
+          }
+        },
+        {
+          "id": "tf004-4-1-s2",
+          "title": "Refactor with declarative moved, import, and removed blocks (zero destruction)",
+          "explanation": "Rename local_file.v1 to local_file.v2 with a moved block, import an existing port allocation (8443) via a declarative import block into random_integer.service_port, and detach local_file.legacy from state using removed { lifecycle { destroy = false } } so rendered/legacy.txt stays on disk.",
+          "commands": [
+            {
+              "label": "Apply moved, import, and removed blocks and verify state",
+              "command": "cd /workspace/lab-4-1\ncat <<'EOF' > main.tf\nterraform {\n  required_providers {\n    local  = { source = \"hashicorp/local\" }\n    random = { source = \"hashicorp/random\" }\n  }\n}\n\nlocals {\n  apps = { api = 8080, worker = 9090 }\n}\n\nmodule \"svc\" {\n  source   = \"./modules/service_config\"\n  for_each = local.apps\n  name     = each.key\n  port     = each.value\n  out_dir  = \"${path.module}/rendered\"\n}\n\nmoved {\n  from = local_file.v1\n  to   = local_file.v2\n}\n\nresource \"local_file\" \"v2\" {\n  filename = \"${path.module}/rendered/app.txt\"\n  content  = \"stable-content\\n\"\n}\n\nimport {\n  to = random_integer.service_port\n  id = \"8443,8000,9000\"\n}\n\nresource \"random_integer\" \"service_port\" {\n  min = 8000\n  max = 9000\n}\n\nremoved {\n  from = local_file.legacy\n  lifecycle {\n    destroy = false\n  }\n}\n\noutput \"imported_port\" {\n  value = random_integer.service_port.result\n}\nEOF\nterraform plan\nterraform apply -auto-approve\nterraform state list\nls -la rendered/legacy.txt"
+            }
+          ],
+          "verification": {
+            "description": "Confirm local_file.v2 is in state, random_integer.service_port was imported with value 8443, and local_file.legacy was removed from state while rendered/legacy.txt still exists on disk.",
+            "command": "cd /workspace/lab-4-1 && \\\nterraform state list | grep -qx 'local_file.v2' && \\\nterraform state list | grep -qx 'random_integer.service_port' && \\\n! terraform state list | grep -qx 'local_file.legacy' && \\\ntest \"$(terraform output -raw imported_port)\" = \"8443\" && \\\ntest -f rendered/legacy.txt && \\\necho \"REFACTORING_BLOCKS_OK\"",
+            "expectContains": "REFACTORING_BLOCKS_OK"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove /workspace/lab-4-1",
+          "command": "rm -rf /workspace/lab-4-1"
+        }
+      ]
+    },
+    {
+      "id": "tf004-lab-5-1",
+      "domainId": "tf004-d5",
+      "number": "5.1",
+      "title": "Native terraform test (.tftest.hcl), Validation Blocks & JSON Plan Policy-as-Code",
+      "summary": "Write and run native terraform test suites with assert and expect_failures, enforce invariants via precondition and check blocks, and evaluate exported JSON execution plans against an automated Policy-as-Code gate.",
+      "estimatedMinutes": 25,
+      "estimatedCost": "$0 (100% local containers)",
+      "taskIds": [
+        "tf004-5.1",
+        "tf004-5.2",
+        "tf004-5.3"
+      ],
+      "skillIds": [
+        "5.1",
+        "5.2",
+        "5.3"
+      ],
+      "architectureDiagram": "  HCL + precondition/check ──▶ terraform test (tests/*.tftest.hcl)\n                                 ├──▶ run \"valid_plan\"   (assert passes)\n                                 └──▶ run \"bad_mode\"     (expect_failures)\n\n  terraform plan -out=tfplan ──▶ terraform show -json tfplan ──▶ policy_gate.py\n                                                                   ├──▶ 0777 mode -> DENY (RC=1)\n                                                                   └──▶ 0640 mode -> ALLOW (RC=0)",
+      "objectives": [
+        "Enforce resource invariants using lifecycle precondition and continuous check blocks.",
+        "Author a native tests/config.tftest.hcl suite covering both passing assertions and expect_failures negative tests, and run terraform test.",
+        "Export a binary plan to JSON (terraform show -json) and run an automated Policy-as-Code gate that blocks non-compliant file permissions and missing ownership metadata."
+      ],
+      "examSignals": [
+        {
+          "signal": "Need to validate an external/continuous assertion without blocking terraform apply if it warns",
+          "architecture": "Use a check {} block (emits a warning on assertion failure without halting apply)",
+          "distractorTrap": "Using a lifecycle precondition or postcondition, which hard-fails the plan/apply"
+        },
+        {
+          "signal": "Need to test HCL logic and variable validations in CI without provisioning real cloud resources",
+          "architecture": "Use terraform test (.tftest.hcl) with command = plan (and optional mock_provider) plus expect_failures",
+          "distractorTrap": "Running terraform validate alone, which only checks syntax/types and never evaluates expressions or policies"
+        }
+      ],
+      "steps": [
+        {
+          "id": "tf004-5-1-s1",
+          "title": "Add precondition/check blocks and run native terraform test (.tftest.hcl)",
+          "explanation": "Create /workspace/lab-5-1 with a lifecycle precondition rejecting world-writable 0777 file permissions, a check block verifying non-empty owner metadata, and a native tests/config.tftest.hcl suite testing both valid apply and expect_failures.",
+          "commands": [
+            {
+              "label": "Create HCL with precondition/check and run terraform test",
+              "command": "mkdir -p /workspace/lab-5-1/tests && cd /workspace/lab-5-1\ncat <<'EOF' > main.tf\nterraform {\n  required_providers {\n    local = { source = \"hashicorp/local\" }\n  }\n}\n\nvariable \"owner\" {\n  type    = string\n  default = \"platform-team\"\n}\n\nvariable \"file_permission\" {\n  type    = string\n  default = \"0640\"\n}\n\nresource \"local_file\" \"policy_target\" {\n  filename        = \"${path.module}/out/service.json\"\n  file_permission = var.file_permission\n  content = jsonencode({\n    owner = var.owner\n    tier  = \"production\"\n  })\n  lifecycle {\n    precondition {\n      condition     = var.file_permission != \"0777\"\n      error_message = \"World-writable file_permission 0777 is prohibited.\"\n    }\n  }\n}\n\ncheck \"owner_present\" {\n  assert {\n    condition     = length(trimspace(var.owner)) > 0\n    error_message = \"owner metadata must not be empty.\"\n  }\n}\n\noutput \"rendered_path\" {\n  value = local_file.policy_target.filename\n}\nEOF\n\ncat <<'EOF' > tests/config.tftest.hcl\nrun \"valid_service_plan\" {\n  command = plan\n  variables {\n    owner           = \"sre-team\"\n    file_permission = \"0640\"\n  }\n  assert {\n    condition     = local_file.policy_target.file_permission == \"0640\"\n    error_message = \"Expected file_permission 0640.\"\n  }\n}\n\nrun \"reject_world_writable\" {\n  command = plan\n  variables {\n    owner           = \"sre-team\"\n    file_permission = \"0777\"\n  }\n  expect_failures = [\n    local_file.policy_target,\n  ]\n}\nEOF\nterraform init\nterraform test"
+            }
+          ],
+          "verification": {
+            "description": "Confirm terraform test passes all runs including expect_failures.",
+            "command": "cd /workspace/lab-5-1 && terraform test | grep -q '2 passed, 0 failed' && echo \"TERRAFORM_TEST_PASSED\"",
+            "expectContains": "TERRAFORM_TEST_PASSED"
+          }
+        },
+        {
+          "id": "tf004-5-1-s2",
+          "title": "Export JSON plans (terraform show -json) and enforce a Policy-as-Code gate",
+          "explanation": "Write a Python Policy-as-Code evaluator (policy_gate.py) that inspects terraform show -json tfplan output and blocks any local_file resource with permissions other than 0600/0640 or missing an owner field. Prove it rejects a non-compliant plan (0666) and approves a compliant plan (0640).",
+          "commands": [
+            {
+              "label": "Create policy_gate.py and test both DENY (0666) and ALLOW (0640) plans",
+              "command": "cd /workspace/lab-5-1\ncat <<'EOF' > policy_gate.py\nimport json, sys\n\nplan = json.load(open(sys.argv[1]))\nviolations = []\nfor rc in plan.get(\"resource_changes\", []):\n    if rc.get(\"type\") == \"local_file\":\n        after = rc.get(\"change\", {}).get(\"after\") or {}\n        perm = after.get(\"file_permission\")\n        if perm not in (\"0600\", \"0640\"):\n            violations.append(f\"{rc['address']}: disallowed file_permission={perm}\")\n        try:\n            body = json.loads(after.get(\"content\") or \"{}\")\n            if not body.get(\"owner\"):\n                violations.append(f\"{rc['address']}: missing owner metadata\")\n        except Exception:\n            violations.append(f\"{rc['address']}: content is not valid JSON\")\n\nif violations:\n    print(\"POLICY_DENY:\")\n    for v in violations:\n        print(\" -\", v)\n    sys.exit(1)\nprint(\"POLICY_ALLOW: all planned resources comply\")\nEOF\nterraform plan -var='file_permission=0666' -out=bad.tfplan\nterraform show -json bad.tfplan > bad-plan.json\npython3 policy_gate.py bad-plan.json || echo \"Non-compliant plan blocked as expected\"\nterraform plan -var='file_permission=0640' -out=good.tfplan\nterraform show -json good.tfplan > good-plan.json\npython3 policy_gate.py good-plan.json"
+            }
+          ],
+          "verification": {
+            "description": "Confirm policy_gate.py exits non-zero on bad-plan.json (0666) and exits 0 with POLICY_ALLOW on good-plan.json (0640).",
+            "command": "cd /workspace/lab-5-1 && \\\nif python3 policy_gate.py bad-plan.json >/dev/null 2>&1; then exit 1; fi && \\\npython3 policy_gate.py good-plan.json | grep -q 'POLICY_ALLOW' && \\\necho \"POLICY_GATE_ENFORCED_OK\"",
+            "expectContains": "POLICY_GATE_ENFORCED_OK"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove /workspace/lab-5-1",
+          "command": "rm -rf /workspace/lab-5-1"
+        }
+      ]
+    }
+  ],
+  "decisionPractice": {
+    "tf004-lab-1-1": {
+      "matrix": {
+        "title": "Core Terraform CLI Commands & Artifacts",
+        "columns": [
+          "Command / Artifact",
+          "Primary Purpose",
+          "Exam Trap to Avoid"
+        ],
+        "rows": [
+          [
+            "terraform init",
+            "Initialize backend, download providers/modules, write/verify .terraform.lock.hcl",
+            "Thinking init creates or modifies infrastructure"
+          ],
+          [
+            ".terraform.lock.hcl",
+            "Pins exact provider versions and checksums across platforms; commit to Git",
+            "Putting .terraform.lock.hcl in .gitignore (only ignore .terraform/)"
+          ],
+          [
+            "terraform plan -out=tfplan",
+            "Produces a deterministic binary plan applied verbatim by terraform apply tfplan",
+            "Treating a saved plan as plain text safe to commit (it can contain sensitive values)"
+          ],
+          [
+            "terraform validate",
+            "Checks HCL syntax, internal consistency, and types offline",
+            "Assuming validate queries remote cloud APIs or checks live drift"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "tf004-sc-1-1",
+          "prompt": "A team develops Terraform on Apple Silicon macOS (darwin_arm64) and runs CI on Linux (linux_amd64). CI fails during terraform init with a provider checksum mismatch. What is the right fix?",
+          "options": [
+            {
+              "label": "Run terraform providers lock -platform=linux_amd64 -platform=darwin_arm64 and commit the updated .terraform.lock.hcl",
+              "explanation": "Correct: terraform providers lock records cryptographic hashes for every target OS/architecture in .terraform.lock.hcl."
+            },
+            {
+              "label": "Delete .terraform.lock.hcl and add it to .gitignore",
+              "explanation": "Removing the lock file breaks reproducible provider verification across environments."
+            },
+            {
+              "label": "Commit the .terraform/providers/ binary directory into Git",
+              "explanation": "Provider binaries are large, platform-specific, and should never be committed to Git."
+            },
+            {
+              "label": "Run terraform init -upgrade on every CI run without a lock file",
+              "explanation": "Upgrading blindly in CI defeats version pinning and can introduce breaking provider changes."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Commit .terraform.lock.hcl and use terraform providers lock to record hashes for all required target platforms."
+        }
+      ]
+    },
+    "tf004-lab-2-1": {
+      "matrix": {
+        "title": "HCL Iteration, Precedence & Lifecycle Trade-Offs",
+        "columns": [
+          "Construct",
+          "When to Use",
+          "Key Pitfall"
+        ],
+        "rows": [
+          [
+            "for_each (map/set)",
+            "Named instances that may be added or removed independently",
+            "Keys must be known at plan time (cannot depend on unknown resource attributes)"
+          ],
+          [
+            "count (integer)",
+            "Conditional creation (0 or 1) or truly identical stateless clones",
+            "Removing a middle element shifts list indices and recreates subsequent resources"
+          ],
+          [
+            "Variable precedence",
+            "defaults < env TF_VAR_* < terraform.tfvars < *.auto.tfvars < -var / -var-file",
+            "Wait: CLI -var/-var-file always wins; terraform.tfvars overrides TF_VAR_*"
+          ],
+          [
+            "lifecycle { prevent_destroy = true }",
+            "Protect stateful databases or audit resources from accidental deletion",
+            "Does not prevent destruction if the entire resource block is removed from HCL"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "tf004-sc-2-1",
+          "prompt": "You define variable \"env\" with default = \"dev\", set TF_VAR_env=qa in the shell, put env = \"staging\" in terraform.tfvars, and pass -var=\"env=prod\" on the CLI. Which value does Terraform use?",
+          "options": [
+            {
+              "label": "\"prod\" — CLI -var / -var-file flags have the highest precedence",
+              "explanation": "Correct: precedence from lowest to highest is default -> TF_VAR_* -> terraform.tfvars -> *.auto.tfvars -> -var / -var-file."
+            },
+            {
+              "label": "\"qa\" — environment variables always override CLI flags",
+              "explanation": "False: TF_VAR_* is lower precedence than terraform.tfvars, *.auto.tfvars, and -var flags."
+            },
+            {
+              "label": "\"staging\" — terraform.tfvars overrides CLI flags",
+              "explanation": "False: explicit -var / -var-file flags override terraform.tfvars."
+            },
+            {
+              "label": "Terraform fails with a duplicate variable error",
+              "explanation": "False: Terraform deterministically resolves overlapping sources using its documented precedence order."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Memorize variable precedence: default < TF_VAR_* < terraform.tfvars < *.auto.tfvars < -var / -var-file."
+        }
+      ]
+    },
+    "tf004-lab-3-1": {
+      "matrix": {
+        "title": "State Backend & Locking Patterns",
+        "columns": [
+          "Requirement",
+          "Recommended Approach",
+          "Anti-Pattern"
+        ],
+        "rows": [
+          [
+            "Team collaboration on shared state",
+            "Remote backend with locking (HCP Terraform, S3 + native lockfile/DynamoDB, HTTP backend)",
+            "Committing terraform.tfstate to Git"
+          ],
+          [
+            "Migrating local state to remote backend",
+            "Add backend block and run terraform init -migrate-state",
+            "Manually copying terraform.tfstate without initializing backend metadata"
+          ],
+          [
+            "Clearing a confirmed stale lock after CI crash",
+            "terraform force-unlock <LOCK_ID>",
+            "Running apply -lock=false to ignore active locks"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "tf004-sc-3-1",
+          "prompt": "A developer suggests storing terraform.tfstate in a private Git repository so the team can share state without configuring a remote backend. Why is this an anti-pattern?",
+          "options": [
+            {
+              "label": "Git provides no atomic state locking (risking concurrent corruption), stores secrets in plaintext commit history, and risks stale checkouts",
+              "explanation": "Correct: remote backends provide atomic locking, encryption at rest, access control, and a single source of truth."
+            },
+            {
+              "label": "Terraform refuses to read JSON files inside a Git repository",
+              "explanation": "Terraform can read local state inside a Git repo, which is why .gitignore discipline is required."
+            },
+            {
+              "label": "Remote backends are only supported in HCP Terraform Enterprise",
+              "explanation": "Standard remote backends (S3, GCS, AzureRM, HTTP, Consul) are built into open Terraform CLI."
+            },
+            {
+              "label": "State files never contain sensitive values",
+              "explanation": "False: state files store resource attributes including passwords and tokens in plaintext."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Never commit terraform.tfstate to Git — use an encrypted remote backend with locking."
+        }
+      ]
+    },
+    "tf004-lab-3-2": {
+      "matrix": {
+        "title": "Workspaces vs Directory Separation & Drift Commands",
+        "columns": [
+          "Need",
+          "Right Mechanism",
+          "Exam Nuance"
+        ],
+        "rows": [
+          [
+            "Quickly test parallel copies of identical config",
+            "CLI Workspaces (terraform workspace new)",
+            "All CLI workspaces share one backend config and credentials"
+          ],
+          [
+            "Strict RBAC / separate credentials per prod vs dev",
+            "Separate root directories or HCP Terraform workspaces with distinct variable sets",
+            "CLI workspaces alone do not isolate backend IAM credentials"
+          ],
+          [
+            "Inspect out-of-band drift safely",
+            "terraform plan -refresh-only -detailed-exitcode",
+            "Exit code 0 = clean, 1 = error, 2 = drift/changes detected"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "tf004-sc-3-2",
+          "prompt": "An operations engineer modified a security group rule directly in the cloud console. You want to accept that manual change into Terraform state without modifying real infrastructure. Which command sequence is safest?",
+          "options": [
+            {
+              "label": "Run terraform plan -refresh-only to review the detected drift, then terraform apply -refresh-only (and update HCL to match)",
+              "explanation": "Correct: -refresh-only safely previews and updates state without touching real infrastructure."
+            },
+            {
+              "label": "Run terraform destroy and recreate the entire environment",
+              "explanation": "Causes unnecessary outage."
+            },
+            {
+              "label": "Edit terraform.tfstate by hand in a text editor",
+              "explanation": "Manual state edits risk corrupting serial numbers, dependencies, and JSON structure."
+            },
+            {
+              "label": "Run terraform apply -replace on the security group",
+              "explanation": "-replace forces destruction and recreation of the resource."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Use terraform plan -refresh-only / apply -refresh-only to review and reconcile out-of-band drift safely."
+        }
+      ]
+    },
+    "tf004-lab-4-1": {
+      "matrix": {
+        "title": "Modern Declarative Refactoring vs Legacy CLI Commands",
+        "columns": [
+          "Refactoring Goal",
+          "Declarative HCL Block (004 Preferred)",
+          "Legacy Imperative CLI"
+        ],
+        "rows": [
+          [
+            "Rename resource or move into child module",
+            "moved { from = ...; to = ... }",
+            "terraform state mv"
+          ],
+          [
+            "Adopt existing unmanaged resource",
+            "import { to = ...; id = ... } (+ -generate-config-out)",
+            "terraform import"
+          ],
+          [
+            "Stop managing resource without destroying it",
+            "removed { from = ...; lifecycle { destroy = false } }",
+            "terraform state rm"
+          ],
+          [
+            "Force recreate a single degraded resource",
+            "terraform apply -replace=<address>",
+            "terraform taint (deprecated)"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "tf004-sc-4-1",
+          "prompt": "A module published on the public Terraform Registry is referenced as source = \"hashicorp/consul/aws\" without a version argument. What happens on terraform init?",
+          "options": [
+            {
+              "label": "Terraform downloads the latest version, risking unexpected breaking changes on future fresh inits; always pin version = \"~> X.Y\" for registry modules",
+              "explanation": "Correct: registry modules support version constraints and should be pinned; local path modules (./modules/...) do not use version arguments."
+            },
+            {
+              "label": "Terraform refuses to initialize any registry module without an explicit version",
+              "explanation": "Terraform defaults to the latest version rather than failing, which is why explicit pinning is a best practice."
+            },
+            {
+              "label": "Local path modules require a version = \"1.0.0\" argument",
+              "explanation": "False: the version meta-argument is only supported for Registry modules, not local paths or Git URLs."
+            },
+            {
+              "label": "Child modules automatically inherit all variables from the root module without declaring variable blocks",
+              "explanation": "False: child modules are isolated scopes and only receive values explicitly passed as arguments."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Always pin version constraints on Registry modules; remember child modules only expose values explicitly declared as outputs."
+        }
+      ]
+    },
+    "tf004-lab-5-1": {
+      "matrix": {
+        "title": "Validation, Testing & Policy-as-Code Controls",
+        "columns": [
+          "Control",
+          "Failure Behavior",
+          "Best Use Case"
+        ],
+        "rows": [
+          [
+            "variable validation / precondition / postcondition",
+            "Hard error (halts plan or apply)",
+            "Enforcing strict input or resource invariants"
+          ],
+          [
+            "check {} block",
+            "Non-blocking warning (apply continues)",
+            "Continuous health/compliance assertions (e.g., HTTP endpoint check)"
+          ],
+          [
+            "terraform test (.tftest.hcl)",
+            "Fails test suite if assert or expect_failures fails",
+            "Unit and integration testing of modules in CI"
+          ],
+          [
+            "Sentinel / OPA Policy-as-Code",
+            "Advisory, soft-mandatory, or hard-mandatory gate between plan and apply",
+            "Org-wide security, tagging, and cost guardrails across workspaces"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "tf004-sc-5-1",
+          "prompt": "In HCP Terraform, you want a Sentinel policy that blocks non-compliant plans by default, but allows authorized platform admins to override it in emergencies with an audit trail. Which enforcement level should you choose?",
+          "options": [
+            {
+              "label": "soft-mandatory",
+              "explanation": "Correct: soft-mandatory blocks the run unless an authorized user explicitly overrides it; hard-mandatory cannot be overridden, and advisory only warns."
+            },
+            {
+              "label": "hard-mandatory",
+              "explanation": "hard-mandatory can never be overridden, even by admins."
+            },
+            {
+              "label": "advisory",
+              "explanation": "advisory logs a warning and allows the apply to proceed without requiring an override."
+            },
+            {
+              "label": "check-only",
+              "explanation": "Not a valid Sentinel enforcement level."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Know Sentinel's three enforcement levels: advisory (warn), soft-mandatory (block with authorized override), and hard-mandatory (unconditional block)."
+        }
+      ]
+    }
+  },
+  "diagnosticTrapQuestions": [
+    {
+      "id": "tf004-trap-1",
+      "domainId": "tf004-d1",
+      "labId": "tf004-lab-1-1",
+      "labNumber": "1.1",
+      "topic": "Dependency Lock File (.terraform.lock.hcl)",
+      "isDiagnosticTrap": true,
+      "prompt": "Which Terraform file should ALWAYS be committed to version control alongside your .tf files to guarantee identical provider binaries across team members and CI?",
+      "options": [
+        {
+          "label": ".terraform.lock.hcl",
+          "explanation": "Correct: .terraform.lock.hcl pins exact provider versions and cryptographic hashes and belongs in Git."
+        },
+        {
+          "label": ".terraform/providers/",
+          "explanation": "False: the .terraform/ directory holds cached binaries and local init state and must be gitignored."
+        },
+        {
+          "label": "terraform.tfstate",
+          "explanation": "False: state files belong in an encrypted remote backend, never in Git."
+        },
+        {
+          "label": "tfplan (binary plan file)",
+          "explanation": "False: saved plan files are ephemeral and may contain sensitive values."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Trap: ignore .terraform/ and *.tfstate, but ALWAYS commit .terraform.lock.hcl."
+    },
+    {
+      "id": "tf004-trap-2",
+      "domainId": "tf004-d1",
+      "labId": "tf004-lab-1-1",
+      "labNumber": "1.1",
+      "topic": "terraform validate vs terraform plan",
+      "isDiagnosticTrap": true,
+      "prompt": "A developer runs terraform validate without cloud credentials configured and it succeeds, yet terraform apply fails with an invalid AMI ID error. Why?",
+      "options": [
+        {
+          "label": "terraform validate checks HCL syntax, types, and internal references offline without contacting remote provider APIs or state",
+          "explanation": "Correct: remote resource validity (like AMI existence) is only checked when provider APIs are called during plan/apply."
+        },
+        {
+          "label": "terraform validate only runs on .tfvars files",
+          "explanation": "False: validate checks .tf configuration files."
+        },
+        {
+          "label": "terraform validate requires a remote backend to check AMI IDs",
+          "explanation": "False: validate never queries cloud provider APIs regardless of backend."
+        },
+        {
+          "label": "terraform validate automatically fixes invalid AMI IDs",
+          "explanation": "False: validate is read-only and never modifies files."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Trap: terraform validate is offline and syntax/type-focused — it does not verify remote API state."
+    },
+    {
+      "id": "tf004-trap-3",
+      "domainId": "tf004-d2",
+      "labId": "tf004-lab-2-1",
+      "labNumber": "2.1",
+      "topic": "sensitive = true & State File Security",
+      "isDiagnosticTrap": true,
+      "prompt": "You mark a database password variable and output as sensitive = true. Where is that password STILL stored in plaintext?",
+      "options": [
+        {
+          "label": "Inside the Terraform state file (terraform.tfstate) and any saved binary plan file",
+          "explanation": "Correct: sensitive = true only redacts CLI/UI output; state must be protected with remote backend encryption and strict IAM."
+        },
+        {
+          "label": "Nowhere — sensitive = true encrypts the value inside terraform.tfstate",
+          "explanation": "False: sensitive = true does not encrypt state."
+        },
+        {
+          "label": "Only in .terraform.lock.hcl",
+          "explanation": "False: the lock file only stores provider versions and hashes."
+        },
+        {
+          "label": "Only when terraform fmt is executed",
+          "explanation": "False: terraform fmt only formats HCL whitespace."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Trap: sensitive = true hides values in CLI output only — it does NOT encrypt terraform.tfstate."
+    },
+    {
+      "id": "tf004-trap-4",
+      "domainId": "tf004-d2",
+      "labId": "tf004-lab-2-1",
+      "labNumber": "2.1",
+      "topic": "count vs for_each List Removal",
+      "isDiagnosticTrap": true,
+      "prompt": "You created 3 IAM users with count = length(var.users) over [\"alice\", \"bob\", \"carol\"]. You remove \"alice\" from the list. What does Terraform plan to do?",
+      "options": [
+        {
+          "label": "Shift indices 0 and 1, causing bob and carol to be modified/recreated and index 2 destroyed; use for_each over a set/map instead",
+          "explanation": "Correct: count addresses instances by integer index, so removing an earlier element cascades changes to all later elements."
+        },
+        {
+          "label": "Delete only alice and leave bob and carol untouched",
+          "explanation": "That only happens with for_each keyed by username, not count."
+        },
+        {
+          "label": "Refuse to plan because count cannot shrink",
+          "explanation": "False: count can shrink, but index shifting causes unintended churn."
+        },
+        {
+          "label": "Automatically convert count to for_each in state",
+          "explanation": "False: migrating from count to for_each requires explicit moved blocks."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Trap: use for_each (stable string keys) instead of count whenever items may be removed from the middle of a collection."
+    },
+    {
+      "id": "tf004-trap-5",
+      "domainId": "tf004-d2",
+      "labId": "tf004-lab-2-1",
+      "labNumber": "2.1",
+      "topic": "Variable Precedence (TF_VAR_* vs terraform.tfvars)",
+      "isDiagnosticTrap": true,
+      "prompt": "Both TF_VAR_region=\"us-west-2\" and region = \"us-east-1\" in terraform.tfvars are present, with no -var flag passed. Which value wins?",
+      "options": [
+        {
+          "label": "\"us-east-1\" from terraform.tfvars, because terraform.tfvars takes precedence over TF_VAR_* environment variables",
+          "explanation": "Correct: TF_VAR_* is loaded before terraform.tfvars, so terraform.tfvars overrides it."
+        },
+        {
+          "label": "\"us-west-2\" from TF_VAR_region, because environment variables always win",
+          "explanation": "Trap! Many engineers assume env vars beat config files, but in Terraform terraform.tfvars overrides TF_VAR_*."
+        },
+        {
+          "label": "The variable default value always wins",
+          "explanation": "False: defaults have the lowest precedence."
+        },
+        {
+          "label": "Terraform prompts interactively for region",
+          "explanation": "False: Terraform only prompts when no value is supplied anywhere."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Trap: terraform.tfvars overrides TF_VAR_*! Full order: default < TF_VAR_* < terraform.tfvars < *.auto.tfvars < -var / -var-file."
+    },
+    {
+      "id": "tf004-trap-6",
+      "domainId": "tf004-d3",
+      "labId": "tf004-lab-3-1",
+      "labNumber": "3.1",
+      "topic": "State Locking & Backend Migration",
+      "isDiagnosticTrap": true,
+      "prompt": "You add a new remote backend block to an existing project that currently uses local terraform.tfstate. What command migrates the existing state into the new remote backend?",
+      "options": [
+        {
+          "label": "terraform init -migrate-state",
+          "explanation": "Correct: terraform init -migrate-state copies existing state into the newly configured backend."
+        },
+        {
+          "label": "terraform init -reconfigure",
+          "explanation": "Trap! -reconfigure initializes the new backend WITHOUT migrating existing state."
+        },
+        {
+          "label": "terraform state push --auto-migrate",
+          "explanation": "Not a standard migration flag; use terraform init -migrate-state."
+        },
+        {
+          "label": "terraform apply -migrate",
+          "explanation": "False: backend changes require terraform init."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Trap: terraform init -migrate-state copies existing state; -reconfigure ignores existing state."
+    },
+    {
+      "id": "tf004-trap-7",
+      "domainId": "tf004-d3",
+      "labId": "tf004-lab-3-2",
+      "labNumber": "3.2",
+      "topic": "terraform refresh vs plan -refresh-only",
+      "isDiagnosticTrap": true,
+      "prompt": "Why does HashiCorp recommend terraform apply -refresh-only instead of the legacy terraform refresh command?",
+      "options": [
+        {
+          "label": "terraform refresh modifies the state file immediately without showing a plan for review, risking silent state loss if credentials or APIs return partial results",
+          "explanation": "Correct: -refresh-only lets you review proposed state updates in a plan before committing them."
+        },
+        {
+          "label": "terraform refresh destroys drifted resources automatically",
+          "explanation": "False: refresh only updates state, not real infrastructure."
+        },
+        {
+          "label": "terraform refresh only works with local backends",
+          "explanation": "False: it works with remote backends too, which is why silent overwrite is dangerous."
+        },
+        {
+          "label": "plan -refresh-only skips contacting cloud APIs",
+          "explanation": "False: -refresh-only queries real infrastructure to compare against state."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Trap: prefer terraform plan/apply -refresh-only over deprecated terraform refresh so state updates are reviewed first."
+    },
+    {
+      "id": "tf004-trap-8",
+      "domainId": "tf004-d3",
+      "labId": "tf004-lab-3-2",
+      "labNumber": "3.2",
+      "topic": "CLI Workspaces vs HCP Terraform Workspaces",
+      "isDiagnosticTrap": true,
+      "prompt": "A security architect wants separate IAM credentials and RBAC approvals for dev vs prod. Are Terraform CLI workspaces alone sufficient?",
+      "options": [
+        {
+          "label": "No — CLI workspaces share a single backend configuration and credentials; use separate root directories or HCP Terraform workspaces with distinct variable sets and RBAC",
+          "explanation": "Correct: CLI workspaces are lightweight state-file namespaces, not a security/credential boundary."
+        },
+        {
+          "label": "Yes — CLI workspaces automatically provision isolated IAM roles per workspace",
+          "explanation": "False: CLI workspaces do not create IAM roles or separate backend credentials."
+        },
+        {
+          "label": "Yes — every CLI workspace encrypts state with a separate KMS key by default",
+          "explanation": "False: all CLI workspaces share the same backend block."
+        },
+        {
+          "label": "No — CLI workspaces cannot use terraform.workspace in HCL",
+          "explanation": "False: terraform.workspace is specifically available in HCL, but it does not provide RBAC isolation."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Trap: CLI workspaces share one backend/credential set; use separate directories or HCP Terraform workspaces for strict prod/dev isolation."
+    },
+    {
+      "id": "tf004-trap-9",
+      "domainId": "tf004-d4",
+      "labId": "tf004-lab-4-1",
+      "labNumber": "4.1",
+      "topic": "Forcing Resource Replacement (-replace vs taint)",
+      "isDiagnosticTrap": true,
+      "prompt": "A single EC2 instance is degraded and must be destroyed and recreated on the next apply. What is the current HashiCorp-recommended command?",
+      "options": [
+        {
+          "label": "terraform apply -replace=\"aws_instance.web\"",
+          "explanation": "Correct: -replace plans and previews the replacement atomically without mutating state beforehand (replacing deprecated terraform taint)."
+        },
+        {
+          "label": "terraform taint aws_instance.web",
+          "explanation": "Deprecated: taint mutates state immediately before planning and can affect other teammates' runs."
+        },
+        {
+          "label": "terraform state rm aws_instance.web",
+          "explanation": "False: state rm orphans the instance without destroying it."
+        },
+        {
+          "label": "terraform destroy -target=aws_instance.web && terraform init",
+          "explanation": "Two-step manual destruction is slower and unnecessary when -replace exists."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Trap: use terraform plan/apply -replace=<address>, not deprecated terraform taint."
+    },
+    {
+      "id": "tf004-trap-10",
+      "domainId": "tf004-d4",
+      "labId": "tf004-lab-4-1",
+      "labNumber": "4.1",
+      "topic": "Child Module Outputs & Encapsulation",
+      "isDiagnosticTrap": true,
+      "prompt": "A root module tries to reference module.vpc.aws_vpc.main.id directly, and Terraform fails. Why?",
+      "options": [
+        {
+          "label": "Child module resources are encapsulated; the child module must explicitly declare an output block, referenced as module.vpc.<output_name>",
+          "explanation": "Correct: root modules can only read declared outputs from child modules, never internal resource attributes directly."
+        },
+        {
+          "label": "Outputs only work in the root module, never in child modules",
+          "explanation": "False: child module outputs are the exact mechanism for returning values to the caller."
+        },
+        {
+          "label": "You must run terraform get --expose-all first",
+          "explanation": "No such flag exists."
+        },
+        {
+          "label": "You must mark the resource public = true",
+          "explanation": "No such resource argument exists."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Trap: child module internals are private — expose values via output blocks and read them as module.<name>.<output>."
+    },
+    {
+      "id": "tf004-trap-11",
+      "domainId": "tf004-d5",
+      "labId": "tf004-lab-5-1",
+      "labNumber": "5.1",
+      "topic": "check Block vs precondition / postcondition",
+      "isDiagnosticTrap": true,
+      "prompt": "You add a check {} block that asserts an application health endpoint returns HTTP 200. During terraform apply, the endpoint returns 503. What happens to the apply?",
+      "options": [
+        {
+          "label": "Terraform emits a warning for the failed check assertion, but does NOT fail or block the apply",
+          "explanation": "Correct: check blocks perform continuous non-blocking validation; use precondition/postcondition when you need a hard failure."
+        },
+        {
+          "label": "Terraform automatically rolls back all created resources",
+          "explanation": "False: Terraform does not auto-rollback, and check blocks are non-blocking."
+        },
+        {
+          "label": "Terraform halts immediately with a fatal error before writing state",
+          "explanation": "False: that behavior belongs to precondition/postcondition, not check."
+        },
+        {
+          "label": "check blocks only execute during terraform destroy",
+          "explanation": "False: check blocks run after plan and apply operations."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Trap: check {} blocks warn without blocking apply; precondition/postcondition hard-fail plan/apply."
+    },
+    {
+      "id": "tf004-trap-12",
+      "domainId": "tf004-d5",
+      "labId": "tf004-lab-5-1",
+      "labNumber": "5.1",
+      "topic": "HCP Terraform Run Pipeline & Policy-as-Code Stage",
+      "isDiagnosticTrap": true,
+      "prompt": "In HCP Terraform (Terraform Cloud), at what stage of a run are Sentinel / OPA Policy-as-Code checks evaluated?",
+      "options": [
+        {
+          "label": "After terraform plan (and cost estimation) succeeds, and BEFORE terraform apply is allowed to execute",
+          "explanation": "Correct: policy checks evaluate the planned changes before any real infrastructure is mutated."
+        },
+        {
+          "label": "After terraform apply completes, rolling back non-compliant resources",
+          "explanation": "False: policy checks are preventive gates before apply."
+        },
+        {
+          "label": "Before terraform init downloads providers",
+          "explanation": "False: policy checks inspect the generated plan, which requires init and plan first."
+        },
+        {
+          "label": "Only during terraform destroy runs",
+          "explanation": "False: policy checks run on normal plan-and-apply workflows."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Trap: Policy-as-Code (Sentinel/OPA) evaluates AFTER plan and BEFORE apply to prevent non-compliant changes."
+    }
+  ]
+}
