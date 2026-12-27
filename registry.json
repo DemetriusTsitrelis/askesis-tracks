@@ -141,7 +141,7 @@
       "domainsCount": 6,
       "labsCount": 6,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/gitlab-cicd/track.json",
-      "trackSha256": "48ad63ceaf57b7f0dd11711e12251221a98b7e9aa0600677f7679282ffe51d38",
+      "trackSha256": "beedce48a69a6a6ac65e9cd776f8460f7014ce616e820c141881ee1d7be88609",
       "stackFiles": [
         {
           "path": "compose.yaml",

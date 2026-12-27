@@ -38,7 +38,8 @@
     "platforms": [
       "linux/amd64"
     ],
-    "platformNote": "The official gitlab/gitlab-ce image is linux/amd64-only (~3-4 GB RAM, 2-3 min first boot). On Apple Silicon / ARM64 hosts, enable Docker Desktop Rosetta or QEMU emulation."
+    "platformNote": "The official gitlab/gitlab-ce image is linux/amd64-only (~3-4 GB RAM, 2-3 min first boot). On Apple Silicon / ARM64 hosts, enable Docker Desktop Rosetta or QEMU emulation.",
+    "startupNote": "First-time GitLab CE startup pulls ~3.5 GB and takes 2-3 minutes (~3-4 GB RAM) to initialize Omnibus before http://localhost:8095 responds. The linux/amd64 GitLab CE image also runs on Apple Silicon via Docker Desktop Rosetta."
   },
   "domains": [
     {
