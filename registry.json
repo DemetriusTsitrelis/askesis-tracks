@@ -165,7 +165,7 @@
       "title": "GitLab Certified CI/CD & DevSecOps Workbench",
       "examName": "GitLab Certified CI/CD & DevSecOps",
       "shortBadge": "GitLab CI/CD • Local Stack",
-      "version": "1.3.1",
+      "version": "1.3.2",
       "contentVersion": "GitLab CI/CD & DevSecOps (2026 Blueprint)",
       "reviewedDate": "2026-12-27",
       "alignment": {
@@ -179,12 +179,12 @@
       "domainsCount": 6,
       "labsCount": 9,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/gitlab-cicd/track.json",
-      "trackSha256": "dbb81ee5a2fffb4bafcad1909d3c74d811415ec3026cf379ac7a594c3f23858e",
+      "trackSha256": "b260984b8b772bdbe21c96fb627a9ce4d2db3ea1d8e28d1ad1275d1d52db0011",
       "stackFiles": [
         {
           "path": "compose.yaml",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/gitlab-cicd/stack/compose.yaml",
-          "sha256": "0c622bee2b657fc4a5eee57e1787942edd575e09652625cddcf491c1abdcd414"
+          "sha256": "5f33294d2ed7ef2f5e6fdbd5ddfe66a2318ad5d6c151e3a2d873709eeff088f7"
         },
         {
           "path": "workbench/Containerfile",
