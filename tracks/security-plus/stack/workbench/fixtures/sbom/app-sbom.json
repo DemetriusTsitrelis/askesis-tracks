@@ -1,0 +1,41 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "metadata": {
+    "component": {
+      "name": "payments-portal",
+      "version": "2.4.1",
+      "exposure": "internet-facing"
+    }
+  },
+  "components": [
+    {
+      "name": "edge-gateway",
+      "version": "1.14.2",
+      "exposure": "internet-facing",
+      "criticality": "high",
+      "license": "Apache-2.0"
+    },
+    {
+      "name": "xml-parser-lib",
+      "version": "3.2.0",
+      "exposure": "internal-only",
+      "criticality": "medium",
+      "license": "MIT"
+    },
+    {
+      "name": "legacy-report-pdf",
+      "version": "0.9.4",
+      "exposure": "internal-only",
+      "criticality": "low",
+      "license": "BSD-3-Clause"
+    },
+    {
+      "name": "tls-crypto-core",
+      "version": "3.0.7",
+      "exposure": "internet-facing",
+      "criticality": "critical",
+      "license": "Apache-2.0"
+    }
+  ]
+}

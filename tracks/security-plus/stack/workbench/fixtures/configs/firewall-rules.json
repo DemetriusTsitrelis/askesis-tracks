@@ -1,0 +1,47 @@
+{
+  "policyName": "enterprise-segmentation-v1-insecure",
+  "defaultAction": "allow",
+  "zones": ["internet", "dmz", "app", "db"],
+  "rules": [
+    {
+      "id": "fw-01",
+      "src": "0.0.0.0/0",
+      "srcZone": "internet",
+      "dstZone": "dmz",
+      "protocol": "tcp",
+      "port": 443,
+      "action": "allow",
+      "comment": "Public HTTPS ingress to reverse proxy"
+    },
+    {
+      "id": "fw-02",
+      "src": "0.0.0.0/0",
+      "srcZone": "internet",
+      "dstZone": "db",
+      "protocol": "tcp",
+      "port": 5432,
+      "action": "allow",
+      "comment": "MISCONFIG: Direct internet access to PostgreSQL database"
+    },
+    {
+      "id": "fw-03",
+      "src": "10.20.0.0/16",
+      "srcZone": "dmz",
+      "dstZone": "app",
+      "protocol": "tcp",
+      "port": 23,
+      "action": "allow",
+      "comment": "MISCONFIG: Cleartext telnet allowed between DMZ and App"
+    },
+    {
+      "id": "fw-04",
+      "src": "10.20.0.0/16",
+      "srcZone": "dmz",
+      "dstZone": "app",
+      "protocol": "tcp",
+      "port": 8443,
+      "action": "allow",
+      "comment": "TLS API traffic from DMZ to App tier"
+    }
+  ]
+}

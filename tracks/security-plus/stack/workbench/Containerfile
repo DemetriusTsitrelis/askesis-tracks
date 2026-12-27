@@ -1,0 +1,28 @@
+FROM debian:bookworm-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      bash \
+      ca-certificates \
+      coreutils \
+      curl \
+      gawk \
+      grep \
+      jq \
+      less \
+      openssh-client \
+      openssl \
+      python3 \
+      vim-tiny \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY fixtures /opt/secplus/fixtures
+
+RUN chmod -R a+rX /opt/secplus/fixtures \
+    && useradd -m -s /bin/bash learner \
+    && mkdir -p /workspace \
+    && chown -R learner:learner /workspace
+
+USER learner
+WORKDIR /workspace
+
+CMD ["/bin/bash", "-c", "exec sleep infinity"]

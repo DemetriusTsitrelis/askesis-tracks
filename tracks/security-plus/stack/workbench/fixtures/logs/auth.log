@@ -1,0 +1,12 @@
+Dec 26 08:11:02 bastion-01 sshd[4101]: Failed password for invalid user admin from 198.51.100.77 port 51204 ssh2
+Dec 26 08:11:04 bastion-01 sshd[4103]: Failed password for invalid user root from 198.51.100.77 port 51218 ssh2
+Dec 26 08:11:06 bastion-01 sshd[4105]: Failed password for invalid user deploy from 198.51.100.77 port 51231 ssh2
+Dec 26 08:11:08 bastion-01 sshd[4107]: Failed password for invalid user backup from 198.51.100.77 port 51245 ssh2
+Dec 26 08:11:11 bastion-01 sshd[4109]: Failed password for invalid user svc-db from 198.51.100.77 port 51260 ssh2
+Dec 26 08:11:14 bastion-01 sshd[4111]: Failed password for ops-admin from 198.51.100.77 port 51274 ssh2
+Dec 26 08:14:22 bastion-01 sshd[4200]: Accepted publickey for ops-admin from 10.10.2.15 port 49812 ssh2: ED25519 SHA256:9xK2mP7vQ1nR4tL8wY3zB6cF0dJ5hS2aE4uV7iO1pM
+Dec 26 08:15:01 bastion-01 sshd[4218]: Failed password for root from 203.0.113.42 port 44102 ssh2
+Dec 26 08:15:03 bastion-01 sshd[4220]: Failed password for root from 203.0.113.42 port 44119 ssh2
+Dec 26 08:15:06 bastion-01 sshd[4222]: Failed password for root from 203.0.113.42 port 44133 ssh2
+Dec 26 08:18:40 bastion-01 sudo:  app-svc : user NOT in sudoers ; TTY=pts/1 ; PWD=/var/www ; USER=root ; COMMAND=/bin/cat /etc/shadow
+Dec 26 08:20:15 bastion-01 sshd[4301]: Accepted publickey for sec-auditor from 10.10.2.21 port 50104 ssh2: ED25519 SHA256:3aB9cD2eF5gH8iJ1kL4mN7oP0qR3sT6uV9wX2yZ5aB
