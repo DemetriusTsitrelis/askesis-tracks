@@ -16,7 +16,7 @@ services:
       retries: 20
 
   state-backend:
-    image: ghcr.io/demetriustsitrelis/askesis-tracks/terraform-004-state-backend@sha256:0b4ee0909e982a89b7d28f4c9631e4a6dc3c657f63567b72e915ded02eb5e334 # sha-0b9c9df
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/terraform-004-state-backend@sha256:226f04d0b082764bff397b0d8294018297718131d9583100081914677b51c5b5 # sha-72348bf
     build:
       context: ./state-backend
       dockerfile: Containerfile
