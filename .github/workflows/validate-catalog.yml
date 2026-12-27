@@ -94,3 +94,35 @@ jobs:
             python3 -m py_compile "$f"
           done
           python3 -m py_compile tracks/gitlab-cicd/stack/workbench/gitlab-secscan
+
+      - name: Smoke-test packaged Terraform persistence & GitLab runner scanner
+        run: |
+          set -euo pipefail
+          trap 'docker compose -f tracks/terraform-004/stack/compose.yaml down -v >/dev/null 2>&1 || true' EXIT
+          docker compose -f tracks/terraform-004/stack/compose.yaml up -d state-backend
+          for i in $(seq 1 20); do
+            curl -fsS http://127.0.0.1:8097/health >/dev/null && break
+            sleep 1
+          done
+          curl -fsS -X POST http://127.0.0.1:8097/state/ci-smoke -H 'content-type: application/json' -d '{"serial":9,"resources":[]}' >/dev/null
+          docker restart cert-workbench-terraform-004-state-backend >/dev/null
+          for i in $(seq 1 20); do
+            curl -fsS http://127.0.0.1:8097/health >/dev/null && break
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:8097/api/states | grep -q '"statesCount": 1'
+          echo "Terraform packaged container restart persistence: PASSED"
+          docker compose -f tracks/terraform-004/stack/compose.yaml down -v >/dev/null
+
+          RUNNER_IMG=$(awk '/cert-workbench-gitlab-cicd-runner/{exit} /gitlab-runner:/{f=1} f && /image:/{print $2; exit}' tracks/gitlab-cicd/stack/compose.yaml)
+          docker run --rm --entrypoint /bin/bash "$RUNNER_IMG" -lc '
+            test -x /usr/local/bin/gitlab-secscan
+            mkdir -p /tmp/scan
+            printf "API_KEY = \"AKIAIOSFODNN7EXAMPLE\"\n" > /tmp/scan/app.py
+            set +e
+            gitlab-secscan /tmp/scan >/tmp/out.json
+            rc=$?
+            set -e
+            test "$rc" -eq 2
+          '
+          echo "GitLab runner gitlab-secscan execution: PASSED"

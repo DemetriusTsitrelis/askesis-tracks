@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.3.9",
+  "version": "1.3.10",
   "id": "gitlab-cicd",
   "code": "GitLab CI/CD",
   "title": "GitLab Certified CI/CD & DevSecOps Workbench",
@@ -509,7 +509,7 @@
       ],
       "architectureDiagram": "  /workspace/gitlab-d4/vuln-app\n  ├── app.py            ──▶ SAST + Secret Detection (gl-sast-report.json, gl-secret-detection-report.json)\n  ├── requirements.txt  ──▶ Dependency Scanning + CycloneDX 1.5 SBOM (gl-sbom-report.cdx.json)\n  └── Containerfile     ──▶ Container Scanning (gl-container-scanning-report.json)\n                                │\n                                ▼\n                    Security Quality Gate (max_critical: 0, max_high: 0)\n                    Before fix: BLOCKED  ──▶  After remediation: PASSED",
       "objectives": [
-        "Trigger defensive SAST, Secret Detection, Dependency Scanning, and Container Scanning via POST /api/security/scan.",
+        "Trigger defensive SAST, Secret Detection, Dependency Scanning, and Container Scanning via the gitlab-secscan CLI and CI report artifacts.",
         "Inspect generated GitLab security report JSON files and CycloneDX 1.5 SBOM (gl-sbom-report.cdx.json).",
         "Prove the quality gate blocks Critical/High findings, then remediate all issues and verify the gate passes."
       ],
@@ -837,7 +837,7 @@
           "prompt": "A team wants to catch broken .gitlab-ci.yml syntax, invalid stage references, and cyclic needs: graphs before pushing commits to GitLab. What is the fastest feedback loop?",
           "options": [
             {
-              "label": "Validate .gitlab-ci.yml locally with CI Lint (/api/lint or GitLab CI/CD Editor Validate) before pushing",
+              "label": "Validate .gitlab-ci.yml with CI Lint (glab ci lint, POST /api/v4/projects/:id/ci/lint, or GitLab CI/CD Editor Validate) before pushing",
               "explanation": "Correct: CI Lint parses includes, extends, stages, and DAG needs: deterministically without waiting for runner scheduling."
             },
             {
