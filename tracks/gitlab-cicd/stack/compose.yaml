@@ -1,0 +1,50 @@
+name: cert-workbench-gitlab-cicd
+
+services:
+  simulator:
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/gitlab-cicd-simulator:latest
+    build:
+      context: ./simulator
+      dockerfile: Containerfile
+    container_name: cert-workbench-gitlab-cicd-simulator
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8095:8095"
+    environment:
+      - PORT=8095
+      - WORKSPACE_DIR=/workspace
+    volumes:
+      - gitlab-cicd-workspace:/workspace
+    networks:
+      - gitlab-cicd-net
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8095/health', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  workbench:
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/gitlab-cicd-workbench:latest
+    build:
+      context: ./workbench
+      dockerfile: Containerfile
+    container_name: cert-workbench-gitlab-cicd-workbench
+    depends_on:
+      simulator:
+        condition: service_healthy
+    restart: unless-stopped
+    environment:
+      - GITLAB_SIM_URL=http://simulator:8095
+      - CI_SERVER_URL=http://simulator:8095
+      - GITLAB_RUNNER_TOKEN=glrt-local-mock-runner-token
+    volumes:
+      - gitlab-cicd-workspace:/workspace
+    networks:
+      - gitlab-cicd-net
+
+networks:
+  gitlab-cicd-net:
+    driver: bridge
+
+volumes:
+  gitlab-cicd-workspace:
