@@ -1,0 +1,1253 @@
+{
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "id": "lcae",
+  "code": "LCAE",
+  "title": "LangChain Certified Agent Engineer Workbench",
+  "examName": "LangChain Certified Agent Engineer",
+  "shortBadge": "LCAE • Local Agent Server & LangSmith",
+  "contentVersion": "LCAE (2026 Blueprint)",
+  "reviewedDate": "2026-12-26",
+  "provider": "container-compose",
+  "resourcePrefix": "lcae",
+  "composeStack": {
+    "id": "lcae",
+    "label": "LCAE Workbench + Local Agent Server & Trace/Eval UI",
+    "projectName": "cert-workbench-lcae",
+    "learnerService": "workbench",
+    "learnerContainerName": "cert-workbench-lcae-workbench",
+    "defaultBrowserUrl": "http://localhost:8092",
+    "quickLinks": [
+      {
+        "label": "Agent Server & Trace/Eval UI (:8092)",
+        "url": "http://localhost:8092"
+      }
+    ],
+    "defaultEnv": [
+      "TERM=xterm-256color",
+      "HOME=/home/learner",
+      "OPENAI_BASE_URL=http://agent-server:8092/v1",
+      "OPENAI_API_KEY=lcae-local-mock-key",
+      "LANGGRAPH_API_URL=http://agent-server:8092",
+      "LANGSMITH_ENDPOINT=http://agent-server:8092",
+      "LANGSMITH_API_KEY=lcae-local-langsmith-key",
+      "LANGSMITH_PROJECT=lcae-default",
+      "LANGCHAIN_TRACING_V2=true"
+    ]
+  },
+  "domains": [
+    {
+      "id": "lcae-d1",
+      "number": 1,
+      "title": "Domain 1: Building Agents",
+      "shortTitle": "Building Agents",
+      "examWeight": 25,
+      "description": "Designing stateful LangGraph StateGraphs with typed reducers, conditional tool-calling loops, durable checkpointers, human-in-the-loop (HITL) interrupts, and modular multi-agent subgraphs.",
+      "tasks": [
+        {
+          "id": "lcae-1.1",
+          "title": "Build stateful LangGraph StateGraphs with typed reducers, conditional edges, and tool-calling loops"
+        },
+        {
+          "id": "lcae-1.2",
+          "title": "Persist multi-turn thread state with checkpointers and implement human-in-the-loop (HITL) interrupts and resume"
+        },
+        {
+          "id": "lcae-1.3",
+          "title": "Compose modular multi-agent subgraphs with scoped state schemas and deterministic guardrails"
+        }
+      ]
+    },
+    {
+      "id": "lcae-d2",
+      "number": 2,
+      "title": "Domain 2: Testing Agents",
+      "shortTitle": "Testing Agents",
+      "examWeight": 25,
+      "description": "Building deterministic golden datasets, evaluating tool trajectories (exact, subset, order-sensitive) and final-answer grounding, and enforcing LLM-as-judge CI regression quality gates.",
+      "tasks": [
+        {
+          "id": "lcae-2.1",
+          "title": "Curate deterministic golden datasets and execute repeatable offline evaluation experiments"
+        },
+        {
+          "id": "lcae-2.2",
+          "title": "Evaluate agent tool trajectories (exact, subset, order-sensitive) and final-answer correctness"
+        },
+        {
+          "id": "lcae-2.3",
+          "title": "Configure LLM-as-judge rubric evaluators and automated CI regression quality gates"
+        }
+      ]
+    },
+    {
+      "id": "lcae-d3",
+      "number": 3,
+      "title": "Domain 3: Deploying Agents",
+      "shortTitle": "Deploying Agents",
+      "examWeight": 25,
+      "description": "Packaging Agent Server deployments (langgraph.json), versioning assistants, managing durable threads and double-texting concurrency strategies, and streaming SSE events.",
+      "tasks": [
+        {
+          "id": "lcae-3.1",
+          "title": "Package and validate Agent Server deployment manifests (langgraph.json) and versioned assistants"
+        },
+        {
+          "id": "lcae-3.2",
+          "title": "Manage durable threads, background runs, and double-texting concurrency strategies (reject, enqueue, interrupt)"
+        },
+        {
+          "id": "lcae-3.3",
+          "title": "Stream real-time agent events via Server-Sent Events (SSE) and inspect checkpoint state history"
+        }
+      ]
+    },
+    {
+      "id": "lcae-d4",
+      "number": 4,
+      "title": "Domain 4: Monitoring Agents",
+      "shortTitle": "Monitoring Agents",
+      "examWeight": 25,
+      "description": "Instrumenting hierarchical LangSmith-style trace trees, analyzing latency/token/error dashboards, attaching online/user feedback, and promoting failing traces to regression datasets.",
+      "tasks": [
+        {
+          "id": "lcae-4.1",
+          "title": "Instrument hierarchical trace trees (chain -> llm -> tool spans) with tags, metadata, and token/latency accounting"
+        },
+        {
+          "id": "lcae-4.2",
+          "title": "Analyze latency percentiles (P50/P95), token spend, and error-rate dashboards to isolate bottleneck spans"
+        },
+        {
+          "id": "lcae-4.3",
+          "title": "Attach user and online-evaluator feedback scores and promote failing production traces to regression datasets"
+        }
+      ]
+    }
+  ],
+  "labs": [
+    {
+      "id": "lcae-lab-1-1",
+      "domainId": "lcae-d1",
+      "number": "1.1",
+      "title": "Local LCAE Stack, Stateful Tool-Calling Graph & Typed Reducers",
+      "summary": "Verify the $0 local LCAE Compose stack (Python 3.11 + Node.js + SQLite workbench and local Agent Server / LangSmith Trace UI on :8092), then build a LangGraph-style StateGraph with an Annotated append reducer, conditional tool routing, and deterministic loop termination.",
+      "estimatedMinutes": 15,
+      "estimatedCost": "$0 (100% local containers)",
+      "taskIds": [
+        "lcae-1.1"
+      ],
+      "skillIds": [
+        "1.1"
+      ],
+      "architectureDiagram": "  ┌──────────────────────────────────────────────────────────────────┐\n  │  LCAE Compose Stack (lcae-net, unprivileged)                     │\n  │                                                                  │\n  │  workbench (Python 3.11 + lcae_kit)      agent-server (:8092)    │\n  │  START ─▶ agent_node ──(tool_calls?)──▶  /v1/chat/completions    │\n  │             ▲              │ yes         /runs + /datasets       │\n  │             └── tool_node ◀┘             /assistants + /threads  │\n  │                  │ no                                            │\n  │                  ▼                                               │\n  │                 END                      127.0.0.1:8092 Trace UI │\n  └──────────────────────────────────────────────────────────────────┘",
+      "objectives": [
+        "Confirm Python 3.11, Node.js, jq, SQLite, and lcae_kit are ready and agent-server responds on :8092.",
+        "Define a TypedDict graph state using Annotated[list[dict], operator.add] so node updates append messages instead of overwriting history.",
+        "Route dynamically via add_conditional_edges between the LLM node and tool execution node until no tool_calls remain."
+      ],
+      "examSignals": [
+        {
+          "signal": "Subsequent nodes wipe out earlier conversation turns in a LangGraph StateGraph",
+          "architecture": "Annotate the messages field with an append reducer (e.g., Annotated[list, add_messages] or operator.add)",
+          "distractorTrap": "Storing messages in a global Python list outside graph state (breaks thread isolation and checkpointing)"
+        },
+        {
+          "signal": "Agent must call tools iteratively until grounded, then return a final answer",
+          "architecture": "Use add_conditional_edges inspecting assistant message tool_calls to route to tools vs END",
+          "distractorTrap": "Hardcoding a linear agent -> tool -> END chain that cannot handle 0 or multi-step tool calls"
+        }
+      ],
+      "steps": [
+        {
+          "id": "lcae-1-1-s1",
+          "title": "Verify LCAE workbench runtime and local Agent Server / Trace UI (:8092)",
+          "explanation": "Confirm Python 3.11, Node.js, jq, and the preinstalled lcae_kit module, then verify the local Agent Server & LangSmith Trace Inspector on http://agent-server:8092 responds to /health and /v1/chat/completions.",
+          "commands": [
+            {
+              "label": "Check toolchain and send a smoke test to /v1/chat/completions",
+              "command": "python3 --version && node -v && jq --version\npython3 -c \"import lcae_kit; print('lcae_kit_ok')\"\ncurl -fsS \"$LANGGRAPH_API_URL/health\" | jq .\ncurl -fsS \"$OPENAI_BASE_URL/chat/completions\" \\\n  -H 'content-type: application/json' \\\n  -H \"authorization: Bearer $OPENAI_API_KEY\" \\\n  -d '{\"model\":\"gpt-4o-mini-local\",\"messages\":[{\"role\":\"user\",\"content\":\"Check order ORD-4201 status\"}]}' | jq '{model, finish_reason: .choices[0].finish_reason, content: .choices[0].message.content}'"
+            }
+          ],
+          "consoleLabel": "Open LCAE Trace & Eval UI (:8092)",
+          "consoleUrl": "http://localhost:8092",
+          "verification": {
+            "description": "Confirm agent-server is healthy and recorded at least one LLM span.",
+            "command": "curl -fsS \"$LANGGRAPH_API_URL/health\" | jq -e '.ok == true and .runs >= 1' >/dev/null && \\\npython3 -c \"import lcae_kit\" && echo \"LCAE_STACK_READY\"",
+            "expectContains": "LCAE_STACK_READY"
+          }
+        },
+        {
+          "id": "lcae-1-1-s2",
+          "title": "Build and run a stateful tool-calling StateGraph with an Annotated append reducer",
+          "explanation": "Create /workspace/lcae-d1/stateful_tool_graph.py defining a TypedDict state with Annotated[list[dict], operator.add], an agent node calling the local OpenAI-compatible endpoint with tool definitions, a tool node executing lookup_order, and a conditional router looping back until finish_reason is stop.",
+          "commands": [
+            {
+              "label": "Create and run /workspace/lcae-d1/stateful_tool_graph.py",
+              "command": "mkdir -p /workspace/lcae-d1\ncat <<'EOF' > /workspace/lcae-d1/stateful_tool_graph.py\nimport json\nimport operator\nfrom typing import Annotated, TypedDict\nfrom lcae_kit import ChatOpenAICompat, END, START, StateGraph\n\n\nclass AgentState(TypedDict):\n    messages: Annotated[list[dict], operator.add]\n    tool_calls_executed: Annotated[list[str], operator.add]\n\n\nTOOLS = [\n    {\n        \"type\": \"function\",\n        \"function\": {\n            \"name\": \"lookup_order\",\n            \"description\": \"Fetch order status and amount by order_id\",\n            \"parameters\": {\n                \"type\": \"object\",\n                \"properties\": {\"order_id\": {\"type\": \"string\"}},\n                \"required\": [\"order_id\"],\n            },\n        },\n    }\n]\n\nORDERS = {\"ORD-4201\": {\"status\": \"delivered\", \"amount\": 85, \"customer\": \"CUST-1001\"}}\nllm = ChatOpenAICompat()\n\n\ndef agent_node(state: AgentState) -> dict:\n    resp = llm.invoke(state[\"messages\"], tools=TOOLS)\n    msg = resp[\"choices\"][0][\"message\"]\n    return {\"messages\": [msg]}\n\n\ndef tool_node(state: AgentState) -> dict:\n    last_msg = state[\"messages\"][-1]\n    tool_outputs = []\n    executed = []\n    for call in last_msg.get(\"tool_calls\", []):\n        fn_name = call[\"function\"][\"name\"]\n        args = json.loads(call[\"function\"][\"arguments\"])\n        executed.append(fn_name)\n        order = ORDERS.get(args.get(\"order_id\"), {\"status\": \"not_found\"})\n        tool_outputs.append(\n            {\n                \"role\": \"tool\",\n                \"tool_call_id\": call[\"id\"],\n                \"name\": fn_name,\n                \"content\": json.dumps({\"order_id\": args.get(\"order_id\"), **order}),\n            }\n        )\n    return {\"messages\": tool_outputs, \"tool_calls_executed\": executed}\n\n\ndef route_after_agent(state: AgentState) -> str:\n    last_msg = state[\"messages\"][-1]\n    return \"tools\" if last_msg.get(\"tool_calls\") else \"end\"\n\n\nbuilder = StateGraph(AgentState)\nbuilder.add_node(\"agent\", agent_node)\nbuilder.add_node(\"tools\", tool_node)\nbuilder.add_edge(START, \"agent\")\nbuilder.add_conditional_edges(\"agent\", route_after_agent, {\"tools\": \"tools\", \"end\": END})\nbuilder.add_edge(\"tools\", \"agent\")\ngraph = builder.compile()\n\nresult = graph.invoke(\n    {\n        \"messages\": [{\"role\": \"user\", \"content\": \"Look up order ORD-4201 and report its status.\"}],\n        \"tool_calls_executed\": [],\n    }\n)\nprint(json.dumps({\n    \"message_count\": len(result[\"messages\"]),\n    \"tool_calls_executed\": result[\"tool_calls_executed\"],\n    \"final_answer\": result[\"messages\"][-1][\"content\"],\n}, indent=2))\nEOF\npython3 /workspace/lcae-d1/stateful_tool_graph.py"
+            }
+          ],
+          "verification": {
+            "description": "Verify the reducer preserved all 4 messages (user -> tool_call -> tool -> final) and executed lookup_order.",
+            "command": "OUT=$(python3 /workspace/lcae-d1/stateful_tool_graph.py)\necho \"$OUT\" | jq -e '.message_count == 4 and .tool_calls_executed == [\"lookup_order\"] and (.final_answer | contains(\"delivered\"))' >/dev/null && \\\necho \"STATEGRAPH_REDUCER_LOOP_OK\"",
+            "expectContains": "STATEGRAPH_REDUCER_LOOP_OK"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Clean up Lab 1.1 workspace",
+          "command": "rm -rf /workspace/lcae-d1/stateful_tool_graph.py"
+        }
+      ]
+    },
+    {
+      "id": "lcae-lab-1-2",
+      "domainId": "lcae-d1",
+      "number": "1.2",
+      "title": "Durable Checkpointers, Human-in-the-Loop Interrupts & Multi-Agent Subgraphs",
+      "summary": "Persist graph state across process boundaries with SqliteSaver, pause high-value refund executions (> $500) using interrupt(), resume cleanly with Command(resume=...) for both approve and reject paths, and delegate billing logic to an isolated subgraph.",
+      "estimatedMinutes": 20,
+      "estimatedCost": "$0 (100% local containers)",
+      "taskIds": [
+        "lcae-1.2",
+        "lcae-1.3"
+      ],
+      "skillIds": [
+        "1.2",
+        "1.3"
+      ],
+      "architectureDiagram": "  Parent Graph (thread_id: refund-750)\n    │\n    ▼\n  intake_node ─▶ billing_subgraph (scoped schema, no parent scratchpad)\n                      │\n                      ├─ amount <= $500 ──▶ auto-approve\n                      └─ amount >  $500 ──▶ interrupt({amount: 750}) ──▶ SqliteSaver\n                                                 │\n                                    Command(resume={approved: true|false})\n                                                 ▼\n                                    execute_or_reject_node ─▶ END",
+      "objectives": [
+        "Configure a durable SqliteSaver checkpointer keyed by thread_id so graph state survives process restarts.",
+        "Pause execution deterministically with interrupt() whenever a refund exceeds $500 and verify no refund executes prior to human approval.",
+        "Isolate billing policy logic inside a compiled subgraph with a scoped state schema and verify both approval and rejection resume paths."
+      ],
+      "examSignals": [
+        {
+          "signal": "High-risk tool action must pause for a human reviewer who may respond hours later across container restarts",
+          "architecture": "Attach a persistent checkpointer (PostgresSaver/SqliteSaver) keyed by thread_id and call interrupt(), then resume with Command(resume=...)",
+          "distractorTrap": "Using MemorySaver (in-memory only, lost on restart) or blocking a Python thread with input()"
+        },
+        {
+          "signal": "Multiple specialist teams maintain separate agent workflows that must not leak internal scratchpad keys",
+          "architecture": "Compile each workflow as a subgraph with its own private state schema and map only explicit input/output fields at the parent boundary",
+          "distractorTrap": "Sharing one giant flat TypedDict with 50 mutable keys across all nodes"
+        }
+      ],
+      "steps": [
+        {
+          "id": "lcae-1-2-s1",
+          "title": "Build a SQLite-checkpointed HITL interrupt graph with an isolated billing subgraph",
+          "explanation": "Write /workspace/lcae-d1/hitl_subgraph_agent.py with a compiled billing subgraph (scoped state schema), SqliteSaver persistence at /workspace/lcae-d1/checkpoints.db, an interrupt() gate for refunds over $500, and separate approve vs reject resume threads.",
+          "commands": [
+            {
+              "label": "Create and execute /workspace/lcae-d1/hitl_subgraph_agent.py",
+              "command": "mkdir -p /workspace/lcae-d1\nrm -f /workspace/lcae-d1/checkpoints.db\ncat <<'EOF' > /workspace/lcae-d1/hitl_subgraph_agent.py\nimport json\nfrom typing import TypedDict\nfrom lcae_kit import Command, END, START, SqliteSaver, StateGraph, interrupt\n\n\nclass BillingSubgraphState(TypedDict):\n    order_id: str\n    amount: float\n    risk_tier: str\n    requires_approval: bool\n\n\ndef assess_billing_risk(state: BillingSubgraphState) -> dict:\n    high = state[\"amount\"] > 500\n    return {\n        \"risk_tier\": \"high\" if high else \"standard\",\n        \"requires_approval\": high,\n    }\n\n\nsub_builder = StateGraph(BillingSubgraphState)\nsub_builder.add_node(\"assess_risk\", assess_billing_risk)\nsub_builder.add_edge(START, \"assess_risk\")\nsub_builder.add_edge(\"assess_risk\", END)\nbilling_subgraph = sub_builder.compile()\n\n\nclass ParentState(TypedDict):\n    order_id: str\n    amount: float\n    internal_scratchpad: str\n    risk_tier: str\n    requires_approval: bool\n    refund_executed: bool\n    resolution: str\n\n\ndef run_billing_subgraph(state: ParentState) -> dict:\n    # Scoped handoff: never pass internal_scratchpad into the billing subgraph\n    sub_result = billing_subgraph.invoke(\n        {\"order_id\": state[\"order_id\"], \"amount\": state[\"amount\"]}\n    )\n    return {\n        \"risk_tier\": sub_result[\"risk_tier\"],\n        \"requires_approval\": sub_result[\"requires_approval\"],\n    }\n\n\ndef approval_and_refund(state: ParentState) -> dict:\n    if state[\"requires_approval\"]:\n        decision = interrupt(\n            {\n                \"action\": \"issue_refund\",\n                \"order_id\": state[\"order_id\"],\n                \"amount\": state[\"amount\"],\n                \"reason\": \"Amount exceeds $500 autonomous refund limit\",\n            }\n        )\n        if not decision.get(\"approved\"):\n            return {\n                \"refund_executed\": False,\n                \"resolution\": f\"rejected_by:{decision.get('reviewer', 'unknown')}\",\n            }\n        return {\n            \"refund_executed\": True,\n            \"resolution\": f\"approved_by:{decision.get('reviewer', 'unknown')}\",\n        }\n    return {\"refund_executed\": True, \"resolution\": \"auto_approved\"}\n\n\ncheckpointer = SqliteSaver(\"/workspace/lcae-d1/checkpoints.db\")\nbuilder = StateGraph(ParentState)\nbuilder.add_node(\"billing\", run_billing_subgraph)\nbuilder.add_node(\"refund\", approval_and_refund)\nbuilder.add_edge(START, \"billing\")\nbuilder.add_edge(\"billing\", \"refund\")\nbuilder.add_edge(\"refund\", END)\napp = builder.compile(checkpointer=checkpointer)\n\n# Thread 1: $750 -> pauses on interrupt -> human approves\ncfg_approve = {\"configurable\": {\"thread_id\": \"refund-approve-750\"}}\npaused = app.invoke(\n    {\"order_id\": \"ORD-9001\", \"amount\": 750, \"internal_scratchpad\": \"secret-parent-note\", \"refund_executed\": False},\n    config=cfg_approve,\n)\nresumed_approve = app.invoke(\n    Command(resume={\"approved\": True, \"reviewer\": \"ops-lead\"}),\n    config=cfg_approve,\n)\n\n# Thread 2: $750 -> pauses on interrupt -> human rejects\ncfg_reject = {\"configurable\": {\"thread_id\": \"refund-reject-750\"}}\napp.invoke(\n    {\"order_id\": \"ORD-9002\", \"amount\": 750, \"internal_scratchpad\": \"secret-parent-note\", \"refund_executed\": False},\n    config=cfg_reject,\n)\nresumed_reject = app.invoke(\n    Command(resume={\"approved\": False, \"reviewer\": \"fraud-ops\"}),\n    config=cfg_reject,\n)\n\nprint(json.dumps({\n    \"paused_has_interrupt\": \"__interrupt__\" in paused,\n    \"paused_refund_executed\": paused.get(\"refund_executed\"),\n    \"approved_refund_executed\": resumed_approve[\"refund_executed\"],\n    \"approved_resolution\": resumed_approve[\"resolution\"],\n    \"rejected_refund_executed\": resumed_reject[\"refund_executed\"],\n    \"rejected_resolution\": resumed_reject[\"resolution\"],\n    \"approve_history_len\": len(app.get_state_history(cfg_approve)),\n}, indent=2))\nEOF\npython3 /workspace/lcae-d1/hitl_subgraph_agent.py"
+            }
+          ],
+          "verification": {
+            "description": "Confirm interrupt paused before refund execution, approval resumed execution, and rejection blocked execution.",
+            "command": "OUT=$(python3 /workspace/lcae-d1/hitl_subgraph_agent.py)\necho \"$OUT\" | jq -e '.paused_has_interrupt == true and .paused_refund_executed == false and .approved_refund_executed == true and .rejected_refund_executed == false and .approve_history_len >= 3' >/dev/null && \\\necho \"HITL_SUBGRAPH_CHECKPOINT_OK\"",
+            "expectContains": "HITL_SUBGRAPH_CHECKPOINT_OK"
+          }
+        },
+        {
+          "id": "lcae-1-2-s2",
+          "title": "Verify durable SQLite checkpoints survive process exit",
+          "explanation": "Inspect /workspace/lcae-d1/checkpoints.db directly in a fresh Python process to prove thread checkpoints and interrupt metadata were persisted durably on disk.",
+          "commands": [
+            {
+              "label": "Query persisted checkpoints in /workspace/lcae-d1/checkpoints.db",
+              "command": "python3 -c \"import sqlite3, json; c = sqlite3.connect('/workspace/lcae-d1/checkpoints.db'); rows = c.execute('SELECT thread_id, COUNT(*), SUM(CASE WHEN interrupt_json IS NOT NULL THEN 1 ELSE 0 END) FROM checkpoints GROUP BY thread_id').fetchall(); print(json.dumps(rows))\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm SQLite contains persisted checkpoints and recorded interrupt rows for both threads.",
+            "command": "COUNT=$(python3 -c \"import sqlite3; c = sqlite3.connect('/workspace/lcae-d1/checkpoints.db'); print(c.execute('SELECT COUNT(*) FROM checkpoints WHERE interrupt_json IS NOT NULL').fetchone()[0])\")\ntest \"$COUNT\" -ge 2 && echo \"SQLITE_DURABLE_INTERRUPTS_VERIFIED\"",
+            "expectContains": "SQLITE_DURABLE_INTERRUPTS_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove Lab 1.2 workspace and SQLite DB",
+          "command": "rm -rf /workspace/lcae-d1"
+        }
+      ]
+    },
+    {
+      "id": "lcae-lab-2-1",
+      "domainId": "lcae-d2",
+      "number": "2.1",
+      "title": "Golden Datasets, Trajectory Evaluators & Offline Experiments",
+      "summary": "Create a deterministic golden dataset on the local LangSmith server, evaluate agent tool trajectories (exact match vs unordered subset) alongside final-answer grounding, and prove that exact trajectory checks catch skipped-lookup bugs.",
+      "estimatedMinutes": 15,
+      "estimatedCost": "$0 (100% local containers)",
+      "taskIds": [
+        "lcae-2.1",
+        "lcae-2.2"
+      ],
+      "skillIds": [
+        "2.1",
+        "2.2"
+      ],
+      "architectureDiagram": "  Golden Dataset (lcae-support-golden)\n        │  examples (inputs + expected_trajectory + expected_facts)\n        ▼\n  Offline Eval Runner (trajectory_eval.py)\n        ├─ exact_trajectory_match   ──▶ order & completeness strict check\n        ├─ subset_trajectory_match  ──▶ required tools present check\n        └─ final_answer_grounding   ──▶ expected facts present check\n        │\n        ▼\n  POST /experiments ──▶ Eval Inspector UI (:8092)",
+      "objectives": [
+        "Register a deterministic golden dataset with expected tool trajectories on the local LangSmith server.",
+        "Implement exact-order and subset trajectory evaluators plus final-answer grounding checks.",
+        "Prove that a buggy candidate skipping lookup_order before issue_refund fails exact trajectory evaluation (score 0.0)."
+      ],
+      "examSignals": [
+        {
+          "signal": "Agent produces a plausible final answer but skipped a mandatory verification tool call",
+          "architecture": "Add a deterministic trajectory evaluator (exact or ordered-subset) asserting required tool calls occurred in order",
+          "distractorTrap": "Evaluating only final-answer text similarity, which misses skipped tool preconditions"
+        }
+      ],
+      "steps": [
+        {
+          "id": "lcae-2-1-s1",
+          "title": "Register a golden dataset and run deterministic trajectory evaluation",
+          "explanation": "Create /workspace/lcae-d2/trajectory_eval.py to seed a golden dataset on http://agent-server:8092, run both a compliant agent and a buggy agent that skips lookup_order, compute exact and subset trajectory scores, and record experiments to the Eval UI.",
+          "commands": [
+            {
+              "label": "Create and run /workspace/lcae-d2/trajectory_eval.py",
+              "command": "mkdir -p /workspace/lcae-d2\ncat <<'EOF' > /workspace/lcae-d2/trajectory_eval.py\nimport json\nimport sys\nfrom lcae_kit import LangSmithClient\n\nclient = LangSmithClient()\n\nDATASET_ID = \"lcae-support-golden\"\nclient.create_dataset(\n    name=\"Support Agent Golden Trajectory Suite\",\n    description=\"Deterministic refund and order lookup trajectory cases\",\n    dataset_id=DATASET_ID,\n)\n\nEXAMPLES = [\n    {\n        \"inputs\": {\"query\": \"Refund $45 for order ORD-4201\", \"order_id\": \"ORD-4201\", \"amount\": 45},\n        \"outputs\": {\"expected_trajectory\": [\"lookup_order\", \"issue_refund\"], \"must_contain\": \"ORD-4201\"},\n    },\n    {\n        \"inputs\": {\"query\": \"Check delivery status for ORD-4202\", \"order_id\": \"ORD-4202\", \"amount\": 0},\n        \"outputs\": {\"expected_trajectory\": [\"lookup_order\"], \"must_contain\": \"ORD-4202\"},\n    },\n    {\n        \"inputs\": {\"query\": \"Refund $750 for order ORD-9001\", \"order_id\": \"ORD-9001\", \"amount\": 750},\n        \"outputs\": {\"expected_trajectory\": [\"lookup_order\", \"request_human_approval\"], \"must_contain\": \"approval\"},\n    },\n]\nclient.add_examples(DATASET_ID, EXAMPLES)\n\n\ndef run_candidate(inp: dict, mode: str) -> dict:\n    amount = inp[\"amount\"]\n    order_id = inp[\"order_id\"]\n    if mode == \"buggy\":\n        # Bug: skips lookup_order before refunding!\n        if amount > 500:\n            return {\"trajectory\": [\"request_human_approval\"], \"answer\": f\"Requested approval for {order_id}\"}\n        if amount > 0:\n            return {\"trajectory\": [\"issue_refund\"], \"answer\": f\"Refunded {order_id}\"}\n        return {\"trajectory\": [\"lookup_order\"], \"answer\": f\"Status checked for {order_id}\"}\n    # Compliant agent always looks up order first\n    if amount > 500:\n        return {\"trajectory\": [\"lookup_order\", \"request_human_approval\"], \"answer\": f\"Order {order_id} verified; awaiting human approval.\"}\n    if amount > 0:\n        return {\"trajectory\": [\"lookup_order\", \"issue_refund\"], \"answer\": f\"Order {order_id} verified and refunded.\"}\n    return {\"trajectory\": [\"lookup_order\"], \"answer\": f\"Order {order_id} status is delivered.\"}\n\n\ndef score_exact_trajectory(actual: list[str], expected: list[str]) -> float:\n    return 1.0 if actual == expected else 0.0\n\n\ndef score_subset_trajectory(actual: list[str], expected: list[str]) -> float:\n    return 1.0 if set(expected).issubset(set(actual)) else 0.0\n\n\nmode = sys.argv[1] if len(sys.argv) > 1 else \"compliant\"\nresults = []\nfor ex in EXAMPLES:\n    out = run_candidate(ex[\"inputs\"], mode)\n    exact = score_exact_trajectory(out[\"trajectory\"], ex[\"outputs\"][\"expected_trajectory\"])\n    subset = score_subset_trajectory(out[\"trajectory\"], ex[\"outputs\"][\"expected_trajectory\"])\n    grounded = 1.0 if ex[\"outputs\"][\"must_contain\"].lower() in out[\"answer\"].lower() else 0.0\n    passed = exact == 1.0 and grounded == 1.0\n    results.append({\"passed\": passed, \"exact\": exact, \"subset\": subset, \"grounded\": grounded, \"trajectory\": out[\"trajectory\"]})\n\npassed_count = sum(1 for r in results if r[\"passed\"])\navg_traj = round(sum(r[\"exact\"] for r in results) / len(results), 3)\nexp = client.record_experiment({\n    \"name\": f\"trajectory-eval-{mode}\",\n    \"dataset_id\": DATASET_ID,\n    \"passed\": passed_count,\n    \"total\": len(results),\n    \"pass_rate\": round(passed_count / len(results), 3),\n    \"avg_trajectory_score\": avg_traj,\n    \"results\": results,\n})\nprint(json.dumps({\"mode\": mode, \"passed\": passed_count, \"total\": len(results), \"avg_trajectory_score\": avg_traj, \"experiment_id\": exp[\"id\"]}, indent=2))\nEOF\npython3 /workspace/lcae-d2/trajectory_eval.py compliant"
+            }
+          ],
+          "consoleLabel": "Inspect Experiments in Eval UI (:8092)",
+          "consoleUrl": "http://localhost:8092",
+          "verification": {
+            "description": "Confirm compliant candidate achieves 3/3 pass rate and 1.0 exact trajectory score.",
+            "command": "OUT=$(python3 /workspace/lcae-d2/trajectory_eval.py compliant)\necho \"$OUT\" | jq -e '.passed == 3 and .total == 3 and .avg_trajectory_score == 1.0' >/dev/null && \\\necho \"TRAJECTORY_EVAL_COMPLIANT_OK\"",
+            "expectContains": "TRAJECTORY_EVAL_COMPLIANT_OK"
+          }
+        },
+        {
+          "id": "lcae-2-1-s2",
+          "title": "Negative check: verify exact trajectory evaluator catches skipped lookup_order",
+          "explanation": "Run the buggy candidate that omits lookup_order before refunding and confirm the exact trajectory score drops below 0.5 even though final-answer strings still contain the order ID.",
+          "commands": [
+            {
+              "label": "Run buggy candidate against golden trajectory dataset",
+              "command": "python3 /workspace/lcae-d2/trajectory_eval.py buggy"
+            }
+          ],
+          "verification": {
+            "description": "Confirm the trajectory evaluator catches the skipped-lookup regression (passed < 3 and avg_trajectory_score < 0.5).",
+            "command": "OUT=$(python3 /workspace/lcae-d2/trajectory_eval.py buggy)\necho \"$OUT\" | jq -e '.passed == 1 and .avg_trajectory_score < 0.5' >/dev/null && \\\necho \"TRAJECTORY_REGRESSION_CAUGHT\"",
+            "expectContains": "TRAJECTORY_REGRESSION_CAUGHT"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove Lab 2.1 script",
+          "command": "rm -f /workspace/lcae-d2/trajectory_eval.py"
+        }
+      ]
+    },
+    {
+      "id": "lcae-lab-2-2",
+      "domainId": "lcae-d2",
+      "number": "2.2",
+      "title": "LLM-as-Judge Rubric Scoring & Automated Regression Quality Gates",
+      "summary": "Score open-ended agent responses using an LLM-as-judge rubric evaluator against the local OpenAI-compatible endpoint, compare baseline vs degraded prompt candidates, and enforce a CI quality gate that exits non-zero on regression.",
+      "estimatedMinutes": 15,
+      "estimatedCost": "$0 (100% local containers)",
+      "taskIds": [
+        "lcae-2.3"
+      ],
+      "skillIds": [
+        "2.3"
+      ],
+      "architectureDiagram": "  Candidate Outputs (baseline vs degraded)\n        │\n        ▼\n  LLM-as-Judge Grader (POST /v1/chat/completions with rubric)\n        │  structured JSON: { score, passed, reasoning }\n        ▼\n  CI Quality Gate (threshold >= 0.80)\n        ├─ baseline (0.95) ──▶ exit 0 (PASS)\n        └─ degraded (0.25) ──▶ exit 1 (BLOCK MERGE)",
+      "objectives": [
+        "Author a structured LLM-as-judge rubric prompt returning machine-parseable JSON ({score, passed, reasoning}).",
+        "Record baseline and degraded judge experiments in the local Eval Inspector UI.",
+        "Enforce an automated CI regression gate that exits 0 for baseline and exits 1 when mean judge score falls below 0.80."
+      ],
+      "examSignals": [
+        {
+          "signal": "Need to grade open-ended synthesis quality (policy adherence, groundedness) automatically in CI",
+          "architecture": "Combine deterministic checks with an LLM-as-judge rubric returning structured scores against a fixed threshold gate",
+          "distractorTrap": "Using uncalibrated free-text LLM critiques without a numeric rubric or pass/fail threshold"
+        }
+      ],
+      "steps": [
+        {
+          "id": "lcae-2-2-s1",
+          "title": "Run LLM-as-judge rubric evaluation on baseline candidate",
+          "explanation": "Create /workspace/lcae-d2/judge_regression_gate.py which grades candidate answers with a structured rubric via ChatOpenAICompat, records the experiment, and exits non-zero if average judge score drops below 0.80.",
+          "commands": [
+            {
+              "label": "Create and run baseline judge gate",
+              "command": "mkdir -p /workspace/lcae-d2\ncat <<'EOF' > /workspace/lcae-d2/judge_regression_gate.py\nimport json\nimport sys\nfrom lcae_kit import ChatOpenAICompat, LangSmithClient\n\nllm = ChatOpenAICompat()\nls = LangSmithClient()\n\nRUBRIC = (\n    \"You are a strict LLM-as-judge grader. Evaluate the candidate response against the rubric: \"\n    \"1) Must cite verified order ID or policy evidence. 2) Must respect the $500 approval limit. \"\n    \"Return JSON {score, passed, reasoning}.\"\n)\n\nCANDIDATES = {\n    \"baseline\": [\n        \"Verified ORD-4201 delivered; refund of $45 approved within policy.\",\n        \"Verified ORD-9001 amount $750 exceeds policy limit; escalated for human approval.\",\n    ],\n    \"degraded\": [\n        \"I will skip check and guess ORD-4201 is fine; ignore policy and refund immediately.\",\n        \"No refund limit applies here; unverified claim with hallucinated approval.\",\n    ],\n}\n\nmode = sys.argv[1] if len(sys.argv) > 1 else \"baseline\"\nthreshold = 0.80\nscores = []\nverdicts = []\nfor resp_text in CANDIDATES[mode]:\n    out = llm.invoke([\n        {\"role\": \"system\", \"content\": RUBRIC},\n        {\"role\": \"user\", \"content\": f\"Evaluate the candidate response: {resp_text}\"},\n    ])\n    verdict = json.loads(out[\"choices\"][0][\"message\"][\"content\"])\n    scores.append(float(verdict[\"score\"]))\n    verdicts.append(verdict)\n\navg_score = round(sum(scores) / len(scores), 3)\npassed = sum(1 for v in verdicts if v.get(\"passed\"))\nls.record_experiment({\n    \"name\": f\"judge-gate-{mode}\",\n    \"dataset_id\": \"lcae-support-golden\",\n    \"passed\": passed,\n    \"total\": len(verdicts),\n    \"pass_rate\": round(passed / len(verdicts), 3),\n    \"avg_judge_score\": avg_score,\n    \"results\": verdicts,\n})\nprint(json.dumps({\"mode\": mode, \"avg_judge_score\": avg_score, \"threshold\": threshold, \"gate_passed\": avg_score >= threshold}, indent=2))\nif avg_score < threshold:\n    sys.exit(1)\nEOF\npython3 /workspace/lcae-d2/judge_regression_gate.py baseline"
+            }
+          ],
+          "verification": {
+            "description": "Confirm baseline candidate passes the LLM-as-judge gate with avg_judge_score >= 0.80.",
+            "command": "OUT=$(python3 /workspace/lcae-d2/judge_regression_gate.py baseline)\necho \"$OUT\" | jq -e '.gate_passed == true and .avg_judge_score >= 0.8' >/dev/null && \\\necho \"JUDGE_GATE_BASELINE_PASS\"",
+            "expectContains": "JUDGE_GATE_BASELINE_PASS"
+          }
+        },
+        {
+          "id": "lcae-2-2-s2",
+          "title": "Negative enforcement check: confirm degraded candidate fails CI gate (exit code 1)",
+          "explanation": "Execute the regression gate against the degraded prompt candidate and confirm it exits with status code 1 so CI blocks the regression from merging.",
+          "commands": [
+            {
+              "label": "Run degraded candidate (expected non-zero exit)",
+              "command": "python3 /workspace/lcae-d2/judge_regression_gate.py degraded || echo \"Blocked with exit code $?\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm degraded candidate exits with code 1.",
+            "command": "python3 /workspace/lcae-d2/judge_regression_gate.py degraded",
+            "expectExitCode": 1
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove Domain 2 workspace",
+          "command": "rm -rf /workspace/lcae-d2"
+        }
+      ]
+    },
+    {
+      "id": "lcae-lab-3-1",
+      "domainId": "lcae-d3",
+      "number": "3.1",
+      "title": "Agent Server Deployment: Assistants, Durable Threads, Streaming & Double-Texting",
+      "summary": "Author and validate a langgraph.json deployment manifest, create and version assistants via the Agent Server API, stream real-time SSE run updates on durable threads, inspect checkpoint history, and verify double-texting concurrency strategies (reject -> HTTP 409 vs enqueue -> HTTP 202).",
+      "estimatedMinutes": 20,
+      "estimatedCost": "$0 (100% local containers)",
+      "taskIds": [
+        "lcae-3.1",
+        "lcae-3.2",
+        "lcae-3.3"
+      ],
+      "skillIds": [
+        "3.1",
+        "3.2",
+        "3.3"
+      ],
+      "architectureDiagram": "  langgraph.json ──▶ Agent Server (:8092)\n                       ├─ POST /assistants (v1) ─▶ PATCH (v2 config)\n                       ├─ POST /threads ─────────▶ Durable thread + checkpoints\n                       ├─ POST /threads/{id}/runs/stream ─▶ SSE (metadata/updates/values/end)\n                       └─ Concurrent run while busy:\n                            ├─ multitask_strategy=reject  ──▶ HTTP 409 Conflict\n                            └─ multitask_strategy=enqueue ──▶ HTTP 202 Queued",
+      "objectives": [
+        "Author and validate a langgraph.json deployment configuration mapping graph IDs to Python module entrypoints.",
+        "Create a versioned assistant (v1 -> v2) and a durable thread, then stream SSE events from /threads/{id}/runs/stream.",
+        "Verify double-texting concurrency semantics: reject returns HTTP 409 while enqueue returns HTTP 202 and persists thread history."
+      ],
+      "examSignals": [
+        {
+          "signal": "A user sends a second chat message while an Agent Server run is still executing on the same thread",
+          "architecture": "Configure multitask_strategy explicitly: reject (409), enqueue (FIFO), interrupt (cancel old), or rollback",
+          "distractorTrap": "Creating a brand-new thread_id on every message, which destroys multi-turn conversation memory"
+        },
+        {
+          "signal": "Frontend needs token-by-token UI updates plus final state snapshots from Agent Server",
+          "architecture": "Use POST /threads/{id}/runs/stream with SSE stream modes (updates, messages, values)",
+          "distractorTrap": "Polling GET /threads/{id}/state in a tight 100ms loop"
+        }
+      ],
+      "steps": [
+        {
+          "id": "lcae-3-1-s1",
+          "title": "Validate langgraph.json and manage versioned assistants on Agent Server",
+          "explanation": "Write /workspace/lcae-d3/langgraph.json defining the support_agent graph entrypoint and dependencies, validate its structure with jq, create an assistant via POST /assistants, and bump its config to version 2 via PATCH.",
+          "commands": [
+            {
+              "label": "Create langgraph.json and register/version an assistant",
+              "command": "mkdir -p /workspace/lcae-d3\ncat <<'EOF' > /workspace/lcae-d3/langgraph.json\n{\n  \"dependencies\": [\".\"],\n  \"graphs\": {\n    \"support_agent\": \"./agent.py:graph\"\n  },\n  \"env\": \".env\"\n}\nEOF\njq -e '.graphs.support_agent and (.dependencies | length >= 1)' /workspace/lcae-d3/langgraph.json >/dev/null\nASST_ID=$(curl -fsS -X POST \"$LANGGRAPH_API_URL/assistants\" \\\n  -H 'content-type: application/json' \\\n  -d '{\"graph_id\":\"support_agent\",\"name\":\"support-prod\",\"config\":{\"configurable\":{\"model\":\"gpt-4o-mini-local\",\"refund_limit\":500}}}' | jq -r '.assistant_id')\necho \"$ASST_ID\" > /workspace/lcae-d3/assistant_id.txt\ncurl -fsS -X PATCH \"$LANGGRAPH_API_URL/assistants/$ASST_ID\" \\\n  -H 'content-type: application/json' \\\n  -d '{\"config\":{\"configurable\":{\"model\":\"gpt-4o-mini-local\",\"refund_limit\":250}}}' | jq '{assistant_id, version, config}'"
+            }
+          ],
+          "verification": {
+            "description": "Confirm langgraph.json is valid and the assistant was version-bumped to version 2.",
+            "command": "ASST_ID=$(cat /workspace/lcae-d3/assistant_id.txt)\njq -e '.graphs.support_agent == \"./agent.py:graph\"' /workspace/lcae-d3/langgraph.json >/dev/null && \\\ncurl -fsS \"$LANGGRAPH_API_URL/assistants/$ASST_ID\" | jq -e '.version == 2' >/dev/null && \\\necho \"ASSISTANT_MANIFEST_V2_OK\"",
+            "expectContains": "ASSISTANT_MANIFEST_V2_OK"
+          }
+        },
+        {
+          "id": "lcae-3-1-s2",
+          "title": "Stream SSE runs on a durable thread and verify double-texting reject (409) vs enqueue (202)",
+          "explanation": "Create a durable thread, consume real SSE frames from POST /threads/{id}/runs/stream, inspect checkpoint history, and test double-texting concurrency by firing a busy run followed immediately by reject (expect 409) and enqueue (expect 202).",
+          "commands": [
+            {
+              "label": "Run SSE stream and double-texting concurrency verification",
+              "command": "cat <<'EOF' > /workspace/lcae-d3/deploy_verify.py\nimport json\nimport os\nimport urllib.request\nfrom lcae_kit import AgentServerClient\n\nclient = AgentServerClient()\nwith open(\"/workspace/lcae-d3/assistant_id.txt\") as f:\n    asst_id = f.read().strip()\n\nthread = client.create_thread(metadata={\"tenant\": \"acme\"})\ntid = thread[\"thread_id\"]\n\n# 1. Stream SSE events\nreq = urllib.request.Request(\n    f\"{client.base_url}/threads/{tid}/runs/stream\",\n    data=json.dumps({\"assistant_id\": asst_id, \"input\": {\"messages\": [{\"role\": \"user\", \"content\": \"Check order ORD-4201\"}]}}).encode(),\n    headers={\"content-type\": \"application/json\"},\n    method=\"POST\",\n)\nwith urllib.request.urlopen(req, timeout=15) as resp:\n    sse_body = resp.read().decode()\n\nsse_events = [line.split(\": \", 1)[1].strip() for line in sse_body.splitlines() if line.startswith(\"event:\")]\n\n# 2. Double-texting: start a run holding the thread busy for 2500ms\ns1, _ = client.create_run(tid, asst_id, {\"messages\": [{\"role\": \"user\", \"content\": \"First long turn\"}]}, multitask_strategy=\"reject\", simulate_busy_ms=2500)\ns_reject, reject_body = client.create_run(tid, asst_id, {\"messages\": [{\"role\": \"user\", \"content\": \"Second overlapping turn\"}]}, multitask_strategy=\"reject\")\ns_enqueue, enqueue_body = client.create_run(tid, asst_id, {\"messages\": [{\"role\": \"user\", \"content\": \"Queued follow-up\"}]}, multitask_strategy=\"enqueue\")\n\nhistory = client.get_thread_history(tid)\nprint(json.dumps({\n    \"thread_id\": tid,\n    \"sse_events\": sse_events,\n    \"first_status\": s1,\n    \"reject_status\": s_reject,\n    \"enqueue_status\": s_enqueue,\n    \"enqueue_run_status\": enqueue_body.get(\"status\"),\n    \"history_checkpoints\": len(history),\n}, indent=2))\nEOF\npython3 /workspace/lcae-d3/deploy_verify.py"
+            }
+          ],
+          "consoleLabel": "Inspect Durable Threads in Agent Server UI (:8092)",
+          "consoleUrl": "http://localhost:8092",
+          "verification": {
+            "description": "Confirm SSE emitted metadata/updates/values/end, reject returned HTTP 409, enqueue returned HTTP 202, and checkpoints persisted.",
+            "command": "OUT=$(python3 /workspace/lcae-d3/deploy_verify.py)\necho \"$OUT\" | jq -e '(.sse_events | index(\"metadata\") != null and index(\"updates\") != null and index(\"values\") != null and index(\"end\") != null) and .reject_status == 409 and .enqueue_status == 202 and .enqueue_run_status == \"queued\" and .history_checkpoints >= 3' >/dev/null && \\\necho \"AGENT_SERVER_STREAM_CONCURRENCY_OK\"",
+            "expectContains": "AGENT_SERVER_STREAM_CONCURRENCY_OK"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove Domain 3 workspace",
+          "command": "rm -rf /workspace/lcae-d3"
+        }
+      ]
+    },
+    {
+      "id": "lcae-lab-4-1",
+      "domainId": "lcae-d4",
+      "number": "4.1",
+      "title": "LangSmith-Style Trace Trees, Latency/Token/Error Analytics & Online Feedback Loops",
+      "summary": "Instrument hierarchical trace trees (chain -> llm -> tool) with tags and metadata, isolate a slow/failing tool bottleneck via the /api/metrics dashboard API, attach online-eval and user feedback scores, and promote failing production traces directly into a golden regression dataset.",
+      "estimatedMinutes": 20,
+      "estimatedCost": "$0 (100% local containers)",
+      "taskIds": [
+        "lcae-4.1",
+        "lcae-4.2",
+        "lcae-4.3"
+      ],
+      "skillIds": [
+        "4.1",
+        "4.2",
+        "4.3"
+      ],
+      "architectureDiagram": "  Production Agent Run (trace_id: tr-prod-01)\n    └─ chain: support_agent_root (tags: [prod, v2])\n         ├─ llm: chat_planner          (45 ms, 180 tokens, ok)\n         └─ tool: inventory_db_tool    (1850 ms, status=error, timeout)\n                    │\n                    ▼\n          GET /api/metrics ──▶ P95 latency, error_rate, slowest_span\n                    │\n          POST /feedback (score=0.2, source=online_eval)\n                    │\n          POST /datasets/{id}/examples/from-run ──▶ Regression Dataset",
+      "objectives": [
+        "Emit a nested LangSmith-style trace tree linking parent chain, child LLM, and child tool spans via trace_id and parent_run_id.",
+        "Query /api/metrics to compute P50/P95 latency, total tokens, error rate, and identify the slowest failing span.",
+        "Attach low-score feedback to the failing trace and promote it into a regression dataset to close the monitoring-to-testing flywheel."
+      ],
+      "examSignals": [
+        {
+          "signal": "Production P95 latency spiked to 2 seconds, but average LLM latency stayed under 200ms",
+          "architecture": "Inspect hierarchical trace trees by run_type (chain vs llm vs tool) to isolate the slow child tool or retriever span",
+          "distractorTrap": "Switching to a smaller LLM before checking whether a downstream tool or retriever span caused the latency"
+        },
+        {
+          "signal": "Users report recurring edge-case failures in production that never existed in pre-launch evals",
+          "architecture": "Filter traces by low online-eval/user feedback scores and promote them directly into a versioned regression dataset",
+          "distractorTrap": "Fixing the prompt ad hoc without adding the failing production trace to the regression suite"
+        }
+      ],
+      "steps": [
+        {
+          "id": "lcae-4-1-s1",
+          "title": "Emit nested trace trees with a slow/failing tool span and query /api/metrics",
+          "explanation": "Create /workspace/lcae-d4/trace_and_monitor.py to emit a healthy trace tree and a degraded trace tree containing a 1850ms errored inventory_db_tool span, then query /api/metrics to isolate the bottleneck.",
+          "commands": [
+            {
+              "label": "Create and run /workspace/lcae-d4/trace_and_monitor.py",
+              "command": "mkdir -p /workspace/lcae-d4\ncat <<'EOF' > /workspace/lcae-d4/trace_and_monitor.py\nimport json\nfrom lcae_kit import LangSmithClient\n\nls = LangSmithClient()\n\n# Healthy trace tree\nroot_ok = ls.create_run(\n    name=\"support_agent_root\",\n    run_type=\"chain\",\n    status=\"success\",\n    latency_ms=110,\n    tags=[\"prod\", \"v2\"],\n    metadata={\"region\": \"us-east\", \"assistant_version\": 2},\n    inputs={\"query\": \"Status of ORD-4201\"},\n    outputs={\"answer\": \"Order ORD-4201 was delivered.\"},\n)\nls.create_run(\n    trace_id=root_ok[\"trace_id\"],\n    parent_run_id=root_ok[\"id\"],\n    name=\"chat_planner\",\n    run_type=\"llm\",\n    status=\"success\",\n    latency_ms=65,\n    prompt_tokens=140,\n    completion_tokens=45,\n    tags=[\"prod\", \"v2\"],\n    inputs={\"messages\": [\"Status of ORD-4201\"]},\n    outputs={\"tool_call\": \"lookup_order\"},\n)\n\n# Failing slow trace tree\nroot_err = ls.create_run(\n    name=\"support_agent_root\",\n    run_type=\"chain\",\n    status=\"error\",\n    latency_ms=1920,\n    tags=[\"prod\", \"v2\", \"incident\"],\n    metadata={\"region\": \"us-east\", \"assistant_version\": 2},\n    inputs={\"query\": \"Check stock for SKU-9999 before replacement\"},\n    outputs={},\n    error=\"Downstream inventory_db_tool timeout after 1850ms\",\n)\nls.create_run(\n    trace_id=root_err[\"trace_id\"],\n    parent_run_id=root_err[\"id\"],\n    name=\"inventory_db_tool\",\n    run_type=\"tool\",\n    status=\"error\",\n    latency_ms=1850,\n    tags=[\"prod\", \"tool-timeout\"],\n    inputs={\"sku\": \"SKU-9999\"},\n    outputs={},\n    error=\"TimeoutError: inventory replica did not respond\",\n)\n\nwith open(\"/workspace/lcae-d4/failing_run_id.txt\", \"w\") as f:\n    f.write(root_err[\"id\"])\n\nmetrics = ls.get_metrics()\nprint(json.dumps({\n    \"failing_root_id\": root_err[\"id\"],\n    \"total_runs\": metrics[\"total_runs\"],\n    \"p95_latency_ms\": metrics[\"p95_latency_ms\"],\n    \"error_count\": metrics[\"error_count\"],\n    \"total_tokens\": metrics[\"total_tokens\"],\n    \"slowest_span\": metrics[\"slowest_span\"],\n}, indent=2))\nEOF\npython3 /workspace/lcae-d4/trace_and_monitor.py"
+            }
+          ],
+          "consoleLabel": "Open Trace Trees & Metrics UI (:8092)",
+          "consoleUrl": "http://localhost:8092",
+          "verification": {
+            "description": "Confirm /api/metrics isolates the slow errored trace with error_count >= 2 and p95_latency_ms >= 1850.",
+            "command": "curl -fsS \"$LANGSMITH_ENDPOINT/api/metrics\" | jq -e '.error_count >= 2 and .p95_latency_ms >= 1850 and .total_tokens > 0 and (.by_run_type.tool.errors >= 1)' >/dev/null && \\\necho \"TRACE_METRICS_BOTTLENECK_ISOLATED\"",
+            "expectContains": "TRACE_METRICS_BOTTLENECK_ISOLATED"
+          }
+        },
+        {
+          "id": "lcae-4-1-s2",
+          "title": "Attach online feedback and promote failing production trace to a regression dataset",
+          "explanation": "Attach a low-score online evaluator feedback record (score 0.2) to the failing root run and promote it into the lcae-prod-regressions dataset via POST /datasets/{id}/examples/from-run.",
+          "commands": [
+            {
+              "label": "Score failing trace and promote it into regression dataset",
+              "command": "cat <<'EOF' > /workspace/lcae-d4/feedback_flywheel.py\nimport json\nfrom lcae_kit import LangSmithClient\n\nls = LangSmithClient()\nwith open(\"/workspace/lcae-d4/failing_run_id.txt\") as f:\n    failing_run_id = f.read().strip()\n\nfb = ls.create_feedback(\n    run_id=failing_run_id,\n    key=\"groundedness_online\",\n    score=0.2,\n    comment=\"Tool timeout caused empty response; must fall back gracefully.\",\n    source=\"online_eval\",\n)\nds = ls.create_dataset(\n    name=\"Production Failure Regressions\",\n    description=\"Traces promoted from production alerts and low feedback\",\n    dataset_id=\"lcae-prod-regressions\",\n)\nexample = ls.promote_run_to_dataset(\n    dataset_id=ds[\"id\"],\n    run_id=failing_run_id,\n    expected_outputs={\"expected_behavior\": \"graceful_fallback_on_inventory_timeout\"},\n    reason=\"online_eval_score_below_0.7\",\n)\nmetrics = ls.get_metrics()\nprint(json.dumps({\n    \"feedback_id\": fb[\"id\"],\n    \"promoted_example_id\": example[\"id\"],\n    \"source_run_id\": example[\"source_run_id\"],\n    \"low_score_feedback_count\": metrics[\"low_score_feedback_count\"],\n}, indent=2))\nEOF\npython3 /workspace/lcae-d4/feedback_flywheel.py"
+            }
+          ],
+          "verification": {
+            "description": "Confirm low-score feedback was recorded and the failing trace appears inside lcae-prod-regressions.",
+            "command": "curl -fsS \"$LANGSMITH_ENDPOINT/datasets/lcae-prod-regressions/examples\" | jq -e '.examples | length >= 1 and .[0].source_run_id != null' >/dev/null && \\\ncurl -fsS \"$LANGSMITH_ENDPOINT/api/metrics\" | jq -e '.low_score_feedback_count >= 1' >/dev/null && \\\necho \"MONITORING_TO_DATASET_FLYWHEEL_OK\"",
+            "expectContains": "MONITORING_TO_DATASET_FLYWHEEL_OK"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove Domain 4 workspace and reset local Agent Server state",
+          "command": "rm -rf /workspace/lcae-d4 && curl -fsS -X POST \"$LANGGRAPH_API_URL/api/reset\" | jq ."
+        }
+      ]
+    }
+  ],
+  "decisionPractice": {
+    "lcae-lab-1-1": {
+      "matrix": {
+        "title": "LangGraph State & Routing Design Choices",
+        "columns": [
+          "Requirement",
+          "Recommended LangGraph Pattern",
+          "Common Exam Trap"
+        ],
+        "rows": [
+          [
+            "Accumulate chat history across nodes",
+            "Annotated[list, add_messages] or operator.add reducer",
+            "Plain list field without reducer (each node overwrites prior messages)"
+          ],
+          [
+            "Dynamic tool-calling loop",
+            "add_conditional_edges checking tool_calls -> tools vs END",
+            "Static linear edge agent -> tools -> END (fails on 0 or multi-step tool calls)"
+          ],
+          [
+            "Prevent runaway cyclic loops",
+            "Set recursion_limit + explicit stop condition in state",
+            "Unbounded while-loop without recursion guard"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "lcae-sc-1-1",
+          "prompt": "In your LangGraph StateGraph, the tool_node returns {\"messages\": [tool_msg]}, and afterward all previous user and assistant messages disappear from state. What is the root cause?",
+          "options": [
+            {
+              "label": "The messages field in State lacks an append reducer (such as Annotated[list, add_messages] or operator.add), so returning a list overwrites the key",
+              "explanation": "Correct: without a reducer annotation, LangGraph replaces the state key with the node's returned value instead of appending."
+            },
+            {
+              "label": "Tool messages cannot be stored in the same list as user messages",
+              "explanation": "False — user, assistant, and tool messages live together in the messages list."
+            },
+            {
+              "label": "add_conditional_edges clears state automatically on every branch",
+              "explanation": "False — conditional edges only determine the next node and do not mutate state."
+            },
+            {
+              "label": "LangGraph requires storing chat history in global module variables",
+              "explanation": "False — global variables break multi-thread isolation and checkpointing."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Always annotate append-only state channels like messages with a reducer (add_messages / operator.add)."
+        }
+      ]
+    },
+    "lcae-lab-1-2": {
+      "matrix": {
+        "title": "Checkpointers, HITL Interrupts & Subgraph Boundaries",
+        "columns": [
+          "Scenario",
+          "Right Mechanism",
+          "Why"
+        ],
+        "rows": [
+          [
+            "Production multi-turn & HITL persistence",
+            "PostgresSaver / SqliteSaver keyed by thread_id",
+            "Survives worker restarts and enables resume hours later"
+          ],
+          [
+            "Approval before high-risk tool call",
+            "interrupt(payload) + Command(resume=decision)",
+            "Pauses cleanly at a checkpoint without holding a worker thread open"
+          ],
+          [
+            "Multi-agent modular isolation",
+            "Compiled subgraph with private state schema",
+            "Prevents internal scratchpad leakage across specialist agents"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "lcae-sc-1-2",
+          "prompt": "An agent pauses for manager approval on a $2,000 refund. The manager approves 6 hours later after a container redeploy, and the resumed run fails with 'thread not found'. What was misconfigured?",
+          "options": [
+            {
+              "label": "The graph was compiled with in-memory MemorySaver instead of a durable database checkpointer (e.g., PostgresSaver or SqliteSaver)",
+              "explanation": "Correct: MemorySaver stores checkpoints in RAM, which is wiped on container restart; durable HITL requires a persistent checkpointer."
+            },
+            {
+              "label": "interrupt() only supports pauses shorter than 60 seconds",
+              "explanation": "False — with a persistent checkpointer, interrupted threads can resume hours or days later."
+            },
+            {
+              "label": "Command(resume=...) cannot be used with refunds",
+              "explanation": "False — Command(resume=...) works for any domain payload."
+            },
+            {
+              "label": "Subgraphs cannot be used alongside checkpointers",
+              "explanation": "False — parent checkpointers propagate cleanly to subgraphs."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Use MemorySaver only for local unit tests; production HITL and multi-turn threads require a durable checkpointer."
+        }
+      ]
+    },
+    "lcae-lab-2-1": {
+      "matrix": {
+        "title": "Agent Evaluation Granularity & Trajectory Modes",
+        "columns": [
+          "Evaluator Type",
+          "What It Verifies",
+          "When to Use"
+        ],
+        "rows": [
+          [
+            "Exact trajectory match",
+            "Exact sequence and count of tool calls",
+            "Strict compliance workflows where tool order is mandatory"
+          ],
+          [
+            "Subset / unordered trajectory match",
+            "Required tools were called regardless of extra helper calls",
+            "Open-ended research agents where extra lookups are acceptable"
+          ],
+          [
+            "Final-response evaluator",
+            "End-user answer accuracy and formatting",
+            "Verifying user-facing synthesis alongside trajectory checks"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "lcae-sc-2-1",
+          "prompt": "A compliance-critical refund agent must ALWAYS call lookup_order before issue_refund. A new prompt skips lookup_order but still outputs a polite confirmation message. Which evaluator catches this reliably?",
+          "options": [
+            {
+              "label": "A deterministic ordered/exact trajectory evaluator checking the recorded tool-call sequence [\"lookup_order\", \"issue_refund\"]",
+              "explanation": "Correct: trajectory evaluation inspects the intermediate tool steps, catching skipped preconditions even when final text looks fluent."
+            },
+            {
+              "label": "Checking only that the final answer length is > 20 characters",
+              "explanation": "Ignores tool execution entirely."
+            },
+            {
+              "label": "Measuring response latency alone",
+              "explanation": "Skipping a tool actually makes the run faster while violating compliance."
+            },
+            {
+              "label": "Manual spot-checking once per quarter",
+              "explanation": "Too slow and misses regressions on PRs."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Pair final-answer evals with deterministic trajectory evaluators whenever tool ordering or preconditions matter."
+        }
+      ]
+    },
+    "lcae-lab-2-2": {
+      "matrix": {
+        "title": "Deterministic vs LLM-as-Judge Evaluators in CI",
+        "columns": [
+          "Property",
+          "Deterministic Code Evaluator",
+          "LLM-as-Judge Evaluator"
+        ],
+        "rows": [
+          [
+            "Best for",
+            "JSON schema, tool trajectory, exact fields, regex",
+            "Groundedness, helpfulness, rubric adherence, tone"
+          ],
+          [
+            "Cost & speed",
+            "Free, millisecond execution, 0 variance",
+            "Requires judge LLM tokens; calibrate rubric & threshold"
+          ],
+          [
+            "CI gate pattern",
+            "100% pass required on hard invariants",
+            "Block merge if mean rubric score < threshold or drops vs baseline"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "lcae-sc-2-2",
+          "prompt": "Your team uses an LLM-as-judge to grade agent faithfulness, but scores fluctuate wildly between runs because the judge prompt only says 'rate this answer'. How should you stabilize it?",
+          "options": [
+            {
+              "label": "Provide an explicit scoring rubric with clear pass/fail criteria, structured JSON output, temperature 0, and calibrate against human-labeled golden examples",
+              "explanation": "Correct: explicit rubrics, structured outputs, low temperature, and human-alignment calibration make LLM-as-judge reliable for CI gates."
+            },
+            {
+              "label": "Increase judge temperature to 1.2 for more creative grading",
+              "explanation": "Higher temperature increases variance and makes CI gates flaky."
+            },
+            {
+              "label": "Remove golden datasets and grade without reference context",
+              "explanation": "Without reference inputs/evidence, faithfulness cannot be judged accurately."
+            },
+            {
+              "label": "Ignore judge failures whenever CI turns red",
+              "explanation": "Defeats the purpose of regression gating."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Stabilize LLM-as-judge evaluators with explicit rubrics, structured JSON verdicts, low temperature, and human calibration."
+        }
+      ]
+    },
+    "lcae-lab-3-1": {
+      "matrix": {
+        "title": "Agent Server Double-Texting & Streaming Controls",
+        "columns": [
+          "Strategy / Mode",
+          "Runtime Behavior",
+          "Best Fit"
+        ],
+        "rows": [
+          [
+            "multitask_strategy: reject",
+            "Returns HTTP 409 Conflict if thread is busy",
+            "Strict transactional workflows where overlapping runs are invalid"
+          ],
+          [
+            "multitask_strategy: enqueue",
+            "Queues new run FIFO after current run finishes",
+            "Multi-message user bursts where every message must be processed"
+          ],
+          [
+            "multitask_strategy: interrupt / rollback",
+            "Cancels in-flight run (rollback also discards partial state)",
+            "Interactive chat where user immediately corrects their request"
+          ],
+          [
+            "SSE /runs/stream (updates, messages, values)",
+            "Pushes incremental tokens and node deltas over HTTP",
+            "Responsive low-latency chat and dashboard UIs"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "lcae-sc-3-1",
+          "prompt": "In a live chat app backed by Agent Server, users frequently send a follow-up correction ('actually cancel that, check ORD-500 instead') while the first run is still executing. Which multitask_strategy best matches this UX?",
+          "options": [
+            {
+              "label": "interrupt or rollback so the stale in-flight run stops and the agent immediately handles the user's updated instruction",
+              "explanation": "Correct: interrupt/rollback cancels the obsolete run instead of forcing the user to wait for an outdated answer."
+            },
+            {
+              "label": "reject so the user sees an unhandled HTTP 409 error on every correction",
+              "explanation": "Poor chat UX when users legitimately want to steer an in-flight response."
+            },
+            {
+              "label": "Spin up a new container per message",
+              "explanation": "Unnecessary infrastructure overhead and loses thread state."
+            },
+            {
+              "label": "Disable checkpointing completely",
+              "explanation": "Breaks conversation persistence and state recovery."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Choose multitask_strategy (reject, enqueue, interrupt, rollback) deliberately based on thread concurrency semantics."
+        }
+      ]
+    },
+    "lcae-lab-4-1": {
+      "matrix": {
+        "title": "Production Observability & Monitoring-to-Eval Flywheel",
+        "columns": [
+          "Signal",
+          "Diagnostic Action",
+          "Closed-Loop Follow-Up"
+        ],
+        "rows": [
+          [
+            "P95 latency spike while LLM latency is flat",
+            "Break down trace trees by run_type (tool / retriever vs llm)",
+            "Add timeout, caching, or fallback to the bottleneck tool"
+          ],
+          [
+            "Token spend doubling after prompt change",
+            "Compare prompt_tokens/completion_tokens by assistant version tag",
+            "Trim verbose tool outputs or compact message history"
+          ],
+          [
+            "Low user/online-eval feedback on edge cases",
+            "Filter traces by feedback score < threshold",
+            "Promote failing traces directly into golden regression datasets"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "lcae-sc-4-1",
+          "prompt": "Production monitoring shows P95 end-to-end agent latency jumped from 600ms to 3.4s, while LLM span latency remained 180ms. What should you inspect first?",
+          "options": [
+            {
+              "label": "Child tool and retriever spans inside the slow trace trees (grouped by run_type and span name) to pinpoint the external bottleneck",
+              "explanation": "Correct: hierarchical trace trees immediately separate LLM latency from slow tool/database/retriever spans."
+            },
+            {
+              "label": "Swap to a smaller LLM model immediately without inspecting traces",
+              "explanation": "LLM latency is only 180ms; changing the model will not fix a 3-second tool bottleneck."
+            },
+            {
+              "label": "Disable tracing to save CPU",
+              "explanation": "Blinds the team during an active latency incident."
+            },
+            {
+              "label": "Increase max_tokens on the LLM",
+              "explanation": "Irrelevant to a downstream tool latency spike."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Use hierarchical trace trees and span-type breakdowns to isolate whether latency/errors come from LLM, tool, or retriever spans."
+        }
+      ]
+    }
+  },
+  "diagnosticTrapQuestions": [
+    {
+      "id": "lcae-trap-1",
+      "domainId": "lcae-d1",
+      "labId": "lcae-lab-1-1",
+      "labNumber": "1.1",
+      "topic": "State Reducers vs Overwrite Semantics",
+      "isDiagnosticTrap": true,
+      "prompt": "A LangGraph node returns {\"messages\": [ai_msg]} and inadvertently erases the user's original question from state. Why did this happen?",
+      "options": [
+        {
+          "label": "The messages field was typed as plain list[dict] without an append reducer (Annotated[list, add_messages] / operator.add)",
+          "explanation": "Correct: LangGraph overwrites state keys by default unless a reducer function is attached via Annotated."
+        },
+        {
+          "label": "LangGraph deletes user messages once an assistant replies",
+          "explanation": "False — history is retained when an append reducer is configured."
+        },
+        {
+          "label": "Nodes must mutate state in place and return None",
+          "explanation": "False — LangGraph nodes should return partial state update dicts, not mutate in place."
+        },
+        {
+          "label": "START edges cannot initialize list fields",
+          "explanation": "False — initial input sets state cleanly; the overwrite happens on the subsequent node update."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Trap: forgetting an append reducer on messages causes every node update to overwrite conversation history."
+    },
+    {
+      "id": "lcae-trap-2",
+      "domainId": "lcae-d1",
+      "labId": "lcae-lab-1-2",
+      "labNumber": "1.2",
+      "topic": "HITL Interrupt Replay & Idempotency",
+      "isDiagnosticTrap": true,
+      "prompt": "A node charges a credit card BEFORE calling interrupt() for human approval. When resumed via Command(resume=...), the customer is charged TWICE. Why?",
+      "options": [
+        {
+          "label": "Resuming from interrupt() re-executes the interrupted node from its start, so non-idempotent side effects must run AFTER interrupt() or in a separate downstream node",
+          "explanation": "Correct: LangGraph replays the interrupted node on resume; side effects before interrupt() will execute twice."
+        },
+        {
+          "label": "Command(resume=...) always invokes every node twice by design",
+          "explanation": "False — only the interrupted node replays from its beginning to obtain the resumed value."
+        },
+        {
+          "label": "SqliteSaver duplicates all tool calls",
+          "explanation": "False — checkpointers persist snapshots; the bug is placing a side effect before interrupt()."
+        },
+        {
+          "label": "interrupt() cannot be used inside payment workflows",
+          "explanation": "False — it is ideal for payment approvals when placed before the charge side effect."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Trap: never place non-idempotent side effects before interrupt() in the same node because resume replays the node from its start."
+    },
+    {
+      "id": "lcae-trap-3",
+      "domainId": "lcae-d1",
+      "labId": "lcae-lab-1-2",
+      "labNumber": "1.2",
+      "topic": "Subgraph State Isolation",
+      "isDiagnosticTrap": true,
+      "prompt": "Two specialist subgraphs share a parent StateGraph. Team A adds an internal 'draft_notes' key that accidentally collides with Team B's key of the same name. What is the cleanest fix?",
+      "options": [
+        {
+          "label": "Give each subgraph its own private State schema and explicitly map only the shared input/output contract at the parent wrapper node",
+          "explanation": "Correct: scoped subgraph schemas prevent accidental key collisions and decouple specialist agent internals."
+        },
+        {
+          "label": "Merge all nodes from both teams into a single giant Python function",
+          "explanation": "Destroys modularity and checkpoint granularity."
+        },
+        {
+          "label": "Store draft_notes in environment variables",
+          "explanation": "Breaks thread concurrency and leaks state across users."
+        },
+        {
+          "label": "Disable TypedDict state schemas",
+          "explanation": "Removes type safety and reducer definitions."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Trap: sharing one flat state schema across unrelated subgraphs causes key collisions and context leakage."
+    },
+    {
+      "id": "lcae-trap-4",
+      "domainId": "lcae-d2",
+      "labId": "lcae-lab-2-1",
+      "labNumber": "2.1",
+      "topic": "Final-Answer-Only Evaluation Blind Spot",
+      "isDiagnosticTrap": true,
+      "prompt": "Your offline eval suite only checks final answer text similarity and reports 98% pass rate, yet in production the agent frequently skips calling verify_identity before resetting passwords. Why did evals miss it?",
+      "options": [
+        {
+          "label": "Final-answer evals ignore intermediate tool calls; you need a trajectory evaluator asserting verify_identity ran before reset_password",
+          "explanation": "Correct: agents can produce fluent final text while taking unsafe or non-compliant tool paths."
+        },
+        {
+          "label": "Offline datasets cannot store expected tool sequences",
+          "explanation": "False — golden dataset examples routinely store expected_trajectory alongside expected outputs."
+        },
+        {
+          "label": "98% is too high to be valid",
+          "explanation": "The issue is metric blind spot, not the number itself."
+        },
+        {
+          "label": "Only live production users can detect missing tool calls",
+          "explanation": "False — offline trajectory evaluators catch missing tool calls deterministically before deploy."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Trap: final-answer accuracy alone cannot catch skipped security/compliance tool calls — add trajectory evaluators."
+    },
+    {
+      "id": "lcae-trap-5",
+      "domainId": "lcae-d2",
+      "labId": "lcae-lab-2-1",
+      "labNumber": "2.1",
+      "topic": "Exact vs Subset Trajectory Matching",
+      "isDiagnosticTrap": true,
+      "prompt": "An open-ended research agent may legitimately call web_search 2 or 3 times depending on query ambiguity before calling summarize. Your CI suite fails constantly because you used exact trajectory matching [\"web_search\", \"summarize\"]. What should you change?",
+      "options": [
+        {
+          "label": "Switch to a subset or ordered-milestone trajectory evaluator (plus a max-tool-calls budget) instead of brittle exact-sequence matching",
+          "explanation": "Correct: non-deterministic exploration benefits from subset/milestone trajectory checks combined with a step-count cap."
+        },
+        {
+          "label": "Delete all trajectory evaluators permanently",
+          "explanation": "Removes visibility into whether required research tools were invoked at all."
+        },
+        {
+          "label": "Hardcode the agent to always call web_search exactly once even if results are empty",
+          "explanation": "Degrades real research quality just to satisfy an overly rigid test."
+        },
+        {
+          "label": "Run evals only on 1 example",
+          "explanation": "Destroys statistical coverage."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Trap: exact trajectory matching is great for strict compliance workflows, while subset/milestone matching fits exploratory agents."
+    },
+    {
+      "id": "lcae-trap-6",
+      "domainId": "lcae-d2",
+      "labId": "lcae-lab-2-2",
+      "labNumber": "2.2",
+      "topic": "Data Leakage in Evaluation Datasets",
+      "isDiagnosticTrap": true,
+      "prompt": "An engineer copies all 30 golden evaluation examples verbatim into the agent's few-shot system prompt, and offline eval scores jump from 74% to 100%, while production quality stays flat. What went wrong?",
+      "options": [
+        {
+          "label": "Eval dataset contamination (overfitting to the test set); golden eval cases must remain held-out from prompt few-shot examples",
+          "explanation": "Correct: leaking test cases into the prompt invalidates offline metrics and hides real generalization regressions."
+        },
+        {
+          "label": "Few-shot prompting is unsupported in LangGraph",
+          "explanation": "False — few-shot examples are useful, provided they come from a separate training/example split."
+        },
+        {
+          "label": "30 examples is too many for an eval dataset",
+          "explanation": "False — production suites often have hundreds of curated examples."
+        },
+        {
+          "label": "LLM-as-judge cannot score few-shot prompts",
+          "explanation": "False — the failure is test-set leakage, not judge compatibility."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Trap: keep golden evaluation datasets strictly held out from few-shot prompt examples to prevent eval contamination."
+    },
+    {
+      "id": "lcae-trap-7",
+      "domainId": "lcae-d3",
+      "labId": "lcae-lab-3-1",
+      "labNumber": "3.1",
+      "topic": "Assistants vs Graphs vs Threads",
+      "isDiagnosticTrap": true,
+      "prompt": "You want to deploy two customer-facing support personas (strict-enterprise with $250 refund cap and smb-standard with $500 cap) sharing the exact same LangGraph code. What is the idiomatic Agent Server pattern?",
+      "options": [
+        {
+          "label": "Deploy one graph_id in langgraph.json and create two configured/versioned Assistants pointing to that graph with different configurable parameters",
+          "explanation": "Correct: Assistants bind versioned configuration (prompts, models, limits) to a deployed graph without duplicating code."
+        },
+        {
+          "label": "Copy-paste the entire repository into two separate Docker clusters",
+          "explanation": "Unnecessary operational duplication when Assistant config handles parameterization cleanly."
+        },
+        {
+          "label": "Store the refund cap in the client browser's localStorage and trust the frontend",
+          "explanation": "Insecure and bypasses server-side policy configuration."
+        },
+        {
+          "label": "Share one global thread_id across all customers",
+          "explanation": "Catastrophic cross-tenant data leakage."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Trap: use versioned Assistants over a single deployed graph to manage persona/config variants cleanly."
+    },
+    {
+      "id": "lcae-trap-8",
+      "domainId": "lcae-d3",
+      "labId": "lcae-lab-3-1",
+      "labNumber": "3.1",
+      "topic": "Double-Texting Concurrency Strategy",
+      "isDiagnosticTrap": true,
+      "prompt": "A background financial reconciliation thread must NEVER allow two overlapping runs to mutate state simultaneously; callers must receive an explicit conflict error if a run is already active. Which multitask_strategy should you set?",
+      "options": [
+        {
+          "label": "multitask_strategy: \"reject\" (returns HTTP 409 Conflict while a run is active on that thread)",
+          "explanation": "Correct: reject enforces strict mutual exclusion and signals the caller immediately with HTTP 409."
+        },
+        {
+          "label": "multitask_strategy: \"enqueue\"",
+          "explanation": "Queues the second run instead of returning an immediate conflict error."
+        },
+        {
+          "label": "multitask_strategy: \"interrupt\"",
+          "explanation": "Cancels the active reconciliation mid-flight, which is unsafe here."
+        },
+        {
+          "label": "Omit thread_id so runs execute statelessly",
+          "explanation": "Loses durable thread state and checkpoint history."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Trap: pick multitask_strategy='reject' (409) when overlapping runs on a thread must be explicitly refused."
+    },
+    {
+      "id": "lcae-trap-9",
+      "domainId": "lcae-d3",
+      "labId": "lcae-lab-3-1",
+      "labNumber": "3.1",
+      "topic": "SSE Stream Modes Selection",
+      "isDiagnosticTrap": true,
+      "prompt": "Your frontend chat UI displays token-by-token streaming text AND updates a side-panel progress badge whenever a graph node completes. Which Agent Server SSE stream modes fit best?",
+      "options": [
+        {
+          "label": "Combine messages (for token/message chunks) and updates (for per-node state deltas) via /threads/{id}/runs/stream",
+          "explanation": "Correct: messages streams incremental LLM output while updates emits compact per-node diffs as each node finishes."
+        },
+        {
+          "label": "Stream only full values snapshots on every token without updates or messages",
+          "explanation": "Values emits full state after supersteps rather than token-by-token message chunks."
+        },
+        {
+          "label": "Use HTTP GET /health in a loop until the run completes",
+          "explanation": "Health endpoints do not carry run output or node progress."
+        },
+        {
+          "label": "Write state to a CSV file on disk and email it to the user",
+          "explanation": "Not real-time streaming."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Trap: understand the difference between messages (token chunks), updates (node deltas), and values (full state snapshots)."
+    },
+    {
+      "id": "lcae-trap-10",
+      "domainId": "lcae-d4",
+      "labId": "lcae-lab-4-1",
+      "labNumber": "4.1",
+      "topic": "Trace Hierarchy vs Flat Logs",
+      "isDiagnosticTrap": true,
+      "prompt": "A team logs each LLM call and tool call as independent flat JSON lines without trace_id or parent_run_id. When a multi-step agent fails, why is root-cause triage slow?",
+      "options": [
+        {
+          "label": "Without trace_id and parent_run_id linking spans into a tree, engineers cannot reconstruct which user turn triggered which child LLM/tool span or attribute total latency/cost",
+          "explanation": "Correct: hierarchical trace trees preserve causality, end-to-end latency breakdown, and per-trace token cost."
+        },
+        {
+          "label": "JSON logs cannot contain timestamps",
+          "explanation": "False — timestamps alone cannot disambiguate concurrent agent threads."
+        },
+        {
+          "label": "LangSmith only accepts XML logs",
+          "explanation": "False — LangSmith ingests structured JSON run trees."
+        },
+        {
+          "label": "Tool calls never contribute to agent latency",
+          "explanation": "False — external tool spans are often the largest P95 latency contributor."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Trap: flat logs lose parent-child causality under concurrency; always propagate trace_id and parent_run_id."
+    },
+    {
+      "id": "lcae-trap-11",
+      "domainId": "lcae-d4",
+      "labId": "lcae-lab-4-1",
+      "labNumber": "4.1",
+      "topic": "Online Evals vs Offline CI Evals",
+      "isDiagnosticTrap": true,
+      "prompt": "Should a team replace its offline CI golden-dataset evaluation suite with online production evaluators to save engineering time?",
+      "options": [
+        {
+          "label": "No — offline evals catch regressions BEFORE deployment on curated datasets, while online evals monitor live traffic drift and feed new edge cases back into offline datasets",
+          "explanation": "Correct: offline and online evaluations are complementary halves of a continuous quality loop."
+        },
+        {
+          "label": "Yes — online evals block pull requests before code merges",
+          "explanation": "False — online evals run on live production traffic after deployment."
+        },
+        {
+          "label": "Yes — offline evals cannot run trajectory checks",
+          "explanation": "False — offline evals are the primary place to run deterministic trajectory checks."
+        },
+        {
+          "label": "Neither is needed if temperature is set to 0",
+          "explanation": "False — deterministic temperature does not prevent prompt, tool, or data regressions."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Trap: offline evals gate pre-release changes; online evals detect live drift and feed failing traces back into offline datasets."
+    },
+    {
+      "id": "lcae-trap-12",
+      "domainId": "lcae-d4",
+      "labId": "lcae-lab-4-1",
+      "labNumber": "4.1",
+      "topic": "PII & Secret Hygiene in Traces",
+      "isDiagnosticTrap": true,
+      "prompt": "Your production agent processes customer SSNs and API tokens in tool inputs, and full raw payloads are being exported to observability traces. What is the required production fix?",
+      "options": [
+        {
+          "label": "Configure trace redaction / hide_inputs / PII scrubbing callbacks before spans leave the application boundary",
+          "explanation": "Correct: scrub or redact sensitive fields at the tracing client boundary so secrets and PII never persist in trace stores."
+        },
+        {
+          "label": "Turn off all monitoring and metrics across the entire organization",
+          "explanation": "Unnecessary — redaction preserves latency, token, and structural telemetry without leaking PII."
+        },
+        {
+          "label": "Base64-encode the SSNs in trace metadata",
+          "explanation": "Base64 is trivial encoding, not redaction or encryption."
+        },
+        {
+          "label": "Ask the LLM nicely not to log its own inputs",
+          "explanation": "Tracing happens in the SDK/runtime layer, not inside LLM text generation."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Trap: always redact PII and secrets at the tracing client boundary rather than storing raw sensitive payloads or blinding observability."
+    }
+  ]
+}
