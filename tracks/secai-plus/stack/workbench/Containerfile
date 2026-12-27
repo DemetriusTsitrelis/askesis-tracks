@@ -20,5 +20,5 @@ USER learner
 WORKDIR /workspace
 
 
-RUN node --version && python3 --version && jq --version && rg --version
+RUN python3 --version && jq --version && rg --version && openssl version
 CMD ["/bin/bash", "-c", "exec sleep infinity"]
