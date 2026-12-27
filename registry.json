@@ -8,9 +8,9 @@
       "title": "AWS AIP-C01 Workbench",
       "examName": "AWS Certified Generative AI Developer – Professional",
       "shortBadge": "AIP-C01 • Dec 2026",
-      "version": "1.0.3",
+      "version": "1.1.0",
       "contentVersion": "AIP-C01 (2026 Exam Guide)",
-      "reviewedDate": "2026-12-24",
+      "reviewedDate": "2026-12-26",
       "alignment": {
         "status": "official-partial",
         "provider": "AWS",
@@ -20,9 +20,9 @@
       },
       "provider": "container",
       "domainsCount": 6,
-      "labsCount": 8,
+      "labsCount": 11,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/aip-c01/track.json",
-      "trackSha256": "63546cd6d724850ce6cd0bdd1bba81b296c76f5c72394b11a6e8d1e54ff973bb"
+      "trackSha256": "e04b06e00ed362e42c9a23826c1f991f12c89c95f97aad4e970f25aaf5436f7e"
     },
     {
       "id": "ccar-f",
@@ -341,9 +341,9 @@
       "title": "AWS SAP-C03 Workbench",
       "examName": "AWS Certified Solutions Architect – Professional",
       "shortBadge": "SAP-C03 • Dec 2026",
-      "version": "1.0.3",
+      "version": "1.1.0",
       "contentVersion": "SAP-C03 (2026 Exam Guide)",
-      "reviewedDate": "2026-12-23",
+      "reviewedDate": "2026-12-26",
       "alignment": {
         "status": "official-partial",
         "provider": "AWS",
@@ -353,9 +353,9 @@
       },
       "provider": "container",
       "domainsCount": 6,
-      "labsCount": 38,
+      "labsCount": 41,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/sap-c03/track.json",
-      "trackSha256": "dbc8dcd683ce035b74897305cf10e6b079f218f0998de897ae69b794ebc4feba"
+      "trackSha256": "d5ed1393ff0545770f8e3a31c5dd5a10ecd50699004981e2338e7fcd9577766d"
     },
     {
       "id": "scs-c03",
@@ -363,9 +363,9 @@
       "title": "AWS SCS-C03 Workbench",
       "examName": "AWS Certified Security – Specialty",
       "shortBadge": "SCS-C03 • Dec 2026",
-      "version": "1.0.3",
+      "version": "1.1.0",
       "contentVersion": "SCS-C03 (2026 Exam Guide)",
-      "reviewedDate": "2026-12-24",
+      "reviewedDate": "2026-12-26",
       "alignment": {
         "status": "official-partial",
         "provider": "AWS",
@@ -375,9 +375,9 @@
       },
       "provider": "container",
       "domainsCount": 7,
-      "labsCount": 8,
+      "labsCount": 12,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/scs-c03/track.json",
-      "trackSha256": "e8c898fe9bf536c7d2e50d33bd9837c8a39c7e8939f43cb0296b8524b6a3de33"
+      "trackSha256": "36f2ec50044ff7913fb55524035262ae245be218ca39d50d6c88301f37434428"
     },
     {
       "id": "secai-plus",

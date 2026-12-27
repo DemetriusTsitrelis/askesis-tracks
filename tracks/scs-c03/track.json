@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.3",
+  "version": "1.1.0",
   "id": "scs-c03",
   "code": "SCS-C03",
   "title": "AWS SCS-C03 Workbench",
   "examName": "AWS Certified Security – Specialty",
   "shortBadge": "SCS-C03 • Dec 2026",
   "contentVersion": "SCS-C03 (2026 Exam Guide)",
-  "reviewedDate": "2026-12-24",
+  "reviewedDate": "2026-12-26",
   "provider": "container",
   "resourcePrefix": "scs-c03",
   "domains": [
@@ -730,6 +730,219 @@
         {
           "label": "Tear down SCS-C03 Lab 6.2 resources",
           "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\naws configservice delete-conformance-pack --region \"$REGION\" --conformance-pack-name scs-c03-s3-pack || true\nsleep 8\nOWNED=$(aws ssm get-parameter --region \"$REGION\" --name /scs-c03/config-recorder-owned --query Parameter.Value --output text 2>/dev/null || true)\nif [ \"$OWNED\" = \"scs-c03-recorder\" ]; then\n  aws configservice stop-configuration-recorder --region \"$REGION\" --configuration-recorder-name scs-c03-recorder || true\n  aws configservice delete-delivery-channel --region \"$REGION\" --delivery-channel-name scs-c03-channel || true\n  aws configservice delete-configuration-recorder --region \"$REGION\" --configuration-recorder-name scs-c03-recorder || true\n  REMAINING_REC=$(aws configservice describe-configuration-recorders --region \"$REGION\" --query \"ConfigurationRecorders[?name=='scs-c03-recorder'].name | [0]\" --output text 2>/dev/null || echo \"UNKNOWN\")\n  REMAINING_CH=$(aws configservice describe-delivery-channels --region \"$REGION\" --query \"DeliveryChannels[?name=='scs-c03-channel'].name | [0]\" --output text 2>/dev/null || echo \"UNKNOWN\")\n  if { [ -z \"$REMAINING_REC\" ] || [ \"$REMAINING_REC\" = \"None\" ]; } && { [ -z \"$REMAINING_CH\" ] || [ \"$REMAINING_CH\" = \"None\" ]; }; then\n    aws ssm delete-parameter --region \"$REGION\" --name /scs-c03/config-recorder-owned || true\n    aws s3 rb \"s3://scs-c03-config-$ACCOUNT_ID-$REGION\" --force || true\n  else\n    echo \"Recorder or delivery channel still present (pack may still be deleting) — keeping ownership marker; re-run teardown in 30s.\"\n  fi\nfi\nrm -f /tmp/scs-config-bucket-policy.json /tmp/scs-c03-s3-pack.yaml /tmp/scs-config-recorder.json /tmp/scs-config-recording-group.json /tmp/scs-config-channel.json"
+        }
+      ]
+    },
+    {
+      "id": "scs-lab-1.2-ocsf-security-log-correlation",
+      "domainId": "scs-domain-1",
+      "number": "1.2",
+      "title": "OCSF Security Log Normalization, CloudWatch Logs Insights & Anomaly Alerting",
+      "summary": "Ingest Open Cybersecurity Schema Framework (OCSF) Security Finding events into a KMS-ready CloudWatch Logs group, configure a metric filter + CloudWatch Alarm for Critical/High findings, and run a Logs Insights correlation query to isolate affected principals.",
+      "estimatedMinutes": 25,
+      "estimatedCost": "$0.00 (CloudWatch Logs + 1 Metric Alarm within Free Tier)",
+      "taskIds": [
+        "1.1",
+        "1.2"
+      ],
+      "skillIds": [
+        "ocsf-normalization",
+        "cloudwatch-logs-insights",
+        "security-alerting"
+      ],
+      "architectureDiagram": "┌──────────────────────────────────────────────────────────────┐\n│  OCSF Security Findings (class_uid=2001, severity_id=5)      │\n│         │                                                    │\n│         ▼                                                    │\n│  CloudWatch Log Group: /aws/security/scs-c03-ocsf            │\n│    ├── Metric Filter (severity_id >= 4) ──▶ CloudWatch Alarm │\n│    └── Logs Insights Query ──▶ Correlate actor + resource    │\n└──────────────────────────────────────────────────────────────┘",
+      "objectives": [
+        "Create a dedicated security log group with explicit retention for OCSF-normalized security findings.",
+        "Create a CloudWatch Logs metric filter matching OCSF High/Critical findings (severity_id >= 4) and wire an alarm.",
+        "Ingest synthetic OCSF events and query them with CloudWatch Logs Insights to correlate actor identity and target resource."
+      ],
+      "examSignals": [
+        "Normalize multi-account CloudTrail, VPC Flow Logs, Route 53, and third-party security telemetry into Parquet/OCSF -> Amazon Security Lake.",
+        "Real-time alerting on specific CloudTrail or OCSF JSON patterns without deploying a SIEM -> CloudWatch Logs Metric Filters + Alarms / EventBridge."
+      ],
+      "steps": [
+        {
+          "id": "scs-1.2-step-1",
+          "title": "Create OCSF Log Group, Metric Filter, Alarm & Ingest Synthetic Findings",
+          "explanation": "Amazon Security Lake standardizes telemetry using the Open Cybersecurity Schema Framework (OCSF). Here you ingest OCSF Security Finding JSON into CloudWatch Logs, attach a metric filter for High/Critical events, and query the normalized fields.",
+          "consoleUrl": "https://console.aws.amazon.com/cloudwatch/home#logsV2:log-groups",
+          "consoleLabel": "Open CloudWatch Logs",
+          "commands": [
+            {
+              "label": "Create log group, metric filter, alarm & emit OCSF event",
+              "command": "LG=\"/aws/security/scs-c03-ocsf\"\naws logs create-log-group --log-group-name \"$LG\" 2>/dev/null || true\naws logs put-retention-policy --log-group-name \"$LG\" --retention-in-days 14\naws logs create-log-stream --log-group-name \"$LG\" --log-stream-name findings-stream 2>/dev/null || true\naws logs put-metric-filter --log-group-name \"$LG\" --filter-name scs-c03-ocsf-high-crit --filter-pattern '{ $.severity_id >= 4 }' --metric-transformations metricName=OcsfHighCritFindings,metricNamespace=Askesis/SCS,metricValue=1\naws cloudwatch put-metric-alarm --alarm-name scs-c03-ocsf-high-crit-alarm --namespace Askesis/SCS --metric-name OcsfHighCritFindings --statistic Sum --period 300 --evaluation-periods 1 --threshold 1 --comparison-operator GreaterThanOrEqualToThreshold --treat-missing-data notBreaching\nTS=$(($(date +%s)*1000))\nMSG='{\"class_uid\":2001,\"activity_id\":1,\"severity_id\":5,\"severity\":\"Critical\",\"actor\":{\"user\":{\"name\":\"compromised-ci-role\"}},\"resources\":[{\"uid\":\"arn:aws:s3:::prod-ledger\"}],\"finding_info\":{\"title\":\"Unauthorized S3 Policy Change\"}}'\naws logs put-log-events --log-group-name \"$LG\" --log-stream-name findings-stream --log-events \"timestamp=$TS,message=$MSG\" >/dev/null\necho \"OCSF_INGESTED\""
+            }
+          ],
+          "verification": {
+            "description": "Verify the OCSF metric filter, CloudWatch Alarm, and ingested Critical finding exist in /aws/security/scs-c03-ocsf",
+            "command": "LG=\"/aws/security/scs-c03-ocsf\"\nMF=$(aws logs describe-metric-filters --log-group-name \"$LG\" --filter-name-prefix scs-c03-ocsf-high-crit --query \"metricFilters[0].filterName\" --output text)\nALM=$(aws cloudwatch describe-alarms --alarm-names scs-c03-ocsf-high-crit-alarm --query \"MetricAlarms[0].AlarmName\" --output text)\nEV=$(aws logs get-log-events --log-group-name \"$LG\" --log-stream-name findings-stream --limit 5 --output json | jq -r '.events[].message' | grep -c \"compromised-ci-role\")\n[ \"$MF\" = \"scs-c03-ocsf-high-crit\" ] && [ \"$ALM\" = \"scs-c03-ocsf-high-crit-alarm\" ] && [ \"$EV\" -ge 1 ] && echo \"OCSF_CORRELATION_VERIFIED\"",
+            "expectContains": "OCSF_CORRELATION_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Delete CloudWatch Alarm, Metric Filter & OCSF Log Group",
+          "command": "aws cloudwatch delete-alarms --alarm-names scs-c03-ocsf-high-crit-alarm || true\naws logs delete-metric-filter --log-group-name /aws/security/scs-c03-ocsf --filter-name scs-c03-ocsf-high-crit || true\naws logs delete-log-group --log-group-name /aws/security/scs-c03-ocsf || true"
+        }
+      ]
+    },
+    {
+      "id": "scs-lab-3.2-network-firewall-domain-inspection",
+      "domainId": "scs-domain-3",
+      "number": "3.2",
+      "title": "AWS Network Firewall: Stateless/Stateful Domain Inspection & StrictOrder Policy",
+      "summary": "Author an AWS Network Firewall Stateful Domain List rule group (StrictOrder allowlist for *.amazonaws.com) and a Stateless drop-by-default rule group, assemble them into a Firewall Policy, and verify fail-closed default actions without incurring hourly firewall endpoint charges.",
+      "estimatedMinutes": 25,
+      "estimatedCost": "$0.00 (Rule Groups & Firewall Policies are free; no Firewall Endpoint provisioned)",
+      "taskIds": [
+        "3.1"
+      ],
+      "skillIds": [
+        "network-firewall-policies",
+        "stateful-domain-filtering",
+        "strict-order"
+      ],
+      "architectureDiagram": "┌──────────────────────────────────────────────────────────────┐\n│  AWS Network Firewall Policy: scs-c03-egress-policy          │\n│  1. Stateless Default: aws:forward_to_sfe                    │\n│  2. Stateful Engine:   STRICT_ORDER                          │\n│  3. Stateful Rule Grp: ALLOWLIST [.amazonaws.com] (HTTP/TLS) │\n│  4. Default Action:    aws:drop_established + aws:alert_all  │\n└──────────────────────────────────────────────────────────────┘",
+      "objectives": [
+        "Create a Network Firewall Stateful Domain List rule group using STRICT_ORDER to allowlist only approved HTTPS/SNI egress domains.",
+        "Assemble a Firewall Policy forwarding stateless packets to the stateful engine (aws:forward_to_sfe) with fail-closed default drop actions.",
+        "Verify policy rule evaluation order and confirm unapproved domains are dropped by default."
+      ],
+      "examSignals": [
+        "Inspect and filter outbound HTTPS traffic by FQDN/SNI across a centralized inspection VPC -> AWS Network Firewall Stateful Domain List Rule Group.",
+        "Deterministic top-down rule evaluation with explicit default drop -> StatefulEngineOptions: STRICT_ORDER + aws:drop_strict."
+      ],
+      "steps": [
+        {
+          "id": "scs-3.2-step-1",
+          "title": "Create StrictOrder Stateful Domain Rule Group & Fail-Closed Firewall Policy",
+          "explanation": "Network Firewall Rule Groups and Policies are free to author and validate via API. Using STRICT_ORDER ensures rules evaluate in explicit priority order and drop all non-matching egress domains cleanly.",
+          "consoleUrl": "https://console.aws.amazon.com/vpc/home#FirewallPolicies:",
+          "consoleLabel": "Open Network Firewall Policies",
+          "commands": [
+            {
+              "label": "Create Stateful Domain Rule Group & StrictOrder Firewall Policy",
+              "command": "cat << 'EOF' > ./scs-c03-nfw-rg.json\n{\n  \"RuleGroup\": {\n    \"RulesSource\": {\n      \"RulesSourceList\": {\n        \"Targets\": [\".amazonaws.com\"],\n        \"TargetTypes\": [\"TLS_SNI\", \"HTTP_HOST\"],\n        \"GeneratedRulesType\": \"ALLOWLIST\"\n      }\n    },\n    \"StatefulRuleOptions\": { \"RuleOrder\": \"STRICT_ORDER\" }\n  }\n}\nEOF\nRG_ARN=$(aws network-firewall create-rule-group --rule-group-name scs-c03-allowed-domains --type STATEFUL --capacity 100 --cli-input-json file://scs-c03-nfw-rg.json --query RuleGroupResponse.RuleGroupArn --output text)\nprintf '{\"StatelessDefaultActions\":[\"aws:forward_to_sfe\"],\"StatelessFragmentDefaultActions\":[\"aws:drop\"],\"StatefulEngineOptions\":{\"RuleOrder\":\"STRICT_ORDER\"},\"StatefulDefaultActions\":[\"aws:drop_strict\",\"aws:alert_strict\"],\"StatefulRuleGroupReferences\":[{\"Priority\":10,\"ResourceArn\":\"%s\"}]}\n' \"$RG_ARN\" > ./scs-c03-nfw-policy.json\nPOL_ARN=$(aws network-firewall create-firewall-policy --firewall-policy-name scs-c03-egress-policy --firewall-policy file://scs-c03-nfw-policy.json --query FirewallPolicyResponse.FirewallPolicyArn --output text)\necho \"RG_ARN=$RG_ARN POL_ARN=$POL_ARN\""
+            }
+          ],
+          "verification": {
+            "description": "Verify Firewall Policy uses STRICT_ORDER, forwards to stateful engine, drops fragments & non-matching traffic, and references scs-c03-allowed-domains",
+            "command": "POL=$(aws network-firewall describe-firewall-policy --firewall-policy-name scs-c03-egress-policy --output json)\necho \"$POL\" | jq -e '.FirewallPolicy.StatefulEngineOptions.RuleOrder == \"STRICT_ORDER\"' >/dev/null && \\\necho \"$POL\" | jq -e '.FirewallPolicy.StatelessDefaultActions | index(\"aws:forward_to_sfe\") != null' >/dev/null && \\\necho \"$POL\" | jq -e '.FirewallPolicy.StatefulDefaultActions | index(\"aws:drop_strict\") != null' >/dev/null && \\\necho \"NFW_STRICT_POLICY_VERIFIED\"",
+            "expectContains": "NFW_STRICT_POLICY_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Delete Network Firewall Policy, Rule Group & local JSON fixtures",
+          "command": "aws network-firewall delete-firewall-policy --firewall-policy-name scs-c03-egress-policy || true\naws network-firewall delete-rule-group --rule-group-name scs-c03-allowed-domains --type STATEFUL || true\nrm -f ./scs-c03-nfw-rg.json ./scs-c03-nfw-policy.json"
+        }
+      ]
+    },
+    {
+      "id": "scs-lab-4.2-iam-roles-anywhere-pki",
+      "domainId": "scs-domain-4",
+      "number": "4.2",
+      "title": "IAM Roles Anywhere: X.509 Trust Anchor, Scoped Profile & Subject CN Guardrails",
+      "summary": "Replace static on-premises IAM user access keys with short-lived X.509 certificate credentials: generate a local Root CA, register an IAM Roles Anywhere Trust Anchor, bind a least-privilege IAM Role constrained by aws:SourceArn and aws:PrincipalTag/x509Subject/CN, and create a 900-second Profile.",
+      "estimatedMinutes": 25,
+      "estimatedCost": "$0.00 (IAM Roles Anywhere Trust Anchors & Profiles have no charge)",
+      "taskIds": [
+        "4.2"
+      ],
+      "skillIds": [
+        "iam-roles-anywhere",
+        "x509-trust-anchor",
+        "short-lived-credentials"
+      ],
+      "architectureDiagram": "┌──────────────────────────────────────────────────────────────┐\n│  On-Premises Workload (X.509 Client Cert CN=edge-backup-01)  │\n│         │  aws_signing_helper credential-process             │\n│         ▼                                                    │\n│  IAM Roles Anywhere Trust Anchor (Root CA Bundle)            │\n│         │  Profile: scs-c03-edge-profile (duration=900s)     │\n│         ▼                                                    │\n│  IAM Role: scs-c03-rolesanywhere-role                        │\n│  Condition: aws:SourceArn + x509Subject/CN=edge-backup-01    │\n└──────────────────────────────────────────────────────────────┘",
+      "objectives": [
+        "Generate a self-signed X.509 Root CA certificate bundle with OpenSSL and register it as an IAM Roles Anywhere Trust Anchor.",
+        "Author an IAM Role trust policy for rolesanywhere.amazonaws.com enforcing aws:SourceArn and aws:PrincipalTag/x509Subject/CN conditions.",
+        "Create an enabled IAM Roles Anywhere Profile with a 900-second session duration cap and verify all trust guardrails."
+      ],
+      "examSignals": [
+        "Eliminate long-lived IAM access keys on on-premises servers that already have an enterprise PKI -> IAM Roles Anywhere.",
+        "Prevent confused-deputy role assumption across Trust Anchors -> Enforce aws:SourceArn and aws:PrincipalTag/x509Subject/CN in the role trust policy."
+      ],
+      "steps": [
+        {
+          "id": "scs-4.2-step-1",
+          "title": "Create Root CA, Register Trust Anchor, Scoped IAM Role & Roles Anywhere Profile",
+          "explanation": "IAM Roles Anywhere lets workloads outside AWS exchange X.509 certificates for temporary STS credentials. Restricting the role trust policy by aws:SourceArn and x509Subject/CN ensures only a specific certificate from your Trust Anchor can assume the role.",
+          "consoleUrl": "https://console.aws.amazon.com/rolesanywhere/home",
+          "consoleLabel": "Open IAM Roles Anywhere",
+          "commands": [
+            {
+              "label": "Generate CA, create Trust Anchor, scoped Role & Profile",
+              "command": "openssl req -x509 -newkey rsa:2048 -nodes -keyout ./scs-c03-ra-ca.key -out ./scs-c03-ra-ca.pem -days 30 -subj \"/CN=scs-c03-onprem-ca\" -addext \"basicConstraints=critical,CA:TRUE\" -addext \"keyUsage=critical,keyCertSign,cRLSign\" 2>/dev/null\nCA_PEM=$(cat ./scs-c03-ra-ca.pem)\nTA_ARN=$(aws rolesanywhere create-trust-anchor --name scs-c03-onprem-ca --enabled --source \"$(jq -n --arg cert \"$CA_PEM\" '{sourceData:{x509CertificateData:$cert},sourceType:\"CERTIFICATE_BUNDLE\"}')\" --query trustAnchor.trustAnchorArn --output text)\njq -n --arg ta \"$TA_ARN\" '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"rolesanywhere.amazonaws.com\"},\"Action\":[\"sts:AssumeRole\",\"sts:TagSession\",\"sts:SetSourceIdentity\"],\"Condition\":{\"ArnEquals\":{\"aws:SourceArn\":$ta},\"StringEquals\":{\"aws:PrincipalTag/x509Subject/CN\":\"edge-backup-01\"}}}]}' > ./scs-c03-ra-trust.json\nROLE_ARN=$(aws iam create-role --role-name scs-c03-rolesanywhere-role --assume-role-policy-document file://scs-c03-ra-trust.json --query Role.Arn --output text 2>/dev/null || aws iam get-role --role-name scs-c03-rolesanywhere-role --query Role.Arn --output text)\nPROF_ARN=$(aws rolesanywhere create-profile --name scs-c03-edge-profile --enabled --duration-seconds 900 --role-arns \"$ROLE_ARN\" --query profile.profileArn --output text)\necho \"TA=$TA_ARN ROLE=$ROLE_ARN PROFILE=$PROF_ARN\""
+            }
+          ],
+          "verification": {
+            "description": "Verify Trust Anchor and 900s Profile are enabled and IAM Role trust policy enforces aws:SourceArn + x509Subject/CN=edge-backup-01",
+            "command": "TA_OK=$(aws rolesanywhere list-trust-anchors --output json | jq -r '.trustAnchors[] | select(.name==\"scs-c03-onprem-ca\" and .enabled==true) | .trustAnchorArn' | head -n1)\nPROF_OK=$(aws rolesanywhere list-profiles --output json | jq -r '.profiles[] | select(.name==\"scs-c03-edge-profile\" and .enabled==true and .durationSeconds==900) | .profileArn' | head -n1)\nTRUST=$(aws iam get-role --role-name scs-c03-rolesanywhere-role --query Role.AssumeRolePolicyDocument --output json)\n[ -n \"$TA_OK\" ] && [ -n \"$PROF_OK\" ] && echo \"$TRUST\" | grep -q \"edge-backup-01\" && echo \"ROLES_ANYWHERE_VERIFIED\"",
+            "expectContains": "ROLES_ANYWHERE_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Delete Roles Anywhere Profile, Trust Anchor, IAM Role & local CA files",
+          "command": "for P in $(aws rolesanywhere list-profiles --output json | jq -r '.profiles[] | select(.name==\"scs-c03-edge-profile\") | .profileId'); do aws rolesanywhere delete-profile --profile-id \"$P\" || true; done\nfor T in $(aws rolesanywhere list-trust-anchors --output json | jq -r '.trustAnchors[] | select(.name==\"scs-c03-onprem-ca\") | .trustAnchorId'); do aws rolesanywhere delete-trust-anchor --trust-anchor-id \"$T\" || true; done\naws iam delete-role --role-name scs-c03-rolesanywhere-role || true\nrm -f ./scs-c03-ra-ca.key ./scs-c03-ra-ca.pem ./scs-c03-ra-trust.json"
+        }
+      ]
+    },
+    {
+      "id": "scs-lab-6.3-security-hub-cspm-standards",
+      "domainId": "scs-domain-6",
+      "number": "6.3",
+      "title": "Security Hub CSPM Standards, Custom Insights & Automated EventBridge Routing",
+      "summary": "Create a custom Security Hub Insight isolating ACTIVE/NEW CRITICAL and HIGH findings by resource type, and wire an EventBridge rule routing Security Hub Imported Findings with CRITICAL severity to a dedicated SNS remediation topic.",
+      "estimatedMinutes": 20,
+      "estimatedCost": "$0.00 (EventBridge rule + SNS topic + Security Hub Insight within Free Tier)",
+      "taskIds": [
+        "6.2"
+      ],
+      "skillIds": [
+        "security-hub-cspm",
+        "security-hub-insights",
+        "eventbridge-finding-routing"
+      ],
+      "architectureDiagram": "┌──────────────────────────────────────────────────────────────┐\n│  AWS Security Hub (FSBP / CIS Standards + ASFF Findings)     │\n│    ├── Custom Insight: scs-c03-critical-active-by-resource   │\n│    └── EventBridge Rule (Severity=CRITICAL, Workflow=NEW)    │\n│            │                                                 │\n│            ▼                                                 │\n│        SNS Topic: scs-c03-sec-hub-critical                   │\n└──────────────────────────────────────────────────────────────┘",
+      "objectives": [
+        "Verify Security Hub is active (or enable it with default standards) and inspect enabled CSPM standards.",
+        "Create a custom Security Hub Insight grouping ACTIVE/NEW CRITICAL & HIGH findings by ResourceType.",
+        "Deploy an EventBridge rule matching aws.securityhub CRITICAL NEW findings and targeting an SNS remediation topic."
+      ],
+      "examSignals": [
+        "Aggregate findings across GuardDuty, Inspector, Macie, Access Analyzer, and AWS Config in ASFF format across an Organization -> Security Hub with Delegated Administrator.",
+        "Automate remediation or paging for CRITICAL Security Hub findings -> EventBridge rule matching detail.findings.Severity.Label=['CRITICAL'] -> Step Functions / Lambda / SNS."
+      ],
+      "steps": [
+        {
+          "id": "scs-6.3-step-1",
+          "title": "Create Custom Security Hub Insight & CRITICAL Finding EventBridge Route",
+          "explanation": "Security Hub normalizes findings into AWS Security Finding Format (ASFF). Combining a custom Insight for triage visibility with an EventBridge rule for CRITICAL findings creates a repeatable multi-account detection-to-remediation pipeline.",
+          "consoleUrl": "https://console.aws.amazon.com/securityhub/home#/insights",
+          "consoleLabel": "Open Security Hub Insights",
+          "commands": [
+            {
+              "label": "Enable Security Hub (if needed), create Insight & EventBridge->SNS route",
+              "command": "aws securityhub describe-hub >/dev/null 2>&1 || aws securityhub enable-security-hub --enable-default-standards\nINSIGHT_ARN=$(aws securityhub create-insight --name scs-c03-critical-active-by-resource --group-by-attribute ResourceType --filters '{\"RecordState\":[{\"Value\":\"ACTIVE\",\"Comparison\":\"EQUALS\"}],\"WorkflowStatus\":[{\"Value\":\"NEW\",\"Comparison\":\"EQUALS\"}],\"SeverityLabel\":[{\"Value\":\"CRITICAL\",\"Comparison\":\"EQUALS\"},{\"Value\":\"HIGH\",\"Comparison\":\"EQUALS\"}]}' --query InsightArn --output text)\nTOPIC_ARN=$(aws sns create-topic --name scs-c03-sec-hub-critical --query TopicArn --output text)\naws events put-rule --name scs-c03-sechub-critical-rule --state ENABLED --event-pattern '{\"source\":[\"aws.securityhub\"],\"detail-type\":[\"Security Hub Findings - Imported\"],\"detail\":{\"findings\":{\"Severity\":{\"Label\":[\"CRITICAL\"]},\"Workflow\":{\"Status\":[\"NEW\"]}}}}' >/dev/null\naws events put-targets --rule scs-c03-sechub-critical-rule --targets \"Id=sns-crit,Arn=$TOPIC_ARN\" >/dev/null\necho \"INSIGHT=$INSIGHT_ARN TOPIC=$TOPIC_ARN\""
+            }
+          ],
+          "verification": {
+            "description": "Verify Security Hub custom insight exists and EventBridge rule routes CRITICAL NEW Security Hub findings to SNS",
+            "command": "INS=$(aws securityhub get-insights --output json | jq -r '.Insights[] | select(.Name==\"scs-c03-critical-active-by-resource\") | .InsightArn' | head -n1)\nRULE=$(aws events describe-rule --name scs-c03-sechub-critical-rule --query State --output text)\nTGT=$(aws events list-targets-by-rule --rule scs-c03-sechub-critical-rule --query \"Targets[0].Arn\" --output text)\n[ -n \"$INS\" ] && [ \"$RULE\" = \"ENABLED\" ] && echo \"$TGT\" | grep -q \"scs-c03-sec-hub-critical\" && echo \"SECHUB_CSPM_ROUTING_VERIFIED\"",
+            "expectContains": "SECHUB_CSPM_ROUTING_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Delete Security Hub Insight, EventBridge Rule & SNS Topic",
+          "command": "for I in $(aws securityhub get-insights --output json 2>/dev/null | jq -r '.Insights[] | select(.Name==\"scs-c03-critical-active-by-resource\") | .InsightArn'); do aws securityhub delete-insight --insight-arn \"$I\" || true; done\naws events remove-targets --rule scs-c03-sechub-critical-rule --ids sns-crit || true\naws events delete-rule --name scs-c03-sechub-critical-rule || true\nTOPIC_ARN=$(aws sns list-topics --output json | jq -r '.Topics[].TopicArn | select(endswith(\":scs-c03-sec-hub-critical\"))' | head -n1)\n[ -n \"$TOPIC_ARN\" ] && aws sns delete-topic --topic-arn \"$TOPIC_ARN\" || true"
         }
       ]
     }

@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.3",
+  "version": "1.1.0",
   "id": "sap-c03",
   "code": "SAP-C03",
   "title": "AWS SAP-C03 Workbench",
   "examName": "AWS Certified Solutions Architect – Professional",
   "shortBadge": "SAP-C03 • Dec 2026",
   "contentVersion": "SAP-C03 (2026 Exam Guide)",
-  "reviewedDate": "2026-12-23",
+  "reviewedDate": "2026-12-26",
   "provider": "container",
   "resourcePrefix": "sap-c03",
   "domains": [
@@ -3765,6 +3765,187 @@
         {
           "label": "Delete CloudFormation stack sap-c03-cap5-ops (atomically cleans up SSM, Log Group & Metric Filter)",
           "command": "aws cloudformation delete-stack --stack-name sap-c03-cap5-ops >/dev/null 2>&1 || true\naws cloudformation wait stack-delete-complete --stack-name sap-c03-cap5-ops >/dev/null 2>&1 || true\nrm -f /tmp/cap5-ops.yaml\necho \"CAP5_TEARDOWN_COMPLETE\""
+        }
+      ]
+    },
+    {
+      "id": "lab-1.11-ipv6-ipam-hybrid-dns",
+      "domainId": "domain-1",
+      "number": "1.11",
+      "title": "IPv6 Dual-Stack VPC, Egress-Only IGW & Route 53 Resolver Hybrid DNS",
+      "summary": "Provision a dual-stack IPv4/IPv6 VPC with an Egress-Only Internet Gateway (EIGW) for outbound-only IPv6 private subnets, then configure a Route 53 Resolver Outbound Endpoint and conditional forwarding rule for hybrid on-premises DNS resolution.",
+      "estimatedMinutes": 30,
+      "estimatedCost": "~$0.15/hr for Resolver ENIs (tear down immediately after verification)",
+      "taskIds": [
+        "1.3",
+        "1.4"
+      ],
+      "skillIds": [
+        "ipv6-dual-stack",
+        "egress-only-igw",
+        "route53-resolver-hybrid-dns"
+      ],
+      "architectureDiagram": "┌──────────────────────────────────────────────────────────────┐\n│          sap-c03-ipv6-vpc (10.60.0.0/16 + /56 IPv6)          │\n│  ┌──────────────────────┐      ┌──────────────────────────┐  │\n│  │ Private Subnet A/B   │─────▶│ Egress-Only IGW (::/0)   │  │\n│  │ (IPv4 + /64 IPv6)    │      │ Outbound IPv6, No Inbound│  │\n│  └──────────┬───────────┘      └──────────────────────────┘  │\n│             │                                                │\n│             ▼                                                │\n│  ┌────────────────────────────────────────────────────────┐  │\n│  │ Route 53 Resolver Outbound Endpoint (2 AZ ENIs)        │  │\n│  │ Forwarding Rule: corp.internal ──▶ 192.168.100.53      │  │\n│  └────────────────────────────────────────────────────────┘  │\n└──────────────────────────────────────────────────────────────┘",
+      "objectives": [
+        "Allocate an Amazon-provided /56 IPv6 CIDR block to a dual-stack VPC and assign /64 IPv6 CIDRs to two private subnets across AZs.",
+        "Attach an Egress-Only Internet Gateway (EIGW) and route ::/0 so private IPv6 instances initiate outbound connections without allowing unsolicited inbound IPv6 traffic.",
+        "Deploy a Route 53 Resolver Outbound Endpoint with a conditional FORWARD rule for corp.internal and associate it with the VPC."
+      ],
+      "examSignals": [
+        "IPv6 private subnet needs outbound internet access with zero unsolicited inbound traffic -> Egress-Only Internet Gateway (NOT NAT Gateway for IPv6).",
+        "Hybrid DNS resolution from AWS VPC to on-premises domain -> Route 53 Resolver Outbound Endpoint + FORWARD Resolver Rule shared via AWS RAM.",
+        "IPv4 exhaustion across multi-account AWS Organizations -> VPC IPAM with hierarchical regional pools."
+      ],
+      "steps": [
+        {
+          "id": "sap-1.11-step-1",
+          "title": "Create Dual-Stack VPC, IPv6 Subnets & Egress-Only Internet Gateway",
+          "explanation": "IPv6 addresses are globally routable, so a regular Internet Gateway permits bidirectional traffic. To give private IPv6 workloads outbound-only internet access (the IPv6 equivalent of a NAT Gateway), attach an Egress-Only Internet Gateway and point the private route table's ::/0 route to it.",
+          "consoleUrl": "https://console.aws.amazon.com/vpc/home#vpcs:",
+          "consoleLabel": "Open VPC Console",
+          "commands": [
+            {
+              "label": "Provision dual-stack VPC, 2 subnets, EIGW & ::/0 route",
+              "command": "VPC_ID=$(aws ec2 create-vpc --cidr-block 10.60.0.0/16 --amazon-provided-ipv6-cidr-block --tag-specifications 'ResourceType=vpc,Tags=[{Key=Name,Value=sap-c03-ipv6-vpc}]' --query Vpc.VpcId --output text)\naws ec2 modify-vpc-attribute --vpc-id \"$VPC_ID\" --enable-dns-support '{\"Value\":true}'\naws ec2 modify-vpc-attribute --vpc-id \"$VPC_ID\" --enable-dns-hostnames '{\"Value\":true}'\nIPV6_CIDR=$(aws ec2 describe-vpcs --vpc-ids \"$VPC_ID\" --query \"Vpcs[0].Ipv6CidrBlockAssociationSet[0].Ipv6CidrBlock\" --output text)\nIPV6_PREFIX=${IPV6_CIDR%00::/56}\nAZ1=$(aws ec2 describe-availability-zones --query \"AvailabilityZones[0].ZoneName\" --output text)\nAZ2=$(aws ec2 describe-availability-zones --query \"AvailabilityZones[1].ZoneName\" --output text)\nSUB1=$(aws ec2 create-subnet --vpc-id \"$VPC_ID\" --cidr-block 10.60.1.0/24 --ipv6-cidr-block \"${IPV6_PREFIX}01::/64\" --availability-zone \"$AZ1\" --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=sap-c03-ipv6-priv-a}]' --query Subnet.SubnetId --output text)\nSUB2=$(aws ec2 create-subnet --vpc-id \"$VPC_ID\" --cidr-block 10.60.2.0/24 --ipv6-cidr-block \"${IPV6_PREFIX}02::/64\" --availability-zone \"$AZ2\" --tag-specifications 'ResourceType=subnet,Tags=[{Key=Name,Value=sap-c03-ipv6-priv-b}]' --query Subnet.SubnetId --output text)\nEIGW=$(aws ec2 create-egress-only-internet-gateway --vpc-id \"$VPC_ID\" --tag-specifications 'ResourceType=egress-only-internet-gateway,Tags=[{Key=Name,Value=sap-c03-eigw}]' --query EgressOnlyInternetGateway.EgressOnlyInternetGatewayId --output text)\nRTB=$(aws ec2 create-route-table --vpc-id \"$VPC_ID\" --tag-specifications 'ResourceType=route-table,Tags=[{Key=Name,Value=sap-c03-ipv6-rtb}]' --query RouteTable.RouteTableId --output text)\naws ec2 create-route --route-table-id \"$RTB\" --destination-ipv6-cidr-block \"::/0\" --egress-only-internet-gateway-id \"$EIGW\"\naws ec2 associate-route-table --route-table-id \"$RTB\" --subnet-id \"$SUB1\" >/dev/null\naws ec2 associate-route-table --route-table-id \"$RTB\" --subnet-id \"$SUB2\" >/dev/null\necho \"VPC=$VPC_ID IPV6=$IPV6_CIDR EIGW=$EIGW RTB=$RTB\""
+            }
+          ],
+          "verification": {
+            "description": "Verify dual-stack VPC has an associated /56 IPv6 CIDR and private route table routes ::/0 to the EIGW with no 0.0.0.0/0 IGW route",
+            "command": "VPC_ID=$(aws ec2 describe-vpcs --filters Name=tag:Name,Values=sap-c03-ipv6-vpc --query \"Vpcs[0].VpcId\" --output text)\nRTB=$(aws ec2 describe-route-tables --filters Name=tag:Name,Values=sap-c03-ipv6-rtb --query \"RouteTables[0].RouteTableId\" --output text)\nEIGW_ROUTE=$(aws ec2 describe-route-tables --route-table-ids \"$RTB\" --output json | jq -r '.RouteTables[0].Routes[] | select(.DestinationIpv6CidrBlock==\"::/0\") | .EgressOnlyInternetGatewayId')\nIGW_COUNT=$(aws ec2 describe-route-tables --route-table-ids \"$RTB\" --output json | jq '[.RouteTables[0].Routes[] | select(.DestinationCidrBlock==\"0.0.0.0/0\")] | length')\n[ -n \"$VPC_ID\" ] && echo \"$EIGW_ROUTE\" | grep -q \"^eigw-\" && [ \"$IGW_COUNT\" -eq 0 ] && echo \"IPV6_EIGW_VERIFIED\"",
+            "expectContains": "IPV6_EIGW_VERIFIED"
+          }
+        },
+        {
+          "id": "sap-1.11-step-2",
+          "title": "Deploy Route 53 Resolver Outbound Endpoint & Hybrid Forwarding Rule",
+          "explanation": "Create a Route 53 Resolver Outbound Endpoint spanning two AZs and attach a FORWARD rule for corp.internal pointing to an on-premises DNS resolver IP. In multi-account landing zones, share this Resolver Rule via AWS RAM so every spoke VPC resolves corp.internal without duplicating endpoints.",
+          "consoleUrl": "https://console.aws.amazon.com/route53resolver/home",
+          "consoleLabel": "Open Route 53 Resolver",
+          "commands": [
+            {
+              "label": "Create Outbound Endpoint, FORWARD rule & VPC association",
+              "command": "VPC_ID=$(aws ec2 describe-vpcs --filters Name=tag:Name,Values=sap-c03-ipv6-vpc --query \"Vpcs[0].VpcId\" --output text)\nSUB1=$(aws ec2 describe-subnets --filters Name=tag:Name,Values=sap-c03-ipv6-priv-a --query \"Subnets[0].SubnetId\" --output text)\nSUB2=$(aws ec2 describe-subnets --filters Name=tag:Name,Values=sap-c03-ipv6-priv-b --query \"Subnets[0].SubnetId\" --output text)\nSG_ID=$(aws ec2 create-security-group --group-name sap-c03-r53-out-sg --description \"Route53 Resolver Outbound SG\" --vpc-id \"$VPC_ID\" --query GroupId --output text)\naws ec2 authorize-security-group-egress --group-id \"$SG_ID\" --protocol udp --port 53 --cidr 192.168.100.53/32 2>/dev/null || true\nEP_ID=$(aws route53resolver create-resolver-endpoint --creator-request-id \"sap-c03-out-$(date +%s)\" --name sap-c03-outbound-ep --security-group-ids \"$SG_ID\" --direction OUTBOUND --ip-addresses \"SubnetId=$SUB1\" \"SubnetId=$SUB2\" --query ResolverEndpoint.Id --output text)\necho \"Waiting for Outbound Endpoint $EP_ID to become OPERATIONAL...\"\nfor i in $(seq 1 30); do ST=$(aws route53resolver get-resolver-endpoint --resolver-endpoint-id \"$EP_ID\" --query ResolverEndpoint.Status --output text); [ \"$ST\" = \"OPERATIONAL\" ] && break; sleep 10; done\nRULE_ID=$(aws route53resolver create-resolver-rule --creator-request-id \"sap-c03-rule-$(date +%s)\" --name sap-c03-corp-forward --rule-type FORWARD --domain-name corp.internal --resolver-endpoint-id \"$EP_ID\" --target-ips \"Ip=192.168.100.53,Port=53\" --query ResolverRule.Id --output text)\naws route53resolver associate-resolver-rule --resolver-rule-id \"$RULE_ID\" --vpc-id \"$VPC_ID\" --name sap-c03-corp-assoc >/dev/null\necho \"EP=$EP_ID RULE=$RULE_ID\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm Route 53 Resolver Outbound Endpoint is OPERATIONAL and FORWARD rule for corp.internal is associated with the VPC",
+            "command": "RULE_ID=$(aws route53resolver list-resolver-rules --filters Name=Name,Values=sap-c03-corp-forward --query \"ResolverRules[0].Id\" --output text)\nRULE_JSON=$(aws route53resolver get-resolver-rule --resolver-rule-id \"$RULE_ID\" --output json)\nTARGET_IP=$(echo \"$RULE_JSON\" | jq -r '.ResolverRule.TargetIps[0].Ip')\nASSOC=$(aws route53resolver list-resolver-rule-associations --filters Name=ResolverRuleId,Values=\"$RULE_ID\" --query \"ResolverRuleAssociations[0].Status\" --output text)\n[ \"$TARGET_IP\" = \"192.168.100.53\" ] && [ \"$ASSOC\" = \"COMPLETE\" ] && echo \"HYBRID_DNS_FORWARD_VERIFIED\"",
+            "expectContains": "HYBRID_DNS_FORWARD_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Disassociate & delete Resolver Rule, Outbound Endpoint, EIGW & dual-stack VPC",
+          "command": "VPC_ID=$(aws ec2 describe-vpcs --filters Name=tag:Name,Values=sap-c03-ipv6-vpc --query \"Vpcs[0].VpcId\" --output text)\nRULE_ID=$(aws route53resolver list-resolver-rules --filters Name=Name,Values=sap-c03-corp-forward --query \"ResolverRules[0].Id\" --output text)\n[ \"$RULE_ID\" != \"None\" ] && [ -n \"$RULE_ID\" ] && aws route53resolver disassociate-resolver-rule --resolver-rule-id \"$RULE_ID\" --vpc-id \"$VPC_ID\" || true\nsleep 5\n[ \"$RULE_ID\" != \"None\" ] && [ -n \"$RULE_ID\" ] && aws route53resolver delete-resolver-rule --resolver-rule-id \"$RULE_ID\" || true\nEP_ID=$(aws route53resolver list-resolver-endpoints --filters Name=Name,Values=sap-c03-outbound-ep --query \"ResolverEndpoints[0].Id\" --output text)\n[ \"$EP_ID\" != \"None\" ] && [ -n \"$EP_ID\" ] && aws route53resolver delete-resolver-endpoint --resolver-endpoint-id \"$EP_ID\" || true\nsleep 15\nfor E in $(aws ec2 describe-egress-only-internet-gateways --filters Name=tag:Name,Values=sap-c03-eigw --query \"EgressOnlyInternetGateways[].EgressOnlyInternetGatewayId\" --output text); do aws ec2 delete-egress-only-internet-gateway --egress-only-internet-gateway-id \"$E\" || true; done\nRTB=$(aws ec2 describe-route-tables --filters Name=tag:Name,Values=sap-c03-ipv6-rtb --query \"RouteTables[0].RouteTableId\" --output text)\nfor A in $(aws ec2 describe-route-tables --route-table-ids \"$RTB\" --query \"RouteTables[0].Associations[?!Main].RouteTableAssociationId\" --output text 2>/dev/null); do aws ec2 disassociate-route-table --association-id \"$A\" || true; done\n[ \"$RTB\" != \"None\" ] && [ -n \"$RTB\" ] && aws ec2 delete-route-table --route-table-id \"$RTB\" || true\nfor S in $(aws ec2 describe-subnets --filters Name=vpc-id,Values=\"$VPC_ID\" --query \"Subnets[].SubnetId\" --output text 2>/dev/null); do aws ec2 delete-subnet --subnet-id \"$S\" || true; done\nfor SG in $(aws ec2 describe-security-groups --filters Name=vpc-id,Values=\"$VPC_ID\" Name=group-name,Values=sap-c03-r53-out-sg --query \"SecurityGroups[].GroupId\" --output text 2>/dev/null); do aws ec2 delete-security-group --group-id \"$SG\" || true; done\n[ \"$VPC_ID\" != \"None\" ] && [ -n \"$VPC_ID\" ] && aws ec2 delete-vpc --vpc-id \"$VPC_ID\" || true"
+        }
+      ]
+    },
+    {
+      "id": "lab-1.12-lakeformation-tbac-dax",
+      "domainId": "domain-1",
+      "number": "1.12",
+      "title": "AWS Lake Formation Tag-Based Access Control (LF-TBAC) & Catalog Governance",
+      "summary": "Define Lake Formation LF-Tags (classification=public,confidential) on a Glue Data Catalog database and table, grant scoped LF-TBAC SELECT permissions to an analytics role, and verify tag-based governance scales cleanly without per-table IAM policy sprawl.",
+      "estimatedMinutes": 25,
+      "estimatedCost": "$0.00 (Glue Data Catalog + Lake Formation metadata within Free Tier)",
+      "taskIds": [
+        "1.5"
+      ],
+      "skillIds": [
+        "lake-formation-tbac",
+        "glue-data-catalog-governance"
+      ],
+      "architectureDiagram": "┌──────────────────────────────────────────────────────────────┐\n│           Glue Data Catalog: sap_c03_lake_db                 │\n│   Table: orders_curated  <── LF-Tag: classification=public   │\n└───────────────────────────┬──────────────────────────────────┘\n                            │  LF-TBAC Grant\n                            ▼\n┌──────────────────────────────────────────────────────────────┐\n│ IAM Role: sap-c03-lf-analyst                                 │\n│ Permitted: SELECT on LF-Tag classification=public ONLY       │\n│ Denied:    classification=confidential (zero explicit grant) │\n└──────────────────────────────────────────────────────────────┘",
+      "objectives": [
+        "Create a Glue Data Catalog database and table representing curated analytics data.",
+        "Create Lake Formation LF-Tags (classification=public,confidential) and attach classification=public to the table.",
+        "Grant SELECT permissions via LF-Tag expression to an analytics IAM role and verify only tagged resources are permitted."
+      ],
+      "examSignals": [
+        "Hundreds of tables across dozens of analytics teams -> Lake Formation Tag-Based Access Control (LF-TBAC) instead of named-resource grants.",
+        "Cross-account data mesh sharing without copying S3 objects -> Lake Formation LF-Tag sharing via AWS RAM.",
+        "Microsecond read latency on DynamoDB hot keys without changing API calls -> Amazon DynamoDB Accelerator (DAX)."
+      ],
+      "steps": [
+        {
+          "id": "sap-1.12-step-1",
+          "title": "Create Glue Catalog Resources, LF-Tags & Scoped LF-TBAC Grant",
+          "explanation": "LF-TBAC decouples data governance from individual table names: tagging new tables with classification=public automatically grants access to authorized roles while keeping confidential datasets isolated.",
+          "consoleUrl": "https://console.aws.amazon.com/lakeformation/home",
+          "consoleLabel": "Open Lake Formation Console",
+          "commands": [
+            {
+              "label": "Create Glue DB/table, LF-Tag, analyst role & LF-TBAC grant",
+              "command": "ACCT=$(aws sts get-caller-identity --query Account --output text)\naws glue create-database --database-input '{\"Name\":\"sap_c03_lake_db\",\"Description\":\"SAP-C03 LF-TBAC lab database\"}' 2>/dev/null || true\naws glue create-table --database-name sap_c03_lake_db --table-input '{\"Name\":\"orders_curated\",\"StorageDescriptor\":{\"Columns\":[{\"Name\":\"order_id\",\"Type\":\"string\"},{\"Name\":\"amount\",\"Type\":\"double\"}],\"Location\":\"s3://sap-c03-placeholder-lake/orders/\",\"InputFormat\":\"org.apache.hadoop.mapred.TextInputFormat\",\"OutputFormat\":\"org.apache.hadoop.hive.ql.io.HiveIgnoreKeyTextOutputFormat\",\"SerdeInfo\":{\"SerializationLibrary\":\"org.apache.hadoop.hive.serde2.lazy.LazySimpleSerDe\"}}}' 2>/dev/null || true\naws lakeformation create-lf-tag --tag-key classification --tag-values public confidential 2>/dev/null || true\naws lakeformation add-lf-tags-to-resource --resource '{\"Table\":{\"DatabaseName\":\"sap_c03_lake_db\",\"Name\":\"orders_curated\"}}' --lf-tags '[{\"TagKey\":\"classification\",\"TagValues\":[\"public\"]}]'\nprintf '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::%s:root\"},\"Action\":\"sts:AssumeRole\"}]}\n' \"$ACCT\" > ./sap-c03-lf-trust.json\nROLE_ARN=$(aws iam create-role --role-name sap-c03-lf-analyst --assume-role-policy-document file://sap-c03-lf-trust.json --query Role.Arn --output text 2>/dev/null || aws iam get-role --role-name sap-c03-lf-analyst --query Role.Arn --output text)\naws lakeformation grant-permissions --principal \"DataLakePrincipalIdentifier=$ROLE_ARN\" --resource '{\"LFTagPolicy\":{\"ResourceType\":\"TABLE\",\"Expression\":[{\"TagKey\":\"classification\",\"TagValues\":[\"public\"]}]}}' --permissions SELECT DESCRIBE\necho \"LF_TBAC_CONFIGURED ROLE=$ROLE_ARN\""
+            }
+          ],
+          "verification": {
+            "description": "Verify LF-Tag is attached to orders_curated and sap-c03-lf-analyst holds SELECT permission on classification=public ONLY (not confidential)",
+            "command": "ROLE_ARN=$(aws iam get-role --role-name sap-c03-lf-analyst --query Role.Arn --output text)\nTAGS=$(aws lakeformation get-resource-lf-tags --resource '{\"Table\":{\"DatabaseName\":\"sap_c03_lake_db\",\"Name\":\"orders_curated\"}}' --output json)\nPERMS=$(aws lakeformation list-permissions --principal \"DataLakePrincipalIdentifier=$ROLE_ARN\" --output json)\necho \"$TAGS\" | jq -e '.LFTagsOnTable[] | select(.TagKey==\"classification\" and (.TagValues|index(\"public\")!=null))' >/dev/null && \\\necho \"$PERMS\" | jq -e '.PrincipalResourcePermissions[] | select(.Resource.LFTagPolicy.Expression[]?.TagValues[]?==\"public\")' >/dev/null && \\\n! echo \"$PERMS\" | jq -e '.PrincipalResourcePermissions[] | select(.Resource.LFTagPolicy.Expression[]?.TagValues[]?==\"confidential\")' >/dev/null && \\\necho \"LF_TBAC_GOVERNANCE_VERIFIED\"",
+            "expectContains": "LF_TBAC_GOVERNANCE_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Revoke LF-TBAC grant, delete LF-Tag, Glue DB/table & IAM role",
+          "command": "ROLE_ARN=$(aws iam get-role --role-name sap-c03-lf-analyst --query Role.Arn --output text 2>/dev/null || true)\n[ -n \"$ROLE_ARN\" ] && aws lakeformation revoke-permissions --principal \"DataLakePrincipalIdentifier=$ROLE_ARN\" --resource '{\"LFTagPolicy\":{\"ResourceType\":\"TABLE\",\"Expression\":[{\"TagKey\":\"classification\",\"TagValues\":[\"public\"]}]}}' --permissions SELECT DESCRIBE || true\naws glue delete-table --database-name sap_c03_lake_db --name orders_curated || true\naws glue delete-database --name sap_c03_lake_db || true\naws lakeformation delete-lf-tag --tag-key classification || true\naws iam delete-role --role-name sap-c03-lf-analyst || true\nrm -f ./sap-c03-lf-trust.json"
+        }
+      ]
+    },
+    {
+      "id": "lab-2.9-organizations-rcp-compliance",
+      "domainId": "domain-2",
+      "number": "2.9",
+      "title": "Resource Control Policies (RCPs), Data Perimeters & Access Analyzer Validation",
+      "summary": "Author an AWS Organizations Resource Control Policy (RCP) enforcing a data perimeter (aws:PrincipalOrgID + aws:SecureTransport), validate it with IAM Access Analyzer policy checks, and prove an S3 bucket data-perimeter policy denies non-TLS and cross-organization access.",
+      "estimatedMinutes": 25,
+      "estimatedCost": "$0.00 (IAM Access Analyzer ValidatePolicy + S3 bucket policy within Free Tier)",
+      "taskIds": [
+        "2.3",
+        "2.4"
+      ],
+      "skillIds": [
+        "organizations-rcp",
+        "data-perimeter",
+        "access-analyzer-validate"
+      ],
+      "architectureDiagram": "┌──────────────────────────────────────────────────────────────┐\n│  Data Perimeter Guardrail (RCP + S3 Bucket Policy)           │\n│  • Deny non-TLS (aws:SecureTransport == false)               │\n│  • Deny external principals (aws:PrincipalOrgID != o-xxxx)   │\n│  • Validated by IAM Access Analyzer (0 ERROR findings)       │\n└──────────────────────────────────────────────────────────────┘",
+      "objectives": [
+        "Distinguish Service Control Policies (identity boundary) from Resource Control Policies (resource boundary across S3, SQS, KMS, STS, Secrets Manager).",
+        "Author an Organizations RCP JSON enforcing TLS and PrincipalOrgID and validate policy syntax/security with IAM Access Analyzer.",
+        "Apply a matching S3 data-perimeter bucket policy and prove HTTP (non-TLS) requests are denied while TLS requests succeed."
+      ],
+      "examSignals": [
+        "Prevent external AWS accounts from accessing ANY S3 bucket or KMS key across an entire Organization OU centrally -> Resource Control Policy (RCP).",
+        "SCPs restrict what your principals can do; RCPs restrict who can access your resources.",
+        "Prevent misconfigured resource policies before deployment in CI/CD -> IAM Access Analyzer validate-policy / check-no-public-access."
+      ],
+      "steps": [
+        {
+          "id": "sap-2.9-step-1",
+          "title": "Author RCP Data Perimeter Policy & Validate with IAM Access Analyzer",
+          "explanation": "Resource Control Policies (RCPs) set a central maximum permission boundary on supported AWS resources across an Organization. Validate the policy with IAM Access Analyzer before attaching it, and enforce the equivalent perimeter on a sandbox S3 bucket to verify live TLS enforcement.",
+          "consoleUrl": "https://console.aws.amazon.com/organizations/v2/home/policies",
+          "consoleLabel": "Open Organizations Policies",
+          "commands": [
+            {
+              "label": "Author RCP JSON, validate with Access Analyzer & test S3 perimeter",
+              "command": "ACCT=$(aws sts get-caller-identity --query Account --output text)\nBKT=\"sap-c03-rcp-perimeter-$ACCT\"\naws s3 mb \"s3://$BKT\" || true\ncat << 'EOF' > ./sap-c03-rcp-policy.json\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"EnforceSecureTransport\",\n      \"Effect\": \"Deny\",\n      \"Principal\": \"*\",\n      \"Action\": [\"s3:*\", \"sqs:*\", \"kms:*\", \"sts:*\", \"secretsmanager:*\"],\n      \"Resource\": \"*\",\n      \"Condition\": {\n        \"BoolIfExists\": { \"aws:SecureTransport\": \"false\" }\n      }\n    }\n  ]\n}\nEOF\naws accessanalyzer validate-policy --policy-type RESOURCE_POLICY --policy-document file://sap-c03-rcp-policy.json --output json | jq '.findings'\nprintf '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"DenyInsecureTransport\",\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::%s\",\"arn:aws:s3:::%s/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}]}\n' \"$BKT\" \"$BKT\" > ./sap-c03-bkt-perimeter.json\naws s3api put-bucket-policy --bucket \"$BKT\" --policy file://sap-c03-bkt-perimeter.json\necho \"perimeter-ok\" | aws s3 cp - \"s3://$BKT/probe.txt\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm Access Analyzer reports 0 ERROR findings on the RCP policy, TLS upload succeeded, and unsigned HTTP access is denied (403)",
+            "command": "ACCT=$(aws sts get-caller-identity --query Account --output text)\nBKT=\"sap-c03-rcp-perimeter-$ACCT\"\nERRS=$(aws accessanalyzer validate-policy --policy-type RESOURCE_POLICY --policy-document file://sap-c03-rcp-policy.json --output json | jq '[.findings[] | select(.findingType==\"ERROR\")] | length')\nHTTP_CODE=$(curl -s -o /dev/null -w \"%{http_code}\" \"http://$BKT.s3.amazonaws.com/probe.txt\")\necho \"AA_ERRORS=$ERRS HTTP_STATUS=$HTTP_CODE\"\n[ \"$ERRS\" -eq 0 ] && [ \"$HTTP_CODE\" = \"403\" ] && aws s3api head-object --bucket \"$BKT\" --key probe.txt >/dev/null && echo \"RCP_DATA_PERIMETER_VERIFIED\"",
+            "expectContains": "RCP_DATA_PERIMETER_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove S3 perimeter bucket and local policy JSON files",
+          "command": "ACCT=$(aws sts get-caller-identity --query Account --output text)\naws s3 rb \"s3://sap-c03-rcp-perimeter-$ACCT\" --force || true\nrm -f ./sap-c03-rcp-policy.json ./sap-c03-bkt-perimeter.json"
         }
       ]
     }
