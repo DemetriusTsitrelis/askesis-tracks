@@ -1,0 +1,1797 @@
+{
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "id": "cks",
+  "code": "CKS",
+  "title": "Kubernetes CKS Workbench",
+  "examName": "Certified Kubernetes Security Specialist",
+  "shortBadge": "CKS • Local k3s",
+  "contentVersion": "CKS (2025/2026 Blueprint)",
+  "reviewedDate": "2026-12-24",
+  "provider": "container-compose",
+  "resourcePrefix": "cks",
+  "composeStack": {
+    "id": "cks",
+    "label": "CKS k3s + Security Workbench",
+    "projectName": "cert-workbench-cks",
+    "learnerService": "workbench",
+    "learnerContainerName": "cert-workbench-cks-workbench",
+    "defaultBrowserUrl": "http://localhost:8088",
+    "quickLinks": [
+      {
+        "label": "Local Lab Status UI (:8088)",
+        "url": "http://localhost:8088"
+      }
+    ]
+  },
+  "domains": [
+    {
+      "id": "cks-domain-0",
+      "number": 0,
+      "title": "Module 0: Local CKS Cluster Stack",
+      "shortTitle": "Local k3s Stack",
+      "examWeight": 0,
+      "description": "Verify the isolated multi-container k3s v1.31 cluster, audit log mount, and learner workbench tooling (kubectl, trivy, cosign, openssl) running locally at $0 cloud cost.",
+      "tasks": [
+        {
+          "id": "cks-0.1",
+          "title": "Verify local k3s API server, audit log volume, and security CLI tools"
+        }
+      ]
+    },
+    {
+      "id": "cks-domain-1",
+      "number": 1,
+      "title": "Domain 1: Cluster Setup",
+      "shortTitle": "Cluster Setup",
+      "examWeight": 15,
+      "description": "Restrict cluster-level network traffic with NetworkPolicies, enforce TLS on Ingress/Services, and audit control-plane security posture.",
+      "tasks": [
+        {
+          "id": "cks-1.1",
+          "title": "Use Network security policies to restrict cluster-level access"
+        },
+        {
+          "id": "cks-1.2",
+          "title": "Use CIS benchmark to review security configuration of Kubernetes components"
+        },
+        {
+          "id": "cks-1.3",
+          "title": "Properly set up Ingress objects with security control (TLS termination)"
+        },
+        {
+          "id": "cks-1.4",
+          "title": "Verify platform binaries and protect node metadata/endpoints"
+        }
+      ]
+    },
+    {
+      "id": "cks-domain-2",
+      "number": 2,
+      "title": "Domain 2: Cluster Hardening",
+      "shortTitle": "Cluster Hardening",
+      "examWeight": 15,
+      "description": "Use RBAC to minimize exposure, exercise caution with ServiceAccounts, restrict Kubernetes API access, and upgrade Kubernetes safely.",
+      "tasks": [
+        {
+          "id": "cks-2.1",
+          "title": "Use Role Based Access Controls to minimize exposure"
+        },
+        {
+          "id": "cks-2.2",
+          "title": "Exercise caution in using service accounts (disable defaults, minimal permissions)"
+        },
+        {
+          "id": "cks-2.3",
+          "title": "Restrict access to Kubernetes API"
+        }
+      ]
+    },
+    {
+      "id": "cks-domain-3",
+      "number": 3,
+      "title": "Domain 3: System Hardening",
+      "shortTitle": "System Hardening",
+      "examWeight": 10,
+      "description": "Minimize host OS and container footprint, drop unnecessary Linux capabilities, enforce read-only root filesystems, and apply Seccomp/AppArmor profiles.",
+      "tasks": [
+        {
+          "id": "cks-3.1",
+          "title": "Minimize host OS footprint and reduce attack surface"
+        },
+        {
+          "id": "cks-3.2",
+          "title": "Use kernel hardening tools such as AppArmor and seccomp"
+        },
+        {
+          "id": "cks-3.3",
+          "title": "Minimize IAM/Linux roles and capabilities per workload"
+        }
+      ]
+    },
+    {
+      "id": "cks-domain-4",
+      "number": 4,
+      "title": "Domain 4: Minimize Microservice Vulnerabilities",
+      "shortTitle": "Microservice Vulns",
+      "examWeight": 20,
+      "description": "Enforce Pod Security Standards via Pod Security Admission, write ValidatingAdmissionPolicy CEL guardrails, manage Kubernetes Secrets safely, and isolate workloads.",
+      "tasks": [
+        {
+          "id": "cks-4.1",
+          "title": "Use appropriate pod security standards (Pod Security Admission)"
+        },
+        {
+          "id": "cks-4.2",
+          "title": "Manage Kubernetes secrets securely"
+        },
+        {
+          "id": "cks-4.3",
+          "title": "Enforce admission guardrails with ValidatingAdmissionPolicy / OPA"
+        },
+        {
+          "id": "cks-4.4",
+          "title": "Use container runtime sandboxes in multi-tenant environments"
+        }
+      ]
+    },
+    {
+      "id": "cks-domain-5",
+      "number": 5,
+      "title": "Domain 5: Supply Chain Security",
+      "shortTitle": "Supply Chain",
+      "examWeight": 20,
+      "description": "Minimize base image footprint, scan images and YAML manifests for CVEs and misconfigurations with Trivy, pin immutable image digests, and validate artifact provenance.",
+      "tasks": [
+        {
+          "id": "cks-5.1",
+          "title": "Minimize base image footprint and use distroless/minimal images"
+        },
+        {
+          "id": "cks-5.2",
+          "title": "Whitelist allowed image registries and pin immutable @sha256 digests"
+        },
+        {
+          "id": "cks-5.3",
+          "title": "Use static analysis of user workloads and scan images for known vulnerabilities"
+        },
+        {
+          "id": "cks-5.4",
+          "title": "Sign and validate container image provenance (cosign / Notation)"
+        }
+      ]
+    },
+    {
+      "id": "cks-domain-6",
+      "number": 6,
+      "title": "Domain 6: Monitoring, Logging and Runtime Security",
+      "shortTitle": "Runtime & Audit",
+      "examWeight": 20,
+      "description": "Enable and investigate Kubernetes API Audit Logs, detect behavioral anomalies at runtime with Falco, and ensure immutability of containers at runtime.",
+      "tasks": [
+        {
+          "id": "cks-6.1",
+          "title": "Perform behavioral analytics of syscall process and file activities (Falco)"
+        },
+        {
+          "id": "cks-6.2",
+          "title": "Ensure immutability of containers at runtime"
+        },
+        {
+          "id": "cks-6.3",
+          "title": "Use Audit Logs to monitor access and detect threats"
+        }
+      ]
+    }
+  ],
+  "labs": [
+    {
+      "id": "cks-lab-0.1-stack-setup",
+      "domainId": "cks-domain-0",
+      "number": "0.1",
+      "title": "Local CKS Cluster Stack & Security Tooling Verification",
+      "summary": "Start the isolated multi-container k3s v1.31 Compose stack and verify kubectl, Trivy, cosign, OpenSSL, and live Kubernetes API audit logging at $0 cloud cost.",
+      "estimatedMinutes": 10,
+      "estimatedCost": "$0.00 (100% local containers)",
+      "taskIds": [
+        "cks-0.1"
+      ],
+      "skillIds": [
+        "k3s",
+        "kubectl",
+        "trivy",
+        "audit-log"
+      ],
+      "architectureDiagram": "┌──────────────────────────────────────────────────────────────┐\n│  Private Compose Bridge Network (cks-net)                    │\n│                                                              │\n│  ┌─────────────────────────┐    ┌─────────────────────────┐  │\n│  │ cks-workbench (learner) │───▶│ k3s v1.31 Control Plane │  │\n│  │ kubectl, trivy, openssl │    │ API :6443 + Audit Policy│  │\n│  │ /var/log/k8s-audit (ro) │◀───│ (audit log shared vol)  │  │\n│  └─────────────────────────┘    └─────────────────────────┘  │\n│  ┌─────────────────────────┐                                 │\n│  │ demo-app (nginx :8088)  │  Local UI: 127.0.0.1:8088       │\n│  └─────────────────────────┘                                 │\n└──────────────────────────────────────────────────────────────┘",
+      "objectives": [
+        "Confirm the local k3s v1.31 node is Ready and kubeconfig points to https://k3s:6443.",
+        "Verify Trivy, cosign, and OpenSSL are installed in the workbench container. Rebuild the stack if cosign is missing.",
+        "Confirm Kubernetes API audit events are streaming to /var/log/k8s-audit/audit.log."
+      ],
+      "steps": [
+        {
+          "id": "cks-0.1.1",
+          "title": "Sync kubeconfig and verify k3s node readiness",
+          "explanation": "Click **Start Stack** in the TopBar if the stack is stopped, then sync kubeconfig from the shared volume and confirm the k3s node reports `Ready`.",
+          "commands": [
+            {
+              "label": "Sync kubeconfig and check cluster nodes",
+              "command": "sync-kubeconfig\nkubectl get nodes -o wide\nkubectl version --short 2>/dev/null || kubectl version"
+            }
+          ],
+          "verification": {
+            "description": "k3s node is Ready and reachable via kubectl",
+            "command": "sync-kubeconfig && kubectl get nodes --no-headers | grep -w Ready && echo \"K3S_NODE_READY\"",
+            "expectContains": "K3S_NODE_READY"
+          }
+        },
+        {
+          "id": "cks-0.1.2",
+          "title": "Verify security CLI tools and API audit log mount",
+          "explanation": "Confirm `trivy`, `cosign`, `openssl`, `jq`, and the read-only `/var/log/k8s-audit/audit.log` mount are present for Domains 1–6. If `cosign` is missing, use TopBar **Reset Stack** so the workbench image rebuilds.",
+          "commands": [
+            {
+              "label": "Check Trivy, cosign, OpenSSL, and live audit log",
+              "command": "trivy --version | head -n 1\ncosign version | awk '/GitVersion/ {print}'\nopenssl version\ntest -s /var/log/k8s-audit/audit.log && tail -n 1 /var/log/k8s-audit/audit.log | jq '{verb, objectRef}'"
+            }
+          ],
+          "verification": {
+            "description": "Trivy and cosign are installed and the Kubernetes API audit log is populated",
+            "command": "trivy --version >/dev/null && cosign version >/dev/null && test -s /var/log/k8s-audit/audit.log && echo \"CKS_TOOLING_READY\"",
+            "expectContains": "CKS_TOOLING_READY"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "No cluster resources created in Module 0",
+          "command": "echo \"Module 0 only verified cluster readiness — use TopBar 'Tear Down' to stop the Compose stack when finished.\""
+        }
+      ]
+    },
+    {
+      "id": "cks-lab-1.1-netpol-ingress-tls",
+      "domainId": "cks-domain-1",
+      "number": "1.1",
+      "title": "Default-Deny NetworkPolicies & TLS Ingress Secret Hardening",
+      "summary": "Enforce default-deny Ingress/Egress NetworkPolicies with explicit CoreDNS (port 53) and AND-combined pod+namespace selectors, and create a TLS Secret + Ingress manifest.",
+      "estimatedMinutes": 25,
+      "estimatedCost": "$0.00 (local k3s)",
+      "taskIds": [
+        "cks-1.1",
+        "cks-1.3"
+      ],
+      "skillIds": [
+        "NetworkPolicy",
+        "Ingress TLS",
+        "CoreDNS Egress"
+      ],
+      "architectureDiagram": "┌────────────────────┐      AND (ns=cks-frontend & app=web)\n│ ns: cks-frontend   │───────────────────────────────────────▶┌──────────────────┐\n│ pod: app=web       │                                        │ ns: cks-backend  │\n└────────────────────┘                                        │ pod: app=api     │\n                                                              │ Default-Deny ALL │\n┌────────────────────┐      BLOCKED by default-deny           │ + Allow DNS :53  │\n│ ns: cks-untrusted  │───────X                                └──────────────────┘\n└────────────────────┘",
+      "objectives": [
+        "Apply a default-deny Ingress + Egress NetworkPolicy in `cks-backend`.",
+        "Allow ONLY `app=web` pods inside namespace `cks-frontend` (AND logic) plus DNS egress to `kube-system`.",
+        "Generate a self-signed TLS certificate, store it as a `kubernetes.io/tls` Secret, and reference it in an Ingress."
+      ],
+      "examSignals": [
+        {
+          "signal": "Allow only pods with label X in namespace Y",
+          "architecture": "Single `from:` list entry containing BOTH `namespaceSelector` and `podSelector` (AND logic)",
+          "distractorTrap": "Two separate `-` entries in `from:` creates OR logic and opens the entire namespace."
+        }
+      ],
+      "steps": [
+        {
+          "id": "cks-1.1.1",
+          "title": "Create namespaces and apply default-deny + scoped allow NetworkPolicies",
+          "explanation": "Create `cks-frontend` and `cks-backend` namespaces with explicit labels, then lock down `cks-backend` with default-deny and an AND-scoped allow policy + CoreDNS egress.",
+          "commands": [
+            {
+              "label": "Create labeled namespaces and NetworkPolicies",
+              "command": "kubectl create namespace cks-frontend --dry-run=client -o yaml | kubectl apply -f -\nkubectl create namespace cks-backend --dry-run=client -o yaml | kubectl apply -f -\nkubectl label namespace cks-frontend tier=frontend --overwrite\nkubectl label namespace cks-backend tier=backend --overwrite\n\ncat <<'EOF' | kubectl apply -f -\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: default-deny-all\n  namespace: cks-backend\nspec:\n  podSelector: {}\n  policyTypes:\n    - Ingress\n    - Egress\n---\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: allow-frontend-web-and-dns\n  namespace: cks-backend\nspec:\n  podSelector:\n    matchLabels:\n      app: api\n  policyTypes:\n    - Ingress\n    - Egress\n  ingress:\n    - from:\n        - namespaceSelector:\n            matchLabels:\n              tier: frontend\n          podSelector:\n            matchLabels:\n              app: web\n      ports:\n        - protocol: TCP\n          port: 8080\n  egress:\n    - to:\n        - namespaceSelector:\n            matchLabels:\n              kubernetes.io/metadata.name: kube-system\n      ports:\n        - protocol: UDP\n          port: 53\n        - protocol: TCP\n          port: 53\nEOF"
+            }
+          ],
+          "verification": {
+            "description": "Both default-deny and AND-scoped allow NetworkPolicies exist in cks-backend",
+            "command": "kubectl -n cks-backend get netpol allow-frontend-web-and-dns -o json | jq -r '.spec.ingress[0].from | length' | grep -qx '1' && kubectl -n cks-backend get netpol default-deny-all -o jsonpath='{.spec.policyTypes}' | grep -q 'Egress' && echo \"NETPOL_AND_LOCKED\"",
+            "expectContains": "NETPOL_AND_LOCKED"
+          }
+        },
+        {
+          "id": "cks-1.1.2",
+          "title": "Create a TLS Secret and TLS-terminating Ingress resource",
+          "explanation": "Generate an RSA 2048 self-signed certificate for `secure.cks.local`, store it in a `kubernetes.io/tls` Secret, and configure an Ingress with `spec.tls`.",
+          "commands": [
+            {
+              "label": "Generate TLS cert, create Secret, and apply Ingress",
+              "command": "openssl req -x509 -nodes -days 30 -newkey rsa:2048   -keyout /tmp/cks-tls.key -out /tmp/cks-tls.crt   -subj \"/CN=secure.cks.local/O=cks-lab\"\n\nkubectl -n cks-backend create secret tls cks-api-tls   --cert=/tmp/cks-tls.crt --key=/tmp/cks-tls.key   --dry-run=client -o yaml | kubectl apply -f -\n\ncat <<'EOF' | kubectl apply -f -\napiVersion: networking.k8s.io/v1\nkind: Ingress\nmetadata:\n  name: cks-secure-ingress\n  namespace: cks-backend\nspec:\n  tls:\n    - hosts:\n        - secure.cks.local\n      secretName: cks-api-tls\n  rules:\n    - host: secure.cks.local\n      http:\n        paths:\n          - path: /\n            pathType: Prefix\n            backend:\n              service:\n                name: api-svc\n                port:\n                  number: 8080\nEOF"
+            }
+          ],
+          "verification": {
+            "description": "Ingress references cks-api-tls Secret of type kubernetes.io/tls",
+            "command": "kubectl -n cks-backend get secret cks-api-tls -o jsonpath='{.type}' | grep -qx 'kubernetes.io/tls' && kubectl -n cks-backend get ingress cks-secure-ingress -o jsonpath='{.spec.tls[0].secretName}' | grep -qx 'cks-api-tls' && echo \"TLS_INGRESS_OK\"",
+            "expectContains": "TLS_INGRESS_OK"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Delete Domain 1 lab namespaces and temp TLS files",
+          "command": "kubectl delete namespace cks-frontend cks-backend --ignore-not-found\nrm -f /tmp/cks-tls.key /tmp/cks-tls.crt"
+        }
+      ]
+    },
+    {
+      "id": "cks-lab-1.2-cis-node-metadata",
+      "domainId": "cks-domain-1",
+      "number": "1.2",
+      "title": "CIS Control Review, Binary Checksum & Metadata Egress",
+      "summary": "Review the CIS controls this nested k3s node can actually prove: anonymous API auth disabled, RBAC not AlwaysAllow, and an active audit log. Then verify the workbench kubectl checksum and apply a NetworkPolicy that excludes the instance-metadata IP.",
+      "estimatedMinutes": 20,
+      "estimatedCost": "$0.00 (local k3s)",
+      "taskIds": [
+        "cks-1.2",
+        "cks-1.4"
+      ],
+      "skillIds": [
+        "CIS",
+        "anonymous-auth",
+        "checksum",
+        "metadata-endpoint"
+      ],
+      "architectureDiagram": "Unauthenticated curl ──▶ kube-apiserver (anonymous-auth=false) ──▶ HTTP 401\naudit.log present ──▶ CIS evidence that audit-log-path is active\nkubectl binary ──▶ published v1.31.4 SHA-256\nNetworkPolicy except 169.254.169.254/32 ──▶ metadata egress excluded",
+      "objectives": [
+        "Prove an unauthenticated namespaced API call returns 401 and system:anonymous cannot list Secrets.",
+        "Confirm the audit log volume is non-empty, which is the CIS evidence this stack can show for audit-log-path.",
+        "Check /usr/local/bin/kubectl against the published Kubernetes v1.31.4 checksum.",
+        "Apply a NetworkPolicy whose egress ipBlock excludes 169.254.169.254/32."
+      ],
+      "examSignals": [
+        {
+          "signal": "CIS kube-apiserver anonymous-auth",
+          "architecture": "`--anonymous-auth=false` so missing credentials return 401, not an anonymous identity that RBAC later denies with 403",
+          "distractorTrap": "A 403 from system:anonymous still means anonymous authentication is enabled."
+        },
+        {
+          "signal": "Protect the node metadata endpoint",
+          "architecture": "NetworkPolicy egress ipBlock 0.0.0.0/0 except 169.254.169.254/32, plus the same procedure for AWS IPv6 IMDS fd00:ec2::254 on dual-stack nodes",
+          "distractorTrap": "A hostPath mount or a read-only root filesystem does not block link-local metadata traffic."
+        }
+      ],
+      "steps": [
+        {
+          "id": "cks-1.2.1",
+          "title": "Review anonymous auth, authorization, and audit logging",
+          "explanation": "kube-bench cannot see this nested k3s process table from the workbench, so this step does not pretend to print a kube-bench score. It checks the same CIS items the stack can prove. Recreate the stack if the unauthenticated call returns 403: the compose file now starts k3s with `--kube-apiserver-arg=anonymous-auth=false`.",
+          "commands": [
+            {
+              "label": "Probe the API without credentials and confirm the audit log is live",
+              "command": "sync-kubeconfig\nSERVER=$(kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}')\nmkdir -p /tmp/cks-cis\nkubectl config view --raw --minify -o jsonpath='{.clusters[0].cluster.certificate-authority-data}' | base64 -d > /tmp/cks-cis/ca.crt\ncurl -sS --cacert /tmp/cks-cis/ca.crt -o /tmp/cks-cis/anon-body -w 'anon_http=%{http_code}\\n' \"$SERVER/api/v1/namespaces\"\nkubectl auth can-i list secrets --all-namespaces --as=system:anonymous || true\ntest -s /var/log/k8s-audit/audit.log && echo \"audit_log=present\""
+            }
+          ],
+          "verification": {
+            "description": "Anonymous namespaced API access returns 401, anonymous cannot list Secrets, and the audit log exists",
+            "command": "sync-kubeconfig\nSERVER=$(kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}')\nmkdir -p /tmp/cks-cis\nkubectl config view --raw --minify -o jsonpath='{.clusters[0].cluster.certificate-authority-data}' | base64 -d > /tmp/cks-cis/ca.crt\nCODE=$(curl -sS --cacert /tmp/cks-cis/ca.crt -o /tmp/cks-cis/anon-body -w '%{http_code}' \"$SERVER/api/v1/namespaces\")\nANON=$(kubectl auth can-i list secrets --all-namespaces --as=system:anonymous || true)\n[ \"$CODE\" = \"401\" ] && [ \"$ANON\" = \"no\" ] && test -s /var/log/k8s-audit/audit.log && echo \"CIS_API_CONTROLS_OK\"",
+            "expectContains": "CIS_API_CONTROLS_OK"
+          }
+        },
+        {
+          "id": "cks-1.2.2",
+          "title": "Verify the kubectl binary against the published checksum",
+          "explanation": "On a real node you run this same comparison against kube-apiserver and kubelet under /usr/bin. Those binaries live inside the k3s container, which the workbench cannot read. The learner kubectl is pinned to the same v1.31.4 release, so a matching published checksum is the binary-verification procedure this stack can prove. The workbench needs outbound HTTPS to dl.k8s.io.",
+          "commands": [
+            {
+              "label": "Compare /usr/local/bin/kubectl with the published SHA-256",
+              "command": "ARCH=$(uname -m)\ncase \"$ARCH\" in\n  x86_64) KARCH=amd64 ;;\n  aarch64|arm64) KARCH=arm64 ;;\n  *) echo \"unsupported arch $ARCH\"; exit 1 ;;\nesac\ncurl -fsSL -o /tmp/kubectl.sha256 \"https://dl.k8s.io/release/v1.31.4/bin/linux/$KARCH/kubectl.sha256\"\nEXPECTED=$(tr -d '[:space:]' < /tmp/kubectl.sha256)\nACTUAL=$(openssl dgst -sha256 /usr/local/bin/kubectl | awk '{print $2}')\necho \"expected=$EXPECTED\"\necho \"actual=$ACTUAL\""
+            }
+          ],
+          "verification": {
+            "description": "Workbench kubectl SHA-256 matches the published v1.31.4 checksum",
+            "command": "ARCH=$(uname -m)\ncase \"$ARCH\" in\n  x86_64) KARCH=amd64 ;;\n  aarch64|arm64) KARCH=arm64 ;;\n  *) echo \"unsupported arch $ARCH\"; exit 1 ;;\nesac\ncurl -fsSL -o /tmp/kubectl.sha256 \"https://dl.k8s.io/release/v1.31.4/bin/linux/$KARCH/kubectl.sha256\"\nEXPECTED=$(tr -d '[:space:]' < /tmp/kubectl.sha256)\nACTUAL=$(openssl dgst -sha256 /usr/local/bin/kubectl | awk '{print $2}')\n[ \"$EXPECTED\" = \"$ACTUAL\" ] && echo \"KUBECTL_CHECKSUM_OK\"",
+            "expectContains": "KUBECTL_CHECKSUM_OK"
+          }
+        },
+        {
+          "id": "cks-1.2.3",
+          "title": "Exclude the instance-metadata IP from pod egress",
+          "explanation": "This cluster has no cloud metadata listener, so a connection to 169.254.169.254 would fail even without a policy. The exam grades the applied except clause. AWS dual-stack nodes also need fd00:ec2::254 excluded; this lab cluster is IPv4-only, so the applied policy uses the IPv4 metadata address only.",
+          "commands": [
+            {
+              "label": "Apply the metadata egress exception in cks-node",
+              "command": "kubectl create namespace cks-node --dry-run=client -o yaml | kubectl apply -f -\ncat <<'EOF' | kubectl apply -f -\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: deny-node-metadata\n  namespace: cks-node\nspec:\n  podSelector: {}\n  policyTypes: [\"Egress\"]\n  egress:\n    - to:\n        - ipBlock:\n            cidr: 0.0.0.0/0\n            except:\n              - 169.254.169.254/32\n    - to:\n        - namespaceSelector:\n            matchLabels:\n              kubernetes.io/metadata.name: kube-system\n      ports:\n        - protocol: UDP\n          port: 53\n        - protocol: TCP\n          port: 53\nEOF\nkubectl -n cks-node get networkpolicy deny-node-metadata -o yaml"
+            }
+          ],
+          "verification": {
+            "description": "Live NetworkPolicy excludes 169.254.169.254/32 from egress",
+            "command": "EXCEPT=$(kubectl -n cks-node get networkpolicy deny-node-metadata -o jsonpath='{.spec.egress[0].to[0].ipBlock.except[0]}')\nTYPES=$(kubectl -n cks-node get networkpolicy deny-node-metadata -o jsonpath='{.spec.policyTypes[*]}')\n[ \"$EXCEPT\" = \"169.254.169.254/32\" ] && echo \"$TYPES\" | grep -q Egress && echo \"METADATA_EGRESS_DENIED\"",
+            "expectContains": "METADATA_EGRESS_DENIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Delete cks-node and temporary CIS files",
+          "command": "kubectl delete namespace cks-node --ignore-not-found\nrm -rf /tmp/cks-cis /tmp/kubectl.sha256"
+        }
+      ]
+    },
+    {
+      "id": "cks-lab-2.1-rbac-sa-hardening",
+      "domainId": "cks-domain-2",
+      "number": "2.1",
+      "title": "Least-Privilege RBAC, ServiceAccount Tokens & API Access",
+      "summary": "Replace overprivileged RBAC with a namespace-scoped read-only Role, disable ServiceAccount token automounting, and prove the API rejects unauthenticated callers after the stack is recreated with anonymous-auth=false.",
+      "estimatedMinutes": 25,
+      "estimatedCost": "$0.00 (local k3s)",
+      "taskIds": [
+        "cks-2.1",
+        "cks-2.2",
+        "cks-2.3"
+      ],
+      "skillIds": [
+        "RBAC",
+        "ServiceAccount",
+        "automountServiceAccountToken",
+        "anonymous-auth"
+      ],
+      "architectureDiagram": "┌─────────────────────────┐      RoleBinding (cks-rbac ns only)\n│ SA: cks-pod-reader      │─────────────────────────────────────▶ Role: get/list pods ONLY\n│ (automount: true)       │   X  DENIED: secrets, pods/exec, delete\n└─────────────────────────┘\n\n┌─────────────────────────┐\n│ SA: cks-no-api          │  automountServiceAccountToken: false\n│ (no mounted JWT token)  │  (zero K8s API exposure if compromised)\n└─────────────────────────┘",
+      "objectives": [
+        "Create a dedicated ServiceAccount with `automountServiceAccountToken: false` and verify no token is mounted.",
+        "Bind a minimal namespace-scoped `Role` (`get`, `list` on `pods` only) and verify both positive and negative `kubectl auth can-i` checks.",
+        "Prove unauthenticated calls to the API server are rejected with HTTP 401, and that the kubeconfig server is the private `k3s` endpoint rather than a public address."
+      ],
+      "steps": [
+        {
+          "id": "cks-2.1.1",
+          "title": "Create namespace, locked-down ServiceAccount, and least-privilege RoleBinding",
+          "explanation": "Never grant permissions to the `default` ServiceAccount. Create two dedicated ServiceAccounts: `cks-no-api` (token automount disabled) and `cks-pod-reader` (bound strictly to `get`/`list` on `pods`).",
+          "commands": [
+            {
+              "label": "Create RBAC namespace, ServiceAccounts, Role, and RoleBinding",
+              "command": "kubectl create namespace cks-rbac --dry-run=client -o yaml | kubectl apply -f -\n\ncat <<'EOF' | kubectl apply -f -\napiVersion: v1\nkind: ServiceAccount\nmetadata:\n  name: cks-no-api\n  namespace: cks-rbac\nautomountServiceAccountToken: false\n---\napiVersion: v1\nkind: ServiceAccount\nmetadata:\n  name: cks-pod-reader\n  namespace: cks-rbac\n---\napiVersion: rbac.authorization.k8s.io/v1\nkind: Role\nmetadata:\n  name: cks-pod-reader-role\n  namespace: cks-rbac\nrules:\n  - apiGroups: [\"\"]\n    resources: [\"pods\"]\n    verbs: [\"get\", \"list\"]\n---\napiVersion: rbac.authorization.k8s.io/v1\nkind: RoleBinding\nmetadata:\n  name: cks-pod-reader-binding\n  namespace: cks-rbac\nsubjects:\n  - kind: ServiceAccount\n    name: cks-pod-reader\n    namespace: cks-rbac\nroleRef:\n  apiGroup: rbac.authorization.k8s.io\n  kind: Role\n  name: cks-pod-reader-role\nEOF"
+            }
+          ],
+          "verification": {
+            "description": "cks-pod-reader can list pods, cannot read secrets, and cks-no-api disables token automount",
+            "command": "CAN_PODS=$(kubectl auth can-i list pods -n cks-rbac --as=system:serviceaccount:cks-rbac:cks-pod-reader)\nCAN_SECRETS=$(kubectl auth can-i get secrets -n cks-rbac --as=system:serviceaccount:cks-rbac:cks-pod-reader || true)\nAUTOMOUNT=$(kubectl -n cks-rbac get sa cks-no-api -o jsonpath='{.automountServiceAccountToken}')\n[ \"$CAN_PODS\" = \"yes\" ] && [ \"$CAN_SECRETS\" = \"no\" ] && [ \"$AUTOMOUNT\" = \"false\" ] && echo \"RBAC_LEAST_PRIV_OK\"",
+            "expectContains": "RBAC_LEAST_PRIV_OK"
+          }
+        },
+        {
+          "id": "cks-2.1.2",
+          "title": "Reject unauthenticated Kubernetes API access",
+          "explanation": "CKS task 2.3 is `anonymous-auth=false` plus keeping the API off the public network. This stack publishes no host port for 6443, and k3s is started with `--kube-apiserver-arg=anonymous-auth=false`. Recreate the stack with TopBar **Reset Stack** if this check returns 403 instead of 401 — 403 means anonymous authentication is still enabled and only RBAC is denying the call.",
+          "commands": [
+            {
+              "label": "Call the API with no credentials and confirm the private server URL",
+              "command": "sync-kubeconfig\nSERVER=$(kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}')\necho \"server=$SERVER\"\nmkdir -p /tmp/cks-api\nkubectl config view --raw --minify -o jsonpath='{.clusters[0].cluster.certificate-authority-data}' | base64 -d > /tmp/cks-api/ca.crt\ncurl -sS --cacert /tmp/cks-api/ca.crt -o /tmp/cks-api/anon-body -w 'anon_http=%{http_code}\\n' \"$SERVER/api/v1/namespaces\"\nkubectl auth can-i list secrets --all-namespaces --as=system:anonymous || true"
+            }
+          ],
+          "verification": {
+            "description": "Unauthenticated API call returns 401 and kubeconfig points at https://k3s:6443",
+            "command": "sync-kubeconfig\nSERVER=$(kubectl config view --minify -o jsonpath='{.clusters[0].cluster.server}')\nmkdir -p /tmp/cks-api\nkubectl config view --raw --minify -o jsonpath='{.clusters[0].cluster.certificate-authority-data}' | base64 -d > /tmp/cks-api/ca.crt\nCODE=$(curl -sS --cacert /tmp/cks-api/ca.crt -o /tmp/cks-api/anon-body -w '%{http_code}' \"$SERVER/api/v1/namespaces\")\nANON=$(kubectl auth can-i list secrets --all-namespaces --as=system:anonymous || true)\necho \"$SERVER\" | grep -q '^https://k3s:6443$' && [ \"$CODE\" = \"401\" ] && [ \"$ANON\" = \"no\" ] && echo \"API_ACCESS_RESTRICTED\"",
+            "expectContains": "API_ACCESS_RESTRICTED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Delete cks-rbac namespace and temporary API probe files",
+          "command": "kubectl delete namespace cks-rbac --ignore-not-found\nrm -rf /tmp/cks-api"
+        }
+      ]
+    },
+    {
+      "id": "cks-lab-3.1-container-hardening",
+      "domainId": "cks-domain-3",
+      "number": "3.1",
+      "title": "Pod & Container Kernel Hardening (Seccomp, Capabilities, Read-Only RootFS)",
+      "summary": "Deploy a hardened non-root Pod with `readOnlyRootFilesystem: true`, dropped capabilities, and `seccompProfile: RuntimeDefault`, then prove writes to `/` fail at runtime. That live failure is the immutability control; a custom localhost seccomp profile is the next lab.",
+      "estimatedMinutes": 20,
+      "estimatedCost": "$0.00 (local k3s)",
+      "taskIds": [
+        "cks-3.1",
+        "cks-3.3",
+        "cks-6.2"
+      ],
+      "skillIds": [
+        "SecurityContext",
+        "Seccomp",
+        "Capabilities",
+        "readOnlyRootFilesystem"
+      ],
+      "architectureDiagram": "┌──────────────────────────────────────────────────────────┐\n│ Pod: cks-hardened-pod (ns: cks-sys)                      │\n│  • runAsNonRoot: true (UID 10001)                        │\n│  • seccompProfile.type: RuntimeDefault                   │\n│  • allowPrivilegeEscalation: false                       │\n│  • capabilities.drop: [\"ALL\"]                            │\n│  • readOnlyRootFilesystem: true   (/etc -> EROFS)        │\n│  • emptyDir mount -> /tmp         (narrow writable dir)  │\n└──────────────────────────────────────────────────────────┘",
+      "objectives": [
+        "Apply the full CKS hardened container `securityContext` quintet.",
+        "Prove inside the running container that UID is non-root (`10001`), root filesystem writes fail, `/tmp` scratch writes succeed, and `CapEff` is zero. The failed write to `/` is the runtime-immutability proof."
+      ],
+      "steps": [
+        {
+          "id": "cks-3.1.1",
+          "title": "Deploy hardened Pod and test runtime immutability",
+          "explanation": "Deploy a minimal `busybox:1.36` Pod with strict kernel hardening and verify live inside the container that rootfs writes are rejected while `/tmp` works.",
+          "commands": [
+            {
+              "label": "Create hardened Pod in cks-sys",
+              "command": "kubectl create namespace cks-sys --dry-run=client -o yaml | kubectl apply -f -\n\ncat <<'EOF' | kubectl apply -f -\napiVersion: v1\nkind: Pod\nmetadata:\n  name: cks-hardened-pod\n  namespace: cks-sys\nspec:\n  automountServiceAccountToken: false\n  securityContext:\n    runAsNonRoot: true\n    runAsUser: 10001\n    runAsGroup: 10001\n    seccompProfile:\n      type: RuntimeDefault\n  containers:\n    - name: app\n      image: busybox:1.36\n      command: [\"sh\", \"-c\", \"sleep 3600\"]\n      securityContext:\n        allowPrivilegeEscalation: false\n        readOnlyRootFilesystem: true\n        capabilities:\n          drop:\n            - ALL\n      volumeMounts:\n        - name: tmp-scratch\n          mountPath: /tmp\n  volumes:\n    - name: tmp-scratch\n      emptyDir: {}\nEOF\n\nkubectl -n cks-sys wait --for=condition=Ready pod/cks-hardened-pod --timeout=90s"
+            }
+          ],
+          "verification": {
+            "description": "Container runs as UID 10001, rejects writes to /, allows writes to /tmp, and has CapEff 0",
+            "command": "UID_OUT=$(kubectl -n cks-sys exec cks-hardened-pod -- id -u)\nROOT_RO=$(kubectl -n cks-sys exec cks-hardened-pod -- sh -c 'touch /blocked 2>/dev/null && echo WRITABLE || echo READONLY')\nTMP_RW=$(kubectl -n cks-sys exec cks-hardened-pod -- sh -c 'touch /tmp/ok && echo TMP_OK')\nCAP=$(kubectl -n cks-sys exec cks-hardened-pod -- grep '^CapEff:' /proc/1/status)\n[ \"$UID_OUT\" = \"10001\" ] && [ \"$ROOT_RO\" = \"READONLY\" ] && [ \"$TMP_RW\" = \"TMP_OK\" ] && echo \"$CAP\" | grep -q '0000000000000000' && echo \"CONTAINER_HARDENED_OK\"",
+            "expectContains": "CONTAINER_HARDENED_OK"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Delete cks-sys namespace",
+          "command": "kubectl delete namespace cks-sys --ignore-not-found"
+        }
+      ]
+    },
+    {
+      "id": "cks-lab-3.2-seccomp-localhost",
+      "domainId": "cks-domain-3",
+      "number": "3.2",
+      "title": "Localhost Seccomp Profile That Denies mkdir",
+      "summary": "Write a custom seccomp profile onto the k3s node and prove a running container can create a file but cannot mkdir. AppArmor is not loaded here: this nested node has no apparmor_parser, so the lab does not pretend a host profile was enforced.",
+      "estimatedMinutes": 20,
+      "estimatedCost": "$0.00 (local k3s)",
+      "taskIds": [
+        "cks-3.2"
+      ],
+      "skillIds": [
+        "seccomp",
+        "Localhost",
+        "hostPath"
+      ],
+      "architectureDiagram": "ConfigMap deny-mkdir.json\n    │ privileged writer, hostPath\n    ▼\n/var/lib/rancher/k3s/agent/kubelet/seccomp/profiles/deny-mkdir.json\n    │ seccompProfile.type: Localhost\n    ▼\ncks-seccomp-pod: touch /tmp/ok succeeds, mkdir /tmp/denied returns EPERM",
+      "objectives": [
+        "Place a localhost seccomp profile on the k3s kubelet seccomp root, which is /var/lib/rancher/k3s/agent/kubelet/seccomp rather than kubeadm /var/lib/kubelet/seccomp.",
+        "Run a container as root with that profile and prove mkdir is denied while touch still works, so the failure is the syscall filter and not a read-only filesystem."
+      ],
+      "examSignals": [
+        {
+          "signal": "Custom seccomp profile",
+          "architecture": "type: Localhost and localhostProfile relative to the kubelet seccomp directory, for example profiles/deny-mkdir.json",
+          "distractorTrap": "RuntimeDefault does not load a file you wrote, and Unconfined fails restricted Pod Security."
+        }
+      ],
+      "steps": [
+        {
+          "id": "cks-3.2.1",
+          "title": "Install the deny-mkdir profile on the node",
+          "explanation": "Localhost profiles are node files, not API objects. A privileged pod writes the JSON to the k3s kubelet seccomp directory and also to /var/lib/kubelet/seccomp so either kubelet root can see it. The profile allows every syscall except mkdir and mkdirat.",
+          "commands": [
+            {
+              "label": "Write the profile through a privileged hostPath pod",
+              "command": "kubectl create namespace cks-seccomp --dry-run=client -o yaml | kubectl apply -f -\ncat <<'EOF' | kubectl apply -f -\napiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: cks-deny-mkdir\n  namespace: cks-seccomp\ndata:\n  deny-mkdir.json: |\n    {\n      \"defaultAction\": \"SCMP_ACT_ALLOW\",\n      \"architectures\": [\"SCMP_ARCH_X86_64\", \"SCMP_ARCH_AARCH64\"],\n      \"syscalls\": [\n        {\n          \"names\": [\"mkdir\", \"mkdirat\"],\n          \"action\": \"SCMP_ACT_ERRNO\",\n          \"errnoRet\": 1\n        }\n      ]\n    }\n---\napiVersion: v1\nkind: Pod\nmetadata:\n  name: cks-seccomp-writer\n  namespace: cks-seccomp\nspec:\n  containers:\n    - name: writer\n      image: busybox:1.36\n      command: [\"sh\", \"-c\", \"mkdir -p /k3s/profiles /kubelet/profiles && cp /src/deny-mkdir.json /k3s/profiles/deny-mkdir.json && cp /src/deny-mkdir.json /kubelet/profiles/deny-mkdir.json && chmod 644 /k3s/profiles/deny-mkdir.json /kubelet/profiles/deny-mkdir.json && sleep 3600\"]\n      securityContext:\n        privileged: true\n      volumeMounts:\n        - name: src\n          mountPath: /src\n          readOnly: true\n        - name: k3s-seccomp\n          mountPath: /k3s\n        - name: kubelet-seccomp\n          mountPath: /kubelet\n  volumes:\n    - name: src\n      configMap:\n        name: cks-deny-mkdir\n    - name: k3s-seccomp\n      hostPath:\n        path: /var/lib/rancher/k3s/agent/kubelet/seccomp\n        type: DirectoryOrCreate\n    - name: kubelet-seccomp\n      hostPath:\n        path: /var/lib/kubelet/seccomp\n        type: DirectoryOrCreate\nEOF\nkubectl -n cks-seccomp wait --for=condition=Ready pod/cks-seccomp-writer --timeout=45s\nkubectl -n cks-seccomp exec cks-seccomp-writer -- wc -c /k3s/profiles/deny-mkdir.json"
+            }
+          ],
+          "verification": {
+            "description": "The deny-mkdir profile file exists on the k3s kubelet seccomp path",
+            "command": "kubectl -n cks-seccomp exec cks-seccomp-writer -- test -s /k3s/profiles/deny-mkdir.json && echo \"SECCOMP_PROFILE_ON_NODE\"",
+            "expectContains": "SECCOMP_PROFILE_ON_NODE"
+          }
+        },
+        {
+          "id": "cks-3.2.2",
+          "title": "Prove the localhost profile denies mkdir and still allows touch",
+          "explanation": "The pod runs as root with a writable /tmp, so a DAC or read-only-rootfs failure cannot explain a denied mkdir. AppArmor is intentionally not applied: a Localhost AppArmor profile has to be loaded by the host kernel, and this nested k3s node does not provide that loader. Do not add an AppArmor annotation here or the pod may stay pending on hosts where the profile is absent.",
+          "commands": [
+            {
+              "label": "Run a pod with the localhost profile and compare touch vs mkdir",
+              "command": "cat <<'EOF' | kubectl apply -f -\napiVersion: v1\nkind: Pod\nmetadata:\n  name: cks-seccomp-pod\n  namespace: cks-seccomp\nspec:\n  automountServiceAccountToken: false\n  containers:\n    - name: app\n      image: busybox:1.36\n      command: [\"sh\", \"-c\", \"sleep 3600\"]\n      securityContext:\n        allowPrivilegeEscalation: false\n        seccompProfile:\n          type: Localhost\n          localhostProfile: profiles/deny-mkdir.json\n      volumeMounts:\n        - name: tmp\n          mountPath: /tmp\n  volumes:\n    - name: tmp\n      emptyDir: {}\nEOF\nkubectl -n cks-seccomp wait --for=condition=Ready pod/cks-seccomp-pod --timeout=45s\nkubectl -n cks-seccomp exec cks-seccomp-pod -- sh -c 'touch /tmp/ok && echo TOUCH_OK; mkdir /tmp/denied 2>/dev/null && echo MKDIR_ALLOWED || echo MKDIR_DENIED'"
+            }
+          ],
+          "verification": {
+            "description": "Root container with a writable /tmp can touch a file and cannot mkdir",
+            "command": "PROFILE=$(kubectl -n cks-seccomp get pod cks-seccomp-pod -o jsonpath='{.spec.containers[0].securityContext.seccompProfile.type}')\nTOUCH=$(kubectl -n cks-seccomp exec cks-seccomp-pod -- sh -c 'touch /tmp/ok && echo TOUCH_OK')\nMKDIR=$(kubectl -n cks-seccomp exec cks-seccomp-pod -- sh -c 'mkdir /tmp/denied 2>/dev/null && echo ALLOWED || echo DENIED')\n[ \"$PROFILE\" = \"Localhost\" ] && [ \"$TOUCH\" = \"TOUCH_OK\" ] && [ \"$MKDIR\" = \"DENIED\" ] && echo \"SECCOMP_LOCALHOST_ENFORCED\"",
+            "expectContains": "SECCOMP_LOCALHOST_ENFORCED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Delete cks-seccomp namespace",
+          "command": "kubectl delete namespace cks-seccomp --ignore-not-found"
+        }
+      ]
+    },
+    {
+      "id": "cks-lab-4.1-psa-vap-secrets",
+      "domainId": "cks-domain-4",
+      "number": "4.1",
+      "title": "Pod Security Admission (Restricted), CEL ValidatingAdmissionPolicy & Volume Secrets",
+      "summary": "Enforce the built-in `restricted` Pod Security Standard on a namespace, block `:latest` image tags using Kubernetes 1.31 CEL `ValidatingAdmissionPolicy`, and mount Secrets as read-only files instead of environment variables.",
+      "estimatedMinutes": 25,
+      "estimatedCost": "$0.00 (local k3s)",
+      "taskIds": [
+        "cks-4.1",
+        "cks-4.2",
+        "cks-4.3"
+      ],
+      "skillIds": [
+        "Pod Security Admission",
+        "ValidatingAdmissionPolicy",
+        "CEL",
+        "Secrets"
+      ],
+      "architectureDiagram": "Pod / Deployment Admission Request\n   │\n   ├─▶ 1. Pod Security Admission (enforce=restricted)\n   │       X Rejects privileged / root / missing seccomp pods\n   │\n   ├─▶ 2. ValidatingAdmissionPolicy (CEL in kube-apiserver)\n   │       X Rejects any container using mutable ':latest' tag\n   │\n   └─▶ 3. Admitted Pod mounts Secret as 0440 read-only volume (never env var)",
+      "objectives": [
+        "Label namespace `cks-restricted` with `pod-security.kubernetes.io/enforce=restricted` and prove privileged pods are rejected.",
+        "Create a Kubernetes 1.31 CEL `ValidatingAdmissionPolicy` + Binding that denies `:latest` tags in `cks-restricted`.",
+        "Mount a Secret as a `0440` read-only volume with `fsGroup` rather than exposing it in `env`."
+      ],
+      "steps": [
+        {
+          "id": "cks-4.1.1",
+          "title": "Enforce Pod Security Admission (restricted) and test rejection",
+          "explanation": "Apply the `restricted` enforcement label to `cks-restricted` and verify that a privileged pod is rejected by `kube-apiserver` at admission time.",
+          "commands": [
+            {
+              "label": "Create restricted namespace and test privileged pod rejection",
+              "command": "kubectl create namespace cks-restricted --dry-run=client -o yaml | kubectl apply -f -\nkubectl label namespace cks-restricted   pod-security.kubernetes.io/enforce=restricted   pod-security.kubernetes.io/audit=restricted   pod-security.kubernetes.io/warn=restricted   --overwrite\n\nkubectl -n cks-restricted run bad-priv --image=busybox:1.36 --overrides='{\"spec\":{\"containers\":[{\"name\":\"bad-priv\",\"image\":\"busybox:1.36\",\"securityContext\":{\"privileged\":true}}]}}' 2>&1 || true"
+            }
+          ],
+          "verification": {
+            "description": "Namespace enforces restricted PSA and rejects a privileged pod",
+            "command": "kubectl get ns cks-restricted -o jsonpath='{.metadata.labels.pod-security\\.kubernetes\\.io/enforce}' | grep -qx 'restricted' && ! kubectl -n cks-restricted run psa-probe --image=busybox:1.36 --dry-run=server --overrides='{\"spec\":{\"containers\":[{\"name\":\"psa-probe\",\"image\":\"busybox:1.36\",\"securityContext\":{\"privileged\":true}}]}}' >/dev/null 2>&1 && echo \"PSA_RESTRICTED_ENFORCED\"",
+            "expectContains": "PSA_RESTRICTED_ENFORCED"
+          }
+        },
+        {
+          "id": "cks-4.1.2",
+          "title": "Create a CEL ValidatingAdmissionPolicy forbidding `:latest` tags",
+          "explanation": "Use Kubernetes 1.30+ GA `ValidatingAdmissionPolicy` (built directly into `kube-apiserver` — no external webhook needed) to reject any Pod in `cks-restricted` using `:latest`.",
+          "commands": [
+            {
+              "label": "Apply ValidatingAdmissionPolicy + Binding",
+              "command": "cat <<'EOF' | kubectl apply -f -\napiVersion: admissionregistration.k8s.io/v1\nkind: ValidatingAdmissionPolicy\nmetadata:\n  name: cks-forbid-latest-tag\nspec:\n  failurePolicy: Fail\n  matchConstraints:\n    resourceRules:\n      - apiGroups: [\"\"]\n        apiVersions: [\"v1\"]\n        operations: [\"CREATE\", \"UPDATE\"]\n        resources: [\"pods\"]\n  validations:\n    - expression: \"object.spec.containers.all(c, !c.image.endsWith(':latest') && c.image.contains(':')) && (!has(object.spec.initContainers) || object.spec.initContainers.all(c, !c.image.endsWith(':latest') && c.image.contains(':')))\"\n      message: \"Container images must specify an explicit non-latest version tag or @sha256 digest.\"\n---\napiVersion: admissionregistration.k8s.io/v1\nkind: ValidatingAdmissionPolicyBinding\nmetadata:\n  name: cks-forbid-latest-binding\nspec:\n  policyName: cks-forbid-latest-tag\n  validationActions: [Deny]\n  matchResources:\n    namespaceSelector:\n      matchLabels:\n        kubernetes.io/metadata.name: cks-restricted\nEOF"
+            }
+          ],
+          "verification": {
+            "description": "ValidatingAdmissionPolicy denies a Pod using busybox:latest",
+            "command": "kubectl get validatingadmissionpolicy cks-forbid-latest-tag >/dev/null && kubectl -n cks-restricted create -f - --dry-run=server <<'EOF' 2>&1 | grep -qi \"non-latest\" && echo \"VAP_CEL_ACTIVE\"\napiVersion: v1\nkind: Pod\nmetadata:\n  name: vap-test-latest\nspec:\n  securityContext:\n    runAsNonRoot: true\n    runAsUser: 10001\n    seccompProfile:\n      type: RuntimeDefault\n  containers:\n    - name: c\n      image: busybox:latest\n      securityContext:\n        allowPrivilegeEscalation: false\n        capabilities:\n          drop: [\"ALL\"]\nEOF",
+            "expectContains": "VAP_CEL_ACTIVE"
+          }
+        },
+        {
+          "id": "cks-4.1.3",
+          "title": "Mount a Secret as a 0440 read-only volume instead of an environment variable",
+          "explanation": "Environment variables leak via crash dumps, `kubectl describe`, and child process inspection. Create a Secret in `cks-restricted` and mount it as a `0440` read-only file with `fsGroup: 10001` inside a PSA-restricted non-root Pod.",
+          "commands": [
+            {
+              "label": "Create Secret and deploy PSA-restricted Pod with read-only Secret volume",
+              "command": "kubectl -n cks-restricted create secret generic cks-app-secret   --from-literal=db_token=cks-vol-secret-ok   --dry-run=client -o yaml | kubectl apply -f -\n\ncat <<'EOF' | kubectl apply -f -\napiVersion: v1\nkind: Pod\nmetadata:\n  name: cks-secret-pod\n  namespace: cks-restricted\nspec:\n  automountServiceAccountToken: false\n  securityContext:\n    runAsNonRoot: true\n    runAsUser: 10001\n    runAsGroup: 10001\n    fsGroup: 10001\n    seccompProfile:\n      type: RuntimeDefault\n  containers:\n    - name: app\n      image: busybox:1.36\n      command: [\"sh\", \"-c\", \"sleep 3600\"]\n      securityContext:\n        allowPrivilegeEscalation: false\n        readOnlyRootFilesystem: true\n        capabilities:\n          drop: [\"ALL\"]\n      volumeMounts:\n        - name: app-secret\n          mountPath: /etc/app-secrets\n          readOnly: true\n  volumes:\n    - name: app-secret\n      secret:\n        secretName: cks-app-secret\n        defaultMode: 0440\nEOF\n\nkubectl -n cks-restricted wait --for=condition=Ready pod/cks-secret-pod --timeout=90s\nkubectl -n cks-restricted exec cks-secret-pod -- cat /etc/app-secrets/db_token && echo"
+            }
+          ],
+          "verification": {
+            "description": "Secret is readable at /etc/app-secrets/db_token, absent from env, and mounted read-only",
+            "command": "VAL=$(kubectl -n cks-restricted exec cks-secret-pod -- cat /etc/app-secrets/db_token)\nENV_LEAK=$(kubectl -n cks-restricted exec cks-secret-pod -- env | grep -c 'cks-vol-secret-ok' || true)\nRO_CHECK=$(kubectl -n cks-restricted exec cks-secret-pod -- sh -c 'touch /etc/app-secrets/x 2>/dev/null && echo WRITABLE || echo READONLY')\n[ \"$VAL\" = \"cks-vol-secret-ok\" ] && [ \"$ENV_LEAK\" = \"0\" ] && [ \"$RO_CHECK\" = \"READONLY\" ] && echo \"SECRET_VOLUME_OK\"",
+            "expectContains": "SECRET_VOLUME_OK"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Delete ValidatingAdmissionPolicy, Binding, and cks-restricted namespace",
+          "command": "kubectl delete validatingadmissionpolicybinding cks-forbid-latest-binding --ignore-not-found\nkubectl delete validatingadmissionpolicy cks-forbid-latest-tag --ignore-not-found\nkubectl delete namespace cks-restricted --ignore-not-found"
+        }
+      ]
+    },
+    {
+      "id": "cks-lab-5.1-supply-chain-trivy",
+      "domainId": "cks-domain-5",
+      "number": "5.1",
+      "title": "Supply Chain Security: Trivy Audit, Digest Pinning & Registry Allowlist",
+      "summary": "Use Trivy static analysis (`trivy config`) to catch insecure Kubernetes YAML, remediate and pin an immutable `@sha256` digest, and enforce an approved registry allowlist with a CEL `ValidatingAdmissionPolicy`.",
+      "estimatedMinutes": 25,
+      "estimatedCost": "$0.00 (local k3s)",
+      "taskIds": [
+        "cks-5.1",
+        "cks-5.2",
+        "cks-5.3"
+      ],
+      "skillIds": [
+        "Trivy",
+        "Static Analysis",
+        "Digest Pinning",
+        "Registry Allowlist"
+      ],
+      "architectureDiagram": "Insecure YAML ──▶ trivy config (HIGH/CRITICAL findings)\n                        │\n                        ▼ remediate securityContext + pin @sha256 digest\nHardened YAML ──▶ trivy config (0 HIGH/CRITICAL) ──▶ VAP Registry Allowlist",
+      "objectives": [
+        "Run `trivy config` against an intentionally insecure Pod manifest and observe HIGH/CRITICAL findings.",
+        "Remediate the manifest with full container hardening and an `@sha256` digest, confirming `trivy config --severity HIGH,CRITICAL` exits cleanly.",
+        "Enforce an approved container registry allowlist (`registry.k8s.io/`, `ghcr.io/`) on both `containers` and `initContainers` using a CEL `ValidatingAdmissionPolicy`."
+      ],
+      "steps": [
+        {
+          "id": "cks-5.1.1",
+          "title": "Scan an insecure Kubernetes manifest with Trivy",
+          "explanation": "Write an insecure Pod YAML (privileged, hostPID, root, `:latest`) into `/workspace/cks-supply-chain/` and run `trivy config` to detect misconfigurations statically.",
+          "commands": [
+            {
+              "label": "Create insecure manifest and run Trivy config scan",
+              "command": "mkdir -p /workspace/cks-supply-chain\ncat <<'EOF' > /workspace/cks-supply-chain/insecure-pod.yaml\napiVersion: v1\nkind: Pod\nmetadata:\n  name: leaky-app\nspec:\n  hostPID: true\n  containers:\n    - name: app\n      image: nginx:latest\n      securityContext:\n        privileged: true\nEOF\n\ntrivy config --severity HIGH,CRITICAL /workspace/cks-supply-chain/insecure-pod.yaml || true"
+            }
+          ],
+          "verification": {
+            "description": "Trivy flags HIGH/CRITICAL misconfigurations on insecure-pod.yaml",
+            "command": "test -f /workspace/cks-supply-chain/insecure-pod.yaml && { trivy config --exit-code 2 --severity HIGH,CRITICAL /workspace/cks-supply-chain/insecure-pod.yaml >/dev/null 2>&1; [ $? -eq 2 ]; } && echo \"TRIVY_CAUGHT_MISCONFIG\"",
+            "expectContains": "TRIVY_CAUGHT_MISCONFIG"
+          }
+        },
+        {
+          "id": "cks-5.1.2",
+          "title": "Remediate manifest with full hardening and immutable digest syntax",
+          "explanation": "Create `/workspace/cks-supply-chain/hardened-pod.yaml` with non-root UID, `readOnlyRootFilesystem`, dropped capabilities, `seccompProfile: RuntimeDefault`, resource limits, and an immutable `@sha256:` image reference, then re-scan with Trivy.",
+          "commands": [
+            {
+              "label": "Write hardened manifest and verify zero HIGH/CRITICAL Trivy findings",
+              "command": "cat <<'EOF' > /workspace/cks-supply-chain/hardened-pod.yaml\napiVersion: v1\nkind: Pod\nmetadata:\n  name: hardened-app\n  namespace: default\nspec:\n  automountServiceAccountToken: false\n  securityContext:\n    runAsNonRoot: true\n    runAsUser: 10001\n    runAsGroup: 10001\n    seccompProfile:\n      type: RuntimeDefault\n  containers:\n    - name: app\n      image: busybox@sha256:9ae97d36d26566ff84e8893c64a6dc4fe8ca6d1144bf5b87b2b85a32def253c7\n      command: [\"sh\", \"-c\", \"sleep 3600\"]\n      resources:\n        requests:\n          cpu: \"50m\"\n          memory: \"32Mi\"\n        limits:\n          cpu: \"100m\"\n          memory: \"64Mi\"\n      securityContext:\n        allowPrivilegeEscalation: false\n        readOnlyRootFilesystem: true\n        capabilities:\n          drop:\n            - ALL\nEOF\n\ntrivy config --exit-code 1 --severity HIGH,CRITICAL /workspace/cks-supply-chain/hardened-pod.yaml"
+            }
+          ],
+          "verification": {
+            "description": "Hardened manifest passes Trivy HIGH/CRITICAL check with exit 0 and pins @sha256 digest",
+            "command": "grep -q '@sha256:' /workspace/cks-supply-chain/hardened-pod.yaml && trivy config --exit-code 1 --severity HIGH,CRITICAL /workspace/cks-supply-chain/hardened-pod.yaml >/dev/null 2>&1 && echo \"SUPPLY_CHAIN_CLEAN\"",
+            "expectContains": "SUPPLY_CHAIN_CLEAN"
+          }
+        },
+        {
+          "id": "cks-5.1.3",
+          "title": "Enforce an approved container registry allowlist with ValidatingAdmissionPolicy",
+          "explanation": "Prevent workloads from pulling untrusted public images by enforcing a CEL `ValidatingAdmissionPolicy` on namespace `cks-supply` that permits only `registry.k8s.io/` and `ghcr.io/` image prefixes.",
+          "commands": [
+            {
+              "label": "Create cks-supply namespace and registry allowlist ValidatingAdmissionPolicy",
+              "command": "kubectl create namespace cks-supply --dry-run=client -o yaml | kubectl apply -f -\n\ncat <<'EOF' | kubectl apply -f -\napiVersion: admissionregistration.k8s.io/v1\nkind: ValidatingAdmissionPolicy\nmetadata:\n  name: cks-allow-approved-registries\nspec:\n  failurePolicy: Fail\n  matchConstraints:\n    resourceRules:\n      - apiGroups: [\"\"]\n        apiVersions: [\"v1\"]\n        operations: [\"CREATE\", \"UPDATE\"]\n        resources: [\"pods\"]\n  validations:\n    - expression: \"object.spec.containers.all(c, c.image.startsWith('registry.k8s.io/') || c.image.startsWith('ghcr.io/')) && (!has(object.spec.initContainers) || object.spec.initContainers.all(c, c.image.startsWith('registry.k8s.io/') || c.image.startsWith('ghcr.io/')))\"\n      message: \"Images must come from an approved registry (registry.k8s.io/ or ghcr.io/).\"\n---\napiVersion: admissionregistration.k8s.io/v1\nkind: ValidatingAdmissionPolicyBinding\nmetadata:\n  name: cks-allow-approved-registries-binding\nspec:\n  policyName: cks-allow-approved-registries\n  validationActions: [Deny]\n  matchResources:\n    namespaceSelector:\n      matchLabels:\n        kubernetes.io/metadata.name: cks-supply\nEOF\n\nkubectl -n cks-supply run unapproved --image=docker.io/library/busybox:1.36 --dry-run=server 2>&1 || true"
+            }
+          ],
+          "verification": {
+            "description": "Registry allowlist policy denies docker.io images and admits registry.k8s.io images",
+            "command": "DENY_OUT=$(kubectl -n cks-supply run unapproved-probe --image=docker.io/library/busybox:1.36 --dry-run=server 2>&1 || true)\necho \"$DENY_OUT\" | grep -qi \"approved registry\" && kubectl -n cks-supply run approved-probe --image=registry.k8s.io/pause:3.10 --dry-run=server >/dev/null 2>&1 && echo \"REGISTRY_ALLOWLIST_ENFORCED\"",
+            "expectContains": "REGISTRY_ALLOWLIST_ENFORCED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove temporary supply-chain manifests and registry allowlist policy",
+          "command": "rm -rf /workspace/cks-supply-chain\nkubectl delete validatingadmissionpolicybinding cks-allow-approved-registries-binding --ignore-not-found\nkubectl delete validatingadmissionpolicy cks-allow-approved-registries --ignore-not-found\nkubectl delete namespace cks-supply --ignore-not-found"
+        }
+      ]
+    },
+    {
+      "id": "cks-lab-5.2-cosign-provenance",
+      "domainId": "cks-domain-5",
+      "number": "5.2",
+      "title": "Sign and Verify an Artifact with cosign",
+      "summary": "Generate a throwaway cosign keypair, sign a local artifact without uploading it to the public Rekor log, prove verification, then prove a one-byte tamper fails verification. This workbench has no registry, so the lab uses sign-blob rather than cosign sign against an image.",
+      "estimatedMinutes": 15,
+      "estimatedCost": "$0.00 (local k3s)",
+      "taskIds": [
+        "cks-5.4"
+      ],
+      "skillIds": [
+        "cosign",
+        "sign-blob",
+        "verify-blob"
+      ],
+      "architectureDiagram": "artifact ──▶ cosign sign-blob --key cosign.key --tlog-upload=false\n                │\n                ├── verify-blob --key cosign.pub ──▶ Verified OK\n                └── tampered artifact + same signature ──▶ invalid signature",
+      "objectives": [
+        "Create a lab-only cosign keypair and sign an artifact without publishing the hash to the public transparency log.",
+        "Verify the signature with the public key, then prove the same signature rejects a tampered artifact."
+      ],
+      "examSignals": [
+        {
+          "signal": "Validate image provenance with cosign",
+          "architecture": "cosign sign/verify against the image digest using a pinned key, or the same keypair via sign-blob/verify-blob when no registry is available",
+          "distractorTrap": "An image tag, a Trivy scan, or a registry allowlist does not prove the bytes were signed by the expected key."
+        }
+      ],
+      "steps": [
+        {
+          "id": "cks-5.2.1",
+          "title": "Sign an artifact and reject a tampered copy",
+          "explanation": "Rebuild the stack if `cosign version` fails. The password `cks-lab-only` only encrypts this throwaway key; teardown deletes it. `--tlog-upload=false` keeps the artifact hash off the public Rekor log. Verification therefore needs `--insecure-ignore-tlog=true`. On an exam image that was logged to Rekor, omit that flag. The registry form, which this sandbox cannot run, is `cosign sign --key cosign.key IMAGE@sha256:DIGEST` and `cosign verify --key cosign.pub IMAGE@sha256:DIGEST`. Notation is the other accepted signing tool and is not installed here.",
+          "commands": [
+            {
+              "label": "Generate a keypair, sign the artifact, and show a tamper failure",
+              "command": "cosign version | awk '/GitVersion/ {print}'\nmkdir -p /workspace/cks-cosign\nrm -f /workspace/cks-cosign/cosign.key /workspace/cks-cosign/cosign.pub\nprintf 'cks-artifact-v1\\n' > /workspace/cks-cosign/artifact\nCOSIGN_PASSWORD=cks-lab-only cosign generate-key-pair --output-key-prefix /workspace/cks-cosign/cosign\nCOSIGN_PASSWORD=cks-lab-only cosign sign-blob --yes --tlog-upload=false \\\n  --key /workspace/cks-cosign/cosign.key \\\n  --output-signature /workspace/cks-cosign/artifact.sig \\\n  /workspace/cks-cosign/artifact\ncosign verify-blob --key /workspace/cks-cosign/cosign.pub \\\n  --signature /workspace/cks-cosign/artifact.sig \\\n  --insecure-ignore-tlog=true /workspace/cks-cosign/artifact\ncp /workspace/cks-cosign/artifact /tmp/cks-tampered\nprintf 'tampered\\n' >> /tmp/cks-tampered\ncosign verify-blob --key /workspace/cks-cosign/cosign.pub \\\n  --signature /workspace/cks-cosign/artifact.sig \\\n  --insecure-ignore-tlog=true /tmp/cks-tampered || echo \"TAMPER_REJECTED\""
+            }
+          ],
+          "verification": {
+            "description": "The original artifact verifies and a tampered copy is rejected",
+            "command": "cosign verify-blob --key /workspace/cks-cosign/cosign.pub --signature /workspace/cks-cosign/artifact.sig --insecure-ignore-tlog=true /workspace/cks-cosign/artifact 2>&1 | grep -q 'Verified OK' || exit 1\ncp /workspace/cks-cosign/artifact /tmp/cks-tampered\nprintf 'tampered\\n' >> /tmp/cks-tampered\nif cosign verify-blob --key /workspace/cks-cosign/cosign.pub --signature /workspace/cks-cosign/artifact.sig --insecure-ignore-tlog=true /tmp/cks-tampered; then\n  exit 1\nfi\necho \"COSIGN_PROVENANCE_OK\"",
+            "expectContains": "COSIGN_PROVENANCE_OK"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Delete the throwaway cosign key and artifact",
+          "command": "rm -rf /workspace/cks-cosign /tmp/cks-tampered"
+        }
+      ]
+    },
+    {
+      "id": "cks-lab-6.1-audit-runtime",
+      "domainId": "cks-domain-6",
+      "number": "6.1",
+      "title": "Kubernetes API Audit Log Forensics & Secret Metadata Verification",
+      "summary": "Generate Secret and Role mutations against the local k3s API server, then query `/var/log/k8s-audit/audit.log` with `jq` to prove Secret access is logged at `Metadata` level without leaking secret values.",
+      "estimatedMinutes": 20,
+      "estimatedCost": "$0.00 (local k3s)",
+      "taskIds": [
+        "cks-6.3"
+      ],
+      "skillIds": [
+        "Audit Logs",
+        "jq Forensics",
+        "Secret Metadata Protection"
+      ],
+      "architectureDiagram": "kubectl create secret cks-audit-secret\n   │\n   ▼\nkube-apiserver (audit-policy.yaml)\n   ├─ secrets ──▶ level: Metadata (logs WHO/WHEN, strips secret value!)\n   └─ roles   ──▶ level: RequestResponse (logs full RBAC change)\n   │\n   ▼\n/var/log/k8s-audit/audit.log ──▶ jq forensic query",
+      "objectives": [
+        "Create a Secret in namespace `cks-audit` and confirm the event appears in `/var/log/k8s-audit/audit.log` with `level == \"Metadata\"`.",
+        "Verify that the secret plaintext value NEVER appears anywhere in the audit log (preventing credential leakage)."
+      ],
+      "steps": [
+        {
+          "id": "cks-6.1.1",
+          "title": "Trigger Secret audit events and inspect audit.log with jq",
+          "explanation": "Create a test Secret with a unique sentinel value, then query the live JSON audit log to verify the event was recorded at `Metadata` level without storing the secret payload.",
+          "commands": [
+            {
+              "label": "Create test Secret and inspect audit log entry",
+              "command": "kubectl create namespace cks-audit --dry-run=client -o yaml | kubectl apply -f -\nkubectl -n cks-audit create secret generic cks-audit-secret   --from-literal=api_key=CKS_SUPER_SECRET_DO_NOT_LOG   --dry-run=client -o yaml | kubectl apply -f -\nkubectl -n cks-audit get secret cks-audit-secret -o name\n\nsleep 1\njq -c 'select(.objectRef.namespace==\"cks-audit\" and .objectRef.name==\"cks-audit-secret\") | {level, verb, user: .user.username, resource: .objectRef.resource, hasReqObj: (.requestObject != null)}' /var/log/k8s-audit/audit.log | tail -n 5"
+            }
+          ],
+          "verification": {
+            "description": "Audit log records cks-audit-secret at Metadata level and never contains the secret plaintext",
+            "command": "jq -e 'select(.objectRef.namespace==\"cks-audit\" and .objectRef.name==\"cks-audit-secret\" and .level==\"Metadata\")' /var/log/k8s-audit/audit.log >/dev/null && ! grep -q 'CKS_SUPER_SECRET_DO_NOT_LOG' /var/log/k8s-audit/audit.log && echo \"AUDIT_METADATA_SAFE\"",
+            "expectContains": "AUDIT_METADATA_SAFE"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Delete cks-audit namespace",
+          "command": "kubectl delete namespace cks-audit --ignore-not-found"
+        }
+      ]
+    }
+  ],
+  "decisionPractice": {
+    "cks-lab-1.1-netpol-ingress-tls": {
+      "matrix": {
+        "title": "Kubernetes NetworkPolicy Selector Semantics",
+        "columns": [
+          "YAML Structure",
+          "Boolean Logic",
+          "Common CKS Exam Trap"
+        ],
+        "rows": [
+          [
+            "Separate list items (`- podSelector` and `- namespaceSelector`)",
+            "OR (matches either condition)",
+            "Accidentally allows ALL pods in the matched namespace instead of only specific pods"
+          ],
+          [
+            "Single list item with both `podSelector` and `namespaceSelector`",
+            "AND (must match BOTH)",
+            "Required when allowing only `role=frontend` pods inside `env=prod` namespace"
+          ],
+          [
+            "`policyTypes: [Ingress, Egress]` with empty `ingress`/`egress`",
+            "Default-deny all traffic",
+            "Forgetting to allow UDP/TCP port 53 to `kube-system` breaks CoreDNS resolution"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "cks-dp-1.1",
+          "prompt": "You must allow traffic to `db` pods in namespace `prod` ONLY from pods labeled `app=api` located in namespace `backend`. How should the `ingress[].from` rule be structured?",
+          "options": [
+            {
+              "label": "Two separate `-` list items: one with `namespaceSelector` and one with `podSelector`",
+              "explanation": "Separate list items are ORed, which would allow ANY pod in `backend` and ANY `app=api` pod in `prod`."
+            },
+            {
+              "label": "One single `-` list item containing both `namespaceSelector` and `podSelector`",
+              "explanation": "Correct — placing both selectors under one list entry ANDs them together."
+            },
+            {
+              "label": "Only `podSelector: { matchLabels: { app: api } }`",
+              "explanation": "Without `namespaceSelector`, `podSelector` only matches pods in the same namespace (`prod`)."
+            },
+            {
+              "label": "An `ipBlock` matching `0.0.0.0/0`",
+              "explanation": "That allows all cluster and external IP traffic."
+            }
+          ],
+          "correctIndex": 1,
+          "takeaway": "In NetworkPolicy `from`/`to`, one `-` item with both `namespaceSelector` + `podSelector` = AND; two `-` items = OR."
+        }
+      ]
+    },
+    "cks-lab-2.1-rbac-sa-hardening": {
+      "matrix": {
+        "title": "RBAC Scope & ServiceAccount Token Controls",
+        "columns": [
+          "Object / Field",
+          "Scope / Behavior",
+          "When to Use on CKS"
+        ],
+        "rows": [
+          [
+            "`Role` + `RoleBinding`",
+            "Single namespace only",
+            "Default least-privilege choice for workload permissions"
+          ],
+          [
+            "`ClusterRole` + `RoleBinding`",
+            "Reusable rule definition bound to ONE namespace",
+            "Standardized roles (e.g., `view`) scoped safely to a single namespace"
+          ],
+          [
+            "`ClusterRole` + `ClusterRoleBinding`",
+            "Cluster-wide across all namespaces",
+            "Only for cluster-scoped resources (`nodes`, `pv`) or cluster-wide controllers"
+          ],
+          [
+            "`automountServiceAccountToken: false`",
+            "Prevents mounting `/var/run/secrets/kubernetes.io/serviceaccount/token`",
+            "Set on ServiceAccount or Pod whenever the workload does not call the K8s API"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "cks-dp-2.1",
+          "prompt": "A web frontend pod in namespace `shop` never calls the Kubernetes API, yet a compromised process inside it can read `/var/run/secrets/kubernetes.io/serviceaccount/token`. What is the cleanest CKS fix?",
+          "options": [
+            {
+              "label": "Set `automountServiceAccountToken: false` on the dedicated ServiceAccount (and/or PodSpec)",
+              "explanation": "Correct — disables automatic token projection into the pod filesystem."
+            },
+            {
+              "label": "Delete the `default` ServiceAccount in namespace `shop`",
+              "explanation": "Kubernetes automatically recreates the `default` ServiceAccount in every namespace."
+            },
+            {
+              "label": "Mount `/var/run/secrets` as read-only",
+              "explanation": "Read-only still lets an attacker read the JWT token and authenticate to the API server."
+            },
+            {
+              "label": "Attach a `ClusterRole` with `verbs: []`",
+              "explanation": "The token is still mounted and valid for basic API discovery; prevent mounting it altogether."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Never rely on the `default` ServiceAccount; create a dedicated SA with `automountServiceAccountToken: false` when API access is unnecessary."
+        },
+        {
+          "id": "cks-dp-2.1-api",
+          "prompt": "An unauthenticated curl to `https://k3s:6443/api/v1/namespaces` returns HTTP 403 and `kubectl auth can-i --as=system:anonymous` returns `no`. Has anonymous authentication been disabled?",
+          "options": [
+            {
+              "label": "Yes. HTTP 403 means the API server rejected the caller before authentication.",
+              "explanation": "403 means the request was authenticated as anonymous and then denied by RBAC. Disabled anonymous auth returns 401."
+            },
+            {
+              "label": "No. HTTP 403 means anonymous authentication is still enabled; `--anonymous-auth=false` returns 401 for a request with no credentials.",
+              "explanation": "Correct. 401 is the authentication failure. 403 is authorization after the anonymous identity was accepted."
+            },
+            {
+              "label": "Yes, because `system:anonymous` has no RoleBinding.",
+              "explanation": "A missing RoleBinding explains the 403, not whether anonymous authentication is enabled."
+            },
+            {
+              "label": "Only if the API server is also bound to a public load balancer.",
+              "explanation": "Network exposure and the anonymous-auth flag are separate controls. Both belong in the task."
+            }
+          ],
+          "correctIndex": 1,
+          "takeaway": "`--anonymous-auth=false` fails closed with 401. A 403 from `system:anonymous` still means unauthenticated callers reached authorization."
+        }
+      ]
+    },
+    "cks-lab-3.1-container-hardening": {
+      "matrix": {
+        "title": "Linux Kernel & Container Hardening Primitives",
+        "columns": [
+          "Control",
+          "Layer",
+          "What It Blocks"
+        ],
+        "rows": [
+          [
+            "`capabilities: { drop: [\"ALL\"] }`",
+            "Container `securityContext`",
+            "Removes root Linux capabilities (`NET_RAW`, `SYS_ADMIN`, `CHOWN`, etc.)"
+          ],
+          [
+            "`allowPrivilegeEscalation: false`",
+            "Container `securityContext`",
+            "Sets `no_new_privs` so `setuid`/`setgid` binaries cannot gain elevated privileges"
+          ],
+          [
+            "`readOnlyRootFilesystem: true`",
+            "Container `securityContext`",
+            "Blocks writing binaries/webshells into the container layer (pair with `emptyDir` for `/tmp`)"
+          ],
+          [
+            "`seccompProfile: { type: RuntimeDefault }`",
+            "Pod or Container `securityContext`",
+            "Filters dangerous Linux syscalls (`ptrace`, `mount`, `kexec_load`) at kernel boundary"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "cks-dp-3.1",
+          "prompt": "A container must run as non-root, block `setuid` privilege escalation, prevent writes to `/etc` and `/usr`, and filter dangerous Linux syscalls. Which combination satisfies all four requirements?",
+          "options": [
+            {
+              "label": "`privileged: false` only",
+              "explanation": "Non-privileged containers still allow root UID, writable rootfs, `setuid`, and unfiltered syscalls by default."
+            },
+            {
+              "label": "`runAsNonRoot: true`, `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem: true`, `capabilities.drop: [\"ALL\"]`, `seccompProfile.type: RuntimeDefault`",
+              "explanation": "Correct — enforces non-root, `no_new_privs`, immutable rootfs, dropped capabilities, and syscall filtering."
+            },
+            {
+              "label": "`hostNetwork: false` and `hostPID: false`",
+              "explanation": "Those isolate host namespaces but do not prevent `setuid` escalation or rootfs writes."
+            },
+            {
+              "label": "Adding a `NetworkPolicy`",
+              "explanation": "NetworkPolicies filter L3/L4 traffic, not container syscalls or filesystem writes."
+            }
+          ],
+          "correctIndex": 1,
+          "takeaway": "Memorize the CKS hardened container quintet: `runAsNonRoot`, `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem: true`, `capabilities.drop: [\"ALL\"]`, `seccompProfile: RuntimeDefault`."
+        }
+      ]
+    },
+    "cks-lab-1.2-cis-node-metadata": {
+      "matrix": {
+        "title": "CIS Controls This k3s Stack Can Prove",
+        "columns": [
+          "Control",
+          "Passing Evidence",
+          "False Pass"
+        ],
+        "rows": [
+          [
+            "API server anonymous-auth disabled",
+            "Unauthenticated namespaced call returns HTTP 401",
+            "HTTP 403 from system:anonymous still means anonymous auth is on"
+          ],
+          [
+            "Authorization is not AlwaysAllow",
+            "`kubectl auth can-i --as=system:anonymous` returns no",
+            "A cluster-admin kubeconfig succeeding does not prove RBAC is enabled"
+          ],
+          [
+            "Platform binary integrity",
+            "SHA-256 of the binary matches the published release checksum",
+            "`--version` printing v1.31.4 does not prove the file was not replaced"
+          ],
+          [
+            "Node metadata egress",
+            "NetworkPolicy ipBlock except 169.254.169.254/32",
+            "A failed curl to metadata with no policy, because nothing is listening"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "cks-dp-1.2",
+          "prompt": "A CKS task says to stop pods from reaching the cloud instance metadata service. Which egress rule is the one the exam expects to see applied?",
+          "options": [
+            {
+              "label": "An ipBlock of `0.0.0.0/0` with `except: [169.254.169.254/32]`, and DNS still allowed to kube-system.",
+              "explanation": "Correct. The graded object is the metadata /32 exception. On AWS dual-stack nodes also exclude `fd00:ec2::254`."
+            },
+            {
+              "label": "A default-deny Ingress NetworkPolicy.",
+              "explanation": "Ingress policy does not stop a pod from calling the link-local metadata address."
+            },
+            {
+              "label": "`readOnlyRootFilesystem: true` on every container.",
+              "explanation": "That blocks writes inside the container, not packets to 169.254.169.254."
+            },
+            {
+              "label": "Delete the `default` ServiceAccount.",
+              "explanation": "ServiceAccount tokens are not the metadata endpoint, and Kubernetes recreates the default account."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Protect node metadata with an egress exception for 169.254.169.254/32. A connection failure with no policy is not evidence."
+        }
+      ]
+    },
+    "cks-lab-3.2-seccomp-localhost": {
+      "matrix": {
+        "title": "Seccomp and AppArmor on a Nested k3s Node",
+        "columns": [
+          "Control",
+          "Where the Profile Lives",
+          "What This Stack Can Enforce"
+        ],
+        "rows": [
+          [
+            "`seccompProfile.type: RuntimeDefault`",
+            "Container runtime built-in profile",
+            "Yes. No node file is required."
+          ],
+          [
+            "`seccompProfile.type: Localhost`",
+            "File under the kubelet seccomp root. k3s uses `/var/lib/rancher/k3s/agent/kubelet/seccomp`",
+            "Yes, if the file exists before the pod starts."
+          ],
+          [
+            "`appArmorProfile.type: Localhost`",
+            "Profile loaded into the host kernel with apparmor_parser",
+            "No. This nested node does not load custom AppArmor profiles."
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "cks-dp-3.2",
+          "prompt": "A pod with `seccompProfile.type: Localhost` and `localhostProfile: profiles/deny-mkdir.json` stays in CreateContainerError. The manifest is otherwise valid. What is the first thing to check?",
+          "options": [
+            {
+              "label": "Whether that relative path exists on the node under the kubelet seccomp directory before the container starts.",
+              "explanation": "Correct. Localhost profiles are node files. k3s looks under `/var/lib/rancher/k3s/agent/kubelet/seccomp`, not inside the image."
+            },
+            {
+              "label": "Whether the JSON was stored in a ConfigMap mounted into the target container.",
+              "explanation": "The runtime reads the profile from the node, not from a volume in the pod that is being confined."
+            },
+            {
+              "label": "Whether AppArmor is set to runtime/default.",
+              "explanation": "AppArmor and seccomp are independent. A missing seccomp file fails even if AppArmor is unset."
+            },
+            {
+              "label": "Whether the image tag is pinned to a digest.",
+              "explanation": "Digest pinning does not load a seccomp profile."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Localhost seccomp paths are relative to the kubelet seccomp root on every node that can run the pod. On k3s that root is under `/var/lib/rancher/k3s/agent/kubelet/seccomp`."
+        }
+      ]
+    },
+    "cks-lab-4.1-psa-vap-secrets": {
+      "matrix": {
+        "title": "Kubernetes Admission & Policy Enforcement Options",
+        "columns": [
+          "Mechanism",
+          "Built-In?",
+          "Best Use Case"
+        ],
+        "rows": [
+          [
+            "Pod Security Admission (`pod-security.kubernetes.io/enforce=restricted`)",
+            "Yes (K8s 1.25+)",
+            "Namespace-level enforcement of Baseline/Restricted Pod Security Standards"
+          ],
+          [
+            "`ValidatingAdmissionPolicy` + Binding (CEL)",
+            "Yes (GA in K8s 1.30+)",
+            "Custom declarative rules (e.g., require approved registries, forbid `:latest`) without external webhook pods"
+          ],
+          [
+            "OPA Gatekeeper / Kyverno",
+            "External webhook",
+            "Complex cross-resource validation, mutation, or organization-wide Rego libraries"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "cks-dp-4.1",
+          "prompt": "You need to reject any Deployment in namespace `payments` whose container image uses the `:latest` tag, without deploying any third-party webhook controller. What built-in Kubernetes 1.30+ feature should you use?",
+          "options": [
+            {
+              "label": "Pod Security Admission `restricted` profile",
+              "explanation": "PSA checks Pod security fields (root, caps, seccomp), not image tags."
+            },
+            {
+              "label": "`ValidatingAdmissionPolicy` + `ValidatingAdmissionPolicyBinding` with a CEL expression",
+              "explanation": "Correct — built directly into `kube-apiserver` (GA in K8s 1.30+) with zero external webhook latency or SPOF."
+            },
+            {
+              "label": "RBAC `Role` denying `:latest`",
+              "explanation": "RBAC authorizes API verbs and resource types, not container image tag strings."
+            },
+            {
+              "label": "A `LimitRange` object",
+              "explanation": "LimitRange constrains CPU/memory requests and limits, not image tags."
+            }
+          ],
+          "correctIndex": 1,
+          "takeaway": "Use Pod Security Admission for standard pod hardening and built-in CEL `ValidatingAdmissionPolicy` for custom org rules."
+        },
+        {
+          "id": "cks-dp-4.1-sandbox",
+          "prompt": "Untrusted tenants must not share the node kernel with a container breakout. Which control selects a user-space kernel or VM runtime?",
+          "options": [
+            {
+              "label": "A RuntimeClass whose handler is gVisor or Kata, referenced by `spec.runtimeClassName`.",
+              "explanation": "Correct. The handler must be installed on the node. This k3s stack only has runc, so it does not schedule that RuntimeClass."
+            },
+            {
+              "label": "`seccompProfile: RuntimeDefault` on the pod.",
+              "explanation": "That filters syscalls in the shared node kernel. It is not a sandbox runtime."
+            },
+            {
+              "label": "Pod Security Admission `restricted`.",
+              "explanation": "Restricted pods still run on the node kernel with runc."
+            },
+            {
+              "label": "A NetworkPolicy default-deny.",
+              "explanation": "NetworkPolicy limits packets, not the kernel the container runs on."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Runtime sandboxes are RuntimeClass handlers such as gVisor or Kata. Do not mark that task complete on a node that only has runc."
+        }
+      ]
+    },
+    "cks-lab-5.1-supply-chain-trivy": {
+      "matrix": {
+        "title": "Container Supply-Chain Hardening Controls",
+        "columns": [
+          "Control",
+          "Risk Mitigated",
+          "CLI / Manifest Pattern"
+        ],
+        "rows": [
+          [
+            "Pin immutable `@sha256:...` digest",
+            "Mutable tag hijacking (`:1.25` overwritten with malicious image)",
+            "`image: nginx@sha256:<64-hex-digest>`"
+          ],
+          [
+            "Trivy image & config scanning",
+            "Known HIGH/CRITICAL CVEs and insecure Kubernetes YAML",
+            "`trivy image --severity HIGH,CRITICAL` and `trivy config ./manifests`"
+          ],
+          [
+            "Multi-stage + distroless / slim base",
+            "Attack tools (`curl`, `sh`, compilers) present inside compromised containers",
+            "Build in SDK stage, copy binary to `gcr.io/distroless/static-debian12:nonroot`"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "cks-dp-5.1",
+          "prompt": "Your security team wants to guarantee that a running Pod pulls the exact byte-for-byte container image that passed CI vulnerability scanning, even if a compromised registry account re-pushes the `:1.27` tag. What must change in the Pod spec?",
+          "options": [
+            {
+              "label": "Set `imagePullPolicy: Always`",
+              "explanation": "`Always` still resolves the mutable `:1.27` tag and would actually pull the compromised image faster."
+            },
+            {
+              "label": "Reference the image by immutable `@sha256:<digest>` instead of a mutable tag",
+              "explanation": "Correct — the container runtime verifies the content-addressable SHA-256 digest before running the image."
+            },
+            {
+              "label": "Set `imagePullPolicy: IfNotPresent`",
+              "explanation": "Nodes without a cached copy would still pull the tampered tag."
+            },
+            {
+              "label": "Add a `readinessProbe`",
+              "explanation": "Probes check liveness/readiness, not cryptographic image integrity."
+            }
+          ],
+          "correctIndex": 1,
+          "takeaway": "Tags are mutable pointers; `@sha256:<digest>` pins the exact cryptographically verified image manifest."
+        }
+      ]
+    },
+    "cks-lab-5.2-cosign-provenance": {
+      "matrix": {
+        "title": "What Does and Does Not Prove Provenance",
+        "columns": [
+          "Check",
+          "What It Proves",
+          "What It Does Not Prove"
+        ],
+        "rows": [
+          [
+            "`image: repo@sha256:digest`",
+            "The runtime will pull those exact bytes",
+            "That the expected signer produced those bytes"
+          ],
+          [
+            "`cosign verify --key cosign.pub IMAGE@sha256:digest`",
+            "The digest was signed by the matching private key",
+            "That the image has no CVEs"
+          ],
+          [
+            "`cosign verify-blob --insecure-ignore-tlog=true`",
+            "The local signature matches, when the signature was not uploaded to Rekor",
+            "Public transparency-log inclusion. Omit the flag when the exam artifact was logged"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "cks-dp-5.2",
+          "prompt": "A pipeline signs images with `cosign sign --key cosign.key` and uploads the signature to Rekor. Which command proves a deployed digest was signed by that key?",
+          "options": [
+            {
+              "label": "`trivy image --severity HIGH,CRITICAL` exits 0.",
+              "explanation": "A clean vulnerability scan does not identify the signer."
+            },
+            {
+              "label": "`cosign verify --key cosign.pub <image>@sha256:<digest>` succeeds.",
+              "explanation": "Correct. Verification uses the public key and the digest. A mutable tag is not the pinned artifact."
+            },
+            {
+              "label": "The pod spec sets `imagePullPolicy: IfNotPresent`.",
+              "explanation": "Pull policy does not check a signature."
+            },
+            {
+              "label": "A ValidatingAdmissionPolicy allows only `registry.k8s.io/`.",
+              "explanation": "A registry allowlist does not prove who signed the image."
+            }
+          ],
+          "correctIndex": 1,
+          "takeaway": "Digest pinning stops tag swaps. cosign verification proves the signer. This lab uses sign-blob only because the workbench has no registry."
+        }
+      ]
+    },
+    "cks-lab-6.1-audit-runtime": {
+      "matrix": {
+        "title": "Kubernetes Audit Policy Levels",
+        "columns": [
+          "Audit Level",
+          "What Is Logged",
+          "CKS Best Practice"
+        ],
+        "rows": [
+          [
+            "`None`",
+            "Nothing logged",
+            "Use for noisy read-only health checks (`/healthz`, `watch` on endpoints)"
+          ],
+          [
+            "`Metadata`",
+            "User, timestamp, verb, resource (NO request/response body)",
+            "MANDATORY for `secrets` so sensitive payloads never leak into audit logs"
+          ],
+          [
+            "`Request`",
+            "Metadata + request body (no response body)",
+            "Good for `pods/exec` or config changes where request intent matters"
+          ],
+          [
+            "`RequestResponse`",
+            "Metadata + both request and response bodies",
+            "Use selectively for high-value RBAC / AdmissionPolicy mutations"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "cks-dp-6.1",
+          "prompt": "A CKS task asks you to log every access to Kubernetes `secrets` in the API audit log WITHOUT exposing the base64-encoded secret values in the log file. Which audit level must you configure for `secrets`?",
+          "options": [
+            {
+              "label": "`level: RequestResponse`",
+              "explanation": "Logs both request and response bodies, leaking every secret value into the audit log."
+            },
+            {
+              "label": "`level: Request`",
+              "explanation": "Logs the request body on `create`/`update`, leaking secret values."
+            },
+            {
+              "label": "`level: Metadata`",
+              "explanation": "Correct — records who accessed which Secret and when, while omitting request/response payloads."
+            },
+            {
+              "label": "`level: None`",
+              "explanation": "Suppresses audit events completely, violating the requirement to log Secret access."
+            }
+          ],
+          "correctIndex": 2,
+          "takeaway": "Always audit `secrets` at `level: Metadata` — and remember Kubernetes evaluates audit rules top-to-bottom (first match wins)."
+        },
+        {
+          "id": "cks-dp-6.1-falco",
+          "prompt": "A pod opens `/etc/shadow` and starts an interactive shell. Nothing in the Kubernetes audit log mentions that file. Which tool is built to catch it, and why is it absent from this stack?",
+          "options": [
+            {
+              "label": "Falco, because it watches syscalls on the node. This nested k3s container does not expose a kernel driver or eBPF probe Falco can attach to, so the lab does not tag that task.",
+              "explanation": "Correct. Audit logs see API requests. Falco sees process and file syscalls, and it cannot be honestly verified here."
+            },
+            {
+              "label": "Raise the Secret audit level to RequestResponse.",
+              "explanation": "That logs Secret API bodies. It does not see a process opening `/etc/shadow` inside a container."
+            },
+            {
+              "label": "NetworkPolicy default-deny.",
+              "explanation": "NetworkPolicy does not record file opens."
+            },
+            {
+              "label": "Trivy config scan.",
+              "explanation": "Trivy scans images and manifests. It does not watch a running process."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Use audit logs for API abuse and Falco for syscall behavior. Do not mark Falco complete unless a rule actually fires."
+        }
+      ]
+    }
+  },
+  "diagnosticTrapQuestions": [
+    {
+      "id": "cks-trap-1-netpol-dns",
+      "domainId": "cks-domain-1",
+      "topic": "NetworkPolicy Default-Deny Egress & CoreDNS",
+      "isDiagnosticTrap": true,
+      "prompt": "After applying a default-deny Egress NetworkPolicy to namespace `app`, pods can no longer resolve internal Kubernetes Service names (`api.app.svc.cluster.local`), even though TCP port 8080 egress to `api` pods is allowed. What is the root cause?",
+      "options": [
+        {
+          "label": "Default-deny Egress also blocks UDP/TCP port 53 traffic to CoreDNS in `kube-system`",
+          "explanation": "Correct — you must explicitly allow egress to port 53 (UDP/TCP) for DNS resolution whenever an Egress NetworkPolicy selects a pod."
+        },
+        {
+          "label": "NetworkPolicies cannot filter egress traffic",
+          "explanation": "NetworkPolicies support both `Ingress` and `Egress` via `policyTypes`."
+        },
+        {
+          "label": "CoreDNS requires `hostNetwork: true` on application pods",
+          "explanation": "Application pods should never use `hostNetwork: true`."
+        },
+        {
+          "label": "The Service must be type `LoadBalancer`",
+          "explanation": "ClusterIP DNS resolution fails solely because port 53 egress is blocked."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Whenever you add `policyTypes: [Egress]`, remember to explicitly permit UDP/TCP port 53 to `kube-system` (CoreDNS)."
+    },
+    {
+      "id": "cks-trap-2-apiserver-flags",
+      "domainId": "cks-domain-1",
+      "topic": "CIS Benchmark — kube-apiserver Hardening",
+      "isDiagnosticTrap": true,
+      "prompt": "Which TWO `kube-apiserver` flags represent critical CIS Kubernetes Benchmark failures that must be remediated immediately? (Select TWO)",
+      "options": [
+        {
+          "label": "`--anonymous-auth=true` combined with permissive RBAC on `system:anonymous`",
+          "explanation": "Correct — allows unauthenticated requests to reach the API server."
+        },
+        {
+          "label": "`--authorization-mode=AlwaysAllow`",
+          "explanation": "Correct — bypasses RBAC completely and authorizes every request."
+        },
+        {
+          "label": "`--authorization-mode=Node,RBAC`",
+          "explanation": "This is the recommended secure authorization mode."
+        },
+        {
+          "label": "`--profiling=false`",
+          "explanation": "Disabling profiling is a CIS hardening recommendation."
+        }
+      ],
+      "correctIndex": 0,
+      "correctIndices": [
+        0,
+        1
+      ],
+      "takeaway": "On CKS, always inspect `/etc/kubernetes/manifests/kube-apiserver.yaml` for `--anonymous-auth=false`, `--authorization-mode=Node,RBAC`, and `--enable-admission-plugins=NodeRestriction`."
+    },
+    {
+      "id": "cks-trap-3-rbac-bind-escalate",
+      "domainId": "cks-domain-2",
+      "topic": "RBAC Privilege Escalation Verbs",
+      "isDiagnosticTrap": true,
+      "prompt": "A developer `Role` grants `verbs: [\"get\", \"list\", \"create\"]` on `pods` and `pods/exec`, plus `secrets` in namespace `dev`. Why can this developer still compromise another workload in `dev`?",
+      "options": [
+        {
+          "label": "Creating pods with a more privileged ServiceAccount in `dev` or exec-ing into running pods lets them steal that ServiceAccount token and read all Secrets in `dev`",
+          "explanation": "Correct — `create` on `pods` and `pods/exec` are high-risk escalation vectors inside a namespace."
+        },
+        {
+          "label": "The `Role` automatically grants cluster-admin across all namespaces",
+          "explanation": "A `Role` is scoped to a single namespace, though namespace-level takeover is still severe."
+        },
+        {
+          "label": "`list` on `pods` exposes etcd encryption keys",
+          "explanation": "Listing pods does not expose etcd keys."
+        },
+        {
+          "label": "RBAC `Roles` do not apply to `pods/exec`",
+          "explanation": "RBAC explicitly governs subresources like `pods/exec` and `pods/log`."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Treat `create` on `pods`, `pods/exec`, `impersonate`, `bind`, and `escalate` as high-privilege RBAC verbs."
+    },
+    {
+      "id": "cks-trap-4-sa-token-projection",
+      "domainId": "cks-domain-2",
+      "topic": "Bound ServiceAccount Tokens vs Legacy Secret Tokens",
+      "isDiagnosticTrap": true,
+      "prompt": "Why does Kubernetes 1.24+ no longer auto-create long-lived `kubernetes.io/service-account-token` Secrets for every ServiceAccount?",
+      "options": [
+        {
+          "label": "Static Secret tokens never expire and are not audience-bound; TokenRequest projected volumes issue short-lived, audience-scoped JWTs",
+          "explanation": "Correct — projected tokens automatically rotate and expire, dramatically limiting blast radius if leaked."
+        },
+        {
+          "label": "ServiceAccounts are deprecated in Kubernetes 1.30",
+          "explanation": "ServiceAccounts remain the core workload identity primitive."
+        },
+        {
+          "label": "etcd cannot store JWT tokens",
+          "explanation": "etcd can store them, which was part of the security risk."
+        },
+        {
+          "label": "Only ClusterRoles can use Secrets",
+          "explanation": "Incorrect — Roles and ClusterRoles both govern Secrets."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Prefer short-lived projected ServiceAccount tokens (`TokenRequest` API) and disable automounting altogether when API access is unused."
+    },
+    {
+      "id": "cks-trap-5-seccomp-apparmor",
+      "domainId": "cks-domain-3",
+      "topic": "Seccomp & AppArmor Enforcement",
+      "isDiagnosticTrap": true,
+      "prompt": "In Kubernetes 1.30+, how do you apply a custom AppArmor profile named `cks-deny-write` that is already loaded on the worker node to a container?",
+      "options": [
+        {
+          "label": "Set `securityContext.appArmorProfile: { type: Localhost, localhostProfile: cks-deny-write }`",
+          "explanation": "Correct — `appArmorProfile` graduated to GA as a first-class `securityContext` field in Kubernetes 1.30 (replacing the legacy annotation)."
+        },
+        {
+          "label": "Set `spec.nodeName: cks-deny-write`",
+          "explanation": "`nodeName` pins scheduling to a specific node, not an AppArmor profile."
+        },
+        {
+          "label": "Add `appArmor: true` in the `Namespace` labels",
+          "explanation": "Namespace labels control Pod Security Admission, not custom AppArmor profile attachment."
+        },
+        {
+          "label": "Mount `/etc/apparmor.d` as a `hostPath` volume",
+          "explanation": "Mounting host directories weakens isolation and does not apply the profile."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "In K8s 1.30+, both `seccompProfile` and `appArmorProfile` are native `securityContext` fields (`RuntimeDefault` or `Localhost`)."
+    },
+    {
+      "id": "cks-trap-6-readonly-rootfs",
+      "domainId": "cks-domain-3",
+      "topic": "Read-Only Root Filesystem with Writable Scratch Space",
+      "isDiagnosticTrap": true,
+      "prompt": "After enabling `readOnlyRootFilesystem: true` on an `nginx` container, the pod enters `CrashLoopBackOff` because Nginx cannot write to `/var/cache/nginx` and `/var/run`. What is the secure CKS fix?",
+      "options": [
+        {
+          "label": "Remove `readOnlyRootFilesystem: true`",
+          "explanation": "Weakens runtime immutability."
+        },
+        {
+          "label": "Keep `readOnlyRootFilesystem: true` and mount ephemeral `emptyDir` volumes at `/var/cache/nginx` and `/var/run`",
+          "explanation": "Correct — preserves an immutable container rootfs while giving the app narrow writable scratch directories."
+        },
+        {
+          "label": "Run the container with `privileged: true`",
+          "explanation": "Grants full host root access and fails restricted PSA."
+        },
+        {
+          "label": "Mount `/` from the host via `hostPath`",
+          "explanation": "Severe container escape risk."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Pair `readOnlyRootFilesystem: true` with narrowly scoped `emptyDir` mounts for `/tmp` or cache/PID directories."
+    },
+    {
+      "id": "cks-trap-7-psa-modes",
+      "domainId": "cks-domain-4",
+      "topic": "Pod Security Admission Modes (enforce vs audit vs warn)",
+      "isDiagnosticTrap": true,
+      "prompt": "You label namespace `legacy` with `pod-security.kubernetes.io/warn=restricted` and `pod-security.kubernetes.io/audit=restricted`, without an `enforce` label. What happens when a privileged Pod is created in `legacy`?",
+      "options": [
+        {
+          "label": "The Pod is admitted and runs, while the API server returns a user-facing warning and records an audit annotation",
+          "explanation": "Correct — only `pod-security.kubernetes.io/enforce` actually rejects non-compliant Pods."
+        },
+        {
+          "label": "The Pod is rejected by `kube-apiserver`",
+          "explanation": "Without `enforce`, PSA does not block Pod creation."
+        },
+        {
+          "label": "The Pod is automatically mutated to drop `privileged: true`",
+          "explanation": "PSA is strictly validating; it never mutates PodSpecs."
+        },
+        {
+          "label": "Existing Pods in `legacy` are immediately evicted",
+          "explanation": "PSA only evaluates admission requests (new/updated Pods) and never evicts running Pods."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "PSA has 3 independent modes (`enforce`, `audit`, `warn`); only `enforce` blocks creation, and PSA never mutates or evicts running Pods."
+    },
+    {
+      "id": "cks-trap-8-etcd-encryption",
+      "domainId": "cks-domain-4",
+      "topic": "Encrypting Secret Data at Rest in etcd",
+      "isDiagnosticTrap": true,
+      "prompt": "You configure `EncryptionConfiguration` with `aescbc` as the first provider and `identity: {}` second, then restart `kube-apiserver`. Why are previously created Secrets still stored in plaintext in etcd?",
+      "options": [
+        {
+          "label": "etcd encryption only encrypts Secrets on write — you must rewrite existing Secrets (e.g., `kubectl get secrets -A -o json | kubectl replace -f -`)",
+          "explanation": "Correct — existing etcd entries remain unencrypted until re-written through `kube-apiserver`."
+        },
+        {
+          "label": "`identity: {}` must be listed first for encryption to work",
+          "explanation": "The FIRST provider in the list is used for writes! Putting `identity` first disables encryption."
+        },
+        {
+          "label": "`aescbc` only encrypts ConfigMaps",
+          "explanation": "It encrypts whichever resources are listed under `resources:`."
+        },
+        {
+          "label": "etcd automatically encrypts all existing keys after 24 hours",
+          "explanation": "etcd does not background-re-encrypt existing keys automatically."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "First provider in `EncryptionConfiguration` encrypts new writes; existing Secrets must be replaced to encrypt them at rest."
+    },
+    {
+      "id": "cks-trap-9-image-policy-webhook",
+      "domainId": "cks-domain-5",
+      "topic": "ImagePolicyWebhook defaultAllow Fail-Closed",
+      "isDiagnosticTrap": true,
+      "prompt": "In an `ImagePolicyWebhook` admission configuration, what happens if the external image-scanning webhook backend goes offline and `defaultAllow: true` is set?",
+      "options": [
+        {
+          "label": "The cluster fails OPEN and admits unverified images — CKS requires `defaultAllow: false` to fail closed",
+          "explanation": "Correct — `defaultAllow: false` ensures unscanned images are rejected when the webhook is unreachable."
+        },
+        {
+          "label": "All running Pods are terminated immediately",
+          "explanation": "Admission webhooks only affect new admission requests."
+        },
+        {
+          "label": "Kubernetes falls back to Trivy automatically",
+          "explanation": "Kubernetes has no built-in Trivy fallback."
+        },
+        {
+          "label": "Images from Docker Hub are blocked while private registries pass",
+          "explanation": "`defaultAllow` applies uniformly when the webhook backend fails."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Always verify `defaultAllow: false` in `ImagePolicyWebhook` configs and ensure `ImagePolicyWebhook` is listed in `--enable-admission-plugins`."
+    },
+    {
+      "id": "cks-trap-10-supply-chain-multi",
+      "domainId": "cks-domain-5",
+      "topic": "Supply Chain Defense-in-Depth",
+      "isDiagnosticTrap": true,
+      "prompt": "Which TWO practices directly harden a Kubernetes container supply chain against tampered or vulnerable images? (Select TWO)",
+      "options": [
+        {
+          "label": "Pin container images by immutable `@sha256:<digest>` instead of mutable tags like `:latest`",
+          "explanation": "Correct — prevents tag-overwrite attacks."
+        },
+        {
+          "label": "Use minimal/distroless base images and scan images in CI/CD with Trivy before deployment",
+          "explanation": "Correct — reduces CVE surface area and catches HIGH/CRITICAL vulnerabilities early."
+        },
+        {
+          "label": "Run containers as UID 0 so package managers can patch them at runtime",
+          "explanation": "Runtime patching violates container immutability and rootless best practices."
+        },
+        {
+          "label": "Disable TLS verification on private container registries",
+          "explanation": "Exposes image pulls to MITM tampering."
+        }
+      ],
+      "correctIndex": 0,
+      "correctIndices": [
+        0,
+        1
+      ],
+      "takeaway": "Supply chain security combines minimal/distroless builds, automated CVE scanning (Trivy), registry allowlisting, and immutable `@sha256` digests."
+    },
+    {
+      "id": "cks-trap-11-audit-rule-order",
+      "domainId": "cks-domain-6",
+      "topic": "Kubernetes Audit Policy First-Match Precedence",
+      "isDiagnosticTrap": true,
+      "prompt": "An audit policy places `- level: RequestResponse` for all namespaces at the top, followed by `- level: Metadata` for `secrets` below it. What will be logged when a Secret is read?",
+      "options": [
+        {
+          "label": "The full Secret payload is logged at `RequestResponse` because audit rules are evaluated top-to-bottom and the FIRST matching rule wins",
+          "explanation": "Correct — specific rules (like `secrets` at `Metadata` or `None` exclusions) MUST be placed above broad catch-all rules."
+        },
+        {
+          "label": "Only `Metadata` is logged because Kubernetes always chooses the most specific rule",
+          "explanation": "Kubernetes Audit Policy uses strict first-match ordering, not specificity."
+        },
+        {
+          "label": "Nothing is logged because conflicting rules cancel each other",
+          "explanation": "First matching rule always wins."
+        },
+        {
+          "label": "`kube-apiserver` refuses to start",
+          "explanation": "The policy is syntactically valid, making this a silent security bug."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Order `audit.k8s.io/v1` rules from most specific (`None` / `secrets: Metadata`) at the top to broad catch-all rules at the bottom."
+    },
+    {
+      "id": "cks-trap-12-falco-runtime",
+      "domainId": "cks-domain-6",
+      "topic": "Runtime Behavioral Detection (Falco)",
+      "isDiagnosticTrap": true,
+      "prompt": "A compromised pod opens `/etc/shadow` inside a container running on a worker node. Why does Kubernetes API Audit Logging NOT detect this event, whereas Falco does?",
+      "options": [
+        {
+          "label": "Opening `/etc/shadow` is a Linux kernel syscall inside the container, not a Kubernetes API request; Falco monitors host/container syscalls via eBPF/kernel module",
+          "explanation": "Correct — API audit logs watch `kube-apiserver` HTTP calls, while Falco watches kernel-level process, file, and network syscalls."
+        },
+        {
+          "label": "Audit logging only works for `kube-system`",
+          "explanation": "Audit logging covers all namespaces for API server requests."
+        },
+        {
+          "label": "Falco replaces `kube-apiserver`",
+          "explanation": "Falco is a runtime syscall sensor running on nodes, complementary to API audit logs."
+        },
+        {
+          "label": "Opening `/etc/shadow` is automatically blocked by CoreDNS",
+          "explanation": "CoreDNS handles DNS resolution only."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "API Audit Logs detect control-plane abuse (`kubectl exec`, RBAC edits, Secret reads); Falco detects in-container syscall anomalies (`/etc/shadow`, shells, outbound miners)."
+    },
+    {
+      "id": "cks-trap-13-runtime-sandbox",
+      "domainId": "cks-domain-4",
+      "topic": "RuntimeClass Sandboxes vs Seccomp",
+      "isDiagnosticTrap": true,
+      "prompt": "A multi-tenant cluster must run untrusted pods in a user-space kernel so a container escape does not reach the node kernel. Which object selects that runtime?",
+      "options": [
+        {
+          "label": "A RuntimeClass with handler `gvisor` or `kata`, and the pod sets `spec.runtimeClassName`",
+          "explanation": "Correct. The handler has to be installed on the node. This lab stack only has runc, so it does not schedule that pod."
+        },
+        {
+          "label": "`seccompProfile: RuntimeDefault`",
+          "explanation": "Seccomp filters syscalls in the shared node kernel. It is not a separate kernel."
+        },
+        {
+          "label": "Pod Security Admission `enforce=restricted`",
+          "explanation": "Restricted pods still use the node runtime."
+        },
+        {
+          "label": "A default-deny NetworkPolicy",
+          "explanation": "NetworkPolicy does not change the container runtime."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Runtime sandboxes are RuntimeClass handlers such as gVisor or Kata. Seccomp and PSA are necessary and still share the node kernel."
+    }
+  ]
+}

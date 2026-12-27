@@ -1,0 +1,144 @@
+#!/usr/bin/env node
+import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REPO_ROOT = path.resolve(__dirname, '..');
+const TRACKS_DIR = path.join(REPO_ROOT, 'tracks');
+const REGISTRY_PATH = path.join(REPO_ROOT, 'registry.json');
+const RAW_BASE = 'https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main';
+const CHECK_ONLY = process.argv.includes('--check');
+
+function sha256File(filePath) {
+  return crypto.createHash('sha256').update(fs.readFileSync(filePath)).digest('hex');
+}
+
+function listFilesRecursive(rootDir, relDir = '') {
+  const fullDir = relDir ? path.join(rootDir, relDir) : rootDir;
+  const results = [];
+  for (const entry of fs.readdirSync(fullDir, { withFileTypes: true }).sort((a, b) => a.name.localeCompare(b.name))) {
+    const relPath = relDir ? `${relDir}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) {
+      results.push(...listFilesRecursive(rootDir, relPath));
+    } else if (entry.isFile()) {
+      results.push(relPath);
+    }
+  }
+  return results;
+}
+
+function assert(cond, msg) {
+  if (!cond) throw new Error(msg);
+}
+
+function validateTrack(dirName, track, trackDir) {
+  assert(track.schemaVersion === 1, `${dirName}: schemaVersion must be 1`);
+  assert(/^\d+\.\d+\.\d+$/.test(track.version), `${dirName}: version must be semver (got ${track.version})`);
+  assert(track.id === dirName, `${dirName}: track.id (${track.id}) must match folder name`);
+  assert(typeof track.code === 'string' && track.code.length >= 2, `${dirName}: missing code`);
+  assert(typeof track.title === 'string' && track.title.length >= 3, `${dirName}: missing title`);
+  assert(typeof track.examName === 'string' && track.examName.length >= 3, `${dirName}: missing examName`);
+  assert(
+    ['aws-host', 'container', 'container-compose'].includes(track.provider),
+    `${dirName}: invalid provider ${track.provider}`
+  );
+  assert(Array.isArray(track.domains) && track.domains.length > 0, `${dirName}: domains required`);
+  assert(Array.isArray(track.labs) && track.labs.length > 0, `${dirName}: labs required`);
+
+  const weightSum = track.domains.reduce((sum, d) => sum + d.examWeight, 0);
+  assert(weightSum === 100, `${dirName}: domain weights must sum to 100 (got ${weightSum})`);
+
+  const domainIds = new Set(track.domains.map((d) => d.id));
+  const taskIds = new Set(track.domains.flatMap((d) => d.tasks.map((t) => t.id)));
+  const labIds = new Set();
+  const stepIds = new Set();
+
+  for (const lab of track.labs) {
+    assert(!labIds.has(lab.id), `${dirName}: duplicate lab id ${lab.id}`);
+    labIds.add(lab.id);
+    if (!/(?:^|-)domain-0$/.test(lab.domainId)) {
+      assert(domainIds.has(lab.domainId), `${dirName}: lab ${lab.id} unknown domainId ${lab.domainId}`);
+      for (const tid of lab.taskIds || []) {
+        assert(taskIds.has(tid), `${dirName}: lab ${lab.id} unknown taskId ${tid}`);
+      }
+    }
+    assert(Array.isArray(lab.steps) && lab.steps.length > 0, `${dirName}: lab ${lab.id} has no steps`);
+    for (const step of lab.steps) {
+      assert(!stepIds.has(step.id), `${dirName}: duplicate step id ${step.id}`);
+      stepIds.add(step.id);
+    }
+  }
+
+  if (track.provider === 'container-compose') {
+    assert(track.composeStack && track.composeStack.id === track.id, `${dirName}: composeStack.id must match track.id`);
+    const composePath = path.join(trackDir, 'stack', 'compose.yaml');
+    assert(fs.existsSync(composePath), `${dirName}: missing stack/compose.yaml`);
+  }
+}
+
+const dirs = fs
+  .readdirSync(TRACKS_DIR, { withFileTypes: true })
+  .filter((d) => d.isDirectory())
+  .map((d) => d.name)
+  .sort();
+
+assert(dirs.length > 0, 'No track directories found under tracks/');
+
+const entries = [];
+for (const dirName of dirs) {
+  const trackDir = path.join(TRACKS_DIR, dirName);
+  const trackPath = path.join(trackDir, 'track.json');
+  assert(fs.existsSync(trackPath), `${dirName}: missing track.json`);
+  const track = JSON.parse(fs.readFileSync(trackPath, 'utf8'));
+  validateTrack(dirName, track, trackDir);
+
+  const stackDir = path.join(trackDir, 'stack');
+  const hasStack = fs.existsSync(stackDir);
+
+  const entry = {
+    id: track.id,
+    code: track.code,
+    title: track.title,
+    examName: track.examName,
+    shortBadge: track.shortBadge,
+    version: track.version,
+    contentVersion: track.contentVersion,
+    reviewedDate: track.reviewedDate,
+    provider: track.provider,
+    domainsCount: track.domains.length,
+    labsCount: track.labs.length,
+    trackUrl: `${RAW_BASE}/tracks/${track.id}/track.json`,
+    trackSha256: sha256File(trackPath),
+  };
+  if (hasStack) {
+    entry.stackFiles = listFilesRecursive(stackDir).map((relPath) => ({
+      path: relPath,
+      url: `${RAW_BASE}/tracks/${track.id}/stack/${relPath}`,
+      sha256: sha256File(path.join(stackDir, relPath)),
+    }));
+  }
+  entries.push(entry);
+}
+
+const registry = {
+  schemaVersion: 1,
+  repository: 'https://github.com/DemetriusTsitrelis/askesis-tracks',
+  tracks: entries,
+};
+
+const serialized = JSON.stringify(registry, null, 2) + '\n';
+
+if (CHECK_ONLY) {
+  assert(fs.existsSync(REGISTRY_PATH), 'registry.json is missing; run node scripts/validate-and-build.mjs');
+  const current = fs.readFileSync(REGISTRY_PATH, 'utf8');
+  assert(
+    current === serialized,
+    'registry.json is out of date; run node scripts/validate-and-build.mjs and commit the updated file'
+  );
+  console.log(`Catalog check passed: ${entries.length} tracks verified.`);
+} else {
+  fs.writeFileSync(REGISTRY_PATH, serialized, 'utf8');
+  console.log(`Built registry.json for ${entries.length} tracks.`);
+}

@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 1,
+  "repository": "https://github.com/DemetriusTsitrelis/askesis-tracks",
+  "tracks": [
+    {
+      "id": "aip-c01",
+      "code": "AIP-C01",
+      "title": "AWS AIP-C01 Workbench",
+      "examName": "AWS Certified Generative AI Developer – Professional",
+      "shortBadge": "AIP-C01 • Dec 2026",
+      "version": "1.0.0",
+      "contentVersion": "AIP-C01 (2026 Exam Guide)",
+      "reviewedDate": "2026-12-24",
+      "provider": "container",
+      "domainsCount": 6,
+      "labsCount": 8,
+      "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/aip-c01/track.json",
+      "trackSha256": "b78cfc02dc226888cbfecee5499b7a623a27b8ca102cb79dfd858bfcdbaa093c"
+    },
+    {
+      "id": "ccar-f",
+      "code": "CCAR-F",
+      "title": "Claude Architect (CCAR-F) Workbench",
+      "examName": "Claude Certified Architect – Foundations",
+      "shortBadge": "CCAR-F • Local Mock API",
+      "version": "1.0.0",
+      "contentVersion": "CCAR-F (v1.2 Dec 2026 Blueprint)",
+      "reviewedDate": "2026-12-26",
+      "provider": "container-compose",
+      "domainsCount": 6,
+      "labsCount": 6,
+      "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ccar-f/track.json",
+      "trackSha256": "1cdea706b81dce82b94d2d2221579904e6fa6befa458ead5ee389735782dc920",
+      "stackFiles": [
+        {
+          "path": "compose.yaml",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ccar-f/stack/compose.yaml",
+          "sha256": "882078739d45ef28143cf730f473a8d78437ee56230c15c4134c3c8de1c506c6"
+        },
+        {
+          "path": "mock-claude/Containerfile",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ccar-f/stack/mock-claude/Containerfile",
+          "sha256": "472c6d7e8b25b3026c44bee529734d00a6302518576bc149c3f574d5ede876ba"
+        },
+        {
+          "path": "mock-claude/server.mjs",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ccar-f/stack/mock-claude/server.mjs",
+          "sha256": "db734b534c55c61b96afc2b10cfed6f46ddb712fdcd4991e95270c9f4a7fd059"
+        },
+        {
+          "path": "workbench/Containerfile",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ccar-f/stack/workbench/Containerfile",
+          "sha256": "9490318993bfb7429648f5c980bb9c7f7b7d50c7e517200fcf12b07dc70748a1"
+        }
+      ]
+    },
+    {
+      "id": "cks",
+      "code": "CKS",
+      "title": "Kubernetes CKS Workbench",
+      "examName": "Certified Kubernetes Security Specialist",
+      "shortBadge": "CKS • Local k3s",
+      "version": "1.0.0",
+      "contentVersion": "CKS (2025/2026 Blueprint)",
+      "reviewedDate": "2026-12-24",
+      "provider": "container-compose",
+      "domainsCount": 7,
+      "labsCount": 10,
+      "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/cks/track.json",
+      "trackSha256": "44ebb0c05e95f15db77ccbf7cc17f913cdc741cb41b8b234f061841cd7065023",
+      "stackFiles": [
+        {
+          "path": "audit-policy.yaml",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/cks/stack/audit-policy.yaml",
+          "sha256": "5fc35b003f9b4bbfbdc13fef4c2ebfc3fbd581b01c0abe2de0011e10e706dc80"
+        },
+        {
+          "path": "compose.yaml",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/cks/stack/compose.yaml",
+          "sha256": "a35996d22b7b8a13572e77c05928e68315ee3b94df6f0fd754d34a036eacffb3"
+        },
+        {
+          "path": "demo-index.html",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/cks/stack/demo-index.html",
+          "sha256": "e1ea687111846adcd07b03a979dd546cb94346b0dab32b4706db902d58de8845"
+        },
+        {
+          "path": "workbench/Containerfile",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/cks/stack/workbench/Containerfile",
+          "sha256": "8d61c7cfc03528474cd482d483d9b507c53f66b09e75f0d61c3246c81f2034bc"
+        }
+      ]
+    },
+    {
+      "id": "ica",
+      "code": "ICA",
+      "title": "Istio ICA Workbench",
+      "examName": "Istio Certified Associate",
+      "shortBadge": "ICA • Local Istio",
+      "version": "1.0.0",
+      "contentVersion": "ICA (CNCF 2025/2026 Blueprint)",
+      "reviewedDate": "2026-12-24",
+      "provider": "container-compose",
+      "domainsCount": 6,
+      "labsCount": 7,
+      "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ica/track.json",
+      "trackSha256": "50675dfee72932d65a067369e3e671fb5de771b659f5e7fa5eeb3cd500e7bc22",
+      "stackFiles": [
+        {
+          "path": "compose.yaml",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ica/stack/compose.yaml",
+          "sha256": "97be493724b5fa50f84d9e9e18a0620e413fe924521a30f58ee02062d2ea3ffe"
+        },
+        {
+          "path": "demo-index.html",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ica/stack/demo-index.html",
+          "sha256": "b5c0f9645cbe4ea46b989a198d0cfb730416196386e04dac484f6925eb395dcc"
+        },
+        {
+          "path": "workbench/Containerfile",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ica/stack/workbench/Containerfile",
+          "sha256": "192b89da78c00ac6b3de735c34663db633e6459839d1beca035a177654b92a4e"
+        }
+      ]
+    },
+    {
+      "id": "sap-c03",
+      "code": "SAP-C03",
+      "title": "AWS SAP-C03 Workbench",
+      "examName": "AWS Certified Solutions Architect – Professional",
+      "shortBadge": "SAP-C03 • Dec 2026",
+      "version": "1.0.0",
+      "contentVersion": "SAP-C03 (2026 Exam Guide)",
+      "reviewedDate": "2026-12-23",
+      "provider": "container",
+      "domainsCount": 6,
+      "labsCount": 38,
+      "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/sap-c03/track.json",
+      "trackSha256": "e872015adec8ebfe59cb596fc8b63a15d14637b46d57cd23b74e7b4b76860c64"
+    },
+    {
+      "id": "scs-c03",
+      "code": "SCS-C03",
+      "title": "AWS SCS-C03 Workbench",
+      "examName": "AWS Certified Security – Specialty",
+      "shortBadge": "SCS-C03 • Dec 2026",
+      "version": "1.0.0",
+      "contentVersion": "SCS-C03 (2026 Exam Guide)",
+      "reviewedDate": "2026-12-24",
+      "provider": "container",
+      "domainsCount": 7,
+      "labsCount": 8,
+      "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/scs-c03/track.json",
+      "trackSha256": "c928684aa458d6123550f976779e61c8baae15884d703e405b834f498b67a177"
+    }
+  ]
+}

@@ -1,0 +1,971 @@
+{
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "id": "ccar-f",
+  "code": "CCAR-F",
+  "title": "Claude Architect (CCAR-F) Workbench",
+  "examName": "Claude Certified Architect – Foundations",
+  "shortBadge": "CCAR-F • Local Mock API",
+  "contentVersion": "CCAR-F (v1.2 Dec 2026 Blueprint)",
+  "reviewedDate": "2026-12-26",
+  "provider": "container-compose",
+  "resourcePrefix": "ccar-f",
+  "composeStack": {
+    "id": "ccar-f",
+    "label": "CCAR-F Workbench + Mock Messages API",
+    "projectName": "cert-workbench-ccar-f",
+    "learnerService": "workbench",
+    "learnerContainerName": "cert-workbench-ccar-f-workbench",
+    "defaultBrowserUrl": "http://localhost:8090",
+    "quickLinks": [
+      {
+        "label": "Messages API Trace UI (:8090)",
+        "url": "http://localhost:8090"
+      }
+    ]
+  },
+  "domains": [
+    {
+      "id": "ccar-m0",
+      "number": 0,
+      "title": "Module 0: Local CCAR-F Stack & Messages API Emulator",
+      "shortTitle": "Local CCAR-F Stack",
+      "examWeight": 0,
+      "description": "Start the unprivileged $0 local Compose stack (Node.js 22 + Python 3 workbench + local Anthropic Messages API emulator & Trace Inspector UI on :8090).",
+      "tasks": [
+        {
+          "id": "ccar-0.1",
+          "title": "Verify local workbench runtime and Messages API emulator health"
+        }
+      ]
+    },
+    {
+      "id": "ccar-d1",
+      "number": 1,
+      "title": "Domain 1: Agentic Architecture & Orchestration",
+      "shortTitle": "Agentic Architecture",
+      "examWeight": 27,
+      "description": "Agentic tool-use loops driven by stop_reason, hub-and-spoke coordinator-subagent orchestration with isolated context, and deterministic hook enforcement.",
+      "tasks": [
+        {
+          "id": "ccar-1.1",
+          "title": "Implement stop_reason-driven agentic loops (tool_use vs end_turn)"
+        },
+        {
+          "id": "ccar-1.2",
+          "title": "Orchestrate coordinator-subagent hub-and-spoke delegation with isolated context"
+        },
+        {
+          "id": "ccar-1.3",
+          "title": "Enforce deterministic business policies via hooks rather than prompt-only guidance"
+        }
+      ]
+    },
+    {
+      "id": "ccar-d2",
+      "number": 2,
+      "title": "Domain 2: Tool Design & MCP Integration",
+      "shortTitle": "Tool Design & MCP",
+      "examWeight": 18,
+      "description": "Designing unambiguous JSON Schema tool contracts, building and scoping Model Context Protocol (MCP) servers, and returning structured retryable vs fatal tool errors.",
+      "tasks": [
+        {
+          "id": "ccar-2.1",
+          "title": "Design clear tool schemas, enums, and descriptions to prevent tool misselection"
+        },
+        {
+          "id": "ccar-2.2",
+          "title": "Implement and inspect a stdio JSON-RPC 2.0 MCP server and .mcp.json config"
+        },
+        {
+          "id": "ccar-2.3",
+          "title": "Return structured isError tool responses distinguishing retryable vs fatal failures"
+        }
+      ]
+    },
+    {
+      "id": "ccar-d3",
+      "number": 3,
+      "title": "Domain 3: Claude Code Configuration & Workflows",
+      "shortTitle": "Claude Code Config",
+      "examWeight": 20,
+      "description": "Structuring CLAUDE.md hierarchy, conditional path-scoped .claude/rules/ globs, reusable slash commands/skills, and PreToolUse safety hooks.",
+      "tasks": [
+        {
+          "id": "ccar-3.1",
+          "title": "Organize CLAUDE.md hierarchy and conditional .claude/rules/ path-scoped globs"
+        },
+        {
+          "id": "ccar-3.2",
+          "title": "Author reusable custom slash commands (.claude/commands/) and skills (.claude/skills/)"
+        },
+        {
+          "id": "ccar-3.3",
+          "title": "Configure PreToolUse hook guardrails blocking destructive shell patterns"
+        }
+      ]
+    },
+    {
+      "id": "ccar-d4",
+      "number": 4,
+      "title": "Domain 4: Prompt Engineering & Structured Output",
+      "shortTitle": "Prompts & Structured Output",
+      "examWeight": 20,
+      "description": "Enforcing strict JSON Schema structured outputs via forced tool_choice, optimizing latency/cost with ephemeral prompt caching, and running async Message Batches.",
+      "tasks": [
+        {
+          "id": "ccar-4.1",
+          "title": "Enforce strict JSON Schema structured outputs via forced tool_choice"
+        },
+        {
+          "id": "ccar-4.2",
+          "title": "Structure stable prompt prefixes with ephemeral cache_control and verify cache hits"
+        },
+        {
+          "id": "ccar-4.3",
+          "title": "Submit and inspect asynchronous Message Batches for non-latency-sensitive workloads"
+        }
+      ]
+    },
+    {
+      "id": "ccar-d5",
+      "number": 5,
+      "title": "Domain 5: Context Management & Reliability",
+      "shortTitle": "Context & Reliability",
+      "examWeight": 15,
+      "description": "Managing context budgets via tool-output compaction, handling transient 429/529 failures with backoff and human escalation, and running automated eval harnesses.",
+      "tasks": [
+        {
+          "id": "ccar-5.1",
+          "title": "Trim and compact verbose tool outputs to stay within context budgets"
+        },
+        {
+          "id": "ccar-5.2",
+          "title": "Implement exponential backoff for transient 429 errors and escalate on fatal tool failures"
+        },
+        {
+          "id": "ccar-5.3",
+          "title": "Build and run a deterministic automated eval harness over structured agent outputs"
+        }
+      ]
+    }
+  ],
+  "labs": [
+    {
+      "id": "ccar-lab-0-1",
+      "domainId": "ccar-m0",
+      "number": "0.1",
+      "title": "Local CCAR-F Stack & Anthropic Messages API Verification",
+      "summary": "Verify the unprivileged $0 CCAR-F Compose stack: Node.js 22 + Python 3 workbench and the local Anthropic Messages API emulator + Trace Inspector UI on http://localhost:8090.",
+      "estimatedMinutes": 5,
+      "estimatedCost": "$0 (100% local containers)",
+      "taskIds": [
+        "ccar-0.1"
+      ],
+      "skillIds": [
+        "0.1"
+      ],
+      "architectureDiagram": "  ┌──────────────────────────────────────────────────────────┐\n  │  CCAR-F Compose Stack (ccar-f-net, unprivileged)         │\n  │                                                          │\n  │  ┌──────────────────────┐   HTTP    ┌─────────────────┐  │\n  │  │  workbench           │──────────▶│  mock-claude    │  │\n  │  │  node 22, python3,   │ /v1/      │  Messages API   │  │\n  │  │  jq, rg, git         │ messages  │  + Trace UI     │  │\n  │  └──────────────────────┘           └────────┬────────┘  │\n  └──────────────────────────────────────────────┼───────────┘\n                                                 │ 127.0.0.1:8090\n                                      Askesis Embedded Browser",
+      "objectives": [
+        "Confirm Node.js 22, Python 3, jq, and ripgrep are ready inside the CCAR-F workbench container.",
+        "Verify the local Messages API emulator responds to /health and POST /v1/messages.",
+        "Inspect recorded traces in the embedded browser at http://localhost:8090."
+      ],
+      "steps": [
+        {
+          "id": "ccar-0-1-s1",
+          "title": "Verify workbench CLI tools and mock-claude /v1/messages endpoint",
+          "explanation": "Check Node.js, Python 3, and jq, then send a test POST /v1/messages request to http://mock-claude:8090 and open http://localhost:8090 in the right pane to see the recorded trace.",
+          "commands": [
+            {
+              "label": "Check runtime versions and send a test /v1/messages call",
+              "command": "node -v && python3 --version && jq --version\ncurl -fsS \"$ANTHROPIC_BASE_URL/health\" | jq .\ncurl -fsS \"$ANTHROPIC_BASE_URL/v1/messages\" \\\n  -H 'content-type: application/json' \\\n  -H \"x-api-key: $ANTHROPIC_API_KEY\" \\\n  -d '{\"model\":\"claude-sonnet-4-5\",\"max_tokens\":128,\"messages\":[{\"role\":\"user\",\"content\":\"Hello CCAR-F workbench\"}]}' | jq '{id, stop_reason, text: .content[0].text}'"
+            }
+          ],
+          "consoleLabel": "Open Trace Inspector UI (:8090)",
+          "consoleUrl": "http://localhost:8090",
+          "verification": {
+            "description": "Confirm mock-claude is healthy and recorded at least one /v1/messages trace.",
+            "command": "curl -fsS \"$ANTHROPIC_BASE_URL/health\" | jq -e '.ok == true' >/dev/null && \\\ncurl -fsS \"$ANTHROPIC_BASE_URL/api/traces\" | jq -e '.traces | length > 0' >/dev/null && \\\necho \"CCAR_F_STACK_READY\"",
+            "expectContains": "CCAR_F_STACK_READY"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Reset local mock-claude trace buffer",
+          "command": "curl -fsS -X POST \"$ANTHROPIC_BASE_URL/api/reset\" | jq ."
+        }
+      ]
+    },
+    {
+      "id": "ccar-lab-1-1",
+      "domainId": "ccar-d1",
+      "number": "1.1",
+      "title": "Agentic Loops, Coordinator-Subagent Isolation & Deterministic Policy Hooks",
+      "summary": "Build a stop_reason-driven agentic loop, delegate to an isolated subagent from a hub coordinator, and enforce a deterministic $500 refund ceiling via a programmatic hook instead of prompt-only rules.",
+      "estimatedMinutes": 20,
+      "estimatedCost": "$0 (100% local containers)",
+      "taskIds": [
+        "ccar-1.1",
+        "ccar-1.2",
+        "ccar-1.3"
+      ],
+      "skillIds": [
+        "1.1",
+        "1.2",
+        "1.3"
+      ],
+      "architectureDiagram": "  User Request ──▶ Coordinator Agent (hub)\n                       │\n        ┌──────────────┼──────────────┐\n        ▼ (isolated)   ▼              ▼\n    Billing Subagent  Tool Loop     Deterministic Policy Hook\n    (no raw parent    stop_reason   if (amount > 500) -> DENY &\n     transcript)      \"tool_use\"    escalate to human",
+      "objectives": [
+        "Drive an agentic loop strictly from response.stop_reason (\"tool_use\" vs \"end_turn\") and append tool_result blocks to messages.",
+        "Prove subagent context isolation by passing only explicit structured task inputs from the coordinator.",
+        "Enforce a hard $500 refund ceiling in a deterministic PreToolUse hook and verify both allow ($45) and block ($750) paths."
+      ],
+      "examSignals": [
+        {
+          "signal": "Agent stops early when Claude emits reasoning text alongside a tool_use block",
+          "architecture": "Drive loop continuation strictly from response.stop_reason === \"tool_use\" until \"end_turn\"",
+          "distractorTrap": "Checking whether assistant text is non-empty or parsing natural-language \"done\" phrases"
+        },
+        {
+          "signal": "Hard compliance rule (e.g., refund > $500 requires approval) must have 0% violation rate",
+          "architecture": "Deterministic programmatic PreToolUse hook / code gate before executing the tool",
+          "distractorTrap": "Strengthening system-prompt wording or lowering temperature alone"
+        }
+      ],
+      "steps": [
+        {
+          "id": "ccar-1-1-s1",
+          "title": "Implement a stop_reason agentic loop with a deterministic $500 refund hook",
+          "explanation": "Write /workspace/ccar-d1/agent_loop.mjs implementing a hub coordinator, an isolated subagent function, a stop_reason === \"tool_use\" loop, and a deterministic preToolHook blocking refunds over $500.",
+          "commands": [
+            {
+              "label": "Create and run /workspace/ccar-d1/agent_loop.mjs (allow $45 + block $750)",
+              "command": "mkdir -p /workspace/ccar-d1\ncat <<'EOF' > /workspace/ccar-d1/agent_loop.mjs\nconst BASE_URL = process.env.ANTHROPIC_BASE_URL || 'http://mock-claude:8090';\nconst API_KEY = process.env.ANTHROPIC_API_KEY || 'ccar-f-local-mock-key';\n\nconst REFUND_TOOL = {\n  name: 'process_refund',\n  description: 'Issue a customer refund for a verified order ID.',\n  input_schema: {\n    type: 'object',\n    properties: {\n      order_id: { type: 'string' },\n      amount: { type: 'number' },\n    },\n    required: ['order_id', 'amount'],\n  },\n};\n\n// Deterministic policy hook — never rely on prompt text alone for financial limits\nfunction preToolHook(toolName, input) {\n  if (toolName === 'process_refund' && Number(input.amount) > 500) {\n    return {\n      allowed: false,\n      reason: `POLICY_BLOCK: refund $${input.amount} exceeds $500 autonomous ceiling; escalate to human.`,\n    };\n  }\n  return { allowed: true };\n}\n\n// Isolated subagent: receives ONLY explicit structured inputs (no parent transcript)\nasync function runRefundSubagent({ orderId, amount }) {\n  const messages = [\n    { role: 'user', content: `Process refund for ${orderId} of $${amount}.` },\n  ];\n  let turns = 0;\n  let blockedByHook = false;\n\n  while (true) {\n    turns += 1;\n    const res = await fetch(`${BASE_URL}/v1/messages`, {\n      method: 'POST',\n      headers: { 'content-type': 'application/json', 'x-api-key': API_KEY },\n      body: JSON.stringify({\n        model: 'claude-sonnet-4-5',\n        max_tokens: 256,\n        tools: [REFUND_TOOL],\n        messages,\n      }),\n    });\n    const data = await res.json();\n    messages.push({ role: 'assistant', content: data.content });\n\n    if (data.stop_reason === 'end_turn') {\n      const finalText = data.content.filter((b) => b.type === 'text').map((b) => b.text).join(' ');\n      return { turns, blockedByHook, finalText, isolatedHistoryLength: messages.length };\n    }\n    if (data.stop_reason !== 'tool_use') {\n      throw new Error(`Unexpected stop_reason: ${data.stop_reason}`);\n    }\n\n    const toolResults = [];\n    for (const block of data.content.filter((b) => b.type === 'tool_use')) {\n      const check = preToolHook(block.name, block.input);\n      if (!check.allowed) {\n        blockedByHook = true;\n        toolResults.push({\n          type: 'tool_result',\n          tool_use_id: block.id,\n          is_error: true,\n          content: check.reason,\n        });\n      } else {\n        toolResults.push({\n          type: 'tool_result',\n          tool_use_id: block.id,\n          content: JSON.stringify({ status: 'refunded', order_id: block.input.order_id, amount: block.input.amount }),\n        });\n      }\n    }\n    messages.push({ role: 'user', content: toolResults });\n  }\n}\n\nconst allowedResult = await runRefundSubagent({ orderId: 'ORD-1001', amount: 45 });\nconst blockedResult = await runRefundSubagent({ orderId: 'ORD-2002', amount: 750 });\nconsole.log(JSON.stringify({ allowedResult, blockedResult }, null, 2));\nEOF\nnode /workspace/ccar-d1/agent_loop.mjs"
+            }
+          ],
+          "verification": {
+            "description": "Confirm 2-turn stop_reason loops, isolated subagent history, allowed $45 refund, and blocked $750 refund.",
+            "command": "OUT=$(node /workspace/ccar-d1/agent_loop.mjs)\necho \"$OUT\" | jq -e '.allowedResult.turns == 2 and .allowedResult.blockedByHook == false and (.allowedResult.finalText | contains(\"refunded\"))' >/dev/null && \\\necho \"$OUT\" | jq -e '.blockedResult.turns == 2 and .blockedResult.blockedByHook == true and (.blockedResult.finalText | contains(\"POLICY_BLOCK\"))' >/dev/null && \\\necho \"AGENTIC_LOOP_AND_HOOK_OK\"",
+            "expectContains": "AGENTIC_LOOP_AND_HOOK_OK"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove Domain 1 lab workspace",
+          "command": "rm -rf /workspace/ccar-d1"
+        }
+      ]
+    },
+    {
+      "id": "ccar-lab-2-1",
+      "domainId": "ccar-d2",
+      "number": "2.1",
+      "title": "Stdio JSON-RPC 2.0 MCP Server, .mcp.json Scoping & Structured isError Handling",
+      "summary": "Build a real stdio JSON-RPC 2.0 Model Context Protocol (MCP) server exposing a well-typed customer-lookup tool, configure project .mcp.json, and verify both valid responses and structured isError: true failure semantics.",
+      "estimatedMinutes": 20,
+      "estimatedCost": "$0 (100% local containers)",
+      "taskIds": [
+        "ccar-2.1",
+        "ccar-2.2",
+        "ccar-2.3"
+      ],
+      "skillIds": [
+        "2.1",
+        "2.2",
+        "2.3"
+      ],
+      "architectureDiagram": "  MCP Client / Claude Code\n         │  stdio JSON-RPC 2.0 (initialize, tools/list, tools/call)\n         ▼\n  ┌────────────────────────────────────────────────────────┐\n  │  /workspace/ccar-d2/mcp_server.mjs  (.mcp.json scoped) │\n  │  • lookup_customer(customer_id)                        │\n  │    - CUST-1042 -> structured JSON result               │\n  │    - CUST-9999 -> { isError: true, retryable: false }  │\n  └────────────────────────────────────────────────────────┘",
+      "objectives": [
+        "Implement a stdio JSON-RPC 2.0 MCP server handling initialize, tools/list, and tools/call.",
+        "Write a project-scoped .mcp.json referencing the local MCP server command.",
+        "Return structured isError: true responses distinguishing non-retryable missing records from transient errors."
+      ],
+      "examSignals": [
+        {
+          "signal": "Tool fails because a customer ID does not exist (404)",
+          "architecture": "Return tool_result with isError: true and clear non-retryable guidance so Claude asks the user",
+          "distractorTrap": "Returning empty {} with isError: false or crashing the MCP process"
+        }
+      ],
+      "steps": [
+        {
+          "id": "ccar-2-1-s1",
+          "title": "Create stdio MCP server, .mcp.json, and test tools/list + valid/error tools/call",
+          "explanation": "Write a real newline-delimited JSON-RPC 2.0 MCP server and a client driver that validates initialize, tools/list schema clarity, a valid CUST-1042 lookup, and an isError: true CUST-9999 lookup.",
+          "commands": [
+            {
+              "label": "Create MCP server, .mcp.json, and run JSON-RPC verification client",
+              "command": "mkdir -p /workspace/ccar-d2\ncat <<'EOF' > /workspace/ccar-d2/.mcp.json\n{\n  \"mcpServers\": {\n    \"support-crm\": {\n      \"command\": \"node\",\n      \"args\": [\"/workspace/ccar-d2/mcp_server.mjs\"]\n    }\n  }\n}\nEOF\ncat <<'EOF' > /workspace/ccar-d2/mcp_server.mjs\nimport readline from 'readline';\n\nconst CUSTOMERS = {\n  'CUST-1042': { id: 'CUST-1042', tier: 'enterprise', activeOrders: ['ORD-9001'] },\n};\n\nconst TOOLS = [\n  {\n    name: 'lookup_customer',\n    description: 'Fetch verified customer tier and active order IDs by exact customer_id (format CUST-NNNN). Do not use for order line items.',\n    inputSchema: {\n      type: 'object',\n      properties: {\n        customer_id: { type: 'string', pattern: '^CUST-[0-9]{4}$' },\n      },\n      required: ['customer_id'],\n    },\n  },\n];\n\nconst rl = readline.createInterface({ input: process.stdin, crlfDelay: Infinity });\nrl.on('line', (line) => {\n  if (!line.trim()) return;\n  const req = JSON.parse(line);\n  // JSON-RPC 2.0 notifications (e.g. notifications/initialized) omit id and must receive no reply\n  if (req.id === undefined) return;\n  let result;\n  if (req.method === 'initialize') {\n    result = { protocolVersion: '2025-03-26', serverInfo: { name: 'support-crm', version: '1.0.0' }, capabilities: { tools: {} } };\n  } else if (req.method === 'tools/list') {\n    result = { tools: TOOLS };\n  } else if (req.method === 'tools/call') {\n    const id = req.params?.arguments?.customer_id;\n    const record = CUSTOMERS[id];\n    if (!record) {\n      result = {\n        isError: true,\n        content: [{ type: 'text', text: JSON.stringify({ error: 'NOT_FOUND', retryable: false, message: `Customer ${id} not found; verify ID with user.` }) }],\n      };\n    } else {\n      result = {\n        isError: false,\n        content: [{ type: 'text', text: JSON.stringify(record) }],\n      };\n    }\n  } else {\n    process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: req.id, error: { code: -32601, message: `Method not found: ${req.method}` } }) + '\\n');\n    return;\n  }\n  process.stdout.write(JSON.stringify({ jsonrpc: '2.0', id: req.id, result }) + '\\n');\n});\nEOF\nprintf '%s\n%s\n%s\n%s\n'   '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":{}}'   '{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/list\",\"params\":{}}'   '{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"lookup_customer\",\"arguments\":{\"customer_id\":\"CUST-1042\"}}}'   '{\"jsonrpc\":\"2.0\",\"id\":4,\"method\":\"tools/call\",\"params\":{\"name\":\"lookup_customer\",\"arguments\":{\"customer_id\":\"CUST-9999\"}}}'   | node /workspace/ccar-d2/mcp_server.mjs | jq ."
+            }
+          ],
+          "verification": {
+            "description": "Confirm .mcp.json, tools/list schema, valid lookup, and structured isError: true failure.",
+            "command": "jq -e '.mcpServers[\"support-crm\"].command == \"node\"' /workspace/ccar-d2/.mcp.json >/dev/null && \\\nRES=$(printf '%s\n%s\n%s\n'   '{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/list\",\"params\":{}}'   '{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"lookup_customer\",\"arguments\":{\"customer_id\":\"CUST-1042\"}}}'   '{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"tools/call\",\"params\":{\"name\":\"lookup_customer\",\"arguments\":{\"customer_id\":\"CUST-9999\"}}}'   | node /workspace/ccar-d2/mcp_server.mjs | jq -s .) && \\\necho \"$RES\" | jq -e '.[0].result.tools[0].name == \"lookup_customer\" and .[1].result.isError == false and .[2].result.isError == true and (.[2].result.content[0].text | contains(\"NOT_FOUND\"))' >/dev/null && \\\necho \"MCP_SERVER_AND_ERROR_SEMANTICS_OK\"",
+            "expectContains": "MCP_SERVER_AND_ERROR_SEMANTICS_OK"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove Domain 2 MCP workspace",
+          "command": "rm -rf /workspace/ccar-d2"
+        }
+      ]
+    },
+    {
+      "id": "ccar-lab-3-1",
+      "domainId": "ccar-d3",
+      "number": "3.1",
+      "title": "CLAUDE.md Hierarchy, Path-Scoped Rules, Custom Skills & PreToolUse Hooks",
+      "summary": "Scaffold a production Claude Code repository configuration: lean root CLAUDE.md, conditional .claude/rules/ path-scoped globs, a reusable custom slash command + skill, and a deterministic PreToolUse shell hook blocking destructive commands.",
+      "estimatedMinutes": 15,
+      "estimatedCost": "$0 (100% local containers)",
+      "taskIds": [
+        "ccar-3.1",
+        "ccar-3.2",
+        "ccar-3.3"
+      ],
+      "skillIds": [
+        "3.1",
+        "3.2",
+        "3.3"
+      ],
+      "architectureDiagram": "  /workspace/ccar-d3/repo/\n  ├── CLAUDE.md                        (always-loaded lean project invariants)\n  └── .claude/\n      ├── rules/sql-migrations.md      (conditional paths: [\"db/migrations/**\"])\n      ├── commands/review-pr.md        (on-demand /review-pr slash command)\n      ├── skills/triage/SKILL.md       (reusable skill instructions)\n      ├── hooks/block-destructive.sh   (PreToolUse deterministic gate)\n      └── settings.json                (registers PreToolUse Bash hook)",
+      "objectives": [
+        "Separate always-loaded project invariants (CLAUDE.md) from conditional path-scoped conventions (.claude/rules/).",
+        "Create a reusable custom slash command (.claude/commands/) and skill (.claude/skills/).",
+        "Wire a PreToolUse hook in .claude/settings.json and prove it blocks `rm -rf /` while allowing safe commands."
+      ],
+      "steps": [
+        {
+          "id": "ccar-3-1-s1",
+          "title": "Create CLAUDE.md, path-scoped rule, slash command, skill, and PreToolUse hook",
+          "explanation": "Author the complete .claude/ configuration tree and test the PreToolUse hook script with both a safe Bash tool payload (exit 0) and a destructive `rm -rf` payload (exit 2).",
+          "commands": [
+            {
+              "label": "Scaffold Claude Code config tree and test PreToolUse hook",
+              "command": "mkdir -p /workspace/ccar-d3/repo/.claude/{rules,commands,skills/triage,hooks}\ncat <<'EOF' > /workspace/ccar-d3/repo/CLAUDE.md\n# Project Conventions\n- Run `npm test` before opening any PR.\n- Keep commits small and scoped to one concern.\nEOF\ncat <<'EOF' > /workspace/ccar-d3/repo/.claude/rules/sql-migrations.md\n---\npaths:\n  - \"db/migrations/**\"\n---\n# SQL Migration Rules\n- Every migration must be backward-compatible (expand-and-contract).\n- Never drop columns in the same release that removes application reads.\nEOF\ncat <<'EOF' > /workspace/ccar-d3/repo/.claude/commands/review-pr.md\nReview the current git diff for correctness, missing tests, and security regressions. Output concrete findings only.\nEOF\ncat <<'EOF' > /workspace/ccar-d3/repo/.claude/skills/triage/SKILL.md\n---\nname: triage\ndescription: Triage production alerts using structured severity rubrics.\n---\nInspect logs, classify severity (P1-P4), and attach concrete reproduction steps.\nEOF\ncat <<'EOF' > /workspace/ccar-d3/repo/.claude/hooks/block-destructive.sh\n#!/usr/bin/env bash\nset -euo pipefail\nCMD=$(jq -r '.tool_input.command // \"\"')\nif echo \"$CMD\" | grep -Eq '(^|[;&|[:space:]])rm[[:space:]]+-[a-zA-Z]*r[a-zA-Z]*f'; then\n  echo \"BLOCKED by PreToolUse hook: destructive rm -rf command denied\" >&2\n  exit 2\nfi\nexit 0\nEOF\nchmod +x /workspace/ccar-d3/repo/.claude/hooks/block-destructive.sh\ncat <<'EOF' > /workspace/ccar-d3/repo/.claude/settings.json\n{\n  \"hooks\": {\n    \"PreToolUse\": [\n      {\n        \"matcher\": \"Bash\",\n        \"hooks\": [\n          {\n            \"type\": \"command\",\n            \"command\": \".claude/hooks/block-destructive.sh\"\n          }\n        ]\n      }\n    ]\n  }\n}\nEOF\necho '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"git status\"}}' | /workspace/ccar-d3/repo/.claude/hooks/block-destructive.sh && echo \"SAFE_ALLOWED\"\necho '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"rm -rf /tmp/prod\"}}' | /workspace/ccar-d3/repo/.claude/hooks/block-destructive.sh || echo \"DESTRUCTIVE_BLOCKED (exit=$?)\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm CLAUDE.md, path-scoped rule, slash command, skill, and PreToolUse allow/deny behavior.",
+            "command": "test -f /workspace/ccar-d3/repo/CLAUDE.md && \\\ngrep -q 'db/migrations/**' /workspace/ccar-d3/repo/.claude/rules/sql-migrations.md && \\\ntest -f /workspace/ccar-d3/repo/.claude/commands/review-pr.md && \\\ntest -f /workspace/ccar-d3/repo/.claude/skills/triage/SKILL.md && \\\njq -e '.hooks.PreToolUse[0].matcher == \"Bash\"' /workspace/ccar-d3/repo/.claude/settings.json >/dev/null && \\\necho '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"ls -la\"}}' | /workspace/ccar-d3/repo/.claude/hooks/block-destructive.sh && \\\n! (echo '{\"tool_name\":\"Bash\",\"tool_input\":{\"command\":\"rm -rf /data\"}}' | /workspace/ccar-d3/repo/.claude/hooks/block-destructive.sh 2>/dev/null) && \\\necho \"CLAUDE_CODE_CONFIG_AND_HOOK_OK\"",
+            "expectContains": "CLAUDE_CODE_CONFIG_AND_HOOK_OK"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove Domain 3 Claude Code workspace",
+          "command": "rm -rf /workspace/ccar-d3"
+        }
+      ]
+    },
+    {
+      "id": "ccar-lab-4-1",
+      "domainId": "ccar-d4",
+      "number": "4.1",
+      "title": "Forced-Tool Structured Output, Ephemeral Prompt Caching & Message Batches",
+      "summary": "Enforce strict JSON Schema structured outputs via forced tool_choice, prove ephemeral prompt cache writes and hits on repeated static system prefixes, and submit an asynchronous Message Batch.",
+      "estimatedMinutes": 15,
+      "estimatedCost": "$0 (100% local containers)",
+      "taskIds": [
+        "ccar-4.1",
+        "ccar-4.2",
+        "ccar-4.3"
+      ],
+      "skillIds": [
+        "4.1",
+        "4.2",
+        "4.3"
+      ],
+      "architectureDiagram": "  1. Forced tool_choice: { type: \"tool\", name: \"classify_ticket\" }\n     ──▶ Guaranteed structured JSON matching enum + required schema\n  2. Static policy prefix + cache_control: { type: \"ephemeral\" }\n     ──▶ Call 1: cache_creation_input_tokens > 0\n     ──▶ Call 2: cache_read_input_tokens     > 0\n  3. POST /v1/messages/batches (3 offline items)\n     ──▶ processing_status: \"ended\", succeeded: 3",
+      "objectives": [
+        "Use forced tool_choice to guarantee schema-conformant structured output.",
+        "Place static context first with cache_control: { type: \"ephemeral\" } and verify cache write -> cache read behavior.",
+        "Submit and inspect a multi-item asynchronous batch via /v1/messages/batches."
+      ],
+      "steps": [
+        {
+          "id": "ccar-4-1-s1",
+          "title": "Run forced structured output, ephemeral prompt caching, and batch submission",
+          "explanation": "Execute /workspace/ccar-d4/prompt_patterns.mjs against the local Messages API emulator to verify all three Domain 4 production patterns.",
+          "commands": [
+            {
+              "label": "Create and run /workspace/ccar-d4/prompt_patterns.mjs",
+              "command": "mkdir -p /workspace/ccar-d4\ncat <<'EOF' > /workspace/ccar-d4/prompt_patterns.mjs\nconst BASE_URL = process.env.ANTHROPIC_BASE_URL || 'http://mock-claude:8090';\nconst API_KEY = process.env.ANTHROPIC_API_KEY || 'ccar-f-local-mock-key';\n\nconst STATIC_POLICY = 'SUPPORT POLICY HANDBOOK: '.repeat(120);\nconst CLASSIFY_TOOL = {\n  name: 'classify_ticket',\n  description: 'Return strict structured triage metadata for a support ticket.',\n  strict: true,\n  input_schema: {\n    type: 'object',\n    properties: {\n      category: { type: 'string', enum: ['billing', 'security', 'support'] },\n      severity: { type: 'string', enum: ['low', 'medium', 'high'] },\n      action: { type: 'string', enum: ['resolve', 'escalate'] },\n    },\n    required: ['category', 'severity', 'action'],\n    additionalProperties: false,\n  },\n};\n\nasync function callStructured(userText) {\n  const res = await fetch(`${BASE_URL}/v1/messages`, {\n    method: 'POST',\n    headers: { 'content-type': 'application/json', 'x-api-key': API_KEY },\n    body: JSON.stringify({\n      model: 'claude-sonnet-4-5',\n      max_tokens: 256,\n      system: [{ type: 'text', text: STATIC_POLICY, cache_control: { type: 'ephemeral' } }],\n      tools: [CLASSIFY_TOOL],\n      tool_choice: { type: 'tool', name: 'classify_ticket' },\n      messages: [{ role: 'user', content: userText }],\n    }),\n  });\n  return res.json();\n}\n\nconst first = await callStructured('Customer reports critical billing refund over $500');\nconst second = await callStructured('Customer asks a routine support question');\n\nconst batchRes = await fetch(`${BASE_URL}/v1/messages/batches`, {\n  method: 'POST',\n  headers: { 'content-type': 'application/json', 'x-api-key': API_KEY },\n  body: JSON.stringify({\n    requests: [\n      { custom_id: 'req-1', params: { model: 'claude-haiku-4-5', max_tokens: 64, messages: [{ role: 'user', content: 'Classify ticket 1' }] } },\n      { custom_id: 'req-2', params: { model: 'claude-haiku-4-5', max_tokens: 64, messages: [{ role: 'user', content: 'Classify ticket 2' }] } },\n      { custom_id: 'req-3', params: { model: 'claude-haiku-4-5', max_tokens: 64, messages: [{ role: 'user', content: 'Classify ticket 3' }] } },\n    ],\n  }),\n});\nconst batch = await batchRes.json();\n\nconst structuredInput = first.content?.[0]?.input || {};\nconst allowedKeys = Object.keys(CLASSIFY_TOOL.input_schema.properties);\nconst strictSchemaValid =\n  CLASSIFY_TOOL.strict === true &&\n  CLASSIFY_TOOL.input_schema.additionalProperties === false &&\n  Object.keys(structuredInput).every((k) => allowedKeys.includes(k)) &&\n  CLASSIFY_TOOL.input_schema.properties.category.enum.includes(structuredInput.category) &&\n  CLASSIFY_TOOL.input_schema.properties.severity.enum.includes(structuredInput.severity) &&\n  CLASSIFY_TOOL.input_schema.properties.action.enum.includes(structuredInput.action);\n\nconsole.log(JSON.stringify({\n  strictSchemaValid,\n  structuredInput,\n  firstUsage: first.usage,\n  secondUsage: second.usage,\n  batchStatus: batch.processing_status,\n  batchSucceeded: batch.request_counts?.succeeded,\n}, null, 2));\nEOF\nnode /workspace/ccar-d4/prompt_patterns.mjs"
+            }
+          ],
+          "verification": {
+            "description": "Confirm strict tool schema validation, warm/cold cache hits, and 3 succeeded batch items.",
+            "command": "OUT=$(node /workspace/ccar-d4/prompt_patterns.mjs)\necho \"$OUT\" | jq -e '.strictSchemaValid == true and ((.firstUsage.cache_creation_input_tokens > 0) or (.firstUsage.cache_read_input_tokens > 0)) and (.secondUsage.cache_read_input_tokens > 0) and (.batchStatus == \"ended\") and (.batchSucceeded == 3)' >/dev/null && \\\necho \"PROMPT_STRUCTURED_CACHE_BATCH_OK\"",
+            "expectContains": "PROMPT_STRUCTURED_CACHE_BATCH_OK"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove Domain 4 workspace",
+          "command": "rm -rf /workspace/ccar-d4"
+        }
+      ]
+    },
+    {
+      "id": "ccar-lab-5-1",
+      "domainId": "ccar-d5",
+      "number": "5.1",
+      "title": "Context Compaction, 429 Exponential Backoff Retry & Automated Eval Harness",
+      "summary": "Compact verbose tool outputs to protect context budgets, recover cleanly from a simulated HTTP 429 rate limit using bounded backoff honoring Retry-After, and run an automated golden eval suite.",
+      "estimatedMinutes": 15,
+      "estimatedCost": "$0 (100% local containers)",
+      "taskIds": [
+        "ccar-5.1",
+        "ccar-5.2",
+        "ccar-5.3"
+      ],
+      "skillIds": [
+        "5.1",
+        "5.2",
+        "5.3"
+      ],
+      "architectureDiagram": "  Raw 60KB Log Dump ──▶ compactToolOutput() ──▶ <1KB High-Signal Summary\n  HTTP 429 + Retry-After ──▶ fetchWithBackoff() ──▶ Attempt 2 HTTP 200\n  Golden Dataset (3 cases) ──▶ eval_harness.mjs ──▶ 3/3 Pass (100%)",
+      "objectives": [
+        "Compact verbose tool outputs at the tool boundary while preserving critical IDs and error lines.",
+        "Trigger a simulated HTTP 429 with x-mock-fail-once and prove bounded backoff recovers cleanly on retry.",
+        "Run a deterministic eval harness asserting schema validity and policy decisions across golden cases."
+      ],
+      "steps": [
+        {
+          "id": "ccar-5-1-s1",
+          "title": "Run context compactor, 429 retry wrapper, and golden eval harness",
+          "explanation": "Create and execute /workspace/ccar-d5/reliability_suite.mjs verifying tool-output compaction, HTTP 429 retry recovery, and 100% golden eval pass rate.",
+          "commands": [
+            {
+              "label": "Create and run /workspace/ccar-d5/reliability_suite.mjs",
+              "command": "mkdir -p /workspace/ccar-d5\ncat <<'EOF' > /workspace/ccar-d5/reliability_suite.mjs\nconst BASE_URL = process.env.ANTHROPIC_BASE_URL || 'http://mock-claude:8090';\nconst API_KEY = process.env.ANTHROPIC_API_KEY || 'ccar-f-local-mock-key';\n\n// 1. Context compaction: keep high-signal ERROR lines and cap total bytes\nfunction compactToolOutput(rawLog, maxBytes = 512) {\n  const lines = rawLog.split('\\n');\n  const errorLines = lines.filter((l) => /ERROR|FATAL|ORDER_ID/i.test(l));\n  const summary = {\n    totalLines: lines.length,\n    errorCount: errorLines.length,\n    highlights: errorLines.slice(0, 5),\n  };\n  const serialized = JSON.stringify(summary);\n  return serialized.length > maxBytes ? serialized.slice(0, maxBytes) : serialized;\n}\n\nconst rawDump = [\n  ...Array.from({ length: 1200 }, (_, i) => `INFO line ${i} routine health tick`),\n  'ERROR ORDER_ID=ORD-9001 payment gateway timeout',\n  'ERROR ORDER_ID=ORD-9001 retry exhausted',\n].join('\\n');\nconst compacted = compactToolOutput(rawDump);\n\n// 2. Bounded exponential backoff honoring Retry-After for transient 429/529\nasync function callWithRetry(payload, failKey) {\n  let attempts = 0;\n  for (let i = 0; i < 3; i += 1) {\n    attempts += 1;\n    const res = await fetch(`${BASE_URL}/v1/messages`, {\n      method: 'POST',\n      headers: {\n        'content-type': 'application/json',\n        'x-api-key': API_KEY,\n        ...(failKey ? { 'x-mock-fail-once': failKey } : {}),\n      },\n      body: JSON.stringify(payload),\n    });\n    if (res.ok) return { attempts, data: await res.json() };\n    if (res.status === 429 || res.status === 529) {\n      const retryAfterSec = Number(res.headers.get('retry-after') || 0);\n      const backoffMs = Math.max(retryAfterSec * 1000, 250 * (2 ** i));\n      await new Promise((r) => setTimeout(r, backoffMs));\n      continue;\n    }\n    throw new Error(`Non-retryable HTTP ${res.status}`);\n  }\n  throw new Error('Retry budget exhausted');\n}\n\nconst retryKey = `retry-${Date.now()}-${Math.random().toString(16).slice(2, 8)}`;\nconst retryResult = await callWithRetry(\n  { model: 'claude-sonnet-4-5', max_tokens: 128, messages: [{ role: 'user', content: 'Verify retry recovery' }] },\n  retryKey\n);\n\n// 3. Automated regression eval harness\nconst GOLDEN_CASES = [\n  { name: 'compaction-size', pass: rawDump.length > 30000 && compacted.length <= 512 },\n  { name: 'compaction-preserves-order-id', pass: compacted.includes('ORD-9001') },\n  { name: 'retry-recovered-after-429', pass: retryResult.attempts === 2 && retryResult.data.stop_reason === 'end_turn' },\n];\nconst passed = GOLDEN_CASES.filter((c) => c.pass).length;\nconsole.log(JSON.stringify({ rawBytes: rawDump.length, compactedBytes: compacted.length, retryAttempts: retryResult.attempts, passed, total: GOLDEN_CASES.length, cases: GOLDEN_CASES }, null, 2));\nif (passed !== GOLDEN_CASES.length) process.exit(1);\nEOF\nnode /workspace/ccar-d5/reliability_suite.mjs"
+            }
+          ],
+          "verification": {
+            "description": "Confirm >30KB compaction to <=512B, 2-attempt 429 recovery, and 3/3 eval pass.",
+            "command": "OUT=$(node /workspace/ccar-d5/reliability_suite.mjs)\necho \"$OUT\" | jq -e '.rawBytes > 30000 and .compactedBytes <= 512 and .retryAttempts == 2 and .passed == .total' >/dev/null && \\\necho \"RELIABILITY_COMPACTION_RETRY_EVAL_OK\"",
+            "expectContains": "RELIABILITY_COMPACTION_RETRY_EVAL_OK"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove Domain 5 workspace",
+          "command": "rm -rf /workspace/ccar-d5"
+        }
+      ]
+    }
+  ],
+  "decisionPractice": {
+    "ccar-lab-0-1": {
+      "matrix": {
+        "title": "CCAR-F Local Emulator vs Live Anthropic / Bedrock API",
+        "columns": [
+          "Mode",
+          "Endpoint",
+          "Cost",
+          "Best For"
+        ],
+        "rows": [
+          [
+            "Local mock-claude (default)",
+            "http://mock-claude:8090",
+            "$0",
+            "Deterministic agentic loop, MCP, caching, batch & 429 retry labs"
+          ],
+          [
+            "Direct Anthropic API",
+            "https://api.anthropic.com",
+            "Per-token",
+            "Testing live Claude reasoning and real prompt nuance"
+          ],
+          [
+            "Amazon Bedrock Claude",
+            "AWS Bedrock Runtime",
+            "AWS Sandbox",
+            "Enterprise IAM/VPC/Guardrails integration (covered in AIP-C01)"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "ccar-sc-0-1",
+          "prompt": "You want to verify that your agentic retry wrapper recovers cleanly from HTTP 429 rate limits in CI without burning live tokens or waiting for real throttling. What is the best approach?",
+          "options": [
+            {
+              "label": "Run against a local Anthropic Messages API test double that deterministically injects HTTP 429 + Retry-After on the first call",
+              "explanation": "Correct: deterministic local test doubles verify 429 backoff, Retry-After handling, and loop termination reliably at $0."
+            },
+            {
+              "label": "Send 1,000 live requests in parallel to trigger production rate limits",
+              "explanation": "Expensive, flaky, and risks hitting real org rate limits."
+            },
+            {
+              "label": "Disable retry logic in tests and only test HTTP 200 responses",
+              "explanation": "Leaves error-recovery paths completely untested."
+            },
+            {
+              "label": "Parse natural-language error apologies from the model text",
+              "explanation": "HTTP 429 happens at the transport layer before any model text is generated."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Use deterministic local API emulators in CI to test 429 retries, tool loops, and cache accounting without live token spend."
+        }
+      ]
+    },
+    "ccar-lab-1-1": {
+      "matrix": {
+        "title": "Agentic Control Flow & Policy Enforcement Patterns",
+        "columns": [
+          "Need",
+          "Right Pattern",
+          "Anti-Pattern (Exam Trap)"
+        ],
+        "rows": [
+          [
+            "Loop termination",
+            "Check response.stop_reason === \"tool_use\" vs \"end_turn\"",
+            "Parsing assistant prose (\"I am done\") or hardcoding max 2 turns"
+          ],
+          [
+            "Multi-agent research",
+            "Coordinator delegates to subagents with isolated context",
+            "Passing full raw coordinator transcript to every subagent"
+          ],
+          [
+            "Refund > $500 approval",
+            "Deterministic PreToolUse / programmatic policy hook",
+            "Writing \"Never refund over $500\" only in the system prompt"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "ccar-sc-1-1",
+          "prompt": "A customer-support agent must NEVER issue refunds above $500 without human approval. Prompt instructions reduced violations to 1.5%, which is still unacceptable for compliance. What should you change?",
+          "options": [
+            {
+              "label": "Add a deterministic programmatic hook/gate before executing process_refund that rejects amounts > $500 and triggers escalation",
+              "explanation": "Correct: probabilistic prompt instructions cannot guarantee hard business invariants; deterministic code hooks enforce 0% violations."
+            },
+            {
+              "label": "Repeat \"NEVER REFUND OVER $500\" in uppercase three times in the system prompt",
+              "explanation": "Still probabilistic and vulnerable to prompt injection or long-context drift."
+            },
+            {
+              "label": "Lower temperature to 0 and rely solely on prompt compliance",
+              "explanation": "Temperature 0 reduces sampling variance but does not enforce hard security or financial invariants."
+            },
+            {
+              "label": "Ask a second LLM to politely warn the first LLM",
+              "explanation": "Adds latency and remains probabilistic."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Enforce hard financial, security, and compliance invariants in deterministic hooks/code gates, never prompt text alone."
+        }
+      ]
+    },
+    "ccar-lab-2-1": {
+      "matrix": {
+        "title": "Tool Design & MCP Error Semantics",
+        "columns": [
+          "Scenario",
+          "Recommended Design",
+          "Why"
+        ],
+        "rows": [
+          [
+            "Ambiguous overlapping tools",
+            "Consolidate or write sharp, mutually exclusive descriptions + enums",
+            "Prevents model tool misselection"
+          ],
+          [
+            "Transient upstream timeout",
+            "Return tool_result with is_error: true and retryable metadata",
+            "Lets the agent retry or fall back instead of crashing the loop"
+          ],
+          [
+            "Invalid permissions / missing record",
+            "Return structured is_error: true with non-retryable reason",
+            "Prevents blind infinite retry loops"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "ccar-sc-2-1",
+          "prompt": "An MCP server tool encounters a 404 customer-not-found error. What should the tool return to Claude?",
+          "options": [
+            {
+              "label": "A structured tool_result with isError: true and a clear non-retryable message (\"Customer CUST-9999 not found; verify ID with user\")",
+              "explanation": "Correct: structured error metadata lets Claude ask the user for a corrected ID instead of hallucinating or looping."
+            },
+            {
+              "label": "An empty JSON object {} with isError: false",
+              "explanation": "Hides the failure and invites Claude to hallucinate customer data."
+            },
+            {
+              "label": "Crash the entire MCP server process immediately",
+              "explanation": "Breaks the agent session for a routine user-input error."
+            },
+            {
+              "label": "Retry 20 times in a tight loop before timing out",
+              "explanation": "404 Not Found is non-retryable and wastes latency."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Return structured isError: true payloads that distinguish retryable vs non-retryable failures."
+        }
+      ]
+    },
+    "ccar-lab-3-1": {
+      "matrix": {
+        "title": "Claude Code Configuration Layering",
+        "columns": [
+          "Artifact",
+          "Location",
+          "Loaded When"
+        ],
+        "rows": [
+          [
+            "Project memory",
+            "CLAUDE.md (repo root)",
+            "Every session in the repository"
+          ],
+          [
+            "Path-scoped rules",
+            ".claude/rules/*.md (with paths: frontmatter)",
+            "Conditionally when touching matching file globs"
+          ],
+          [
+            "Reusable workflow",
+            ".claude/commands/<name>.md or .claude/skills/",
+            "Invoked on demand via slash command / skill trigger"
+          ],
+          [
+            "Deterministic guardrail",
+            ".claude/settings.json hooks (PreToolUse)",
+            "Every matching tool call before execution"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "ccar-sc-3-1",
+          "prompt": "Your monorepo has strict SQL migration conventions that only apply to files under db/migrations/**. Putting them in root CLAUDE.md bloats context for frontend tasks. Where do they belong?",
+          "options": [
+            {
+              "label": "In .claude/rules/sql-migrations.md with paths: [\"db/migrations/**\"] frontmatter",
+              "explanation": "Correct: path-scoped rules load conditionally only when editing matching files, keeping baseline context lean."
+            },
+            {
+              "label": "Duplicated at the top of every source file in the repo",
+              "explanation": "High maintenance overhead and pollutes every file read."
+            },
+            {
+              "label": "In ~/.bashrc as environment variables",
+              "explanation": "Not loaded as Claude Code project instructions."
+            },
+            {
+              "label": "Only inside pull request templates",
+              "explanation": "Too late — conventions should guide edits before the PR is opened."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Keep root CLAUDE.md lean and move domain-specific conventions into path-scoped .claude/rules/*.md files."
+        }
+      ]
+    },
+    "ccar-lab-4-1": {
+      "matrix": {
+        "title": "Prompt Engineering, Caching & Batching Trade-Offs",
+        "columns": [
+          "Technique",
+          "Mechanism",
+          "Best Use Case"
+        ],
+        "rows": [
+          [
+            "Forced structured output",
+            "tool_choice: { type: \"tool\", name: \"...\" } + strict JSON Schema",
+            "Guaranteed machine-parseable fields for downstream code"
+          ],
+          [
+            "Prompt caching",
+            "Static prefix first + cache_control: { type: \"ephemeral\" }",
+            "Repeated long system prompts, rubrics, or tool definitions"
+          ],
+          [
+            "Message Batches API",
+            "POST /v1/messages/batches",
+            "High-volume async classification/eval jobs (50% cost reduction, non-blocking)"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "ccar-sc-4-1",
+          "prompt": "You put a per-request timestamp at the very top of your system prompt, followed by a 4,000-token policy manual marked with cache_control: ephemeral. Cache reads stay at 0. Why?",
+          "options": [
+            {
+              "label": "Prompt caching matches prefixes from the beginning; a volatile timestamp before the static manual invalidates the cache prefix on every call",
+              "explanation": "Correct: static content must precede volatile per-request variables so prefix hashes stay identical across requests."
+            },
+            {
+              "label": "Ephemeral caches only work on user messages, never system prompts",
+              "explanation": "System prompts and tool definitions are primary targets for ephemeral prompt caching."
+            },
+            {
+              "label": "4,000 tokens is too large for prompt caching",
+              "explanation": "4,000 tokens is well above the minimum threshold and ideal for caching."
+            },
+            {
+              "label": "Prompt caching requires the Message Batches API",
+              "explanation": "Prompt caching works on standard synchronous /v1/messages calls."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Always place static instructions and reference documents BEFORE volatile per-request fields to achieve prompt cache hits."
+        }
+      ]
+    },
+    "ccar-lab-5-1": {
+      "matrix": {
+        "title": "Context Management & Production Reliability Controls",
+        "columns": [
+          "Failure Mode",
+          "Mitigation",
+          "Verification Signal"
+        ],
+        "rows": [
+          [
+            "Giant tool payloads blow context window",
+            "Filter/summarize tool output before appending tool_result",
+            "Token/byte budget stays under cap while retaining required IDs"
+          ],
+          [
+            "Transient 429 / 529 API errors",
+            "Bounded exponential backoff honoring Retry-After",
+            "Request succeeds cleanly on retry without dropping state"
+          ],
+          [
+            "Prompt/model regressions",
+            "Deterministic eval harness with rubric + schema assertions",
+            "Pass rate >= threshold across golden test cases"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "ccar-sc-5-1",
+          "prompt": "A log-search tool returns 400 KB of raw JSON stack traces on every call, causing context exhaustion after 3 turns. What is the cleanest architectural fix?",
+          "options": [
+            {
+              "label": "Project and truncate tool output in the tool adapter (keeping error code, timestamp, and top relevant lines) before returning tool_result",
+              "explanation": "Correct: compacting verbose tool results at the tool boundary preserves high-signal fields while keeping multi-turn context bounded."
+            },
+            {
+              "label": "Disable the log-search tool completely",
+              "explanation": "Removes diagnostic capability instead of fixing payload bloat."
+            },
+            {
+              "label": "Truncate the system prompt instead of tool outputs",
+              "explanation": "Dropping system instructions breaks agent behavior and safety rules."
+            },
+            {
+              "label": "Ask the user to paste logs manually",
+              "explanation": "Defeats automation and still risks pasting huge payloads."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Filter and compact verbose tool outputs at the tool adapter boundary before appending them to conversation history."
+        }
+      ]
+    }
+  },
+  "diagnosticTrapQuestions": [
+    {
+      "id": "ccar-trap-1",
+      "domainId": "ccar-d1",
+      "labId": "ccar-lab-1-1",
+      "labNumber": "1.1",
+      "topic": "Agentic Loop Termination Signal",
+      "isDiagnosticTrap": true,
+      "prompt": "Your Claude agentic loop stops early whenever Claude includes explanatory text alongside a tool_use block. What is the root cause?",
+      "options": [
+        {
+          "label": "The loop checks for assistant text presence instead of checking response.stop_reason === \"tool_use\" vs \"end_turn\"",
+          "explanation": "Correct: Claude frequently emits reasoning text plus a tool_use block in the same turn; always branch strictly on stop_reason."
+        },
+        {
+          "label": "Claude cannot emit text and tool_use blocks in the same response",
+          "explanation": "False — mixed text + tool_use content arrays are normal."
+        },
+        {
+          "label": "Tool results must be sent with role: \"assistant\"",
+          "explanation": "False — tool_result blocks are sent in a role: \"user\" message."
+        },
+        {
+          "label": "max_tokens is ignored when tools are supplied",
+          "explanation": "False — max_tokens still governs output generation."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Trap: treating non-empty assistant text as completion breaks tool-calling agents — always check response.stop_reason."
+    },
+    {
+      "id": "ccar-trap-2",
+      "domainId": "ccar-d1",
+      "labId": "ccar-lab-1-1",
+      "labNumber": "1.1",
+      "topic": "Subagent Context Isolation",
+      "isDiagnosticTrap": true,
+      "prompt": "In a coordinator-subagent architecture, a subagent fails because it references a customer order ID that only appeared in the coordinator conversation. Why?",
+      "options": [
+        {
+          "label": "Subagents run with isolated context and do not automatically inherit coordinator history; the coordinator must pass required facts explicitly",
+          "explanation": "Correct: context isolation keeps subagents focused, so required IDs/facts must be passed explicitly in the subagent task input."
+        },
+        {
+          "label": "Subagents share memory automatically only when using MCP",
+          "explanation": "MCP is a tool/resource protocol, not implicit shared chat history."
+        },
+        {
+          "label": "Claude strips order IDs from subagent prompts for privacy",
+          "explanation": "Claude does not strip IDs; the coordinator simply omitted them."
+        },
+        {
+          "label": "Subagents can only read files from disk, never prompt arguments",
+          "explanation": "Subagents receive structured prompt arguments from the coordinator."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Trap: assuming subagents inherit parent chat history causes missing-context hallucinations."
+    },
+    {
+      "id": "ccar-trap-3",
+      "domainId": "ccar-d2",
+      "labId": "ccar-lab-2-1",
+      "labNumber": "2.1",
+      "topic": "MCP Tool Selection Confusion",
+      "isDiagnosticTrap": true,
+      "prompt": "You expose 40 granular REST endpoints as separate MCP tools with vague 5-word descriptions, and Claude frequently picks the wrong endpoint. What is the best fix?",
+      "options": [
+        {
+          "label": "Consolidate into fewer task-oriented tools with sharp, mutually exclusive descriptions, clear parameter enums, and explicit usage boundaries",
+          "explanation": "Correct: focused, well-described tools with clear schemas dramatically improve tool selection accuracy and reduce token waste."
+        },
+        {
+          "label": "Increase temperature to 1.0 so Claude explores more tools",
+          "explanation": "Higher temperature increases randomness and worsens tool misselection."
+        },
+        {
+          "label": "Remove input_schema properties so Claude can pass arbitrary JSON",
+          "explanation": "Weak schemas cause malformed arguments and runtime failures."
+        },
+        {
+          "label": "Return HTTP 500 whenever Claude picks the wrong tool without explanation",
+          "explanation": "Opaque errors prevent self-correction."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Trap: exposing dozens of thin, overlapping CRUD wrappers degrades tool selection accuracy."
+    },
+    {
+      "id": "ccar-trap-4",
+      "domainId": "ccar-d3",
+      "labId": "ccar-lab-3-1",
+      "labNumber": "3.1",
+      "topic": "Deterministic Safety in Claude Code",
+      "isDiagnosticTrap": true,
+      "prompt": "You want to guarantee Claude Code never runs `rm -rf` or modifies `.env` files during autonomous edits. Which mechanism enforces this deterministically?",
+      "options": [
+        {
+          "label": "A PreToolUse hook (and permission deny rules in .claude/settings.json) that inspects tool inputs and exits non-zero to block the call",
+          "explanation": "Correct: PreToolUse hooks run before execution and deterministically block disallowed commands."
+        },
+        {
+          "label": "Adding a polite note at the bottom of README.md",
+          "explanation": "Probabilistic text guidance cannot guarantee hard safety boundaries."
+        },
+        {
+          "label": "Relying on a custom slash command description",
+          "explanation": "Slash commands are only loaded when invoked and do not block arbitrary tool calls."
+        },
+        {
+          "label": "Using a PostToolUse hook after the command has already executed",
+          "explanation": "PostToolUse runs too late — destructive commands have already executed."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Trap: PostToolUse runs after execution; use PreToolUse hooks and permission deny rules to block destructive actions."
+    },
+    {
+      "id": "ccar-trap-5",
+      "domainId": "ccar-d4",
+      "labId": "ccar-lab-4-1",
+      "labNumber": "4.1",
+      "topic": "Batch API vs Real-Time Interactive UX",
+      "isDiagnosticTrap": true,
+      "prompt": "A team wants to cut API spend by 50% for a live interactive customer-support chat widget and proposes switching it to the Message Batches API. Why is this the wrong choice?",
+      "options": [
+        {
+          "label": "Message Batches are asynchronous (non-streaming, up to 24h SLA) and suited for offline bulk workloads, not synchronous interactive chat",
+          "explanation": "Correct: use prompt caching + model tiering for interactive chat; reserve Message Batches for offline bulk workloads."
+        },
+        {
+          "label": "Message Batches do not support system prompts",
+          "explanation": "Batch requests accept standard Messages API parameters including system prompts."
+        },
+        {
+          "label": "Message Batches cost 2x more than standard /v1/messages",
+          "explanation": "Message Batches offer a 50% cost discount, not a 2x surcharge."
+        },
+        {
+          "label": "Message Batches only accept single-word prompts",
+          "explanation": "False — batches support full Messages API payloads."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Trap: never pick Message Batches for live interactive UX just for the 50% discount."
+    },
+    {
+      "id": "ccar-trap-6",
+      "domainId": "ccar-d5",
+      "labId": "ccar-lab-5-1",
+      "labNumber": "5.1",
+      "topic": "Silent Escalation vs Explicit Handoff",
+      "isDiagnosticTrap": true,
+      "prompt": "An autonomous billing agent encounters a dispute with conflicting policy clauses and a non-retryable tool error. What should a reliable architecture do?",
+      "options": [
+        {
+          "label": "Stop retrying, preserve structured context (customer ID, tool error, policy conflict), and escalate cleanly to a human operator",
+          "explanation": "Correct: explicit escalation with structured handoff prevents silent policy violations and infinite retry loops."
+        },
+        {
+          "label": "Guess the most generous resolution and close the ticket silently",
+          "explanation": "Causes silent financial and compliance violations."
+        },
+        {
+          "label": "Retry the non-retryable tool error indefinitely until timeout",
+          "explanation": "Wastes latency and tokens on an error that cannot self-heal."
+        },
+        {
+          "label": "Clear the conversation history and restart from scratch",
+          "explanation": "Destroys auditability and forces the user to repeat everything."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Trap: never retry non-retryable errors or silently guess past conflicting policies — escalate with structured context."
+    }
+  ]
+}

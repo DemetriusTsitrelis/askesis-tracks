@@ -1,0 +1,1360 @@
+{
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "id": "scs-c03",
+  "code": "SCS-C03",
+  "title": "AWS SCS-C03 Workbench",
+  "examName": "AWS Certified Security – Specialty",
+  "shortBadge": "SCS-C03 • Dec 2026",
+  "contentVersion": "SCS-C03 (2026 Exam Guide)",
+  "reviewedDate": "2026-12-24",
+  "provider": "container",
+  "resourcePrefix": "scs-c03",
+  "domains": [
+    {
+      "id": "scs-domain-0",
+      "number": 0,
+      "title": "Sandbox Foundation & Cost Guardrails",
+      "shortTitle": "Sandbox Setup",
+      "examWeight": 0,
+      "description": "Shared AWS Sandbox Foundation (Organizations + Sandbox OU, IAM Identity Center SSO, SCP guardrail, and $50 monthly Budget) synced across all AWS exam tracks.",
+      "tasks": [
+        {
+          "id": "0.1",
+          "title": "Isolate Sandbox Account, SSO & $50 Budget Guardrail"
+        }
+      ]
+    },
+    {
+      "id": "scs-domain-1",
+      "number": 1,
+      "title": "Detection",
+      "shortTitle": "Detection",
+      "examWeight": 16,
+      "description": "Threat detection, centralized security logging, CloudTrail Lake queries, GuardDuty findings, Security Hub aggregation, and EventBridge alerting.",
+      "tasks": [
+        {
+          "id": "1.1",
+          "title": "Design & Implement Centralized Security Logging"
+        },
+        {
+          "id": "1.2",
+          "title": "Automate Threat Detection & Alerting"
+        }
+      ]
+    },
+    {
+      "id": "scs-domain-2",
+      "number": 2,
+      "title": "Incident Response",
+      "shortTitle": "Incident Response",
+      "examWeight": 14,
+      "description": "Automated containment playbooks, EC2 isolation security groups, IAM session revocation, forensic EBS snapshots, and root-cause preservation.",
+      "tasks": [
+        {
+          "id": "2.1",
+          "title": "Contain Compromised Compute and Preserve a Private Forensic Snapshot"
+        },
+        {
+          "id": "2.2",
+          "title": "Revoke Compromised Identity Sessions"
+        }
+      ]
+    },
+    {
+      "id": "scs-domain-3",
+      "number": 3,
+      "title": "Infrastructure Security",
+      "shortTitle": "Infra Security",
+      "examWeight": 18,
+      "description": "Edge & network defense (WAFv2, CloudFront OAC, VPC endpoints), compute hardening (IMDSv2, SSM Session Manager), and vulnerability management.",
+      "tasks": [
+        {
+          "id": "3.1",
+          "title": "Implement Edge & Network Protection"
+        },
+        {
+          "id": "3.3",
+          "title": "Harden Compute Workloads"
+        }
+      ]
+    },
+    {
+      "id": "scs-domain-4",
+      "number": 4,
+      "title": "Identity and Access Management",
+      "shortTitle": "IAM & Access",
+      "examWeight": 20,
+      "description": "IAM Access Analyzer (external & unused access), Permission Boundaries, ABAC, SCPs & Resource Control Policies (RCPs), and STS least privilege.",
+      "tasks": [
+        {
+          "id": "4.1",
+          "title": "Audit External & Unused Access Continuously"
+        },
+        {
+          "id": "4.2",
+          "title": "Enforce Least-Privilege Guardrails at Scale"
+        }
+      ]
+    },
+    {
+      "id": "scs-domain-5",
+      "number": 5,
+      "title": "Data Protection",
+      "shortTitle": "Data Protection",
+      "examWeight": 18,
+      "description": "AWS KMS key policies, Grants, Multi-Region keys, envelope encryption, Secrets Manager rotation, S3 Object Lock, and Macie data discovery.",
+      "tasks": [
+        {
+          "id": "5.1",
+          "title": "Manage Cryptographic Keys & Rotation"
+        },
+        {
+          "id": "5.2",
+          "title": "Protect Data at Rest & in Transit"
+        }
+      ]
+    },
+    {
+      "id": "scs-domain-6",
+      "number": 6,
+      "title": "Security Foundations and Governance",
+      "shortTitle": "Governance",
+      "examWeight": 14,
+      "description": "Multi-account security governance with AWS Organizations, AWS Config rules & Conformance Packs, delegated administrators, and Audit Manager.",
+      "tasks": [
+        {
+          "id": "6.1",
+          "title": "Enforce Immutable Compliance Retention (S3 Object Lock)"
+        },
+        {
+          "id": "6.2",
+          "title": "Govern Multi-Account Compliance with AWS Config & Conformance Packs"
+        }
+      ]
+    }
+  ],
+  "labs": [
+    {
+      "id": "lab-0-2-aws-org-foundation",
+      "domainId": "scs-domain-0",
+      "number": "0.1",
+      "title": "AWS Sandbox Foundation: Organizations, SSO, SCPs & Budgets",
+      "summary": "Set up your AWS sandbox environment following SAP-C03 best practices: Organizations, a dedicated Sandbox OU/account, region + root-user SCPs, IAM Identity Center (SSO), and a monthly AWS Budget email alert.",
+      "estimatedMinutes": 30,
+      "estimatedCost": "$0.00 (Organizations, IAM Identity Center, and Budgets alerts are free)",
+      "taskIds": [
+        "0.1",
+        "2.3",
+        "3.3"
+      ],
+      "skillIds": [
+        "Skill 2.1.1",
+        "Skill 2.3.1",
+        "Skill 2.3.4",
+        "Skill 3.3.5"
+      ],
+      "prerequisites": [
+        "A personal AWS account with root MFA enabled",
+        "AWS CLI v2 installed (`aws --version`)"
+      ],
+      "architectureDiagram": "┌──────────────────────────────────────────────────────────┐\n│                 AWS Organization (Root)                  │\n│   Management Account (Billing, IAM Identity Center,      │\n│   AWS Budgets $15 Alert, CloudTrail Org Trail)           │\n└───────────────────────────┬──────────────────────────────┘\n                            │\n                            v\n                  ┌───────────────────┐\n                  │   OU: Sandbox     │ <-- SCP: Allow only us-east-1, us-west-2\n                  └─────────┬─────────┘          & Deny Root User actions\n                            │\n                            v\n                  ┌───────────────────┐\n                  │  sap-c03-sandbox  │ <-- Short-lived SSO credentials\n                  │  (Lab Account)    │     (aws sso login --profile sap-lab)\n                  └───────────────────┘",
+      "objectives": [
+        "Create an AWS Organization and isolate all lab work inside a dedicated Sandbox OU and member account.",
+        "Apply a guardrail Service Control Policy (SCP) restricting regions and blocking root user activity in member accounts.",
+        "Configure IAM Identity Center (SSO) with `aws sso login` instead of long-lived IAM access keys.",
+        "Create an AWS Budget with email alerts so you catch any accidentally left-running lab resources immediately."
+      ],
+      "steps": [
+        {
+          "id": "0.2.1",
+          "title": "Enable AWS Organizations, Sandbox OU & IAM Identity Center (AWS Console)",
+          "explanation": "Complete this initial setup in the right-hand AWS Console pane (no CLI credentials needed yet):\n1. Click \"Open AWS Organizations Console\" below and click \"Create an organization\" (All Features).\n2. Select Root → Actions → Create new Organizational Unit named Sandbox.\n3. Create a member account for your labs (required so the Step 3 SCP actually enforces guardrails — SCPs never apply to the Management Account): click \"Add an AWS account\" → \"Create an AWS account\" → name it sap-c03-sandbox with a unique email (plus-addressing like you+sandbox@domain.com works), then select the new account under Root → Actions → Move → Sandbox.\n4. Open IAM Identity Center from the Console search bar and click Enable if not already enabled.\n5. Open the IAM Identity Center left navigation menu (click the sidebar toggle icon to the left of \"IAM Identity Center / Dashboard\" if collapsed) → Users → Add user (any username is fine; skip groups and click Next → Add user).\n6. In the left sidebar, go to Multi-account permissions → Permission sets → Create permission set → keep Predefined permission set → select AdministratorAccess → Next → Next → Create.\n7. In the left sidebar, go to Multi-account permissions → AWS accounts → check your Management Account and sap-c03-sandbox → Assign users or groups → Users tab → pick your user → Next → check AdministratorAccess → Submit. Then copy your AWS access portal URL from the Dashboard.",
+          "consoleUrl": "https://us-east-1.console.aws.amazon.com/organizations/v2/home/accounts",
+          "consoleLabel": "Open AWS Organizations Console",
+          "commands": []
+        },
+        {
+          "id": "0.2.3",
+          "title": "Authenticate the AWS CLI via IAM Identity Center SSO (no static keys)",
+          "explanation": "Connect the terminal to AWS using short-lived SSO credentials from Step 1 (no long-lived IAM access keys). Configure sap-mgmt for your Management Account (needed for Steps 3–4) and sap-lab for your sap-c03-sandbox member account (for Domain 1–5 labs).\nValues to enter when aws configure sso prompts you:\n• SSO session name: sap-c03 (reuse the same name for both profiles)\n• SSO start URL: your AWS access portal URL from the IAM Identity Center Dashboard (Dual-stack or IPv4-only both work)\n• SSO region: us-east-1 (the Primary Region shown on your IAM Identity Center Dashboard)\n• SSO registration scopes: press Enter to accept default (sso:account:access)\n• Browser sign-in: on WSL, copy the verification URL into your Windows browser if a browser does not open automatically\n• Account & role: choose Management Account → AdministratorAccess for sap-mgmt, and sap-c03-sandbox → AdministratorAccess for sap-lab\n• Default client Region: us-east-1  |  Default output format: json\nAfter configuring, select sap-mgmt in the top bar profile dropdown (or run aws login for a quick default-profile login).",
+          "consoleUrl": "https://us-east-1.console.aws.amazon.com/singlesignon/home",
+          "consoleLabel": "Open IAM Identity Center Console",
+          "commands": [
+            {
+              "label": "Configure Management Account SSO profile (for Steps 3–4)",
+              "command": "aws configure sso --profile sap-mgmt",
+              "note": "Pick your Management Account → AdministratorAccess when prompted."
+            },
+            {
+              "label": "Configure Sandbox Account SSO profile (for Domain 1–5 labs)",
+              "command": "aws configure sso --profile sap-lab",
+              "note": "Reuse SSO session name sap-c03 and pick your sap-c03-sandbox member account → AdministratorAccess."
+            },
+            {
+              "label": "Verify active CLI identity (uses top-bar profile)",
+              "command": "aws sts get-caller-identity --output json",
+              "note": "Select sap-mgmt (or default if you used aws login) in the top bar profile dropdown before running."
+            }
+          ],
+          "verification": {
+            "description": "Confirm active AWS credentials resolve via STS (select your configured profile in the top bar first)",
+            "command": "aws sts get-caller-identity --output json",
+            "expectContains": "Account"
+          }
+        },
+        {
+          "id": "0.2.2",
+          "title": "Enable SCPs and attach a Region + Root-User Guardrail to Sandbox OU",
+          "explanation": "Service Control Policies (SCPs) set the maximum permission boundary for every member account in an OU. Select your Management Account profile (`sap-mgmt` or `default`) in the top bar, then enable SCPs and attach a guardrail restricting lab work to `us-east-1` and `us-west-2` — a classic SAP-C03 Domain 2 pattern.",
+          "consoleUrl": "https://us-east-1.console.aws.amazon.com/organizations/v2/home/policies/service-control-policy",
+          "consoleLabel": "Open SCP Policies Console",
+          "commands": [
+            {
+              "label": "Enable SCP policy type on Root",
+              "command": "ROOT_ID=$(aws organizations list-roots --query \"Roots[0].Id\" --output text) && aws organizations enable-policy-type --root-id \"$ROOT_ID\" --policy-type SERVICE_CONTROL_POLICY || true"
+            },
+            {
+              "label": "Create Region + Root-User Guardrail SCP and attach to Sandbox OU",
+              "command": "cat << 'EOF' > ./sap-c03-guardrail-scp.json\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"DenyUnapprovedRegions\",\n      \"Effect\": \"Deny\",\n      \"NotAction\": [\n        \"iam:*\", \"organizations:*\", \"sts:*\", \"support:*\",\n        \"budgets:*\", \"ce:*\", \"route53:*\", \"cloudfront:*\",\n        \"waf:*\", \"wafv2:*\", \"waf-regional:*\"\n      ],\n      \"Resource\": \"*\",\n      \"Condition\": {\n        \"StringNotEquals\": {\n          \"aws:RequestedRegion\": [\"us-east-1\", \"us-west-2\"]\n        }\n      }\n    },\n    {\n      \"Sid\": \"DenyRootUser\",\n      \"Effect\": \"Deny\",\n      \"Action\": \"*\",\n      \"Resource\": \"*\",\n      \"Condition\": {\n        \"StringLike\": {\n          \"aws:PrincipalArn\": \"arn:aws:iam::*:root\"\n        }\n      }\n    }\n  ]\n}\nEOF\nROOT_ID=$(aws organizations list-roots --query \"Roots[0].Id\" --output text)\nOU_ID=$(aws organizations list-organizational-units-for-parent --parent-id \"$ROOT_ID\" --query \"OrganizationalUnits[?Name=='Sandbox'].Id | [0]\" --output text)\nPOLICY_ID=$(aws organizations list-policies --filter SERVICE_CONTROL_POLICY --query \"Policies[?Name=='sap-c03-region-guardrail'].Id | [0]\" --output text)\nif [ -z \"$POLICY_ID\" ] || [ \"$POLICY_ID\" = \"None\" ]; then\n  POLICY_ID=$(aws organizations create-policy --name sap-c03-region-guardrail --description \"Restrict SAP-C03 sandbox labs to us-east-1/us-west-2 and deny member root user actions\" --type SERVICE_CONTROL_POLICY --content file://sap-c03-guardrail-scp.json --query Policy.PolicySummary.Id --output text)\nelse\n  aws organizations update-policy --policy-id \"$POLICY_ID\" --content file://sap-c03-guardrail-scp.json >/dev/null\nfi\naws organizations attach-policy --policy-id \"$POLICY_ID\" --target-id \"$OU_ID\" || true"
+            }
+          ],
+          "verification": {
+            "description": "Confirm sap-c03-region-guardrail SCP (with DenyUnapprovedRegions and DenyRootUser) is attached to the Sandbox OU",
+            "command": "ROOT_ID=$(aws organizations list-roots --query \"Roots[0].Id\" --output text) && OU_ID=$(aws organizations list-organizational-units-for-parent --parent-id \"$ROOT_ID\" --query \"OrganizationalUnits[?Name=='Sandbox'].Id | [0]\" --output text) && PID=$(aws organizations list-policies-for-target --target-id \"$OU_ID\" --filter SERVICE_CONTROL_POLICY --query \"Policies[?Name=='sap-c03-region-guardrail'].Id | [0]\" --output text) && [ -n \"$PID\" ] && [ \"$PID\" != \"None\" ] && CONTENT=$(aws organizations describe-policy --policy-id \"$PID\" --query \"Policy.Content\" --output text) && echo \"$CONTENT\" | grep -q \"DenyUnapprovedRegions\" && echo \"$CONTENT\" | grep -q \"DenyRootUser\" && echo \"SCP_GUARDRAILS_VERIFIED\"",
+            "expectContains": "SCP_GUARDRAILS_VERIFIED"
+          }
+        },
+        {
+          "id": "0.2.4",
+          "title": "Create a monthly AWS Budget email alert (<= $50/month)",
+          "explanation": "Before spinning up any real AWS resources, set up a MONTHLY COST budget at your sandbox cap (recommended $15–$50/month; verified up to $50 by default or set MAX_MONTHLY_BUDGET) with an ACTUAL or FORECASTED email alert at or below 100% of your budget limit. Note: AWS Budgets email notifications alert you promptly but do NOT automatically stop spending unless you also attach an AWS Budgets Action.",
+          "consoleUrl": "https://us-east-1.console.aws.amazon.com/billing/home#/budgets",
+          "consoleLabel": "Open AWS Budgets Console",
+          "commands": [
+            {
+              "label": "Check existing budgets",
+              "command": "ACCT=$(aws sts get-caller-identity --query Account --output text) && aws budgets describe-budgets --account-id \"$ACCT\" --output table"
+            }
+          ],
+          "isChallenge": true,
+          "hint": "Use the AWS Budgets Console link above to create a MONTHLY COST budget (e.g. $15–$50/month; defaults to <= $50 or set MAX_MONTHLY_BUDGET) with an ACTUAL or FORECASTED email notification at <= 100% (or <= budget limit for absolute USD thresholds), then re-run Verify.",
+          "verification": {
+            "description": "Confirm a MONTHLY COST budget (<= $50 default, or MAX_MONTHLY_BUDGET) with an EMAIL notification subscriber (<= 100% or <= budget limit) is configured",
+            "command": "ACCT=$(aws sts get-caller-identity --query Account --output text) && MAX_USD=\"${MAX_MONTHLY_BUDGET:-50}\" && python3 - \"$ACCT\" \"$MAX_USD\" <<'PY'\nimport json, subprocess, sys\nacct, max_usd = sys.argv[1], float(sys.argv[2])\nbudgets = json.loads(subprocess.check_output([\"aws\",\"budgets\",\"describe-budgets\",\"--account-id\",acct,\"--output\",\"json\"])).get(\"Budgets\", [])\nfor b in budgets:\n    if b.get(\"BudgetType\") != \"COST\" or b.get(\"TimeUnit\") != \"MONTHLY\":\n        continue\n    try:\n        amt = float(b.get(\"BudgetLimit\", {}).get(\"Amount\", \"999999\"))\n    except (TypeError, ValueError):\n        continue\n    if amt < 0 or amt > max_usd:\n        continue\n    name = b[\"BudgetName\"]\n    notifs = json.loads(subprocess.check_output([\"aws\",\"budgets\",\"describe-notifications-for-budget\",\"--account-id\",acct,\"--budget-name\",name,\"--output\",\"json\"])).get(\"Notifications\", [])\n    for n in notifs:\n        if n.get(\"NotificationType\") not in (\"ACTUAL\", \"FORECASTED\"):\n            continue\n        ttype = n.get(\"ThresholdType\", \"PERCENTAGE\")\n        try:\n            thresh = float(n.get(\"Threshold\", 999999))\n        except (TypeError, ValueError):\n            continue\n        if ttype == \"PERCENTAGE\" and (thresh <= 0 or thresh > 100.0):\n            continue\n        if ttype == \"ABSOLUTE_VALUE\" and (thresh < 0 or thresh > amt):\n            continue\n        if ttype not in (\"PERCENTAGE\", \"ABSOLUTE_VALUE\"):\n            continue\n        subs = json.loads(subprocess.check_output([\"aws\",\"budgets\",\"describe-subscribers-for-notification\",\"--account-id\",acct,\"--budget-name\",name,\"--notification\",json.dumps(n),\"--output\",\"json\"])).get(\"Subscribers\", [])\n        emails = [s[\"Address\"] for s in subs if s.get(\"SubscriptionType\") == \"EMAIL\" and s.get(\"Address\")]\n        if emails:\n            unit = \"%\" if ttype == \"PERCENTAGE\" else \" USD\"\n            print(f\"BUDGET_ALERT_VERIFIED: {name} (${amt:.2f}/mo, {n.get('NotificationType')} {thresh:g}{unit}) -> {','.join(emails)}\")\n            sys.exit(0)\nprint(f\"No MONTHLY COST budget <= ${max_usd:.2f} with a valid ACTUAL/FORECASTED EMAIL subscriber found.\", file=sys.stderr)\nsys.exit(1)\nPY",
+            "expectContains": "BUDGET_ALERT_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Clean up temporary SCP JSON file",
+          "command": "rm -f ./sap-c03-guardrail-scp.json"
+        }
+      ],
+      "teardownNote": "Keep your Sandbox OU, SCP, IAM Identity Center profile, and AWS Budget in place — they protect all remaining Real AWS labs."
+    },
+    {
+      "id": "scs-lab-1.1-cloudtrail-eventbridge-detection",
+      "domainId": "scs-domain-1",
+      "number": "1.1",
+      "title": "Tamper-Evident CloudTrail, GuardDuty & EventBridge Alerts",
+      "summary": "Build a log-file-validated CloudTrail trail, enable a GuardDuty detector only when the account does not already have one, and route high-severity findings plus high-risk IAM API calls to SNS.",
+      "estimatedMinutes": 30,
+      "estimatedCost": "$0.00 – $0.02 (first management-event trail is free; a new GuardDuty detector starts the free trial and is deleted only if this lab created it)",
+      "taskIds": [
+        "1.1",
+        "1.2"
+      ],
+      "skillIds": [
+        "1.1.1",
+        "1.2.2"
+      ],
+      "architectureDiagram": "\n┌─────────────────────────────────────────────────────────────┐\n│  AWS Control Plane API Calls (IAM / STS / Root)             │\n│    ├──► CloudTrail (Log File Validation + SSE-KMS)          │\n│    │       └──► S3 Bucket (Public Access Blocked + TLS)     │\n│    ├──► EventBridge Rule (High-Risk IAM Pattern)            │\n│    └──► GuardDuty detector -> severity >= 7 EventBridge     │\n│            └──► SNS Topic (Security Alerts)                 │\n└─────────────────────────────────────────────────────────────┘",
+      "objectives": [
+        "Enable CloudTrail log file integrity validation (SHA-256 digest chaining).",
+        "Enforce TLS-only (`aws:SecureTransport`) and Block Public Access on the audit log bucket.",
+        "Create an EventBridge rule matching high-risk IAM mutations (`CreateAccessKey`, `AttachUserPolicy`) routed to SNS.",
+        "Enable GuardDuty only when no detector exists, and route severity 7+ findings to a separate SNS topic."
+      ],
+      "steps": [
+        {
+          "id": "scs-1.1-step-1",
+          "title": "Create Hardened Audit Bucket & Log-Validated CloudTrail",
+          "explanation": "Provision a dedicated S3 bucket with Block Public Access, attach the CloudTrail bucket policy, and enable log file validation.",
+          "commands": [
+            {
+              "label": "Create audit S3 bucket and validated trail",
+              "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nBUCKET=\"scs-c03-audit-$ACCOUNT_ID-$REGION\"\naws s3api create-bucket --bucket \"$BUCKET\" --region \"$REGION\" $([ \"$REGION\" = \"us-east-1\" ] || echo \"--create-bucket-configuration LocationConstraint=$REGION\")\naws s3api put-public-access-block --bucket \"$BUCKET\" --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true\ncat > /tmp/scs-ct-policy.json <<EOF\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\"Sid\":\"AWSCloudTrailAclCheck\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"cloudtrail.amazonaws.com\"},\"Action\":\"s3:GetBucketAcl\",\"Resource\":\"arn:aws:s3:::$BUCKET\"},\n    {\"Sid\":\"AWSCloudTrailWrite\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"cloudtrail.amazonaws.com\"},\"Action\":\"s3:PutObject\",\"Resource\":\"arn:aws:s3:::$BUCKET/AWSLogs/$ACCOUNT_ID/*\",\"Condition\":{\"StringEquals\":{\"s3:x-amz-acl\":\"bucket-owner-full-control\"}}},\n    {\"Sid\":\"DenyInsecureTransport\",\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::$BUCKET\",\"arn:aws:s3:::$BUCKET/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}}\n  ]\n}\nEOF\naws s3api put-bucket-policy --bucket \"$BUCKET\" --policy file:///tmp/scs-ct-policy.json\naws cloudtrail create-trail --name scs-c03-sec-trail --s3-bucket-name \"$BUCKET\" --is-multi-region-trail --enable-log-file-validation\naws cloudtrail start-logging --name scs-c03-sec-trail"
+            }
+          ],
+          "verification": {
+            "description": "Confirm multi-Region trail with log file validation active",
+            "command": "aws cloudtrail describe-trails --trail-name-list scs-c03-sec-trail --query 'trailList[0].[IsMultiRegionTrail,LogFileValidationEnabled]' --output text | grep -E \"True[[:space:]]+True\" && echo \"TRAIL_VALIDATED_OK\"",
+            "expectContains": "TRAIL_VALIDATED_OK"
+          },
+          "hint": "CloudTrail log file validation creates signed digest files every hour so you can prove logs were not modified or deleted after delivery."
+        },
+        {
+          "id": "scs-1.1-step-2",
+          "title": "Wire EventBridge Detection Rule (us-east-1) to Security SNS Topic",
+          "explanation": "AWS IAM is a global service whose CloudTrail management events are delivered to EventBridge in `us-east-1`. Create the SNS topic, grant `events.amazonaws.com` `sns:Publish` in the topic policy, and create the EventBridge rule in `us-east-1`.",
+          "commands": [
+            {
+              "label": "Create us-east-1 SNS topic with EventBridge publish policy and IAM-alert rule",
+              "command": "TOPIC_ARN=$(aws sns create-topic --region us-east-1 --name scs-c03-sec-alerts --query TopicArn --output text)\nRULE_ARN=$(aws events put-rule   --region us-east-1   --name scs-c03-iam-high-risk   --event-pattern '{\"source\":[\"aws.iam\"],\"detail-type\":[\"AWS API Call via CloudTrail\"],\"detail\":{\"eventSource\":[\"iam.amazonaws.com\"],\"eventName\":[\"CreateAccessKey\",\"AttachUserPolicy\",\"PutUserPolicy\",\"CreateLoginProfile\"]}}'   --state ENABLED   --query RuleArn --output text)\ncat > /tmp/scs-sns-policy.json <<EOF\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [{\n    \"Sid\": \"AllowEventBridgePublish\",\n    \"Effect\": \"Allow\",\n    \"Principal\": {\"Service\": \"events.amazonaws.com\"},\n    \"Action\": \"sns:Publish\",\n    \"Resource\": \"$TOPIC_ARN\",\n    \"Condition\": {\"ArnEquals\": {\"aws:SourceArn\": \"$RULE_ARN\"}}\n  }]\n}\nEOF\naws sns set-topic-attributes --region us-east-1 --topic-arn \"$TOPIC_ARN\" --attribute-name Policy --attribute-value file:///tmp/scs-sns-policy.json\naws events put-targets --region us-east-1 --rule scs-c03-iam-high-risk --targets \"Id=1,Arn=$TOPIC_ARN\"\necho \"Alert Rule ($RULE_ARN) -> $TOPIC_ARN\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm us-east-1 EventBridge rule target and SNS publish policy exist",
+            "command": "TOPIC_ARN=$(aws events list-targets-by-rule --region us-east-1 --rule scs-c03-iam-high-risk --query 'Targets[0].Arn' --output text)\necho \"$TOPIC_ARN\" | grep \"scs-c03-sec-alerts\" && aws sns get-topic-attributes --region us-east-1 --topic-arn \"$TOPIC_ARN\" --query 'Attributes.Policy' --output text | grep \"events.amazonaws.com\" && echo \"EVENTBRIDGE_ALERT_OK\"",
+            "expectContains": "EVENTBRIDGE_ALERT_OK"
+          },
+          "hint": "Global services (IAM, CloudFront, Route 53, Organizations) emit CloudTrail events to EventBridge in `us-east-1`, and SNS requires an explicit `events.amazonaws.com` `sns:Publish` topic policy."
+        },
+        {
+          "id": "scs-1.1-step-3",
+          "title": "Enable GuardDuty and alert on high-severity findings",
+          "explanation": "GuardDuty is the threat-detection control this lab already tags. Create a detector only when `list-detectors` is empty, and record that id in SSM so teardown does not delete a detector the account already had. Sample findings are asynchronous and are not required to pass.",
+          "commands": [
+            {
+              "label": "Create a detector if needed and route severity >= 7 findings to SNS",
+              "command": "REGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nDET_ID=$(aws guardduty list-detectors --region \"$REGION\" --query 'DetectorIds[0]' --output text)\nif [ -z \"$DET_ID\" ] || [ \"$DET_ID\" = \"None\" ]; then\n  DET_ID=$(aws guardduty create-detector --region \"$REGION\" --enable --finding-publishing-frequency FIFTEEN_MINUTES --query DetectorId --output text)\n  aws ssm put-parameter --region \"$REGION\" --name /scs-c03/guardduty-lab-detector --value \"$DET_ID\" --type String --overwrite\n  echo \"Created detector $DET_ID\"\nelse\n  echo \"Using existing detector $DET_ID; teardown will not delete it\"\nfi\nTOPIC_ARN=$(aws sns create-topic --region \"$REGION\" --name scs-c03-gd-alerts --query TopicArn --output text)\nRULE_ARN=$(aws events put-rule   --region \"$REGION\"   --name scs-c03-guardduty-high   --event-pattern '{\"source\":[\"aws.guardduty\"],\"detail-type\":[\"GuardDuty Finding\"],\"detail\":{\"severity\":[{\"numeric\":[\">=\",7]}]}}'   --state ENABLED   --query RuleArn --output text)\ncat > /tmp/scs-gd-sns-policy.json <<EOF\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [{\n    \"Sid\": \"AllowEventBridgePublish\",\n    \"Effect\": \"Allow\",\n    \"Principal\": {\"Service\": \"events.amazonaws.com\"},\n    \"Action\": \"sns:Publish\",\n    \"Resource\": \"$TOPIC_ARN\",\n    \"Condition\": {\"ArnEquals\": {\"aws:SourceArn\": \"$RULE_ARN\"}}\n  }]\n}\nEOF\naws sns set-topic-attributes --region \"$REGION\" --topic-arn \"$TOPIC_ARN\" --attribute-name Policy --attribute-value file:///tmp/scs-gd-sns-policy.json\naws events put-targets --region \"$REGION\" --rule scs-c03-guardduty-high --targets \"Id=1,Arn=$TOPIC_ARN\"\necho \"GuardDuty $DET_ID -> $RULE_ARN -> $TOPIC_ARN\""
+            }
+          ],
+          "verification": {
+            "description": "A detector exists and the severity >= 7 rule can publish to scs-c03-gd-alerts",
+            "command": "REGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nDET_ID=$(aws guardduty list-detectors --region \"$REGION\" --query 'DetectorIds[0]' --output text)\n[ -n \"$DET_ID\" ] && [ \"$DET_ID\" != \"None\" ] || exit 1\nTOPIC_ARN=$(aws events list-targets-by-rule --region \"$REGION\" --rule scs-c03-guardduty-high --query 'Targets[0].Arn' --output text)\necho \"$TOPIC_ARN\" | grep -q \"scs-c03-gd-alerts\" || exit 1\naws sns get-topic-attributes --region \"$REGION\" --topic-arn \"$TOPIC_ARN\" --query 'Attributes.Policy' --output text | grep -q \"events.amazonaws.com\" && echo \"GUARDDUTY_ALERT_OK\"",
+            "expectContains": "GUARDDUTY_ALERT_OK"
+          },
+          "hint": "Do not enable Security Hub standards in this lab. Sample findings (`create-sample-findings`) can take minutes and are not part of Verify. Organizations delegated admin is the multi-account pattern; this step only proves a detector plus a severity filter."
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Tear down SCS-C03 Lab 1.1 resources",
+          "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nBUCKET=\"scs-c03-audit-$ACCOUNT_ID-$REGION\"\naws events remove-targets --region us-east-1 --rule scs-c03-iam-high-risk --ids 1 || true\naws events delete-rule --region us-east-1 --name scs-c03-iam-high-risk || true\nTOPIC_ARN=$(aws sns list-topics --region us-east-1 --query \"Topics[?ends_with(TopicArn, ':scs-c03-sec-alerts')].TopicArn | [0]\" --output text)\n[ -n \"$TOPIC_ARN\" ] && [ \"$TOPIC_ARN\" != \"None\" ] && aws sns delete-topic --region us-east-1 --topic-arn \"$TOPIC_ARN\" || true\naws cloudtrail delete-trail --name scs-c03-sec-trail || true\naws s3 rb \"s3://$BUCKET\" --force || true\nDET_ID=$(aws ssm get-parameter --region \"$REGION\" --name /scs-c03/guardduty-lab-detector --query Parameter.Value --output text 2>/dev/null || true)\nif [ -n \"$DET_ID\" ] && [ \"$DET_ID\" != \"None\" ]; then\n  aws guardduty delete-detector --region \"$REGION\" --detector-id \"$DET_ID\" || true\n  aws ssm delete-parameter --region \"$REGION\" --name /scs-c03/guardduty-lab-detector || true\nfi\naws events remove-targets --region \"$REGION\" --rule scs-c03-guardduty-high --ids 1 || true\naws events delete-rule --region \"$REGION\" --name scs-c03-guardduty-high || true\nGD_TOPIC=$(aws sns list-topics --region \"$REGION\" --query \"Topics[?ends_with(TopicArn, ':scs-c03-gd-alerts')].TopicArn | [0]\" --output text)\n[ -n \"$GD_TOPIC\" ] && [ \"$GD_TOPIC\" != \"None\" ] && aws sns delete-topic --region \"$REGION\" --topic-arn \"$GD_TOPIC\" || true\nrm -f /tmp/scs-gd-sns-policy.json"
+        }
+      ]
+    },
+    {
+      "id": "scs-lab-2.1-ir-containment-playbook",
+      "domainId": "scs-domain-2",
+      "number": "2.1",
+      "title": "Incident Response: Isolation, Session Revocation & Forensic Snapshot",
+      "summary": "Build a zero-egress quarantine Security Group, revoke active IAM role sessions with `aws:TokenIssueTime`, and take a private 1 GiB forensic snapshot tagged with the incident id.",
+      "estimatedMinutes": 30,
+      "estimatedCost": "<$0.01 if the 1 GiB volume and snapshot are deleted the same day",
+      "taskIds": [
+        "2.1",
+        "2.2"
+      ],
+      "skillIds": [
+        "2.1.1",
+        "2.2.1"
+      ],
+      "architectureDiagram": "\n┌─────────────────────────────────────────────────────────────┐\n│  Compromised Workload Containment (Zero Evidence Loss)      │\n│   ├── Compute: Swap SG -> scs-c03-quarantine (0 in, 0 out)  │\n│   ├── Disk: 1 GiB snapshot, private, IncidentId tag         │\n│   └── Identity: Attach Deny * where aws:TokenIssueTime < T  │\n└─────────────────────────────────────────────────────────────┘",
+      "objectives": [
+        "Create a quarantine Security Group with zero inbound and zero outbound rules (remembering AWS adds default allow-all egress that MUST be revoked).",
+        "Create a lab IAM role and attach a `RevokeOldSessions` inline Deny policy conditioned on `aws:TokenIssueTime`.",
+        "Create a 1 GiB gp3 volume, snapshot it, and prove `createVolumePermission` is empty so the snapshot stays private."
+      ],
+      "steps": [
+        {
+          "id": "scs-2.1-step-1",
+          "title": "Create Zero-Ingress / Zero-Egress Quarantine Security Group",
+          "explanation": "New Security Groups default to allowing all outbound (`0.0.0.0/0`) traffic. Explicitly revoke the default egress rule so a compromised instance cannot exfiltrate data or beacon to C2.",
+          "commands": [
+            {
+              "label": "Create VPC and empty quarantine Security Group",
+              "command": "VPC_ID=$(aws ec2 create-vpc --cidr-block 10.210.0.0/16 --tag-specifications 'ResourceType=vpc,Tags=[{Key=Name,Value=scs-c03-ir-vpc}]' --query 'Vpc.VpcId' --output text)\nSG_ID=$(aws ec2 create-security-group --group-name scs-c03-quarantine-sg --description \"Zero-ingress zero-egress IR quarantine\" --vpc-id \"$VPC_ID\" --query 'GroupId' --output text)\naws ec2 revoke-security-group-egress --group-id \"$SG_ID\" --protocol -1 --cidr 0.0.0.0/0\necho \"VPC=$VPC_ID QUARANTINE_SG=$SG_ID\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm quarantine SG has 0 ingress and 0 egress rules",
+            "command": "aws ec2 describe-security-groups --filters Name=group-name,Values=scs-c03-quarantine-sg --query 'SecurityGroups[0].[length(IpPermissions),length(IpPermissionsEgress)]' --output text | grep -E \"^0[[:space:]]+0$\" && echo \"QUARANTINE_SG_EMPTY_OK\"",
+            "expectContains": "QUARANTINE_SG_EMPTY_OK"
+          },
+          "hint": "Exam trap: swapping a compromised EC2 instance to a new SG without revoking the default egress rule leaves outbound C2 exfiltration wide open."
+        },
+        {
+          "id": "scs-2.1-step-2",
+          "title": "Revoke Active IAM Role Sessions with aws:TokenIssueTime",
+          "explanation": "Deleting an access key does not invalidate already-issued STS role credentials. Attach an explicit `Deny *` policy for tokens issued before the current UTC timestamp.",
+          "commands": [
+            {
+              "label": "Create lab role and attach RevokeOldSessions policy",
+              "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\naws iam create-role --role-name scs-c03-ir-target-role   --assume-role-policy-document '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ec2.amazonaws.com\"},\"Action\":\"sts:AssumeRole\"}]}'\nNOW_UTC=$(date -u +\"%Y-%m-%dT%H:%M:%SZ\")\naws iam put-role-policy --role-name scs-c03-ir-target-role --policy-name AWSRevokeOlderSessions   --policy-document '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Deny\",\"Action\":\"*\",\"Resource\":\"*\",\"Condition\":{\"DateLessThan\":{\"aws:TokenIssueTime\":\"'\"$NOW_UTC\"'\"}}}]}'\necho \"Revoked all sessions issued before $NOW_UTC\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm AWSRevokeOlderSessions policy with TokenIssueTime exists",
+            "command": "aws iam get-role-policy --role-name scs-c03-ir-target-role --policy-name AWSRevokeOlderSessions --output json | grep \"aws:TokenIssueTime\" && echo \"SESSION_REVOKED_OK\"",
+            "expectContains": "SESSION_REVOKED_OK"
+          },
+          "hint": "Use `aws:TokenIssueTime` with `DateLessThan` to immediately invalidate stolen temporary STS credentials (e.g. from an IMDSv1 SSRF leak)."
+        },
+        {
+          "id": "scs-2.1-step-3",
+          "title": "Take a private forensic snapshot tagged with the incident id",
+          "explanation": "Isolation preserves the instance. The disk evidence is a snapshot taken before anyone stops or terminates it. This sandbox has no instance, so the snapshot comes from a 1 GiB volume. Do not wait for the snapshot to reach completed — privacy and the incident tag are the controls under test. Snapshots are private unless `createVolumePermission` grants another account.",
+          "commands": [
+            {
+              "label": "Create a tagged 1 GiB volume and a private snapshot",
+              "command": "AZ=$(aws ec2 describe-availability-zones --query 'AvailabilityZones[?State==`available`].ZoneName | [0]' --output text)\nVOL=$(aws ec2 create-volume --availability-zone \"$AZ\" --size 1 --volume-type gp3 --tag-specifications 'ResourceType=volume,Tags=[{Key=Name,Value=scs-c03-forensic},{Key=IncidentId,Value=scs-c03-inc-001}]' --query VolumeId --output text)\nST=\"\"\nfor _ in 1 2 3 4 5 6; do\n  ST=$(aws ec2 describe-volumes --volume-ids \"$VOL\" --query 'Volumes[0].State' --output text)\n  [ \"$ST\" = \"available\" ] && break\n  sleep 3\ndone\n[ \"$ST\" = \"available\" ] || { echo \"VOLUME_PENDING state=$ST — run this step again\"; exit 1; }\nSNAP=$(aws ec2 create-snapshot --volume-id \"$VOL\" --description \"scs-c03 forensic inc-001\" --tag-specifications 'ResourceType=snapshot,Tags=[{Key=Name,Value=scs-c03-forensic},{Key=IncidentId,Value=scs-c03-inc-001}]' --query SnapshotId --output text)\necho \"VOL=$VOL SNAP=$SNAP\""
+            }
+          ],
+          "verification": {
+            "description": "The incident snapshot exists and grants no createVolumePermission",
+            "command": "SNAP=$(aws ec2 describe-snapshots --owner-ids self --filters Name=tag:IncidentId,Values=scs-c03-inc-001 --query 'Snapshots[0].SnapshotId' --output text)\n[ -n \"$SNAP\" ] && [ \"$SNAP\" != \"None\" ] || exit 1\nPERMS=$(aws ec2 describe-snapshot-attribute --snapshot-id \"$SNAP\" --attribute createVolumePermission --query 'length(CreateVolumePermissions)' --output text)\n[ \"$PERMS\" = \"0\" ] && echo \"FORENSIC_SNAPSHOT_PRIVATE\"",
+            "expectContains": "FORENSIC_SNAPSHOT_PRIVATE"
+          },
+          "hint": "Stop or terminate only after the snapshot exists. A public snapshot is `createVolumePermission` with `Group=all`. Sharing with one forensics account is an explicit account id, never all."
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Tear down SCS-C03 Lab 2.1 resources",
+          "command": "aws iam delete-role-policy --role-name scs-c03-ir-target-role --policy-name AWSRevokeOlderSessions || true\naws iam delete-role --role-name scs-c03-ir-target-role || true\nSG_ID=$(aws ec2 describe-security-groups --filters Name=group-name,Values=scs-c03-quarantine-sg --query 'SecurityGroups[0].GroupId' --output text)\n[ -n \"$SG_ID\" ] && [ \"$SG_ID\" != \"None\" ] && aws ec2 delete-security-group --group-id \"$SG_ID\" || true\nVPC_ID=$(aws ec2 describe-vpcs --filters Name=tag:Name,Values=scs-c03-ir-vpc --query 'Vpcs[0].VpcId' --output text)\n[ -n \"$VPC_ID\" ] && [ \"$VPC_ID\" != \"None\" ] && aws ec2 delete-vpc --vpc-id \"$VPC_ID\" || true\nfor SNAP in $(aws ec2 describe-snapshots --owner-ids self --filters Name=tag:Name,Values=scs-c03-forensic --query 'Snapshots[].SnapshotId' --output text); do\n  [ \"$SNAP\" = \"None\" ] && continue\n  aws ec2 delete-snapshot --snapshot-id \"$SNAP\" || true\ndone\nfor VOL in $(aws ec2 describe-volumes --filters Name=tag:Name,Values=scs-c03-forensic --query 'Volumes[].VolumeId' --output text); do\n  [ \"$VOL\" = \"None\" ] && continue\n  aws ec2 delete-volume --volume-id \"$VOL\" || true\ndone"
+        }
+      ]
+    },
+    {
+      "id": "scs-lab-3.1-wafv2-imds-hardening",
+      "domainId": "scs-domain-3",
+      "number": "3.1",
+      "title": "AWS WAFv2 Rate-Based Protection & EC2 IMDSv2 Enforcement",
+      "summary": "Deploy a Regional AWS WAFv2 Web ACL with AWS Managed Rules + rate limiting, and enforce IMDSv2-only (`HttpTokens=required`) via an EC2 Launch Template.",
+      "estimatedMinutes": 25,
+      "estimatedCost": "~$0.01 (WAFv2 $5/mo prorated hourly; tear down after lab)",
+      "taskIds": [
+        "3.1",
+        "3.3"
+      ],
+      "skillIds": [
+        "3.1.1",
+        "3.3.1"
+      ],
+      "architectureDiagram": "\n┌─────────────────────────────────────────────────────────────┐\n│  Internet -> ALB/API GW                                     │\n│               └── AWS WAFv2 Web ACL (scs-c03-waf)           │\n│                    ├── Priority 1: Rate-Limit (1000/5m)     │\n│                    └── Priority 2: AWSManagedRulesCommon    │\n│  Compute: EC2 Launch Template -> MetadataOptions:           │\n│            HttpTokens=required (IMDSv2) + HopLimit=1        │\n└─────────────────────────────────────────────────────────────┘",
+      "objectives": [
+        "Create a WAFv2 Regional Web ACL combining a Rate-Based Rule and `AWSManagedRulesCommonRuleSet`.",
+        "Enforce IMDSv2 (`HttpTokens=required`, `HttpPutResponseHopLimit=1`) in an EC2 Launch Template to block SSRF credential theft."
+      ],
+      "steps": [
+        {
+          "id": "scs-3.1-step-1",
+          "title": "Create Regional WAFv2 Web ACL with Rate-Based & Managed Rules",
+          "explanation": "Provision a Regional WAFv2 Web ACL with a 1000-request/5-minute rate limiter and the AWS Managed Common Rule Set.",
+          "commands": [
+            {
+              "label": "Create WAFv2 Web ACL",
+              "command": "aws wafv2 create-web-acl   --name scs-c03-waf-acl   --scope REGIONAL   --default-action '{\"Allow\":{}}'   --visibility-config '{\"SampledRequestsEnabled\":true,\"CloudWatchMetricsEnabled\":true,\"MetricName\":\"scsC03Waf\"}'   --rules '[\n    {\n      \"Name\":\"RateLimit1000\",\n      \"Priority\":1,\n      \"Statement\":{\"RateBasedStatement\":{\"Limit\":1000,\"AggregateKeyType\":\"IP\"}},\n      \"Action\":{\"Block\":{}},\n      \"VisibilityConfig\":{\"SampledRequestsEnabled\":true,\"CloudWatchMetricsEnabled\":true,\"MetricName\":\"RateLimit1000\"}\n    },\n    {\n      \"Name\":\"AWSManagedCommon\",\n      \"Priority\":2,\n      \"Statement\":{\"ManagedRuleGroupStatement\":{\"VendorName\":\"AWS\",\"Name\":\"AWSManagedRulesCommonRuleSet\"}},\n      \"OverrideAction\":{\"None\":{}},\n      \"VisibilityConfig\":{\"SampledRequestsEnabled\":true,\"CloudWatchMetricsEnabled\":true,\"MetricName\":\"AWSManagedCommon\"}\n    }\n  ]'"
+            }
+          ],
+          "verification": {
+            "description": "Confirm WAFv2 Web ACL contains both RateLimit1000 (Limit=1000) and AWSManagedRulesCommonRuleSet",
+            "command": "WAF_ID=$(aws wafv2 list-web-acls --scope REGIONAL --query \"WebACLs[?Name=='scs-c03-waf-acl'].Id | [0]\" --output text)\nWAF_JSON=$(aws wafv2 get-web-acl --name scs-c03-waf-acl --scope REGIONAL --id \"$WAF_ID\" --output json)\necho \"$WAF_JSON\" | grep -q '\"Name\": \"RateLimit1000\"' && echo \"$WAF_JSON\" | grep -q '\"Limit\": 1000' && echo \"$WAF_JSON\" | grep -q '\"AWSManagedRulesCommonRuleSet\"' && echo \"WAFV2_RULES_VERIFIED\"",
+            "expectContains": "WAFV2_RULES_VERIFIED"
+          },
+          "hint": "Remember: Managed Rule Groups use `OverrideAction` (`None` to enforce, `Count` to test), whereas custom/rate rules use `Action` (`Block`/`Allow`)."
+        },
+        {
+          "id": "scs-3.1-step-2",
+          "title": "Create IMDSv2-Required EC2 Launch Template",
+          "explanation": "Configure `HttpTokens=required` and `HttpPutResponseHopLimit=1` so SSRF and container-escape attempts cannot fetch IAM role credentials via IMDSv1.",
+          "commands": [
+            {
+              "label": "Create IMDSv2-enforced Launch Template",
+              "command": "aws ec2 create-launch-template   --launch-template-name scs-c03-imdsv2-lt   --launch-template-data '{\n    \"InstanceType\":\"t3.micro\",\n    \"MetadataOptions\":{\n      \"HttpEndpoint\":\"enabled\",\n      \"HttpTokens\":\"required\",\n      \"HttpPutResponseHopLimit\":1\n    }\n  }'"
+            }
+          ],
+          "verification": {
+            "description": "Confirm Launch Template requires IMDSv2 with hop limit 1",
+            "command": "aws ec2 describe-launch-template-versions --launch-template-name scs-c03-imdsv2-lt --versions '$Latest' --query 'LaunchTemplateVersions[0].LaunchTemplateData.MetadataOptions.[HttpTokens,HttpPutResponseHopLimit]' --output text | grep -E \"required[[:space:]]+1\" && echo \"IMDSV2_ENFORCED_OK\"",
+            "expectContains": "IMDSV2_ENFORCED_OK"
+          },
+          "hint": "Pair Launch Template defaults with an SCP denying `ec2:RunInstances` when `ec2:MetadataHttpTokens != required` for org-wide enforcement."
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Tear down SCS-C03 Lab 3.1 resources",
+          "command": "aws ec2 delete-launch-template --launch-template-name scs-c03-imdsv2-lt || true\nWAF_INFO=$(aws wafv2 list-web-acls --scope REGIONAL --query \"WebACLs[?Name=='scs-c03-waf-acl'].[Id,LockToken] | [0]\" --output text)\nWAF_ID=$(echo \"$WAF_INFO\" | awk '{print $1}')\nLOCK=$(echo \"$WAF_INFO\" | awk '{print $2}')\n[ -n \"$WAF_ID\" ] && [ \"$WAF_ID\" != \"None\" ] && aws wafv2 delete-web-acl --name scs-c03-waf-acl --scope REGIONAL --id \"$WAF_ID\" --lock-token \"$LOCK\" || true"
+        }
+      ]
+    },
+    {
+      "id": "scs-lab-4.1-access-analyzer-boundaries",
+      "domainId": "scs-domain-4",
+      "number": "4.1",
+      "title": "IAM Access Analyzer & Permission Boundaries Guardrail",
+      "summary": "Create an IAM Access Analyzer for external access detection and construct a Permission Boundary that prevents delegated developers from escalating their own privileges.",
+      "estimatedMinutes": 25,
+      "estimatedCost": "$0.00 (External Access Analyzer & IAM are free)",
+      "taskIds": [
+        "4.1",
+        "4.2"
+      ],
+      "skillIds": [
+        "4.1.1",
+        "4.2.2"
+      ],
+      "architectureDiagram": "\n┌─────────────────────────────────────────────────────────────┐\n│  Effective Permissions = Identity Policy ∩ Permission Bound │\n│   ├── Developer Role: PowerUser + CreateRole                │\n│   ├── Condition: iam:PermissionsBoundary == scs-c03-bound   │\n│   └── IAM Access Analyzer: Continuous External-Access Scan  │\n└─────────────────────────────────────────────────────────────┘",
+      "objectives": [
+        "Create an Account-scoped IAM Access Analyzer (`ACCOUNT`) to continuously detect unintended cross-account/public resource policies.",
+        "Build a Permission Boundary policy and attach it to a delegated role so effective permissions are the intersection of identity policy and boundary."
+      ],
+      "steps": [
+        {
+          "id": "scs-4.1-step-1",
+          "title": "Enable IAM Access Analyzer (External Access)",
+          "explanation": "Create an external-access analyzer that mathematically evaluates S3, KMS, IAM role trust, SQS, and Lambda resource policies.",
+          "commands": [
+            {
+              "label": "Create IAM Access Analyzer",
+              "command": "aws accessanalyzer create-analyzer   --analyzer-name scs-c03-ext-analyzer   --type ACCOUNT\naws accessanalyzer list-analyzers --query \"analyzers[?name=='scs-c03-ext-analyzer'].[name,status,type]\" --output table"
+            }
+          ],
+          "verification": {
+            "description": "Confirm IAM Access Analyzer is ACTIVE",
+            "command": "aws accessanalyzer list-analyzers --query \"analyzers[?name=='scs-c03-ext-analyzer'].status | [0]\" --output text | grep \"ACTIVE\" && echo \"ANALYZER_ACTIVE_OK\"",
+            "expectContains": "ANALYZER_ACTIVE_OK"
+          },
+          "hint": "External Access Analyzer (`ACCOUNT` / `ORGANIZATION`) is free; Unused Access Analyzer (`ACCOUNT_UNUSED_ACCESS`) is billed per IAM role/user analyzed."
+        },
+        {
+          "id": "scs-4.1-step-2",
+          "title": "Create Permission Boundary & Bounded Delegated Role",
+          "explanation": "Create a managed Permission Boundary allowing S3/CloudWatch only and attach it to a role so even an `AdministratorAccess` identity policy cannot exceed the boundary.",
+          "commands": [
+            {
+              "label": "Create Permission Boundary and bounded IAM role",
+              "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nBOUND_ARN=$(aws iam create-policy --policy-name scs-c03-dev-boundary   --policy-document '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:*\",\"logs:*\",\"cloudwatch:*\"],\"Resource\":\"*\"},{\"Effect\":\"Deny\",\"Action\":[\"iam:*\",\"organizations:*\"],\"Resource\":\"*\"}]}'   --query 'Policy.Arn' --output text)\naws iam create-role --role-name scs-c03-bounded-dev   --permissions-boundary \"$BOUND_ARN\"   --assume-role-policy-document '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::'\"$ACCOUNT_ID\"':root\"},\"Action\":\"sts:AssumeRole\"}]}'\necho \"Bounded Role created with $BOUND_ARN\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm role has scs-c03-dev-boundary attached",
+            "command": "aws iam get-role --role-name scs-c03-bounded-dev --query 'Role.PermissionsBoundary.PermissionsBoundaryArn' --output text | grep \"scs-c03-dev-boundary\" && echo \"BOUNDARY_ATTACHED_OK\"",
+            "expectContains": "BOUNDARY_ATTACHED_OK"
+          },
+          "hint": "Permission Boundaries do NOT grant permissions on their own — they set the maximum ceiling. Effective permissions = Identity Policy ∩ Permission Boundary ∩ SCP ∩ RCP."
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Tear down SCS-C03 Lab 4.1 resources",
+          "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\naws iam delete-role --role-name scs-c03-bounded-dev || true\naws iam delete-policy --policy-arn \"arn:aws:iam::$ACCOUNT_ID:policy/scs-c03-dev-boundary\" || true\naws accessanalyzer delete-analyzer --analyzer-name scs-c03-ext-analyzer || true"
+        }
+      ]
+    },
+    {
+      "id": "scs-lab-5.1-kms-grants-and-key-policy",
+      "domainId": "scs-domain-5",
+      "number": "5.1",
+      "title": "AWS KMS Key Policies, Envelope Encryption & Scoped Grants",
+      "summary": "Create a customer-managed KMS key with automatic rotation, run envelope encryption with `GenerateDataKey` + Encryption Context, and delegate temporary access via a KMS Grant with a retiring principal.",
+      "estimatedMinutes": 25,
+      "estimatedCost": "~$0.01 (KMS CMK $1/mo prorated; schedule deletion in teardown)",
+      "taskIds": [
+        "5.1",
+        "5.2"
+      ],
+      "skillIds": [
+        "5.1.1",
+        "5.2.1"
+      ],
+      "architectureDiagram": "\n┌─────────────────────────────────────────────────────────────┐\n│  AWS KMS CMK (alias/scs-c03-data-key, Rotation=Enabled)     │\n│   ├── Key Policy (Required — IAM policies alone don't work) │\n│   ├── Encryption Context: {\"tenant\":\"alpha\"} (AAD binding)  │\n│   └── KMS Grant: Scoped Decrypt + EncryptionContextEquals   │\n└─────────────────────────────────────────────────────────────┘",
+      "objectives": [
+        "Create a symmetric CMK, enable automatic annual key rotation, and bind an alias.",
+        "Perform `encrypt` / `decrypt` with an Encryption Context and verify that a mismatched context fails decryption.",
+        "Create and retire a KMS Grant scoped to `EncryptionContextEquals`."
+      ],
+      "steps": [
+        {
+          "id": "scs-5.1-step-1",
+          "title": "Create Rotating KMS CMK & Test Encryption Context AAD",
+          "explanation": "Encryption Context is Additional Authenticated Data (AAD) logged in plaintext in CloudTrail — tampering with or omitting it causes `InvalidCiphertextException`.",
+          "commands": [
+            {
+              "label": "Create KMS CMK, enable rotation, and test Encryption Context",
+              "command": "KEY_ID=$(aws kms create-key --description \"scs-c03 data protection lab\" --tags TagKey=Project,TagValue=scs-c03 --query 'KeyMetadata.KeyId' --output text)\naws kms create-alias --alias-name alias/scs-c03-data-key --target-key-id \"$KEY_ID\"\naws kms enable-key-rotation --key-id \"$KEY_ID\"\nCT=$(aws kms encrypt --key-id alias/scs-c03-data-key --plaintext \"$(printf 'secret-payload' | base64)\" --encryption-context tenant=alpha --query CiphertextBlob --output text)\naws kms decrypt --ciphertext-blob \"$CT\" --encryption-context tenant=alpha --query Plaintext --output text | base64 --decode\necho \"\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm KMS alias exists and automatic key rotation is enabled",
+            "command": "KEY_ID=$(aws kms describe-key --key-id alias/scs-c03-data-key --query 'KeyMetadata.KeyId' --output text)\naws kms get-key-rotation-status --key-id \"$KEY_ID\" --query 'KeyRotationEnabled' --output text | grep \"True\" && echo \"KMS_ROTATION_OK\"",
+            "expectContains": "KMS_ROTATION_OK"
+          },
+          "hint": "Unlike almost every other AWS service, a KMS CMK requires explicit Key Policy delegation to `arn:aws:iam::ACCOUNT:root` before IAM policies can grant access."
+        },
+        {
+          "id": "scs-5.1-step-2",
+          "title": "Issue and Retire a Context-Scoped KMS Grant",
+          "explanation": "KMS Grants allow programmatic, temporary delegation (up to 50,000 grants per key) without editing the 32 KB Key Policy.",
+          "commands": [
+            {
+              "label": "Create and list a scoped KMS Grant",
+              "command": "CALLER_ARN=$(aws sts get-caller-identity --query Arn --output text)\nKEY_ID=$(aws kms describe-key --key-id alias/scs-c03-data-key --query 'KeyMetadata.KeyId' --output text)\nGRANT_ID=$(aws kms create-grant   --key-id \"$KEY_ID\"   --grantee-principal \"$CALLER_ARN\"   --retiring-principal \"$CALLER_ARN\"   --operations Decrypt GenerateDataKey   --constraints '{\"EncryptionContextEquals\":{\"tenant\":\"alpha\"}}'   --query GrantId --output text)\necho \"Created Grant: $GRANT_ID\"\naws kms list-grants --key-id \"$KEY_ID\" --query \"Grants[?GrantId=='$GRANT_ID'].[GrantId,Operations]\" --output json"
+            }
+          ],
+          "verification": {
+            "description": "Confirm scoped KMS Grant is active on alias/scs-c03-data-key",
+            "command": "KEY_ID=$(aws kms describe-key --key-id alias/scs-c03-data-key --query 'KeyMetadata.KeyId' --output text)\naws kms list-grants --key-id \"$KEY_ID\" --query 'Grants[0].Constraints.EncryptionContextEquals.tenant' --output text | grep \"alpha\" && echo \"KMS_GRANT_OK\"",
+            "expectContains": "KMS_GRANT_OK"
+          },
+          "hint": "Use KMS Grants when AWS services (EBS, Auto Scaling, EMR) or short-lived microservices need scoped, revocable key access without modifying the Key Policy."
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Tear down SCS-C03 Lab 5.1 resources",
+          "command": "KEY_ID=$(aws kms describe-key --key-id alias/scs-c03-data-key --query 'KeyMetadata.KeyId' --output text 2>/dev/null || true)\nif [ -n \"$KEY_ID\" ] && [ \"$KEY_ID\" != \"None\" ]; then\n  for g in $(aws kms list-grants --key-id \"$KEY_ID\" --query 'Grants[].GrantId' --output text); do\n    aws kms revoke-grant --key-id \"$KEY_ID\" --grant-id \"$g\" || true\n  done\n  aws kms delete-alias --alias-name alias/scs-c03-data-key || true\n  aws kms schedule-key-deletion --key-id \"$KEY_ID\" --pending-window-in-days 7 || true\nfi"
+        }
+      ]
+    },
+    {
+      "id": "scs-lab-6.1-config-governance-compliance",
+      "domainId": "scs-domain-6",
+      "number": "6.1",
+      "title": "Immutable Audit Retention (S3 Object Lock) & Secrets Manager Storage",
+      "summary": "Create an S3 bucket with Object Lock (WORM Governance retention) and store/retrieve an encrypted Secrets Manager secret. Conformance packs are practiced in lab 6.2. Secrets Manager Lambda rotation stays an exam-drill topic.",
+      "estimatedMinutes": 20,
+      "estimatedCost": "~$0.01 (Secrets Manager $0.40/mo prorated; force-delete in teardown)",
+      "taskIds": [
+        "6.1"
+      ],
+      "skillIds": [
+        "6.1.1"
+      ],
+      "architectureDiagram": "\n┌─────────────────────────────────────────────────────────────┐\n│  Security Governance & Immutable Evidence                   │\n│   ├── S3 Object Lock Bucket (GOVERNANCE mode, 1-day default)│\n│   │     └── Protects audit artifacts from ransomware delete │\n│   └── Secrets Manager (scs-c03/db-creds)                    │\n│         └── Centralized secret lifecycle + CloudTrail audit │\n└─────────────────────────────────────────────────────────────┘",
+      "objectives": [
+        "Provision an S3 bucket with Object Lock enabled (`--object-lock-enabled-for-bucket`) and a default retention policy.",
+        "Understand the difference between Object Lock `GOVERNANCE` mode (overridable with `s3:BypassGovernanceRetention`) vs `COMPLIANCE` mode (un-deletable even by root).",
+        "Store and retrieve a governed secret in AWS Secrets Manager with automatic auditability in CloudTrail."
+      ],
+      "steps": [
+        {
+          "id": "scs-6.1-step-1",
+          "title": "Create S3 Object Lock Bucket with Default Governance Retention",
+          "explanation": "Use `GOVERNANCE` mode with 1-day retention in sandbox labs (never `COMPLIANCE` with long retention in a sandbox, since even root cannot delete COMPLIANCE-locked objects before expiry).",
+          "commands": [
+            {
+              "label": "Create Object Lock bucket and set default Governance retention",
+              "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nBUCKET=\"scs-c03-worm-$ACCOUNT_ID-$REGION\"\naws s3api create-bucket --bucket \"$BUCKET\" --region \"$REGION\" --object-lock-enabled-for-bucket $([ \"$REGION\" = \"us-east-1\" ] || echo \"--create-bucket-configuration LocationConstraint=$REGION\")\naws s3api put-object-lock-configuration --bucket \"$BUCKET\"   --object-lock-configuration '{\"ObjectLockEnabled\":\"Enabled\",\"Rule\":{\"DefaultRetention\":{\"Mode\":\"GOVERNANCE\",\"Days\":1}}}'\necho \"Object Lock enabled on $BUCKET\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm Object Lock GOVERNANCE retention is active",
+            "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\naws s3api get-object-lock-configuration --bucket \"scs-c03-worm-$ACCOUNT_ID-$REGION\" --query 'ObjectLockConfiguration.Rule.DefaultRetention.Mode' --output text | grep \"GOVERNANCE\" && echo \"OBJECT_LOCK_OK\"",
+            "expectContains": "OBJECT_LOCK_OK"
+          },
+          "hint": "Object Lock requires S3 Versioning (auto-enabled on bucket creation). Choose `COMPLIANCE` mode on the exam when regulators forbid even the AWS root user from deleting records."
+        },
+        {
+          "id": "scs-6.1-step-2",
+          "title": "Store a Governed Secret in AWS Secrets Manager",
+          "explanation": "Create a Secrets Manager secret tagged for governance auditing and confirm retrieval via CLI.",
+          "commands": [
+            {
+              "label": "Create and verify Secrets Manager secret",
+              "command": "aws secretsmanager create-secret   --name scs-c03/app/db-credentials   --description \"Governed lab secret for SCS-C03\"   --secret-string '{\"username\":\"appuser\",\"engine\":\"postgres\"}'   --tags Key=Project,Value=scs-c03\naws secretsmanager describe-secret --secret-id scs-c03/app/db-credentials --query '[Name,ARN]' --output table"
+            }
+          ],
+          "verification": {
+            "description": "Confirm Secrets Manager secret decrypts AWSCURRENT payload and carries Project=scs-c03 tag",
+            "command": "aws secretsmanager get-secret-value --secret-id scs-c03/app/db-credentials --query 'SecretString' --output text | grep -q '\"username\":\"appuser\"' && aws secretsmanager describe-secret --secret-id scs-c03/app/db-credentials --query \"Tags[?Key=='Project'].Value | [0]\" --output text | grep -qx \"scs-c03\" && echo \"SECRET_VERIFIED_OK\"",
+            "expectContains": "SECRET_VERIFIED_OK"
+          },
+          "hint": "Secrets Manager supports built-in Lambda rotation and cross-Region replication; Parameter Store Standard is free for static config without built-in rotation."
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Tear down SCS-C03 Lab 6.1 resources",
+          "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\naws secretsmanager delete-secret --secret-id scs-c03/app/db-credentials --force-delete-without-recovery || true\naws s3 rb \"s3://scs-c03-worm-$ACCOUNT_ID-$REGION\" --force || true"
+        }
+      ]
+    },
+    {
+      "id": "scs-lab-6.2-config-conformance-pack",
+      "domainId": "scs-domain-6",
+      "number": "6.2",
+      "title": "AWS Config Recorder & One-Rule S3 Conformance Pack",
+      "summary": "When the Region has no Config recorder, create one that records only S3 buckets, then deploy a one-rule conformance pack. An existing recorder is left alone. Security Hub standards are not enabled.",
+      "estimatedMinutes": 25,
+      "estimatedCost": "Configuration items for S3 buckets while the lab recorder is running — stop it in teardown the same day",
+      "taskIds": [
+        "6.2"
+      ],
+      "skillIds": [
+        "6.2.1"
+      ],
+      "architectureDiagram": "\n┌─────────────────────────────────────────────────────────────┐\n│  Config recorder scs-c03-recorder                           │\n│   records only AWS::S3::Bucket (allSupported=false)         │\n│        └──► Conformance pack scs-c03-s3-pack                │\n│              rule: S3_BUCKET_PUBLIC_READ_PROHIBITED         │\n└─────────────────────────────────────────────────────────────┘",
+      "objectives": [
+        "Create a service-linked role and a recorder limited to `AWS::S3::Bucket` only when the Region has no recorder.",
+        "Deploy a one-rule conformance pack and confirm the pack name exists without waiting for COMPLIANT.",
+        "Leave any pre-existing recorder running, and do not enable Security Hub standards."
+      ],
+      "steps": [
+        {
+          "id": "scs-6.2-step-1",
+          "title": "Record only S3 buckets and deploy a one-rule pack",
+          "explanation": "An account has one Config recorder per Region. If one already exists, this step does not replace it and teardown will not stop it. A new recorder is limited to S3 buckets so it does not evaluate every resource type. The pack can stay CREATE_IN_PROGRESS — Verify only requires the name.",
+          "commands": [
+            {
+              "label": "Create a limited recorder if needed, then put the S3 pack",
+              "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\naws iam create-service-linked-role --aws-service-name config.amazonaws.com || true\nEXISTING=$(aws configservice describe-configuration-recorders --region \"$REGION\" --query 'ConfigurationRecorders[0].name' --output text)\nif [ -z \"$EXISTING\" ] || [ \"$EXISTING\" = \"None\" ]; then\n  BUCKET=\"scs-c03-config-$ACCOUNT_ID-$REGION\"\n  aws s3api create-bucket --bucket \"$BUCKET\" --region \"$REGION\" $([ \"$REGION\" = \"us-east-1\" ] || echo \"--create-bucket-configuration LocationConstraint=$REGION\") || true\n  aws s3api put-public-access-block --bucket \"$BUCKET\" --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true\n  cat > /tmp/scs-config-bucket-policy.json <<EOF\n{\"Version\":\"2012-10-17\",\"Statement\":[\n  {\"Sid\":\"AWSConfigBucketPermissionsCheck\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"config.amazonaws.com\"},\"Action\":[\"s3:GetBucketAcl\",\"s3:ListBucket\"],\"Resource\":\"arn:aws:s3:::$BUCKET\",\"Condition\":{\"StringEquals\":{\"AWS:SourceAccount\":\"$ACCOUNT_ID\"}}},\n  {\"Sid\":\"AWSConfigBucketDelivery\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"config.amazonaws.com\"},\"Action\":\"s3:PutObject\",\"Resource\":\"arn:aws:s3:::$BUCKET/AWSLogs/$ACCOUNT_ID/Config/*\",\"Condition\":{\"StringEquals\":{\"s3:x-amz-acl\":\"bucket-owner-full-control\",\"AWS:SourceAccount\":\"$ACCOUNT_ID\"}}}\n]}\nEOF\n  aws s3api put-bucket-policy --bucket \"$BUCKET\" --policy file:///tmp/scs-config-bucket-policy.json\n  sleep 5\n  ROLE_ARN=\"arn:aws:iam::$ACCOUNT_ID:role/aws-service-role/config.amazonaws.com/AWSServiceRoleForConfig\"\n  cat > /tmp/scs-config-recorder.json <<EOF\n{\"name\":\"scs-c03-recorder\",\"roleARN\":\"$ROLE_ARN\"}\nEOF\n  cat > /tmp/scs-config-recording-group.json <<'EOF'\n{\"allSupported\":false,\"includeGlobalResourceTypes\":false,\"resourceTypes\":[\"AWS::S3::Bucket\"],\"recordingStrategy\":{\"useOnly\":\"INCLUSION_BY_RESOURCE_TYPES\"}}\nEOF\n  aws configservice put-configuration-recorder --region \"$REGION\" --configuration-recorder file:///tmp/scs-config-recorder.json --recording-group file:///tmp/scs-config-recording-group.json\n  cat > /tmp/scs-config-channel.json <<EOF\n{\"name\":\"scs-c03-channel\",\"s3BucketName\":\"$BUCKET\"}\nEOF\n  aws configservice put-delivery-channel --region \"$REGION\" --delivery-channel file:///tmp/scs-config-channel.json\n  aws configservice start-configuration-recorder --region \"$REGION\" --configuration-recorder-name scs-c03-recorder\n  aws ssm put-parameter --region \"$REGION\" --name /scs-c03/config-recorder-owned --value scs-c03-recorder --type String --overwrite\n  echo \"Started lab recorder scs-c03-recorder\"\nelse\n  echo \"Config recorder $EXISTING already exists; not modifying it\"\nfi\ncat > /tmp/scs-c03-s3-pack.yaml <<'EOF'\nResources:\n  S3BucketPublicReadProhibited:\n    Type: AWS::Config::ConfigRule\n    Properties:\n      ConfigRuleName: scs-c03-s3-public-read-prohibited\n      Source:\n        Owner: AWS\n        SourceIdentifier: S3_BUCKET_PUBLIC_READ_PROHIBITED\nEOF\naws configservice put-conformance-pack --region \"$REGION\" --conformance-pack-name scs-c03-s3-pack --template-body file:///tmp/scs-c03-s3-pack.yaml\naws configservice describe-conformance-packs --region \"$REGION\" --conformance-pack-names scs-c03-s3-pack --query 'ConformancePackDetails[0].ConformancePackName' --output text"
+            }
+          ],
+          "verification": {
+            "description": "The pack exists, and a recorder this lab created records only S3 buckets",
+            "command": "REGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\naws configservice describe-conformance-packs --region \"$REGION\" --conformance-pack-names scs-c03-s3-pack --query 'ConformancePackDetails[0].ConformancePackName' --output text | grep -qx scs-c03-s3-pack || exit 1\nOWNED=$(aws ssm get-parameter --region \"$REGION\" --name /scs-c03/config-recorder-owned --query Parameter.Value --output text 2>/dev/null || true)\nif [ \"$OWNED\" = \"scs-c03-recorder\" ]; then\n  REC=$(aws configservice describe-configuration-recorders --region \"$REGION\" --output json)\n  echo \"$REC\" | grep -q '\"allSupported\": false' || exit 1\n  echo \"$REC\" | grep -q 'AWS::S3::Bucket' || exit 1\nfi\necho \"CONFIG_PACK_OK\"",
+            "expectContains": "CONFIG_PACK_OK"
+          },
+          "hint": "A conformance pack is a detective control. An SCP is preventive and does not evaluate existing public buckets. Do not turn on Security Hub standards to “make the pack compliant”."
+        }
+      ],
+      "teardownNote": "Stops and deletes the recorder only when this lab created it. Deletes the pack either way. Re-run teardown if the pack is still deleting and the delivery channel delete fails.",
+      "teardownCommands": [
+        {
+          "label": "Tear down SCS-C03 Lab 6.2 resources",
+          "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\naws configservice delete-conformance-pack --region \"$REGION\" --conformance-pack-name scs-c03-s3-pack || true\nsleep 8\nOWNED=$(aws ssm get-parameter --region \"$REGION\" --name /scs-c03/config-recorder-owned --query Parameter.Value --output text 2>/dev/null || true)\nif [ \"$OWNED\" = \"scs-c03-recorder\" ]; then\n  aws configservice stop-configuration-recorder --region \"$REGION\" --configuration-recorder-name scs-c03-recorder || true\n  aws configservice delete-delivery-channel --region \"$REGION\" --delivery-channel-name scs-c03-channel || true\n  aws configservice delete-configuration-recorder --region \"$REGION\" --configuration-recorder-name scs-c03-recorder || true\n  REMAINING_REC=$(aws configservice describe-configuration-recorders --region \"$REGION\" --query \"ConfigurationRecorders[?name=='scs-c03-recorder'].name | [0]\" --output text 2>/dev/null || echo \"UNKNOWN\")\n  REMAINING_CH=$(aws configservice describe-delivery-channels --region \"$REGION\" --query \"DeliveryChannels[?name=='scs-c03-channel'].name | [0]\" --output text 2>/dev/null || echo \"UNKNOWN\")\n  if { [ -z \"$REMAINING_REC\" ] || [ \"$REMAINING_REC\" = \"None\" ]; } && { [ -z \"$REMAINING_CH\" ] || [ \"$REMAINING_CH\" = \"None\" ]; }; then\n    aws ssm delete-parameter --region \"$REGION\" --name /scs-c03/config-recorder-owned || true\n    aws s3 rb \"s3://scs-c03-config-$ACCOUNT_ID-$REGION\" --force || true\n  else\n    echo \"Recorder or delivery channel still present (pack may still be deleting) — keeping ownership marker; re-run teardown in 30s.\"\n  fi\nfi\nrm -f /tmp/scs-config-bucket-policy.json /tmp/scs-c03-s3-pack.yaml /tmp/scs-config-recorder.json /tmp/scs-config-recording-group.json /tmp/scs-config-channel.json"
+        }
+      ]
+    }
+  ],
+  "decisionPractice": {
+    "scs-lab-1.1-cloudtrail-eventbridge-detection": {
+      "matrix": {
+        "title": "AWS Security Detection & Audit Services",
+        "columns": [
+          "Service",
+          "Data Source",
+          "Primary Question Answered",
+          "Key Exam Signal"
+        ],
+        "rows": [
+          [
+            "CloudTrail + Lake",
+            "Management & Data API events",
+            "Who called which API and when?",
+            "SQL queries across multi-account immutable logs"
+          ],
+          [
+            "Amazon GuardDuty",
+            "CloudTrail, DNS, VPC Flow, S3, EKS, RDS",
+            "Is there active threat/anomalous behavior?",
+            "No agents required for control-plane/DNS/Flow detection"
+          ],
+          [
+            "Amazon Detective",
+            "GuardDuty + CloudTrail + Flow Logs graph",
+            "What is the root cause & blast radius?",
+            "Interactive investigation graph after a GuardDuty alert"
+          ],
+          [
+            "AWS Security Hub",
+            "GuardDuty, Inspector, Macie, Config, IAM AA",
+            "Centralized posture score & CSPM findings",
+            "Normalized ASFF format + EventBridge remediation"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "scs-sc-1.1-a",
+          "prompt": "Auditors require mathematical proof that CloudTrail log files delivered to S3 over the past 90 days have not been altered or deleted after delivery. Which feature provides this?",
+          "options": [
+            {
+              "label": "Enable CloudTrail Log File Integrity Validation and run `aws cloudtrail validate-logs`.",
+              "explanation": "Correct. CloudTrail creates hourly SHA-256 digest files signed with RSA so `validate-logs` detects any tampered or missing log file."
+            },
+            {
+              "label": "Enable S3 Server Access Logging on the CloudTrail bucket.",
+              "explanation": "Server access logs record S3 requests but do not cryptographically prove log file integrity."
+            },
+            {
+              "label": "Stream CloudTrail to CloudWatch Logs without S3 delivery.",
+              "explanation": "CloudWatch Logs does not provide signed digest chaining for S3 log validation."
+            },
+            {
+              "label": "Enable Amazon GuardDuty S3 Protection.",
+              "explanation": "GuardDuty detects suspicious S3 access patterns, not cryptographic digest verification."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Cryptographic proof of unmodified CloudTrail logs = **Log File Integrity Validation** + `validate-logs`."
+        }
+      ]
+    },
+    "scs-lab-2.1-ir-containment-playbook": {
+      "matrix": {
+        "title": "Incident Response Containment Actions",
+        "columns": [
+          "Compromise Vector",
+          "First Containment Step",
+          "Forensic Preservation",
+          "Common Trap"
+        ],
+        "rows": [
+          [
+            "Compromised EC2",
+            "Swap to 0-ingress / 0-egress SG",
+            "Take EBS snapshot + memory dump before stop",
+            "Terminating destroys forensics; forgetting default SG egress"
+          ],
+          [
+            "Leaked IAM Access Key",
+            "Disable (not delete) key + attach Deny",
+            "Query CloudTrail for key usage",
+            "Deleting key loses metadata; old STS tokens stay valid"
+          ],
+          [
+            "Stolen STS Role Token",
+            "Attach Deny * where `aws:TokenIssueTime < T`",
+            "Audit AssumeRole chain in CloudTrail",
+            "Removing role trust policy does not revoke active tokens"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "scs-sc-2.1-a",
+          "prompt": "GuardDuty reports `UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.OutsideAWS` for an EC2 instance role. You immediately isolate the EC2 instance with an empty Security Group, yet the attacker keeps calling S3 APIs from an external IP. Why, and how do you stop them immediately?",
+          "options": [
+            {
+              "label": "The stolen temporary STS credentials remain valid until expiration; attach an inline `Deny *` policy conditioned on `aws:TokenIssueTime < now` to the IAM role.",
+              "explanation": "Correct. SG isolation blocks the EC2 instance, not external callers holding already-exfiltrated STS tokens. `aws:TokenIssueTime` revokes them immediately."
+            },
+            {
+              "label": "Terminate the EC2 instance, which immediately invalidates all STS credentials issued to its instance profile.",
+              "explanation": "Terminating the instance does NOT revoke already-issued STS tokens and destroys volatile forensics."
+            },
+            {
+              "label": "Add a NACL Deny rule on the VPC subnet to block S3 API calls from the attacker IP.",
+              "explanation": "VPC NACLs only filter traffic entering/leaving your VPC, not external callers hitting public AWS S3 endpoints."
+            },
+            {
+              "label": "Rotate the EC2 SSH key pair.",
+              "explanation": "SSH keys are unrelated to IAM role STS tokens."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Exfiltrated EC2 role credentials used outside AWS = revoke immediately with **`aws:TokenIssueTime`** Deny policy (and enforce IMDSv2 to prevent recurrence)."
+        }
+      ]
+    },
+    "scs-lab-3.1-wafv2-imds-hardening": {
+      "matrix": {
+        "title": "Compute & Edge Hardening Controls",
+        "columns": [
+          "Threat",
+          "Primary Control",
+          "Org-Wide Enforcement",
+          "Why It Works"
+        ],
+        "rows": [
+          [
+            "IMDSv1 SSRF credential theft",
+            "IMDSv2 (`HttpTokens=required`)",
+            "SCP denying `RunInstances` without `required`",
+            "PUT session token header blocks simple GET SSRF"
+          ],
+          [
+            "SSH bastion exposure (port 22)",
+            "SSM Session Manager + VPC Endpoints",
+            "Remove public IPs & SG port 22 rules",
+            "Zero inbound ports + IAM auth + full CloudTrail/S3 session logs"
+          ],
+          [
+            "L7 HTTP flood / SQLi / bots",
+            "AWS WAFv2 (Rate + Managed Rules)",
+            "AWS Firewall Manager across Org",
+            "Blocks L7 attacks at CloudFront/ALB before reaching origins"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "scs-sc-3.1-a",
+          "prompt": "Security wants to block ALL new EC2 launches across 60 AWS Organizations accounts unless IMDSv2 is enforced. Which control guarantees this without relying on developers?",
+          "options": [
+            {
+              "label": "Attach an Organizations SCP denying `ec2:RunInstances` when `ec2:MetadataHttpTokens` `StringNotEquals` `required`.",
+              "explanation": "Correct. An SCP with `ec2:MetadataHttpTokens` prevents any member account from launching an IMDSv1-enabled instance."
+            },
+            {
+              "label": "Enable Amazon Inspector EC2 scanning.",
+              "explanation": "Inspector is detective, not preventive."
+            },
+            {
+              "label": "Block outbound TCP port 80 in every VPC Security Group.",
+              "explanation": "IMDS (`169.254.169.254`) is link-local and unaffected by Security Group egress rules."
+            },
+            {
+              "label": "Require AWS WAFv2 on all Application Load Balancers.",
+              "explanation": "WAFv2 protects HTTP ingress, not EC2 launch configurations."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Preventive org-wide IMDSv2 enforcement = **SCP** denying `ec2:RunInstances` unless `ec2:MetadataHttpTokens == required`."
+        }
+      ]
+    },
+    "scs-lab-4.1-access-analyzer-boundaries": {
+      "matrix": {
+        "title": "AWS Policy Evaluation Layers",
+        "columns": [
+          "Policy Type",
+          "Grants Access?",
+          "Scope",
+          "Primary Use Case"
+        ],
+        "rows": [
+          [
+            "Identity Policy",
+            "Yes (Allow/Deny)",
+            "User / Group / Role",
+            "Grant least-privilege permissions"
+          ],
+          [
+            "Resource Policy (S3, KMS, SQS)",
+            "Yes (Allow/Deny)",
+            "Specific resource",
+            "Cross-account access & service principals"
+          ],
+          [
+            "Permission Boundary",
+            "No (ceiling only)",
+            "Single IAM Role/User",
+            "Safe delegation of IAM role creation to developers"
+          ],
+          [
+            "SCP / RCP",
+            "No (ceiling only)",
+            "Org / OU / Account",
+            "Guardrails on principals (SCP) or resources (RCP)"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "scs-sc-4.1-a",
+          "prompt": "You want to prevent ANY S3 bucket in your AWS Organization from being accessed by external AWS accounts outside your Org — even if a developer writes a permissive S3 bucket policy. Which Organizations policy enforces this at the resource level?",
+          "options": [
+            {
+              "label": "Attach a Resource Control Policy (RCP) denying `s3:*` unless `aws:PrincipalOrgID` equals your Organization ID (with required AWS service exemptions).",
+              "explanation": "Correct. RCPs govern the maximum permissions of *resources* (like S3, KMS, SQS, Secrets Manager) including requests from external principals, whereas SCPs only govern principals *inside* your Org."
+            },
+            {
+              "label": "Attach an SCP denying `s3:*` for external accounts.",
+              "explanation": "SCPs only apply to IAM principals inside your Organization — they do NOT restrict external accounts accessing a public/cross-account S3 bucket."
+            },
+            {
+              "label": "Attach a Permission Boundary to every S3 bucket.",
+              "explanation": "Permission Boundaries attach to IAM users and roles, not S3 buckets."
+            },
+            {
+              "label": "Enable IAM Access Analyzer External Access.",
+              "explanation": "Access Analyzer is detective; an RCP is preventive."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Prevent external principals from accessing Org resources (S3/KMS/SQS/Secrets) = **Resource Control Policy (RCP)** (`aws:PrincipalOrgID`)."
+        }
+      ]
+    },
+    "scs-lab-5.1-kms-grants-and-key-policy": {
+      "matrix": {
+        "title": "AWS KMS Key Types & Access Mechanisms",
+        "columns": [
+          "Option",
+          "Key Policy Editable?",
+          "Cross-Account Use?",
+          "Automatic Rotation"
+        ],
+        "rows": [
+          [
+            "AWS Owned Key",
+            "No",
+            "Managed by service",
+            "Managed by AWS"
+          ],
+          [
+            "AWS Managed Key (`aws/s3`)",
+            "No (read-only)",
+            "No (same account only)",
+            "Automatic (every 1 year)"
+          ],
+          [
+            "Customer Managed Key (CMK)",
+            "Yes (required)",
+            "Yes (Key Policy + IAM/Grant)",
+            "Opt-in (90–2560 days or on-demand)"
+          ],
+          [
+            "Imported Key Material (`EXTERNAL`)",
+            "Yes",
+            "Yes",
+            "Manual only (no auto-rotation)"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "scs-sc-5.1-a",
+          "prompt": "Account B has an IAM role with `kms:Decrypt` on `*` and S3 read access to a bucket in Account A. Objects in Account A are encrypted with the AWS-managed key `aws/s3`. Account B gets `AccessDenied` on `GetObject`. Why?",
+          "options": [
+            {
+              "label": "AWS-managed keys (`aws/s3`) have read-only key policies that cannot be edited to allow cross-account access; re-encrypt with a Customer Managed Key (CMK).",
+              "explanation": "Correct. Cross-account KMS decryption requires a CMK whose key policy grants access to Account B."
+            },
+            {
+              "label": "S3 objects encrypted with KMS cannot be read across accounts without VPC Peering.",
+              "explanation": "Cross-account S3 + CMK works over standard AWS APIs without VPC Peering."
+            },
+            {
+              "label": "Account B needs `kms:CreateGrant` instead of `kms:Decrypt`.",
+              "explanation": "You still cannot create grants on `aws/s3` for an external account."
+            },
+            {
+              "label": "Enable S3 Bucket Keys on the `aws/s3` key.",
+              "explanation": "Bucket Keys reduce KMS API calls/cost but do not enable cross-account access on `aws/s3`."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Cross-account SSE-KMS access ALWAYS requires a **Customer Managed Key (CMK)** — `aws/s3` cannot be shared cross-account."
+        }
+      ]
+    },
+    "scs-lab-6.1-config-governance-compliance": {
+      "matrix": {
+        "title": "S3 Object Lock Modes & Retention Governance",
+        "columns": [
+          "Mode",
+          "Can Root Delete Early?",
+          "Override Permission",
+          "Best Use Case"
+        ],
+        "rows": [
+          [
+            "GOVERNANCE",
+            "Yes (with permission)",
+            "`s3:BypassGovernanceRetention`",
+            "Test retention rules & allow authorized admin override"
+          ],
+          [
+            "COMPLIANCE",
+            "No (nobody can delete)",
+            "None until retention expires",
+            "SEC 17a-4 / strict regulatory WORM immutability"
+          ],
+          [
+            "Legal Hold",
+            "No while hold is ON",
+            "`s3:PutObjectLegalHold`",
+            "Indefinite litigation hold independent of retention date"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "scs-sc-6.1-a",
+          "prompt": "Financial regulators mandate that trade-audit objects stored in Amazon S3 must be un-deletable for 7 years — even by the AWS account root user. Which configuration satisfies this?",
+          "options": [
+            {
+              "label": "S3 Object Lock in `COMPLIANCE` mode with a 7-year retention period.",
+              "explanation": "Correct. `COMPLIANCE` mode prevents any user, including the AWS account root user, from deleting or shortening retention before expiry."
+            },
+            {
+              "label": "S3 Object Lock in `GOVERNANCE` mode with an S3 Bucket Policy denying `s3:DeleteObject`.",
+              "explanation": "The root user can always modify the bucket policy and use `s3:BypassGovernanceRetention` in GOVERNANCE mode."
+            },
+            {
+              "label": "S3 Versioning with MFA Delete enabled.",
+              "explanation": "The root user with the MFA device can still delete object versions."
+            },
+            {
+              "label": "S3 Glacier Deep Archive without Vault Lock or Object Lock.",
+              "explanation": "Storage class alone does not prevent deletion."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Un-deletable even by AWS root user = **S3 Object Lock `COMPLIANCE` mode** (or Glacier Vault Lock)."
+        }
+      ]
+    },
+    "scs-lab-6.2-config-conformance-pack": {
+      "matrix": {
+        "title": "Preventive vs Detective Compliance Controls",
+        "columns": [
+          "Control",
+          "When It Acts",
+          "What It Sees",
+          "Exam Trap"
+        ],
+        "rows": [
+          [
+            "SCP",
+            "On the API call from a member principal",
+            "The request, not existing resources",
+            "Does not fix a bucket that is already public"
+          ],
+          [
+            "RCP",
+            "On access to your resources",
+            "External principals too",
+            "Does not grant access and does not replace Config"
+          ],
+          [
+            "Config rule / conformance pack",
+            "Continuously against recorded resources",
+            "Current configuration, including drift",
+            "A pack is not a preventive deny"
+          ],
+          [
+            "Security Hub standard",
+            "Aggregates findings from other services",
+            "Posture score, not the recorder itself",
+            "Enabling a standard is not required to deploy a pack"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "scs-sc-6.2-a",
+          "prompt": "An OU already has an SCP that denies `s3:PutBucketAcl` and `s3:PutBucketPolicy` for public access. Auditors still find two buckets that were made public last year. Which control finds those existing buckets?",
+          "options": [
+            {
+              "label": "An AWS Config conformance pack containing `S3_BUCKET_PUBLIC_READ_PROHIBITED`, recorded by a Config recorder.",
+              "explanation": "Correct. Config evaluates the current configuration of recorded resources. An SCP only affects new API calls and does not inspect buckets that are already public."
+            },
+            {
+              "label": "A second SCP that denies `s3:GetObject` on those buckets.",
+              "explanation": "Another SCP still does not evaluate existing configuration, and denying GetObject would break legitimate readers."
+            },
+            {
+              "label": "Enable a Security Hub standard and do not deploy a Config rule.",
+              "explanation": "Security Hub can surface Config findings, but it is not a substitute for recording the resource and deploying the rule. This lab does not enable standards."
+            },
+            {
+              "label": "Turn on S3 Object Lock COMPLIANCE.",
+              "explanation": "Object Lock prevents deletion. It does not detect a public ACL or policy."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Existing public buckets = **AWS Config** (rule or conformance pack). Future public API calls = **SCP**. External principals reaching in = **RCP**."
+        }
+      ]
+    }
+  },
+  "diagnosticTrapQuestions": [
+    {
+      "id": "scs-drill-d1-guardduty-delegated-admin",
+      "domainId": "scs-domain-1",
+      "labId": "scs-lab-1.1-cloudtrail-eventbridge-detection",
+      "labNumber": "1.1",
+      "topic": "GuardDuty & Security Hub Delegated Administrator",
+      "isDiagnosticTrap": true,
+      "prompt": "A company wants a dedicated Security Tooling account (not the Organizations management account) to centrally manage Amazon GuardDuty and AWS Security Hub across 120 member accounts, auto-enabling new accounts on creation. What is the recommended setup?",
+      "options": [
+        {
+          "label": "Designate the Security Tooling account as the Organizations Delegated Administrator for GuardDuty and Security Hub, and enable Auto-Enable for all new member accounts.",
+          "explanation": "Correct. Delegated Admin keeps security operations out of the management account and automatically onboards new member accounts."
+        },
+        {
+          "label": "Run GuardDuty only in the management account, which automatically inspects all member accounts.",
+          "explanation": "GuardDuty must be enabled in member accounts; the management account does not automatically scan members without Org integration."
+        },
+        {
+          "label": "Manually send member invitations from the Security account every time a new account joins the Organization.",
+          "explanation": "Manual invitations do not scale and miss newly created accounts."
+        },
+        {
+          "label": "Use IAM cross-account roles to pull GuardDuty findings via cron from the management account.",
+          "explanation": "Unnecessary custom plumbing when Organizations Delegated Admin is native."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Multi-account GuardDuty / Security Hub / Macie / Inspector / Access Analyzer = **Organizations Delegated Administrator** (Security Tooling account)."
+    },
+    {
+      "id": "scs-drill-d2-ebs-snapshot-forensics",
+      "domainId": "scs-domain-2",
+      "labId": "scs-lab-2.1-ir-containment-playbook",
+      "labNumber": "2.1",
+      "topic": "Forensic Preservation of Compromised EC2 Instances",
+      "isDiagnosticTrap": true,
+      "prompt": "An EC2 instance running in an Auto Scaling group is suspected of cryptojacking malware. You need to preserve BOTH volatile memory and disk evidence without the ASG terminating the instance. Which sequence is best?",
+      "options": [
+        {
+          "label": "Detach the instance from the ASG (or enter Standby), swap to a 0-ingress/0-egress quarantine SG, capture memory/volatile state, then take an EBS snapshot before stopping.",
+          "explanation": "Correct. Detaching/Standby prevents ASG health-check termination; isolating the SG stops exfiltration while keeping RAM intact for live capture before snapshotting EBS."
+        },
+        {
+          "label": "Stop the instance immediately, then capture RAM and take an EBS snapshot.",
+          "explanation": "Stopping an EC2 instance immediately wipes volatile memory (RAM)."
+        },
+        {
+          "label": "Terminate the instance with `DeleteOnTermination=false` so the ASG launches a clean replacement.",
+          "explanation": "Termination destroys volatile memory and running process state."
+        },
+        {
+          "label": "Reboot the instance into single-user mode.",
+          "explanation": "Rebooting clears volatile memory and alters forensic artifacts."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "ASG EC2 forensics order: **Detach/Standby** -> **Quarantine SG (0 in/0 out)** -> **Volatile memory capture** -> **EBS snapshot**."
+    },
+    {
+      "id": "scs-drill-d3-cloudfront-oac-kms",
+      "domainId": "scs-domain-3",
+      "labId": "scs-lab-3.1-wafv2-imds-hardening",
+      "labNumber": "3.1",
+      "topic": "CloudFront OAC vs OAI with SSE-KMS",
+      "isDiagnosticTrap": true,
+      "prompt": "Static assets in a private Amazon S3 bucket are encrypted with a Customer Managed KMS Key (SSE-KMS) and served exclusively via Amazon CloudFront. Users receive HTTP 403 `AccessDenied` when using a legacy Origin Access Identity (OAI). How do you fix this?",
+      "options": [
+        {
+          "label": "Migrate from OAI to Origin Access Control (OAC), grant `cloudfront.amazonaws.com` S3 `GetObject` (conditioned on `AWS:SourceArn`) AND `kms:Decrypt` in the KMS Key Policy.",
+          "explanation": "Correct. OAI does not support SSE-KMS; OAC uses SigV4 and works with SSE-KMS once the KMS Key Policy allows `cloudfront.amazonaws.com` conditioned on the distribution ARN."
+        },
+        {
+          "label": "Make the S3 bucket public and attach an AWS WAF rule to CloudFront.",
+          "explanation": "Public S3 bypasses CloudFront and violates least privilege."
+        },
+        {
+          "label": "Add `kms:Decrypt` to the OAI canonical user ID in the S3 bucket policy.",
+          "explanation": "KMS permissions must be granted in the KMS Key Policy, and OAI does not support SSE-KMS."
+        },
+        {
+          "label": "Switch CloudFront viewer protocol policy to `allow-all`.",
+          "explanation": "Viewer protocol policy does not affect S3 SSE-KMS origin decryption."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "CloudFront + private S3 + **SSE-KMS** requires **Origin Access Control (OAC)** + `kms:Decrypt` for `cloudfront.amazonaws.com` (conditioned on `AWS:SourceArn`) in the KMS Key Policy."
+    },
+    {
+      "id": "scs-drill-d4-abac-principal-tag",
+      "domainId": "scs-domain-4",
+      "labId": "scs-lab-4.1-access-analyzer-boundaries",
+      "labNumber": "4.1",
+      "topic": "IAM ABAC Scaling with PrincipalTag & ResourceTag",
+      "isDiagnosticTrap": true,
+      "prompt": "A company with 500 project teams wants developers to start/stop only EC2 instances belonging to their own project without updating IAM policies whenever a new project is created. Which IAM condition achieves this?",
+      "options": [
+        {
+          "label": "Use ABAC with `\"StringEquals\": {\"aws:ResourceTag/project\": \"${aws:PrincipalTag/project}\"}` and restrict `ec2:CreateTags`/`DeleteTags` so users cannot re-tag instances.",
+          "explanation": "Correct. Matching `aws:ResourceTag` against `aws:PrincipalTag` scales to unlimited projects without editing IAM policies, provided tag modification is locked down."
+        },
+        {
+          "label": "Create 500 separate IAM roles with hardcoded EC2 instance ARNs.",
+          "explanation": "Hardcoded ARNs do not scale and require policy edits on every new project/instance."
+        },
+        {
+          "label": "Attach an Organizations SCP per project team.",
+          "explanation": "Organizations has a strict limit of 5 SCPs per OU/account and SCPs cannot grant permissions."
+        },
+        {
+          "label": "Use `aws:SourceIp` conditions in the developer IAM policy.",
+          "explanation": "Source IP does not distinguish project ownership."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Scale least-privilege across hundreds of teams without policy churn = **ABAC** (`aws:ResourceTag/k == ${aws:PrincipalTag/k}`) + lock down tagging permissions."
+    },
+    {
+      "id": "scs-drill-d5-kms-external-deletion",
+      "domainId": "scs-domain-5",
+      "labId": "scs-lab-5.1-kms-grants-and-key-policy",
+      "labNumber": "5.1",
+      "topic": "KMS Imported Key Material vs CloudHSM",
+      "isDiagnosticTrap": true,
+      "prompt": "A compliance mandate requires FIPS 140-3 Level 3 single-tenant dedicated HSMs where the customer has exclusive cryptographic officer control and can perform custom PKCS#11 operations. Which AWS service is required?",
+      "options": [
+        {
+          "label": "AWS CloudHSM (or AWS KMS Custom Key Store backed by CloudHSM).",
+          "explanation": "Correct. CloudHSM provides dedicated single-tenant FIPS 140-3 Level 3 HSMs with customer-controlled Crypto Officer credentials and PKCS#11/JCE/CNG APIs."
+        },
+        {
+          "label": "Standard AWS KMS Customer Managed Key with imported key material.",
+          "explanation": "Standard KMS uses shared multi-tenant HSMs and does not expose PKCS#11."
+        },
+        {
+          "label": "AWS Secrets Manager with automatic rotation.",
+          "explanation": "Secrets Manager stores secrets encrypted by KMS, not single-tenant PKCS#11 HSMs."
+        },
+        {
+          "label": "AWS Certificate Manager Private CA.",
+          "explanation": "ACM PCA issues X.509 certificates, not general-purpose single-tenant PKCS#11 HSMs."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Single-tenant dedicated HSM + exclusive Crypto Officer + PKCS#11 = **AWS CloudHSM** (or KMS Custom Key Store)."
+    },
+    {
+      "id": "scs-drill-d6-scp-root-and-management-account",
+      "domainId": "scs-domain-6",
+      "labId": "scs-lab-6.1-config-governance-compliance",
+      "labNumber": "6.1",
+      "topic": "SCP Boundaries & Management Account Exemption",
+      "isDiagnosticTrap": true,
+      "prompt": "Which TWO statements about AWS Organizations Service Control Policies (SCPs) are true? (Choose TWO.)",
+      "options": [
+        {
+          "label": "SCPs restrict the root user of member accounts, but NEVER restrict any user or role in the Organizations management account.",
+          "explanation": "Correct. The management account is always exempt from SCPs — one reason never to run workloads in it."
+        },
+        {
+          "label": "SCPs do not affect service-linked roles or resource-based policies accessed by external accounts.",
+          "explanation": "Correct. Service-linked roles are exempt from SCPs, and external principals accessing your resources require RCPs rather than SCPs."
+        },
+        {
+          "label": "Attaching an `Allow *` SCP automatically grants AdministratorAccess to all IAM users in the member account.",
+          "explanation": "Incorrect. SCPs only set the maximum permission boundary; they never grant permissions."
+        },
+        {
+          "label": "A member account root user can detach an SCP applied to its OU.",
+          "explanation": "Incorrect. Only the management account (or delegated admin) can manage SCPs."
+        }
+      ],
+      "correctIndex": 0,
+      "correctIndices": [
+        0,
+        1
+      ],
+      "takeaway": "SCP golden rules: **never affects management account**, **never affects service-linked roles**, **affects member root user**, **never grants permissions**."
+    },
+    {
+      "id": "scs-drill-d6b-config-pack-vs-scp",
+      "domainId": "scs-domain-6",
+      "labId": "scs-lab-6.2-config-conformance-pack",
+      "labNumber": "6.2",
+      "topic": "Config Conformance Pack vs SCP",
+      "isDiagnosticTrap": true,
+      "prompt": "A security SCP already denies new public S3 ACLs. Two buckets created before the SCP are still public. What finds those buckets without enabling a Security Hub standard?",
+      "options": [
+        {
+          "label": "Record `AWS::S3::Bucket` with AWS Config and deploy a conformance pack that includes `S3_BUCKET_PUBLIC_READ_PROHIBITED`.",
+          "explanation": "Correct. Config evaluates current resource configuration. The SCP cannot see buckets that were already public, and a Security Hub standard is not required to deploy the pack."
+        },
+        {
+          "label": "Add another SCP that denies `s3:GetObject` and assume the old buckets are now private.",
+          "explanation": "An SCP does not rewrite existing bucket policies or ACLs."
+        },
+        {
+          "label": "Enable every Security Hub standard so the public buckets are closed automatically.",
+          "explanation": "Security Hub standards aggregate findings. They do not replace a Config recorder, and this lab does not enable them."
+        },
+        {
+          "label": "Enable S3 Object Lock COMPLIANCE on the two buckets.",
+          "explanation": "Object Lock prevents deletion for a retention period. It does not detect or remove public access."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Already-public resources are a **Config** problem. Future API calls are an **SCP** problem. Do not turn on Security Hub standards just to deploy one rule."
+    }
+  ]
+}

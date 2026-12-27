@@ -1,0 +1,25 @@
+apiVersion: audit.k8s.io/v1
+kind: Policy
+omitStages:
+  - "RequestReceived"
+rules:
+  # Log Secret changes at Metadata level only so secret payloads never leak into audit logs (CKS best practice)
+  - level: Metadata
+    resources:
+      - group: ""
+        resources: ["secrets", "configmaps"]
+  # Log RBAC and admission policy changes with full request bodies for forensic review
+  - level: RequestResponse
+    resources:
+      - group: "rbac.authorization.k8s.io"
+        resources: ["roles", "rolebindings", "clusterroles", "clusterrolebindings"]
+      - group: "admissionregistration.k8s.io"
+        resources: ["validatingadmissionpolicies", "validatingadmissionpolicybindings"]
+  # Log pod exec / attach / portforward activity
+  - level: Request
+    resources:
+      - group: ""
+        resources: ["pods/exec", "pods/attach", "pods/portforward"]
+  # Log remaining write verbs at Metadata level
+  - level: Metadata
+    verbs: ["create", "update", "patch", "delete"]

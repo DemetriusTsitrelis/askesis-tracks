@@ -1,0 +1,90 @@
+services:
+  k3s:
+    image: rancher/k3s:v1.31.4-k3s1
+    container_name: cert-workbench-cks-k3s
+    command:
+      - server
+      - --disable=traefik
+      - --tls-san=k3s
+      - --write-kubeconfig=/output/kubeconfig.yaml
+      - --write-kubeconfig-mode=644
+      - --kube-apiserver-arg=audit-log-path=/var/lib/rancher/k3s/audit/audit.log
+      - --kube-apiserver-arg=audit-policy-file=/etc/rancher/k3s/audit-policy.yaml
+      - --kube-apiserver-arg=audit-log-maxage=7
+      - --kube-apiserver-arg=audit-log-maxbackup=3
+      # CIS 1.2.1: unauthenticated API calls must fail closed. Recreate the stack after pulling this change.
+      - --kube-apiserver-arg=anonymous-auth=false
+    tmpfs:
+      - /run
+      - /var/run
+    ulimits:
+      nproc: 65535
+      nofile:
+        soft: 65535
+        hard: 65535
+    privileged: true
+    restart: unless-stopped
+    environment:
+      - K3S_TOKEN=cks-local-workbench-token
+    volumes:
+      - cks-kubeconfig:/output
+      - cks-audit:/var/lib/rancher/k3s/audit
+      - ./audit-policy.yaml:/etc/rancher/k3s/audit-policy.yaml:ro
+    networks:
+      - cks-net
+    healthcheck:
+      test: ["CMD", "kubectl", "get", "nodes"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  audit-permissions:
+    image: busybox:1.36
+    container_name: cert-workbench-cks-audit-perms
+    depends_on:
+      - k3s
+    restart: unless-stopped
+    command: ["sh", "-c", "while true; do chmod 644 /audit/audit.log 2>/dev/null || true; sleep 1; done"]
+    volumes:
+      - cks-audit:/audit
+    networks:
+      - cks-net
+
+  demo-app:
+    image: nginx:1.27-alpine
+    container_name: cert-workbench-cks-demo-app
+    restart: unless-stopped
+    volumes:
+      - ./demo-index.html:/usr/share/nginx/html/index.html:ro
+    ports:
+      - "127.0.0.1:8088:80"
+    networks:
+      - cks-net
+
+  workbench:
+    image: ghcr.io/demetriustsitrelis/askesis-cks-workbench:latest
+    build:
+      context: ./workbench
+      dockerfile: Containerfile
+    container_name: cert-workbench-cks-workbench
+    depends_on:
+      k3s:
+        condition: service_healthy
+    restart: unless-stopped
+    environment:
+      - KUBECONFIG=/home/learner/.kube/config
+    volumes:
+      - cks-kubeconfig:/kubeconfig:ro
+      - cks-audit:/var/log/k8s-audit:ro
+      - cks-workspace:/workspace
+    networks:
+      - cks-net
+
+volumes:
+  cks-kubeconfig:
+  cks-audit:
+  cks-workspace:
+
+networks:
+  cks-net:
+    driver: bridge

@@ -1,0 +1,44 @@
+name: cert-workbench-ccar-f
+
+services:
+  mock-claude:
+    image: ghcr.io/demetriustsitrelis/askesis-ccar-f-mock-claude:latest
+    build:
+      context: ./mock-claude
+      dockerfile: Containerfile
+    container_name: cert-workbench-ccar-f-mock-claude
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8090:8090"
+    networks:
+      - ccar-f-net
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8090/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  workbench:
+    image: ghcr.io/demetriustsitrelis/askesis-ccar-f-workbench:latest
+    build:
+      context: ./workbench
+      dockerfile: Containerfile
+    container_name: cert-workbench-ccar-f-workbench
+    depends_on:
+      mock-claude:
+        condition: service_healthy
+    restart: unless-stopped
+    environment:
+      - ANTHROPIC_BASE_URL=http://mock-claude:8090
+      - ANTHROPIC_API_KEY=ccar-f-local-mock-key
+    volumes:
+      - ccar-f-workspace:/workspace
+    networks:
+      - ccar-f-net
+
+networks:
+  ccar-f-net:
+    driver: bridge
+
+volumes:
+  ccar-f-workspace:

@@ -1,0 +1,70 @@
+name: cert-workbench-ica
+
+services:
+  k3s:
+    image: rancher/k3s:v1.34.13-k3s1
+    container_name: cert-workbench-ica-k3s
+    restart: unless-stopped
+    privileged: true
+    tmpfs:
+      - /run
+      - /var/run
+    ulimits:
+      nproc: 65535
+      nofile:
+        soft: 65535
+        hard: 65535
+    command:
+      - server
+      - --disable=traefik
+      - --tls-san=k3s
+      - --write-kubeconfig=/output/kubeconfig.yaml
+      - --write-kubeconfig-mode=644
+    environment:
+      - K3S_TOKEN=ica-local-workbench-token
+    volumes:
+      - ica-kubeconfig:/output
+    networks:
+      - ica-net
+    healthcheck:
+      test: ["CMD", "kubectl", "get", "nodes"]
+      interval: 5s
+      timeout: 5s
+      retries: 24
+
+  demo-app:
+    image: nginx:1.27-alpine
+    container_name: cert-workbench-ica-demo-app
+    restart: unless-stopped
+    volumes:
+      - ./demo-index.html:/usr/share/nginx/html/index.html:ro
+    ports:
+      - "127.0.0.1:8089:80"
+    networks:
+      - ica-net
+
+  workbench:
+    image: ghcr.io/demetriustsitrelis/askesis-ica-workbench:latest
+    build:
+      context: ./workbench
+      dockerfile: Containerfile
+    container_name: cert-workbench-ica-workbench
+    depends_on:
+      k3s:
+        condition: service_healthy
+    restart: unless-stopped
+    environment:
+      - KUBECONFIG=/home/learner/.kube/config
+    volumes:
+      - ica-kubeconfig:/kubeconfig:ro
+      - ica-workspace:/workspace
+    networks:
+      - ica-net
+
+networks:
+  ica-net:
+    driver: bridge
+
+volumes:
+  ica-kubeconfig:
+  ica-workspace:

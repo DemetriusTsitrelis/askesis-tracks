@@ -1,0 +1,1239 @@
+{
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "id": "ica",
+  "code": "ICA",
+  "title": "Istio ICA Workbench",
+  "examName": "Istio Certified Associate",
+  "shortBadge": "ICA • Local Istio",
+  "contentVersion": "ICA (CNCF 2025/2026 Blueprint)",
+  "reviewedDate": "2026-12-24",
+  "provider": "container-compose",
+  "resourcePrefix": "ica",
+  "composeStack": {
+    "id": "ica",
+    "label": "ICA k3s + Istio Mesh Workbench",
+    "projectName": "cert-workbench-ica",
+    "learnerService": "workbench",
+    "learnerContainerName": "cert-workbench-ica-workbench",
+    "defaultBrowserUrl": "http://localhost:8089",
+    "quickLinks": [
+      {
+        "label": "Local Mesh Status UI (:8089)",
+        "url": "http://localhost:8089"
+      }
+    ]
+  },
+  "domains": [
+    {
+      "id": "ica-domain-0",
+      "number": 0,
+      "title": "Module 0: Local Istio Stack Setup",
+      "shortTitle": "Local Istio Stack",
+      "examWeight": 0,
+      "description": "Start the isolated local k3s + istioctl Compose stack, sync kubeconfig, and run istioctl precheck at $0 cloud cost.",
+      "tasks": [
+        {
+          "id": "ica-0.1",
+          "title": "Start local k3s cluster and verify istioctl + kubectl readiness"
+        }
+      ]
+    },
+    {
+      "id": "ica-domain-1",
+      "number": 1,
+      "title": "Domain 1: Istio Installation, Upgrade & Configuration",
+      "shortTitle": "Install & Config",
+      "examWeight": 7,
+      "description": "Install and customize Istio control plane profiles with istioctl/IstioOperator, manage sidecar injection labels, and plan canary control-plane upgrades.",
+      "tasks": [
+        {
+          "id": "ica-1.1",
+          "title": "Install Istio with istioctl profiles and IstioOperator overlays"
+        },
+        {
+          "id": "ica-1.2",
+          "title": "Configure automatic and manual Envoy sidecar injection"
+        },
+        {
+          "id": "ica-1.3",
+          "title": "Plan canary revision upgrades (istio.io/rev) and control plane verification"
+        }
+      ]
+    },
+    {
+      "id": "ica-domain-2",
+      "number": 2,
+      "title": "Domain 2: Traffic Management",
+      "shortTitle": "Traffic Mgmt",
+      "examWeight": 40,
+      "description": "Control ingress, egress, and east-west L7 routing using Gateways, VirtualServices, DestinationRules, subsets, weighted canary splits, header matching, and traffic mirroring.",
+      "tasks": [
+        {
+          "id": "ica-2.1",
+          "title": "Expose mesh services with Gateway and VirtualService bindings"
+        },
+        {
+          "id": "ica-2.2",
+          "title": "Implement weighted canary rollouts and header-based routing with DestinationRule subsets"
+        },
+        {
+          "id": "ica-2.3",
+          "title": "Configure traffic mirroring and URL rewrites on VirtualService"
+        }
+      ]
+    },
+    {
+      "id": "ica-domain-3",
+      "number": 3,
+      "title": "Domain 3: Resilience & Fault Injection",
+      "shortTitle": "Resilience",
+      "examWeight": 20,
+      "description": "Harden microservices against cascading failures using Envoy timeouts, retries, connection-pool limits, outlier-detection circuit breaking, and HTTP abort/delay fault injection.",
+      "tasks": [
+        {
+          "id": "ica-3.1",
+          "title": "Inject HTTP abort and latency delay faults via VirtualService"
+        },
+        {
+          "id": "ica-3.2",
+          "title": "Configure request timeouts and retry budgets without retry storms"
+        },
+        {
+          "id": "ica-3.3",
+          "title": "Enforce DestinationRule connectionPool and outlierDetection circuit breakers"
+        }
+      ]
+    },
+    {
+      "id": "ica-domain-4",
+      "number": 4,
+      "title": "Domain 4: Securing Workloads",
+      "shortTitle": "Security",
+      "examWeight": 20,
+      "description": "Enforce SPIFFE identity and STRICT mTLS via PeerAuthentication, validate JWTs with RequestAuthentication, and apply least-privilege L7 AuthorizationPolicies.",
+      "tasks": [
+        {
+          "id": "ica-4.1",
+          "title": "Migrate from PERMISSIVE to STRICT mTLS using PeerAuthentication"
+        },
+        {
+          "id": "ica-4.2",
+          "title": "Enforce default-deny and least-privilege L7 AuthorizationPolicies by SPIFFE principal"
+        },
+        {
+          "id": "ica-4.3",
+          "title": "Combine RequestAuthentication (JWT) with AuthorizationPolicy claims rules"
+        }
+      ]
+    },
+    {
+      "id": "ica-domain-5",
+      "number": 5,
+      "title": "Domain 5: Advanced Scenarios & Troubleshooting",
+      "shortTitle": "Troubleshooting",
+      "examWeight": 13,
+      "description": "Diagnose Envoy sidecar configuration drift, xDS sync issues, missing DestinationRule subsets, and mTLS/RBAC rejections using istioctl analyze, proxy-status, and proxy-config.",
+      "tasks": [
+        {
+          "id": "ica-5.1",
+          "title": "Audit mesh configuration with istioctl analyze and proxy-status"
+        },
+        {
+          "id": "ica-5.2",
+          "title": "Inspect live Envoy listeners, routes, clusters, and endpoints with proxy-config"
+        },
+        {
+          "id": "ica-5.3",
+          "title": "Register external services with ServiceEntry and troubleshoot Sidecar scope"
+        }
+      ]
+    }
+  ],
+  "labs": [
+    {
+      "id": "ica-lab-0.1-stack-setup",
+      "domainId": "ica-domain-0",
+      "number": "0.1",
+      "title": "Local Istio Stack & istioctl Readiness Verification",
+      "summary": "Start the isolated local k3s + istioctl Compose stack, sync kubeconfig, and run istioctl precheck at $0 cloud cost.",
+      "estimatedMinutes": 10,
+      "estimatedCost": "$0.00 (100% local containers)",
+      "taskIds": [
+        "ica-0.1"
+      ],
+      "skillIds": [
+        "k3s",
+        "istioctl",
+        "kubectl",
+        "envoy"
+      ],
+      "architectureDiagram": "┌───────────────────────────────────────────────────────────┐\n│  Private Compose Bridge Network (ica-net)                 │\n│                                                           │\n│  ┌──────────────────────────┐    ┌─────────────────────┐  │\n│  │ ica-workbench (learner)  │───▶│ k3s v1.34 (no       │  │\n│  │ kubectl, istioctl 1.32   │    │ traefik) API :6443  │  │\n│  └──────────────────────────┘    └─────────────────────┘  │\n│  ┌──────────────────────────┐                             │\n│  │ demo-app (nginx :8089)   │  Local UI: localhost:8089   │\n│  └──────────────────────────┘                             │\n└───────────────────────────────────────────────────────────┘",
+      "objectives": [
+        "Sync kubeconfig from the shared k3s volume and confirm the local node is Ready.",
+        "Verify istioctl CLI version and pass istioctl x precheck against the cluster."
+      ],
+      "steps": [
+        {
+          "id": "ica-0.1.1",
+          "title": "Sync kubeconfig and verify k3s cluster readiness",
+          "explanation": "Click **Start Stack** in the TopBar if the stack is stopped, then sync kubeconfig from the shared volume and confirm the k3s node is Ready (Traefik is disabled so Istio IngressGateway owns ingress cleanly).",
+          "commands": [
+            {
+              "label": "Sync kubeconfig and check k3s node",
+              "command": "sync-kubeconfig\nkubectl get nodes -o wide\nkubectl version --client"
+            }
+          ],
+          "verification": {
+            "description": "k3s node reports Ready status",
+            "command": "sync-kubeconfig && kubectl get nodes --no-headers | grep -w Ready && echo \"ICA_K3S_READY\"",
+            "expectContains": "ICA_K3S_READY"
+          }
+        },
+        {
+          "id": "ica-0.1.2",
+          "title": "Verify istioctl CLI and run cluster precheck",
+          "explanation": "Confirm `istioctl` is installed in the workbench container and that the local k3s cluster satisfies all Istio installation prerequisites.",
+          "commands": [
+            {
+              "label": "Check istioctl version and precheck",
+              "command": "istioctl version --remote=false\nistioctl x precheck"
+            }
+          ],
+          "verification": {
+            "description": "istioctl is installed and passes precheck",
+            "command": "istioctl version --remote=false >/dev/null && istioctl x precheck >/dev/null 2>&1 && echo \"ISTIOCTL_PRECHECK_OK\"",
+            "expectContains": "ISTIOCTL_PRECHECK_OK"
+          }
+        }
+      ],
+      "teardownNote": "No mesh resources created in Module 0 — use TopBar Tear Down to stop the Compose stack when finished.",
+      "teardownCommands": [
+        {
+          "label": "No cluster resources created in Module 0",
+          "command": "echo \"Module 0 only verified cluster and istioctl readiness — use TopBar Tear Down to stop the Compose stack.\""
+        }
+      ]
+    },
+    {
+      "id": "ica-lab-1.1-install-injection",
+      "domainId": "ica-domain-1",
+      "number": "1.1",
+      "title": "Istio Control Plane Install, Profiles & Sidecar Injection",
+      "summary": "Install Istio with the demo profile, verify istiod + ingressgateway, enable namespace sidecar injection, and deploy v1/v2 mesh workloads.",
+      "estimatedMinutes": 20,
+      "estimatedCost": "$0.00 (local k3s)",
+      "taskIds": [
+        "ica-1.1",
+        "ica-1.2"
+      ],
+      "skillIds": [
+        "istioctl",
+        "istiod",
+        "sidecar-injection",
+        "profiles"
+      ],
+      "architectureDiagram": "┌────────────────────────────────────────────────────────┐\n│ istio-system: istiod (xDS + CA) + istio-ingressgateway │\n└───────────────────────┬────────────────────────────────┘\n                        │ mTLS + xDS config push\n┌───────────────────────▼────────────────────────────────┐\n│ ns: ica-mesh  (label: istio-injection=enabled)         │\n│  [sleep + envoy (2/2)] ──▶ [echo-v1 + envoy (2/2)]     │\n│                        ──▶ [echo-v2 + envoy (2/2)]     │\n└────────────────────────────────────────────────────────┘",
+      "objectives": [
+        "Install Istio control plane using istioctl with the demo profile.",
+        "Enable automatic Envoy sidecar injection via namespace label `istio-injection=enabled`.",
+        "Deploy versioned `echo` (v1 & v2) and `sleep` workloads and verify `2/2` containers per pod."
+      ],
+      "steps": [
+        {
+          "id": "ica-1.1.1",
+          "title": "Install Istio control plane (demo profile) and verify istiod",
+          "explanation": "Install Istio into `istio-system` using `istioctl install --set profile=demo -y` (which installs `istiod`, `istio-ingressgateway`, and `istio-egressgateway`) and wait for `istiod` to become Available.",
+          "commands": [
+            {
+              "label": "Install Istio demo profile",
+              "command": "istioctl install --set profile=demo -y\nkubectl -n istio-system wait --for=condition=Available deployment/istiod --timeout=180s\nkubectl -n istio-system get pods"
+            }
+          ],
+          "verification": {
+            "description": "istiod Deployment is Available in istio-system",
+            "command": "kubectl -n istio-system get deployment istiod -o jsonpath='{.status.availableReplicas}' | grep -Eq '^[1-9]' && echo \"ISTIOD_READY\"",
+            "expectContains": "ISTIOD_READY"
+          }
+        },
+        {
+          "id": "ica-1.1.2",
+          "title": "Enable automatic sidecar injection and deploy v1/v2 echo + sleep workloads",
+          "explanation": "Label `ica-mesh` with `istio-injection=enabled` so the mutating webhook injects `istio-proxy` (Envoy) into every new Pod, then deploy `echo` (`v1` and `v2` returning distinct responses) plus a `sleep` client pod.",
+          "commands": [
+            {
+              "label": "Create labeled namespace and deploy versioned echo + sleep",
+              "command": "kubectl create namespace ica-mesh --dry-run=client -o yaml | kubectl apply -f -\nkubectl label namespace ica-mesh istio-injection=enabled --overwrite\n\ncat <<'EOF' | kubectl apply -f -\napiVersion: v1\nkind: ServiceAccount\nmetadata:\n  name: sleep\n  namespace: ica-mesh\n---\napiVersion: v1\nkind: Service\nmetadata:\n  name: echo\n  namespace: ica-mesh\nspec:\n  selector:\n    app: echo\n  ports:\n    - name: http\n      port: 80\n      targetPort: 8080\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: echo-v1\n  namespace: ica-mesh\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: echo\n      version: v1\n  template:\n    metadata:\n      labels:\n        app: echo\n        version: v1\n    spec:\n      containers:\n        - name: echo\n          image: python:3.12-alpine\n          command:\n            - python3\n            - -c\n            - |\n              import http.server, socketserver\n              class H(http.server.BaseHTTPRequestHandler):\n                def do_GET(self):\n                  self.send_response(200); self.end_headers(); self.wfile.write(b\"echo-v1\\n\")\n                def do_POST(self):\n                  self.send_response(200); self.end_headers(); self.wfile.write(b\"echo-v1-post\\n\")\n                def log_message(self, *a): pass\n              socketserver.TCPServer((\"\", 8080), H).serve_forever()\n          ports:\n            - containerPort: 8080\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: echo-v2\n  namespace: ica-mesh\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: echo\n      version: v2\n  template:\n    metadata:\n      labels:\n        app: echo\n        version: v2\n    spec:\n      containers:\n        - name: echo\n          image: python:3.12-alpine\n          command:\n            - python3\n            - -c\n            - |\n              import http.server, socketserver\n              class H(http.server.BaseHTTPRequestHandler):\n                def do_GET(self):\n                  self.send_response(200); self.end_headers(); self.wfile.write(b\"echo-v2\\n\")\n                def do_POST(self):\n                  self.send_response(200); self.end_headers(); self.wfile.write(b\"echo-v2-post\\n\")\n                def log_message(self, *a): pass\n              socketserver.TCPServer((\"\", 8080), H).serve_forever()\n          ports:\n            - containerPort: 8080\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: sleep\n  namespace: ica-mesh\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: sleep\n  template:\n    metadata:\n      labels:\n        app: sleep\n    spec:\n      serviceAccountName: sleep\n      containers:\n        - name: sleep\n          image: curlimages/curl:8.11.1\n          command: [\"sleep\", \"infinity\"]\nEOF\n\nkubectl -n ica-mesh rollout status deployment/echo-v1 deployment/echo-v2 deployment/sleep --timeout=180s\nkubectl -n ica-mesh get pods"
+            }
+          ],
+          "verification": {
+            "description": "All 3 workloads in ica-mesh have 2/2 containers (app + istio-proxy)",
+            "command": "READY_SIDECARS=$(kubectl -n ica-mesh get pods -o jsonpath='{range .items[*]}{.status.containerStatuses[*].ready}{\"\\n\"}{end}' | grep -c '^true true$')\n[ \"$READY_SIDECARS\" -ge 3 ] && echo \"SIDECARS_INJECTED:$READY_SIDECARS\"",
+            "expectContains": "SIDECARS_INJECTED:"
+          }
+        }
+      ],
+      "teardownNote": "Keep ica-mesh and Istio installed for Labs 2.1–5.1, or run teardown to uninstall cleanly.",
+      "teardownCommands": [
+        {
+          "label": "Remove ica-mesh namespace and uninstall Istio",
+          "command": "kubectl delete namespace ica-mesh --ignore-not-found\nistioctl uninstall --purge -y || true"
+        }
+      ]
+    },
+    {
+      "id": "ica-lab-1.2-canary-revision",
+      "domainId": "ica-domain-1",
+      "number": "1.2",
+      "title": "Canary Control-Plane Revision (istio.io/rev)",
+      "summary": "Install a second istiod with --revision canary beside the default control plane, inject one namespace with istio.io/rev=canary, and prove the new sidecar reports that revision. Do not purge the default install; later labs still use it.",
+      "estimatedMinutes": 20,
+      "estimatedCost": "$0.00 (local k3s)",
+      "taskIds": [
+        "ica-1.3"
+      ],
+      "skillIds": [
+        "istio.io/rev",
+        "istiod-canary",
+        "canary-upgrade"
+      ],
+      "architectureDiagram": "istiod (default, labs 2-5)          istiod-canary (revision=canary)\n        │                                      │\n        │ istio-injection=enabled              │ istio.io/rev=canary only\n        ▼                                      ▼\n   ns: ica-mesh                          ns: ica-rev / rev-probe (2/2)\n                                         annotation revision=canary",
+      "objectives": [
+        "Install a minimal revisioned control plane named canary without removing the default istiod from Lab 1.1.",
+        "Label a new namespace with only istio.io/rev=canary and prove the injected pod annotation reports that revision."
+      ],
+      "examSignals": [
+        {
+          "signal": "Zero-downtime Istio upgrade",
+          "architecture": "istioctl install --revision <rev>, namespace label istio.io/rev=<rev>, then restart pods",
+          "distractorTrap": "Leaving istio-injection=enabled on the same namespace keeps the default injector in control."
+        }
+      ],
+      "steps": [
+        {
+          "id": "ica-1.2.1",
+          "title": "Install istiod-canary beside the default control plane",
+          "explanation": "Complete Lab 1.1 first so the default istiod stays installed and the Istio images are already on the node. This command adds a second control plane. It does not upgrade the data plane by itself. If the installer hits the 90-second command limit while images are still pulling, run it again; verification is separate.",
+          "commands": [
+            {
+              "label": "Install the canary revision with the minimal profile",
+              "command": "sync-kubeconfig\nistioctl install --set profile=minimal --revision canary -y --readiness-timeout 45s\nkubectl -n istio-system get deploy istiod istiod-canary"
+            }
+          ],
+          "verification": {
+            "description": "Both default istiod and istiod-canary have an available replica",
+            "command": "sync-kubeconfig\nkubectl -n istio-system get deploy istiod -o jsonpath='{.status.availableReplicas}' | grep -Eq '^[1-9]' && kubectl -n istio-system get deploy istiod-canary -o jsonpath='{.status.availableReplicas}' | grep -Eq '^[1-9]' && echo \"ISTIOD_CANARY_READY\"",
+            "expectContains": "ISTIOD_CANARY_READY"
+          }
+        },
+        {
+          "id": "ica-1.2.2",
+          "title": "Inject one namespace with istio.io/rev=canary",
+          "explanation": "Do not also set istio-injection=enabled. That label takes precedence and the new pods would stay on the default control plane. Restart is required because injection happens only at pod creation. Teardown of this lab must not use istioctl uninstall --purge, or Labs 2.1-5.1 lose the default control plane.",
+          "commands": [
+            {
+              "label": "Label ica-rev for the canary revision and start a probe pod",
+              "command": "sync-kubeconfig\nkubectl create namespace ica-rev --dry-run=client -o yaml | kubectl apply -f -\nkubectl label namespace ica-rev istio.io/rev=canary --overwrite\nkubectl label namespace ica-rev istio-injection- --overwrite || true\ncat <<'EOF' | kubectl apply -f -\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: rev-probe\n  namespace: ica-rev\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: rev-probe\n  template:\n    metadata:\n      labels:\n        app: rev-probe\n    spec:\n      containers:\n        - name: app\n          image: python:3.12-alpine\n          command: [\"sleep\", \"infinity\"]\nEOF\nkubectl -n ica-rev rollout status deployment/rev-probe --timeout=45s\nkubectl -n ica-rev get pods"
+            }
+          ],
+          "verification": {
+            "description": "ica-rev is labeled only with istio.io/rev=canary and the probe sidecar reports that revision",
+            "command": "sync-kubeconfig\nLABELS=$(kubectl get namespace ica-rev -o json)\necho \"$LABELS\" | jq -e '.metadata.labels[\"istio.io/rev\"]==\"canary\"' >/dev/null && echo \"$LABELS\" | jq -e '.metadata.labels[\"istio-injection\"] == null' >/dev/null && POD=$(kubectl -n ica-rev get pod -l app=rev-probe -o json) && echo \"$POD\" | jq -e '.items[0].status.containerStatuses | map(.ready) == [true, true]' >/dev/null && echo \"$POD\" | jq -r '.items[0].metadata.annotations[\"sidecar.istio.io/status\"]' | grep -q '\"revision\":\"canary\"' && echo \"CANARY_REVISION_INJECTED\"",
+            "expectContains": "CANARY_REVISION_INJECTED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove only the canary revision and ica-rev namespace",
+          "command": "kubectl delete namespace ica-rev --ignore-not-found\nistioctl uninstall --revision canary -y || true"
+        }
+      ],
+      "teardownNote": "Do not run istioctl uninstall --purge. Labs 2.1-5.1 still need the default istiod from Lab 1.1."
+    },
+    {
+      "id": "ica-lab-2.1-traffic-canary",
+      "domainId": "ica-domain-2",
+      "number": "2.1",
+      "title": "Traffic Management: Gateways, Canary Routing, Rewrites & Mirroring",
+      "summary": "Define DestinationRule subsets (v1/v2), route canary users via x-canary header, split baseline traffic 80/20, expose via Istio Gateway, and configure URL path rewrites with live traffic mirroring.",
+      "estimatedMinutes": 30,
+      "estimatedCost": "$0.00 (local k3s)",
+      "taskIds": [
+        "ica-2.1",
+        "ica-2.2",
+        "ica-2.3"
+      ],
+      "skillIds": [
+        "gateway",
+        "virtualservice",
+        "destinationrule",
+        "canary",
+        "mirroring",
+        "rewrite"
+      ],
+      "architectureDiagram": "sleep / istio-ingressgateway\n      │\n      ▼  VirtualService (echo)\n      ├── Path /v1-api          ──▶ rewrite \"/\" -> subset: v1 (mirror 100% -> v2)\n      ├── Header x-canary: true ──▶ subset: v2 (100%)\n      └── Default route         ──▶ subset: v1 (80%) / v2 (20%)\n                                    (defined by DestinationRule)",
+      "objectives": [
+        "Create a DestinationRule defining `v1` and `v2` subsets by Pod labels.",
+        "Configure a VirtualService with header-based routing (`x-canary: true` -> `v2`) and 80/20 weighted canary traffic.",
+        "Bind a Gateway resource to `istio-ingressgateway` for external HTTP ingress.",
+        "Add a `/v1-api` URL rewrite and 100% shadow traffic mirroring to `subset: v2`, verified in live Envoy routes."
+      ],
+      "steps": [
+        {
+          "id": "ica-2.1.1",
+          "title": "Create DestinationRule subsets and VirtualService with header + 80/20 canary split",
+          "explanation": "Remember the #1 ICA Traffic Management rule: a `VirtualService` referencing `subset: v1` or `subset: v2` returns **503 NR (no healthy upstream)** unless a matching `DestinationRule` defines those subsets first.",
+          "commands": [
+            {
+              "label": "Apply DestinationRule, Gateway, and VirtualService",
+              "command": "cat <<'EOF' | kubectl apply -f -\napiVersion: networking.istio.io/v1\nkind: DestinationRule\nmetadata:\n  name: echo-dr\n  namespace: ica-mesh\nspec:\n  host: echo\n  subsets:\n    - name: v1\n      labels:\n        version: v1\n    - name: v2\n      labels:\n        version: v2\n---\napiVersion: networking.istio.io/v1\nkind: Gateway\nmetadata:\n  name: echo-gateway\n  namespace: ica-mesh\nspec:\n  selector:\n    istio: ingressgateway\n  servers:\n    - port:\n        number: 80\n        name: http\n        protocol: HTTP\n      hosts:\n        - \"echo.local\"\n---\napiVersion: networking.istio.io/v1\nkind: VirtualService\nmetadata:\n  name: echo-vs\n  namespace: ica-mesh\nspec:\n  hosts:\n    - echo\n    - echo.local\n  gateways:\n    - mesh\n    - echo-gateway\n  http:\n    - match:\n        - headers:\n            x-canary:\n              exact: \"true\"\n      route:\n        - destination:\n            host: echo\n            subset: v2\n    - route:\n        - destination:\n            host: echo\n            subset: v1\n          weight: 80\n        - destination:\n            host: echo\n            subset: v2\n          weight: 20\nEOF\n\nkubectl -n ica-mesh exec deploy/sleep -c sleep -- curl -s -H \"x-canary: true\" http://echo\nfor i in $(seq 1 10); do\n  kubectl -n ica-mesh exec deploy/sleep -c sleep -- curl -s http://echo\ndone"
+            }
+          ],
+          "verification": {
+            "description": "x-canary: true header routes deterministically to echo-v2 and Gateway/DR/VS exist",
+            "command": "OUT=$(kubectl -n ica-mesh exec deploy/sleep -c sleep -- curl -s -H \"x-canary: true\" http://echo)\nkubectl -n ica-mesh get gateway echo-gateway >/dev/null\n[ \"$OUT\" = \"echo-v2\" ] && echo \"CANARY_HEADER_ROUTING_OK\"",
+            "expectContains": "CANARY_HEADER_ROUTING_OK"
+          }
+        },
+        {
+          "id": "ica-2.1.2",
+          "title": "Add URL path rewrite and live traffic mirroring to subset v2",
+          "explanation": "Traffic mirroring (shadowing) sends a fire-and-forget copy of live production requests to a dark-launch subset (`v2`) without affecting client responses, while `rewrite.uri` translates external paths before forwarding upstream.",
+          "commands": [
+            {
+              "label": "Update echo-vs with /v1-api URL rewrite and 100% mirroring to v2",
+              "command": "cat <<'EOF' | kubectl apply -f -\napiVersion: networking.istio.io/v1\nkind: VirtualService\nmetadata:\n  name: echo-vs\n  namespace: ica-mesh\nspec:\n  hosts:\n    - echo\n    - echo.local\n  gateways:\n    - mesh\n    - echo-gateway\n  http:\n    - match:\n        - uri:\n            prefix: /v1-api\n      rewrite:\n        uri: /\n      route:\n        - destination:\n            host: echo\n            subset: v1\n      mirror:\n        host: echo\n        subset: v2\n      mirrorPercentage:\n        value: 100.0\n    - match:\n        - headers:\n            x-canary:\n              exact: \"true\"\n      route:\n        - destination:\n            host: echo\n            subset: v2\n    - route:\n        - destination:\n            host: echo\n            subset: v1\n          weight: 80\n        - destination:\n            host: echo\n            subset: v2\n          weight: 20\nEOF\n\nsleep 2\nkubectl -n ica-mesh exec deploy/sleep -c sleep -- curl -s http://echo/v1-api\nistioctl proxy-config routes deploy/sleep -n ica-mesh --name 80 -o json | grep -E 'prefixRewrite|requestMirrorPolicies' | head -n 6"
+            }
+          ],
+          "verification": {
+            "description": "/v1-api rewrites to / on echo-v1 and Envoy route config contains prefixRewrite + requestMirrorPolicies",
+            "command": "OUT=$(kubectl -n ica-mesh exec deploy/sleep -c sleep -- curl -s http://echo/v1-api)\nROUTES=$(istioctl proxy-config routes deploy/sleep -n ica-mesh --name 80 -o json)\n[ \"$OUT\" = \"echo-v1\" ] && echo \"$ROUTES\" | grep -q 'prefixRewrite' && echo \"$ROUTES\" | grep -q 'requestMirrorPolicies' && echo \"MIRROR_AND_REWRITE_OK\"",
+            "expectContains": "MIRROR_AND_REWRITE_OK"
+          }
+        }
+      ],
+      "teardownNote": "Removes Gateway, VirtualService, and DestinationRule while keeping workloads for Lab 3.1.",
+      "teardownCommands": [
+        {
+          "label": "Delete Gateway, VirtualService, and DestinationRule",
+          "command": "kubectl -n ica-mesh delete virtualservice/echo-vs gateway/echo-gateway destinationrule/echo-dr --ignore-not-found"
+        }
+      ]
+    },
+    {
+      "id": "ica-lab-3.1-resilience-faults",
+      "domainId": "ica-domain-3",
+      "number": "3.1",
+      "title": "Resilience: Fault Injection, Retries, Timeouts & Circuit Breaking",
+      "summary": "Inject HTTP 503 abort faults, configure timeouts/retries, and enforce DestinationRule connectionPool + outlierDetection circuit breaking.",
+      "estimatedMinutes": 20,
+      "estimatedCost": "$0.00 (local k3s)",
+      "taskIds": [
+        "ica-3.1",
+        "ica-3.2",
+        "ica-3.3"
+      ],
+      "skillIds": [
+        "fault-injection",
+        "retries",
+        "timeout",
+        "outlier-detection"
+      ],
+      "architectureDiagram": "sleep ──▶ VirtualService (x-fault: abort -> HTTP 503, timeout: 2s, retries: 3)\n      ──▶ DestinationRule (maxConnections: 10, outlierDetection: consecutive5xxErrors=2)",
+      "objectives": [
+        "Inject a deterministic 100% HTTP 503 fault only for requests carrying `x-fault: abort`.",
+        "Configure request timeouts and retry policies without causing retry storms.",
+        "Configure `connectionPool` and `outlierDetection` circuit-breaker settings in `DestinationRule`."
+      ],
+      "steps": [
+        {
+          "id": "ica-3.1.1",
+          "title": "Apply fault injection, timeout/retry policy, and circuit breaker DestinationRule",
+          "explanation": "Scoped fault injection lets you test resilience safely without impacting normal traffic, while `outlierDetection` automatically ejects unhealthy endpoints from the Envoy load-balancing pool.",
+          "commands": [
+            {
+              "label": "Configure DestinationRule circuit breaker and VirtualService fault/retry rules",
+              "command": "cat <<'EOF' | kubectl apply -f -\napiVersion: networking.istio.io/v1\nkind: DestinationRule\nmetadata:\n  name: echo-dr\n  namespace: ica-mesh\nspec:\n  host: echo\n  trafficPolicy:\n    connectionPool:\n      tcp:\n        maxConnections: 10\n      http:\n        http1MaxPendingRequests: 5\n        maxRequestsPerConnection: 2\n    outlierDetection:\n      consecutive5xxErrors: 2\n      interval: 5s\n      baseEjectionTime: 30s\n      maxEjectionPercent: 50\n  subsets:\n    - name: v1\n      labels:\n        version: v1\n    - name: v2\n      labels:\n        version: v2\n---\napiVersion: networking.istio.io/v1\nkind: VirtualService\nmetadata:\n  name: echo-vs\n  namespace: ica-mesh\nspec:\n  hosts:\n    - echo\n  http:\n    - match:\n        - headers:\n            x-fault:\n              exact: \"abort\"\n      fault:\n        abort:\n          percentage:\n            value: 100\n          httpStatus: 503\n      route:\n        - destination:\n            host: echo\n            subset: v1\n    - timeout: 2s\n      retries:\n        attempts: 3\n        perTryTimeout: 500ms\n        retryOn: 5xx,reset,connect-failure\n      route:\n        - destination:\n            host: echo\n            subset: v1\nEOF\n\necho \"Normal request:\"\nkubectl -n ica-mesh exec deploy/sleep -c sleep -- curl -s -o /dev/null -w \"%{http_code}\n\" http://echo\necho \"Fault-injected request:\"\nkubectl -n ica-mesh exec deploy/sleep -c sleep -- curl -s -o /dev/null -w \"%{http_code}\n\" -H \"x-fault: abort\" http://echo"
+            }
+          ],
+          "verification": {
+            "description": "Normal traffic returns 200 while x-fault: abort returns injected HTTP 503",
+            "command": "OK_CODE=$(kubectl -n ica-mesh exec deploy/sleep -c sleep -- curl -s -o /dev/null -w \"%{http_code}\" http://echo)\nFAULT_CODE=$(kubectl -n ica-mesh exec deploy/sleep -c sleep -- curl -s -o /dev/null -w \"%{http_code}\" -H \"x-fault: abort\" http://echo)\n[ \"$OK_CODE\" = \"200\" ] && [ \"$FAULT_CODE\" = \"503\" ] && echo \"FAULT_AND_RESILIENCE_OK\"",
+            "expectContains": "FAULT_AND_RESILIENCE_OK"
+          }
+        }
+      ],
+      "teardownNote": "Resets VirtualService and DestinationRule cleanly.",
+      "teardownCommands": [
+        {
+          "label": "Delete fault/resilience VirtualService and DestinationRule",
+          "command": "kubectl -n ica-mesh delete virtualservice/echo-vs destinationrule/echo-dr --ignore-not-found"
+        }
+      ]
+    },
+    {
+      "id": "ica-lab-4.1-mtls-authz",
+      "domainId": "ica-domain-4",
+      "number": "4.1",
+      "title": "Securing Workloads: STRICT mTLS, L7 AuthorizationPolicy & JWT RequestAuthentication",
+      "summary": "Enforce namespace-wide STRICT mTLS via PeerAuthentication, apply least-privilege L7 RBAC by SPIFFE identity, and pair JWT RequestAuthentication with a DENY AuthorizationPolicy on `/admin`.",
+      "estimatedMinutes": 30,
+      "estimatedCost": "$0.00 (local k3s)",
+      "taskIds": [
+        "ica-4.1",
+        "ica-4.2",
+        "ica-4.3"
+      ],
+      "skillIds": [
+        "peerauthentication",
+        "authorizationpolicy",
+        "requestauthentication",
+        "spiffe-mtls"
+      ],
+      "architectureDiagram": "PeerAuthentication (ica-mesh): mtls.mode = STRICT\nAuthorizationPolicy (allow-sleep-get): GET -> 200, POST -> 403\nRequestAuthentication + DENY AuthorizationPolicy (/admin*):\n  - No JWT      ──▶ 403 (notRequestPrincipals: [\"*\"])\n  - Invalid JWT ──▶ 401 (RequestAuthentication JWKS check)",
+      "objectives": [
+        "Enforce `mtls.mode: STRICT` in `ica-mesh` with `PeerAuthentication`.",
+        "Apply a least-privilege `AuthorizationPolicy` restricting `app: echo` to `GET` requests from `cluster.local/ns/ica-mesh/sa/sleep`.",
+        "Pair `RequestAuthentication` (inline JWKS) with a `DENY` `AuthorizationPolicy` (`notRequestPrincipals: [\"*\"]`) on `/admin*` and verify 403 / 401 / 200 responses live."
+      ],
+      "steps": [
+        {
+          "id": "ica-4.1.1",
+          "title": "Enforce STRICT mTLS and least-privilege L7 AuthorizationPolicy",
+          "explanation": "Creating an `ALLOW` `AuthorizationPolicy` matching `app: echo` implicitly denies every request not explicitly matched — here `sleep` can `GET` but `POST` is rejected by Envoy with HTTP `403`.",
+          "commands": [
+            {
+              "label": "Apply STRICT PeerAuthentication and L7 AuthorizationPolicy",
+              "command": "cat <<'EOF' | kubectl apply -f -\napiVersion: security.istio.io/v1\nkind: PeerAuthentication\nmetadata:\n  name: default-strict\n  namespace: ica-mesh\nspec:\n  mtls:\n    mode: STRICT\n---\napiVersion: security.istio.io/v1\nkind: AuthorizationPolicy\nmetadata:\n  name: allow-sleep-get-only\n  namespace: ica-mesh\nspec:\n  selector:\n    matchLabels:\n      app: echo\n  action: ALLOW\n  rules:\n    - from:\n        - source:\n            principals: [\"cluster.local/ns/ica-mesh/sa/sleep\"]\n      to:\n        - operation:\n            methods: [\"GET\"]\nEOF\n\nsleep 2\necho \"GET from sleep SA (expected 200):\"\nkubectl -n ica-mesh exec deploy/sleep -c sleep -- curl -s -o /dev/null -w \"%{http_code}\n\" http://echo\necho \"POST from sleep SA (expected 403):\"\nkubectl -n ica-mesh exec deploy/sleep -c sleep -- curl -s -o /dev/null -w \"%{http_code}\n\" -X POST http://echo"
+            }
+          ],
+          "verification": {
+            "description": "STRICT PeerAuthentication active; GET returns 200 and POST returns 403",
+            "command": "MODE=$(kubectl -n ica-mesh get peerauthentication default-strict -o jsonpath='{.spec.mtls.mode}')\nGET_CODE=$(kubectl -n ica-mesh exec deploy/sleep -c sleep -- curl -s -o /dev/null -w \"%{http_code}\" http://echo)\nPOST_CODE=$(kubectl -n ica-mesh exec deploy/sleep -c sleep -- curl -s -o /dev/null -w \"%{http_code}\" -X POST http://echo)\n[ \"$MODE\" = \"STRICT\" ] && [ \"$GET_CODE\" = \"200\" ] && [ \"$POST_CODE\" = \"403\" ] && echo \"MTLS_AND_AUTHZ_VERIFIED\"",
+            "expectContains": "MTLS_AND_AUTHZ_VERIFIED"
+          }
+        },
+        {
+          "id": "ica-4.1.2",
+          "title": "Enforce JWT RequestAuthentication and require requestPrincipals on /admin",
+          "explanation": "A classic ICA trap: `RequestAuthentication` alone validates a JWT **only when an `Authorization: Bearer` header is present** — requests with NO token still pass! You must pair it with an `AuthorizationPolicy` checking `requestPrincipals` (or `notRequestPrincipals: [\"*\"]` with `action: DENY`) to block unauthenticated callers.",
+          "commands": [
+            {
+              "label": "Apply RequestAuthentication (inline JWKS) and DENY AuthorizationPolicy on /admin",
+              "command": "cat <<'EOF' | kubectl apply -f -\napiVersion: security.istio.io/v1\nkind: RequestAuthentication\nmetadata:\n  name: echo-jwt\n  namespace: ica-mesh\nspec:\n  selector:\n    matchLabels:\n      app: echo\n  jwtRules:\n    - issuer: \"testing@ica.istio.io\"\n      jwks: |\n        {\"keys\":[{\"kty\":\"RSA\",\"kid\":\"ica-test-key\",\"use\":\"sig\",\"alg\":\"RS256\",\"n\":\"0vx7agoebGcQSuuPiLJXZptN9nndrQmbXEps2aiAFbWhM78LhWx4cbbfAAtVT86zwu1RK7aPFFxuhDR1L6tSoc_BJECPebWKRXjBZCiFV4n3oknjhMstn64tZ_2W-5JsGY4Hc5n9yBXArwl93lqt7_RN5w6Cf0h4QyQ5v-65YGjQR0_FDW2QvzqY368QQMicAtaSqzs8KJZgnYb9c7d0zgdAZHzu6qMQvRL5hajrn1n91CbOpbISD08qNLyrdkt-bFTWhAI4vMQFh6WeZu0fM4lFd2NcRwr3XPksINHaQ-G_xBniIqbw0Ls1jF44-csFCur-kEgU8awapJzKnqDKgw\",\"e\":\"AQAB\"}]}\n---\napiVersion: security.istio.io/v1\nkind: AuthorizationPolicy\nmetadata:\n  name: require-jwt-on-admin\n  namespace: ica-mesh\nspec:\n  selector:\n    matchLabels:\n      app: echo\n  action: DENY\n  rules:\n    - from:\n        - source:\n            notRequestPrincipals: [\"*\"]\n      to:\n        - operation:\n            paths: [\"/admin*\"]\nEOF\n\nsleep 2\necho \"GET /admin without JWT (expected 403):\"\nkubectl -n ica-mesh exec deploy/sleep -c sleep -- curl -s -o /dev/null -w \"%{http_code}\n\" http://echo/admin\necho \"GET /admin with invalid Bearer JWT (expected 401):\"\nkubectl -n ica-mesh exec deploy/sleep -c sleep -- curl -s -o /dev/null -w \"%{http_code}\n\" -H \"Authorization: Bearer invalid.jwt.token\" http://echo/admin"
+            }
+          ],
+          "verification": {
+            "description": "RequestAuthentication rejects invalid JWT with 401, AuthorizationPolicy denies missing JWT on /admin with 403, and GET / remains 200",
+            "command": "NO_JWT=$(kubectl -n ica-mesh exec deploy/sleep -c sleep -- curl -s -o /dev/null -w \"%{http_code}\" http://echo/admin)\nBAD_JWT=$(kubectl -n ica-mesh exec deploy/sleep -c sleep -- curl -s -o /dev/null -w \"%{http_code}\" -H \"Authorization: Bearer invalid.jwt.token\" http://echo/admin)\nOK_ROOT=$(kubectl -n ica-mesh exec deploy/sleep -c sleep -- curl -s -o /dev/null -w \"%{http_code}\" http://echo/)\n[ \"$NO_JWT\" = \"403\" ] && [ \"$BAD_JWT\" = \"401\" ] && [ \"$OK_ROOT\" = \"200\" ] && echo \"JWT_AUTHN_AUTHZ_VERIFIED\"",
+            "expectContains": "JWT_AUTHN_AUTHZ_VERIFIED"
+          }
+        }
+      ],
+      "teardownNote": "Removes PeerAuthentication, RequestAuthentication, and AuthorizationPolicies.",
+      "teardownCommands": [
+        {
+          "label": "Delete PeerAuthentication, RequestAuthentication, and AuthorizationPolicies",
+          "command": "kubectl -n ica-mesh delete peerauthentication/default-strict requestauthentication/echo-jwt authorizationpolicy/allow-sleep-get-only authorizationpolicy/require-jwt-on-admin --ignore-not-found"
+        }
+      ]
+    },
+    {
+      "id": "ica-lab-5.1-troubleshooting-serviceentry",
+      "domainId": "ica-domain-5",
+      "number": "5.1",
+      "title": "Mesh Troubleshooting, Envoy proxy-config & ServiceEntry",
+      "summary": "Audit mesh health with istioctl analyze & proxy-status, inspect Envoy clusters/routes, and register an external host with ServiceEntry.",
+      "estimatedMinutes": 20,
+      "estimatedCost": "$0.00 (local k3s)",
+      "taskIds": [
+        "ica-5.1",
+        "ica-5.2",
+        "ica-5.3"
+      ],
+      "skillIds": [
+        "istioctl-analyze",
+        "proxy-status",
+        "proxy-config",
+        "serviceentry"
+      ],
+      "architectureDiagram": "istioctl analyze -n ica-mesh  ──▶ Static + live config validation\nistioctl proxy-status         ──▶ CDS/LDS/EDS/RDS SYNCED verification\nistioctl proxy-config cluster ──▶ Inspect ServiceEntry (api.example.com)",
+      "objectives": [
+        "Run `istioctl analyze` and `istioctl proxy-status` to confirm all Envoy sidecars are `SYNCED`.",
+        "Register an external HTTPS service using `ServiceEntry` (`MESH_EXTERNAL`).",
+        "Verify the external cluster appears in the live Envoy configuration via `istioctl proxy-config clusters`."
+      ],
+      "steps": [
+        {
+          "id": "ica-5.1.1",
+          "title": "Run istioctl analyze, proxy-status, and register a MESH_EXTERNAL ServiceEntry",
+          "explanation": "On the ICA exam, `istioctl analyze`, `istioctl proxy-status`, and `istioctl proxy-config` are your fastest way to pinpoint broken Gateways, missing subsets, or unpropagated ServiceEntries.",
+          "commands": [
+            {
+              "label": "Audit mesh and create MESH_EXTERNAL ServiceEntry",
+              "command": "istioctl analyze -n ica-mesh\nistioctl proxy-status\n\ncat <<'EOF' | kubectl apply -f -\napiVersion: networking.istio.io/v1\nkind: ServiceEntry\nmetadata:\n  name: external-api-example\n  namespace: ica-mesh\nspec:\n  hosts:\n    - api.example.com\n  location: MESH_EXTERNAL\n  ports:\n    - number: 443\n      name: https\n      protocol: TLS\n  resolution: DNS\nEOF\n\nsleep 2\nistioctl proxy-config clusters deploy/sleep.ica-mesh --fqdn api.example.com"
+            }
+          ],
+          "verification": {
+            "description": "Envoy sidecar in sleep pod has synced outbound cluster for api.example.com",
+            "command": "istioctl proxy-status | grep -q 'SYNCED' && istioctl proxy-config clusters deploy/sleep.ica-mesh --fqdn api.example.com | grep -q 'api.example.com' && echo \"ENVOY_DIAGNOSTICS_OK\"",
+            "expectContains": "ENVOY_DIAGNOSTICS_OK"
+          }
+        }
+      ],
+      "teardownNote": "Removes ServiceEntry cleanly.",
+      "teardownCommands": [
+        {
+          "label": "Delete external ServiceEntry",
+          "command": "kubectl -n ica-mesh delete serviceentry external-api-example --ignore-not-found"
+        }
+      ]
+    }
+  ],
+  "decisionPractice": {
+    "ica-lab-1.1-install-injection": {
+      "matrix": {
+        "title": "Istio Installation & Upgrade Strategy Matrix",
+        "columns": [
+          "Strategy",
+          "Namespace Label",
+          "Downtime Risk",
+          "Best For"
+        ],
+        "rows": [
+          [
+            "In-place (`istioctl upgrade`)",
+            "istio-injection=enabled",
+            "Medium (single control plane)",
+            "Dev/test clusters"
+          ],
+          [
+            "Canary Revision (`--set revision=...`)",
+            "istio.io/rev=<rev>",
+            "Low (gradual namespace cutover)",
+            "Production zero-downtime upgrades"
+          ],
+          [
+            "Manual injection (`istioctl kube-inject`)",
+            "None required",
+            "N/A",
+            "Single-workload testing without webhook"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "ica-dp-1.1",
+          "prompt": "You label an existing namespace with `istio-injection=enabled`, but `kubectl get pods` still shows `1/1` containers. What is required so those workloads receive Envoy sidecars?",
+          "options": [
+            {
+              "label": "Restart or recreate the Pods (`kubectl rollout restart deployment`) so the mutating admission webhook injects `istio-proxy`.",
+              "explanation": "Correct — automatic sidecar injection happens at Pod creation time; existing Pods are never mutated in place."
+            },
+            {
+              "label": "Wait 5 minutes for `istiod` to hot-attach Envoy into running containers.",
+              "explanation": "Kubernetes does not hot-attach Istio sidecars into already-running Pods."
+            },
+            {
+              "label": "Add `mtls: STRICT` in a `PeerAuthentication` resource.",
+              "explanation": "PeerAuthentication configures mTLS policy but does not inject sidecars."
+            },
+            {
+              "label": "Run `istioctl analyze` to force sidecar injection.",
+              "explanation": "`istioctl analyze` is a read-only diagnostic tool."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Enabling `istio-injection=enabled` only affects newly created Pods — always roll out existing deployments afterward."
+        }
+      ]
+    },
+    "ica-lab-1.2-canary-revision": {
+      "matrix": {
+        "title": "Canary Revision Cutover",
+        "columns": [
+          "Step",
+          "Command or Label",
+          "Failure If Skipped"
+        ],
+        "rows": [
+          [
+            "Install the new control plane beside the old one",
+            "`istioctl install --revision canary`",
+            "In-place upgrade replaces the only istiod and couples control-plane and data-plane risk"
+          ],
+          [
+            "Point the namespace at the revision",
+            "`istio.io/rev=canary` and remove `istio-injection`",
+            "`istio-injection=enabled` wins, so restarted pods stay on the default injector"
+          ],
+          [
+            "Recreate pods and check the sidecar",
+            "rollout restart, then annotation `sidecar.istio.io/status` revision",
+            "Running pods keep the old proxy until they are recreated"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "ica-dp-1.2",
+          "prompt": "You installed `istiod-canary` and labeled `payments` with both `istio-injection=enabled` and `istio.io/rev=canary`, then restarted the deployments. Which control plane injects the new sidecars?",
+          "options": [
+            {
+              "label": "The default control plane. `istio-injection` takes precedence, so the revision label is ignored until that label is removed.",
+              "explanation": "Correct. Move a namespace with `kubectl label namespace payments istio-injection- istio.io/rev=canary`."
+            },
+            {
+              "label": "`istiod-canary`, because a revision label always overrides the default injector.",
+              "explanation": "The default injection label wins when both are present."
+            },
+            {
+              "label": "Neither. Conflicting labels disable injection.",
+              "explanation": "Injection still happens. It just stays on the default webhook."
+            },
+            {
+              "label": "The ingress gateway, because canary upgrades are an edge-proxy feature.",
+              "explanation": "The revision selects which istiod injects and configures the sidecar, not the ingress gateway."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "A canary revision is a second istiod plus `istio.io/rev`. Remove `istio-injection` before you restart the namespace."
+        }
+      ]
+    },
+    "ica-lab-2.1-traffic-canary": {
+      "matrix": {
+        "title": "Istio Traffic Management CRDs",
+        "columns": [
+          "Resource",
+          "Scope",
+          "Primary Role",
+          "Common Exam Trap"
+        ],
+        "rows": [
+          [
+            "Gateway",
+            "Edge (Ingress/Egress)",
+            "Configures L4/L6 listeners, ports, TLS certs",
+            "Does NOT define HTTP path/header routes"
+          ],
+          [
+            "VirtualService",
+            "Client-side Envoy",
+            "L7 routing, weights, headers, rewrites, retries, faults",
+            "Must list `mesh` in `gateways` if serving both internal & external traffic"
+          ],
+          [
+            "DestinationRule",
+            "After routing decision",
+            "Defines subsets, load balancing, TLS, connectionPool, outlierDetection",
+            "Missing subset causes 503 on VirtualService match"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "ica-dp-2.1",
+          "prompt": "You attach a `VirtualService` to `gateways: [echo-gateway]` for `hosts: [echo, echo.local]`. External traffic via the ingress gateway follows your 80/20 split, but east-west calls from `sleep` inside the mesh ignore the VirtualService. Why?",
+          "options": [
+            {
+              "label": "The reserved `mesh` gateway was omitted from `spec.gateways`, so sidecars inside the mesh do not apply the VirtualService.",
+              "explanation": "Correct — when `spec.gateways` is set, Istio applies the VirtualService ONLY to listed gateways; include `mesh` for in-mesh sidecars."
+            },
+            {
+              "label": "East-west traffic requires a `ServiceEntry` instead of a `VirtualService`.",
+              "explanation": "ServiceEntry is for external or non-Kubernetes services."
+            },
+            {
+              "label": "DestinationRule subsets only work for ingress gateway traffic.",
+              "explanation": "Subsets work identically for east-west and ingress traffic."
+            },
+            {
+              "label": "Sidecars ignore VirtualServices unless `mtls.mode: STRICT` is enabled.",
+              "explanation": "Traffic routing is independent of mTLS mode."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Include the reserved `mesh` keyword in `spec.gateways` whenever a VirtualService must apply to both ingress and east-west sidecar traffic."
+        }
+      ]
+    },
+    "ica-lab-3.1-resilience-faults": {
+      "matrix": {
+        "title": "Resilience Controls: VirtualService vs DestinationRule",
+        "columns": [
+          "Capability",
+          "CRD",
+          "Key Fields",
+          "Effect"
+        ],
+        "rows": [
+          [
+            "Request Timeout",
+            "VirtualService",
+            "http[].timeout",
+            "Caps total end-to-end wait time (returns 504)"
+          ],
+          [
+            "Retries",
+            "VirtualService",
+            "http[].retries.{attempts,perTryTimeout,retryOn}",
+            "Retries transient 5xx/reset failures"
+          ],
+          [
+            "Fault Injection",
+            "VirtualService",
+            "http[].fault.{abort,delay}",
+            "Tests chaos/resilience without breaking backend"
+          ],
+          [
+            "Circuit Breaking",
+            "DestinationRule",
+            "trafficPolicy.{connectionPool,outlierDetection}",
+            "Caps concurrency (503 UO) & ejects failing pods"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "ica-dp-3.1",
+          "prompt": "Which Istio resource and field automatically ejects a single misbehaving Pod that returns 3 consecutive HTTP 500 errors from the Envoy load-balancing pool for 30 seconds?",
+          "options": [
+            {
+              "label": "`DestinationRule` with `spec.trafficPolicy.outlierDetection` (`consecutive5xxErrors: 3`, `baseEjectionTime: 30s`).",
+              "explanation": "Correct — outlier detection tracks consecutive upstream errors per endpoint and temporarily ejects unhealthy Pods."
+            },
+            {
+              "label": "`VirtualService` with `spec.http[].retries.attempts: 3`.",
+              "explanation": "Retries re-send failed requests but do not eject unhealthy endpoints from the pool."
+            },
+            {
+              "label": "`VirtualService` with `spec.http[].fault.abort`.",
+              "explanation": "Fault abort injects synthetic errors for testing."
+            },
+            {
+              "label": "`PeerAuthentication` with `mtls.mode: STRICT`.",
+              "explanation": "PeerAuthentication enforces transport mTLS, not circuit breaking."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Timeouts/retries/faults live on `VirtualService`; connectionPool and outlierDetection circuit breakers live on `DestinationRule`."
+        }
+      ]
+    },
+    "ica-lab-4.1-mtls-authz": {
+      "matrix": {
+        "title": "Istio Security Policy Trio",
+        "columns": [
+          "CRD",
+          "What It Validates",
+          "Empty/Default Behavior",
+          "Typical Exam Trap"
+        ],
+        "rows": [
+          [
+            "PeerAuthentication",
+            "Workload-to-workload SPIFFE mTLS",
+            "PERMISSIVE (accepts plaintext + mTLS)",
+            "Setting STRICT breaks non-mesh clients without sidecars"
+          ],
+          [
+            "RequestAuthentication",
+            "End-user JWT signature & issuer (JWKS)",
+            "Rejects INVALID JWTs, allows MISSING JWTs",
+            "Forgetting AuthorizationPolicy leaves unauthenticated calls open"
+          ],
+          [
+            "AuthorizationPolicy",
+            "L4/L7 allow/deny by principal, method, path, JWT claim",
+            "Allow all until a matching policy exists",
+            "Adding one ALLOW policy implicitly denies all unmatched traffic"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "ica-dp-4.1",
+          "prompt": "You apply a `RequestAuthentication` policy for `app: echo` with a valid JWKS URI, but requests with NO `Authorization` header still return HTTP 200. Why?",
+          "options": [
+            {
+              "label": "`RequestAuthentication` only rejects invalid JWTs; you must add an `AuthorizationPolicy` requiring `requestPrincipals: [\"*\"]` to reject requests without a token.",
+              "explanation": "Correct — classic ICA trap: `RequestAuthentication` validates tokens when present, but permits anonymous requests without a paired `AuthorizationPolicy`."
+            },
+            {
+              "label": "`RequestAuthentication` only works when `PeerAuthentication` is set to `DISABLE`.",
+              "explanation": "JWT validation works seamlessly over STRICT mTLS."
+            },
+            {
+              "label": "Envoy caches JWTs for 24 hours by default.",
+              "explanation": "Missing headers are not cached; they are simply not rejected without an AuthorizationPolicy."
+            },
+            {
+              "label": "JWKS validation requires an `EnvoyFilter` in `istio-system`.",
+              "explanation": "Native `RequestAuthentication` handles JWKS validation directly."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Always pair `RequestAuthentication` with an `AuthorizationPolicy` (`requestPrincipals: [\"*\"]`) to require a valid JWT."
+        }
+      ]
+    },
+    "ica-lab-5.1-troubleshooting-serviceentry": {
+      "matrix": {
+        "title": "istioctl Diagnostic Command Cheat Sheet",
+        "columns": [
+          "Command",
+          "What It Inspects",
+          "When to Use"
+        ],
+        "rows": [
+          [
+            "istioctl analyze -n <ns>",
+            "Static + live Istio CRD validation",
+            "First step for any misrouted/broken mesh config"
+          ],
+          [
+            "istioctl proxy-status",
+            "Control-plane <-> Envoy xDS sync (CDS/LDS/EDS/RDS)",
+            "Check if istiod pushed updates or sidecar is STALE"
+          ],
+          [
+            "istioctl proxy-config routes/clusters/listeners <pod>",
+            "Live Envoy configuration dump",
+            "Verify exact HTTP routes, subsets, or ServiceEntry clusters"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "ica-dp-5.1",
+          "prompt": "A team reports that a newly applied `VirtualService` is not taking effect on `sleep` pods. Which two commands quickly verify whether the config is valid and synced to the sidecar?",
+          "options": [
+            {
+              "label": "`istioctl analyze -n ica-mesh` and `istioctl proxy-status` (followed by `istioctl proxy-config routes`).",
+              "explanation": "Correct — `analyze` catches semantic/reference errors and `proxy-status`/`proxy-config` confirm xDS delivery to Envoy."
+            },
+            {
+              "label": "`kubectl top pods` and `kubectl describe node`.",
+              "explanation": "Node/pod resource metrics do not inspect Envoy xDS routing state."
+            },
+            {
+              "label": "`istioctl install --set profile=demo` and `kubectl delete pod`.",
+              "explanation": "Reinstalling Istio does not diagnose a misconfigured VirtualService."
+            },
+            {
+              "label": "`kubectl auth can-i` and `kubectl get events`.",
+              "explanation": "Kubernetes RBAC checks do not validate Istio routing rules."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Start every Istio troubleshooting task with `istioctl analyze`, then verify xDS sync with `proxy-status` and `proxy-config`."
+        }
+      ]
+    }
+  },
+  "diagnosticTrapQuestions": [
+    {
+      "id": "ica-trap-1-injection-labels",
+      "domainId": "ica-domain-1",
+      "topic": "Sidecar Injection & Canary Revision Labels",
+      "isDiagnosticTrap": true,
+      "prompt": "Which TWO namespace label configurations are valid ways to enable automatic Istio sidecar injection? (Select TWO)",
+      "options": [
+        {
+          "label": "`istio-injection=enabled` for default-revision automatic injection",
+          "explanation": "Correct — default Istio installations watch `istio-injection=enabled`."
+        },
+        {
+          "label": "`istio.io/rev=<revision-name>` to bind a namespace to a canary control-plane revision",
+          "explanation": "Correct — revisioned control planes watch `istio.io/rev=<rev>` for zero-downtime canary upgrades."
+        },
+        {
+          "label": "`istio.io/mtls=strict` to automatically inject Envoy sidecars",
+          "explanation": "No such label triggers sidecar injection; mTLS is configured via PeerAuthentication."
+        },
+        {
+          "label": "`kubernetes.io/sidecar=envoy` to enable the Istio mutating webhook",
+          "explanation": "Istio does not watch `kubernetes.io/sidecar`."
+        }
+      ],
+      "correctIndex": 0,
+      "correctIndices": [
+        0,
+        1
+      ],
+      "takeaway": "Use `istio-injection=enabled` for default installs or `istio.io/rev=<rev>` for canary control-plane upgrades — never set both conflicting labels."
+    },
+    {
+      "id": "ica-trap-2-missing-subset",
+      "domainId": "ica-domain-2",
+      "topic": "VirtualService Subsets & 503 Errors",
+      "isDiagnosticTrap": true,
+      "prompt": "A `VirtualService` routes 100% of traffic for `host: echo` to `subset: v2`, and every request immediately fails with HTTP 503 even though `version: v2` Pods are Ready. What is the most likely root cause?",
+      "options": [
+        {
+          "label": "No `DestinationRule` for `host: echo` defines `subset: v2`",
+          "explanation": "Correct — Envoy has no upstream cluster for `v2` without a matching `DestinationRule` subset definition."
+        },
+        {
+          "label": "The `echo` Service is missing a `Gateway` resource",
+          "explanation": "East-west mesh routing does not require an edge Gateway."
+        },
+        {
+          "label": "Istio requires `mtls.mode: STRICT` before subset routing works",
+          "explanation": "Subset routing works in both PERMISSIVE and STRICT mTLS modes."
+        },
+        {
+          "label": "The client pod needs a `RequestAuthentication` policy",
+          "explanation": "RequestAuthentication is only for JWT validation."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Always create a `DestinationRule` defining every `subset` referenced by a `VirtualService`."
+    },
+    {
+      "id": "ica-trap-3-traffic-mirroring",
+      "domainId": "ica-domain-2",
+      "topic": "Traffic Mirroring Semantics",
+      "isDiagnosticTrap": true,
+      "prompt": "You configure `mirror` on a `VirtualService` to shadow 10% of production traffic to `subset: v2`. What happens to HTTP responses returned by `v2`?",
+      "options": [
+        {
+          "label": "Responses from `v2` are discarded by Envoy; the client only receives the primary route response",
+          "explanation": "Correct — Istio traffic mirroring is asynchronous fire-and-forget."
+        },
+        {
+          "label": "Envoy compares `v1` and `v2` responses and returns HTTP 500 if they differ",
+          "explanation": "Envoy does not diff mirrored responses."
+        },
+        {
+          "label": "10% of clients receive `v2` responses directly",
+          "explanation": "That describes weighted canary routing, not mirroring."
+        },
+        {
+          "label": "Envoy blocks the primary response until `v2` completes",
+          "explanation": "Mirrored calls are decoupled so they do not add latency to production responses."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Traffic mirroring (`mirror` + `mirrorPercentage`) shadows requests asynchronously and discards mirrored responses."
+    },
+    {
+      "id": "ica-trap-4-vs-rule-order",
+      "domainId": "ica-domain-2",
+      "topic": "VirtualService Rule Ordering",
+      "isDiagnosticTrap": true,
+      "prompt": "In a `VirtualService` with multiple `spec.http` rules, how does Envoy evaluate `match` blocks?",
+      "options": [
+        {
+          "label": "Top-to-bottom, stopping at the first matching rule",
+          "explanation": "Correct — specific header/URI matches must precede the default catch-all route."
+        },
+        {
+          "label": "Most-specific path wins regardless of YAML order",
+          "explanation": "VirtualService rules are strictly order-dependent."
+        },
+        {
+          "label": "All matching rules execute in parallel and merge responses",
+          "explanation": "Only the first matching rule executes."
+        },
+        {
+          "label": "Bottom-to-top, with the last rule taking precedence",
+          "explanation": "Evaluation is top-to-bottom."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Put specific header/path `match` blocks first and the default catch-all route last in `VirtualService.spec.http`."
+    },
+    {
+      "id": "ica-trap-5-timeout-vs-retry",
+      "domainId": "ica-domain-3",
+      "topic": "Timeout vs Retry Interaction",
+      "isDiagnosticTrap": true,
+      "prompt": "A `VirtualService` sets `timeout: 1s`, `retries.attempts: 4`, and `retries.perTryTimeout: 500ms`. What happens if the upstream hangs on every attempt?",
+      "options": [
+        {
+          "label": "The overall `timeout: 1s` caps total duration and returns HTTP 504 after 1 second",
+          "explanation": "Correct — `http[].timeout` is the hard overall deadline across all retry attempts."
+        },
+        {
+          "label": "Istio automatically extends `timeout` to 2 seconds",
+          "explanation": "Istio never auto-extends an explicit overall timeout."
+        },
+        {
+          "label": "Envoy ignores `timeout` whenever `retries` is configured",
+          "explanation": "Both are enforced; the overall timeout wins first."
+        },
+        {
+          "label": "Kubernetes rejects the `VirtualService` at admission time",
+          "explanation": "The CRD is valid YAML; the cap happens at runtime."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Size `http[].timeout` >= `attempts * perTryTimeout` (plus jitter) so configured retries have time to run."
+    },
+    {
+      "id": "ica-trap-6-circuit-breaker-uo",
+      "domainId": "ica-domain-3",
+      "topic": "Circuit Breaking Overflow Code",
+      "isDiagnosticTrap": true,
+      "prompt": "When Envoy trips a `DestinationRule` `connectionPool` circuit breaker (exceeding `maxConnections` or `http1MaxPendingRequests`), what HTTP status and Envoy response flag are logged?",
+      "options": [
+        {
+          "label": "HTTP `503` with Envoy response flag `UO` (Upstream Overflow)",
+          "explanation": "Correct — connection-pool overflow fails fast at Envoy with `503 UO`."
+        },
+        {
+          "label": "HTTP `403` with `RBAC: access denied`",
+          "explanation": "403 RBAC indicates an AuthorizationPolicy denial."
+        },
+        {
+          "label": "HTTP `404` with `NR` (No Route)",
+          "explanation": "404 NR means no matching route exists in RDS."
+        },
+        {
+          "label": "HTTP `429` from the Kubernetes API Server",
+          "explanation": "Envoy connection-pool circuit breaking returns 503 UO, not 429."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "In Envoy access logs, `503 UO` = `DestinationRule` connectionPool circuit breaker tripped."
+    },
+    {
+      "id": "ica-trap-7-peerauth-precedence",
+      "domainId": "ica-domain-4",
+      "topic": "PeerAuthentication Precedence",
+      "isDiagnosticTrap": true,
+      "prompt": "Mesh-wide `PeerAuthentication` (`istio-system`) is `PERMISSIVE`, namespace `ica-mesh` is `STRICT`, and workload `app: legacy` in `ica-mesh` is `PERMISSIVE`. Which mTLS mode applies to `app: legacy`?",
+      "options": [
+        {
+          "label": "`PERMISSIVE` — workload-specific overrides namespace-wide, which overrides mesh-wide",
+          "explanation": "Correct — Istio resolves PeerAuthentication from narrowest to broadest scope."
+        },
+        {
+          "label": "`STRICT` — namespace policies always win over workload policies",
+          "explanation": "Workload-scoped policies override namespace policies."
+        },
+        {
+          "label": "`STRICT` — Istio merges policies by choosing the most restrictive mode",
+          "explanation": "PeerAuthentication uses most-specific-scope precedence, not most-restrictive merge."
+        },
+        {
+          "label": "Envoy drops all traffic due to conflicting policies",
+          "explanation": "The hierarchy is deterministic with no conflict error."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "PeerAuthentication precedence: workload-specific > namespace-wide > mesh-wide (`istio-system`)."
+    },
+    {
+      "id": "ica-trap-8-authz-order",
+      "domainId": "ica-domain-4",
+      "topic": "AuthorizationPolicy Evaluation Order",
+      "isDiagnosticTrap": true,
+      "prompt": "A workload matches BOTH an `action: ALLOW` `AuthorizationPolicy` for `GET /health` AND an `action: DENY` `AuthorizationPolicy` for `GET /health`. What happens to a `GET /health` request?",
+      "options": [
+        {
+          "label": "Denied (`403`) — `DENY` policies are always evaluated before `ALLOW` policies",
+          "explanation": "Correct — Istio evaluates `CUSTOM` -> `DENY` -> `ALLOW`, so any matching `DENY` immediately rejects."
+        },
+        {
+          "label": "Allowed (`200`) — `ALLOW` overrides `DENY` in Istio",
+          "explanation": "`DENY` always takes precedence over `ALLOW`."
+        },
+        {
+          "label": "Whichever policy was created most recently wins",
+          "explanation": "Creation timestamp has no effect on policy precedence."
+        },
+        {
+          "label": "It falls back to Kubernetes NetworkPolicy",
+          "explanation": "Envoy evaluates Istio AuthorizationPolicy independently at L7."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Istio `AuthorizationPolicy` order is always `CUSTOM` -> `DENY` -> `ALLOW` -> implicit deny."
+    },
+    {
+      "id": "ica-trap-9-serviceentry-registry",
+      "domainId": "ica-domain-5",
+      "topic": "ServiceEntry & REGISTRY_ONLY Egress",
+      "isDiagnosticTrap": true,
+      "prompt": "When Istio `meshConfig.outboundTrafficPolicy.mode` is `REGISTRY_ONLY`, what is required for a mesh Pod to call `https://api.example.com`?",
+      "options": [
+        {
+          "label": "Create a `ServiceEntry` (`location: MESH_EXTERNAL`) registering `api.example.com` in Istio’s service registry",
+          "explanation": "Correct — under `REGISTRY_ONLY`, Envoy blackholes unknown external hosts until registered via `ServiceEntry`."
+        },
+        {
+          "label": "Add `api.example.com` to CoreDNS only",
+          "explanation": "DNS alone does not add the host to Istio’s xDS registry."
+        },
+        {
+          "label": "Disable mTLS on the calling Pod",
+          "explanation": "mTLS mode does not bypass `REGISTRY_ONLY` egress filtering."
+        },
+        {
+          "label": "Create a Kubernetes `Ingress` object",
+          "explanation": "Ingress handles inbound traffic, not outbound egress."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Under `REGISTRY_ONLY`, register every permitted external destination with a `MESH_EXTERNAL` `ServiceEntry`."
+    },
+    {
+      "id": "ica-trap-10-sidecar-scope",
+      "domainId": "ica-domain-5",
+      "topic": "Sidecar Resource Egress Scope",
+      "isDiagnosticTrap": true,
+      "prompt": "In a 500-service cluster, Envoy sidecars consume excessive memory because every proxy receives xDS config for all 500 services. Which Istio CRD restricts which namespaces/services a sidecar tracks for egress?",
+      "options": [
+        {
+          "label": "A `Sidecar` resource (`spec.egress[].hosts`) scoped to the namespace or workload",
+          "explanation": "Correct — `Sidecar` trims the xDS clusters/listeners pushed to Envoy, cutting memory and push latency."
+        },
+        {
+          "label": "A `Gateway` resource with `servers[].hosts`",
+          "explanation": "Gateway configures edge listeners, not sidecar xDS scope."
+        },
+        {
+          "label": "A `PeerAuthentication` policy with `portLevelMtls`",
+          "explanation": "PeerAuthentication only controls mTLS settings."
+        },
+        {
+          "label": "A `Telemetry` resource disabling metrics",
+          "explanation": "Telemetry adjusts metrics/traces/logs, not xDS service visibility."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Use the `Sidecar` CRD (`spec.egress[].hosts`) to bound Envoy memory and xDS push fanout in large meshes."
+    },
+    {
+      "id": "ica-trap-11-canary-revision",
+      "domainId": "ica-domain-1",
+      "topic": "Canary Revision Label Precedence",
+      "isDiagnosticTrap": true,
+      "prompt": "After `istioctl install --revision 1-32-2`, pods in a namespace labeled with both `istio-injection=enabled` and `istio.io/rev=1-32-2` are restarted. Which statement is true?",
+      "options": [
+        {
+          "label": "The default injector still wins until `istio-injection` is removed, and existing pods would have kept the old proxy even with the right label until they were recreated",
+          "explanation": "Correct. Revision cutover is a label change plus a restart. `istio-injection=enabled` takes precedence over `istio.io/rev`."
+        },
+        {
+          "label": "The revision label always overrides `istio-injection`, and running pods are hot-patched",
+          "explanation": "Neither claim is true. The default injection label wins, and sidecars are injected only at pod creation."
+        },
+        {
+          "label": "`istioctl uninstall --purge` is the safe way to remove only the old revision",
+          "explanation": "`--purge` removes the whole mesh, including the revision you just installed."
+        },
+        {
+          "label": "A VirtualService weight of 0/100 moves the namespace to the new control plane",
+          "explanation": "VirtualService weights move request traffic between subsets. They do not select an istiod revision."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Canary upgrades need a second revision, `istio.io/rev` without `istio-injection=enabled`, and a pod restart. Never purge the mesh to remove one revision."
+    }
+  ]
+}
