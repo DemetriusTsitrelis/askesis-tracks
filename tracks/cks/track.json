@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.2",
+  "version": "1.1.3",
   "id": "cks",
   "code": "CKS",
   "title": "Kubernetes CKS Workbench",
@@ -1588,14 +1588,25 @@
           "id": "cks-dp-2.2-1",
           "prompt": "During a CKS cluster audit, you find `--authorization-mode=AlwaysAllow,RBAC` on `kube-apiserver`. What is the security impact?",
           "options": [
-            "RBAC overrides AlwaysAllow so requests are still denied",
-            "AlwaysAllow authorizes every request immediately, completely bypassing RBAC",
-            "Only kube-system pods are affected",
-            "It only affects anonymous users"
+            {
+              "label": "RBAC overrides AlwaysAllow so requests are still denied",
+              "explanation": "Incorrect. Assuming RBAC still enforces denials when `AlwaysAllow` is listed."
+            },
+            {
+              "label": "AlwaysAllow authorizes every request immediately, completely bypassing RBAC",
+              "explanation": "Correct. Authorization modes are evaluated in order and the first allow wins; `AlwaysAllow` permits every request before RBAC is even checked."
+            },
+            {
+              "label": "Only kube-system pods are affected",
+              "explanation": "Incorrect. Assuming RBAC still enforces denials when `AlwaysAllow` is listed."
+            },
+            {
+              "label": "It only affects anonymous users",
+              "explanation": "Incorrect. Assuming RBAC still enforces denials when `AlwaysAllow` is listed."
+            }
           ],
           "correctIndex": 1,
-          "explanation": "Authorization modes are evaluated in order and the first allow wins; `AlwaysAllow` permits every request before RBAC is even checked.",
-          "trap": "Assuming RBAC still enforces denials when `AlwaysAllow` is listed."
+          "trapNote": "Assuming RBAC still enforces denials when `AlwaysAllow` is listed."
         }
       ]
     },
@@ -1628,14 +1639,25 @@
           "id": "cks-dp-6.2-1",
           "prompt": "Why does `kubectl delete pod` alone fail as an incident containment action for a compromised Deployment pod?",
           "options": [
-            "kubectl delete cannot remove Running pods",
-            "The ReplicaSet immediately recreates a fresh pod from the same compromised image, and live forensic evidence is destroyed",
-            "It deletes the entire namespace",
-            "It disables kube-apiserver audit logging"
+            {
+              "label": "kubectl delete cannot remove Running pods",
+              "explanation": "Incorrect. Deleting a single pod managed by a controller without quarantining or scaling down."
+            },
+            {
+              "label": "The ReplicaSet immediately recreates a fresh pod from the same compromised image, and live forensic evidence is destroyed",
+              "explanation": "Correct. Quarantine via NetworkPolicy first to stop exfiltration and preserve evidence, then isolate/scale down the owning ReplicaSet/Deployment."
+            },
+            {
+              "label": "It deletes the entire namespace",
+              "explanation": "Incorrect. Deleting a single pod managed by a controller without quarantining or scaling down."
+            },
+            {
+              "label": "It disables kube-apiserver audit logging",
+              "explanation": "Incorrect. Deleting a single pod managed by a controller without quarantining or scaling down."
+            }
           ],
           "correctIndex": 1,
-          "explanation": "Quarantine via NetworkPolicy first to stop exfiltration and preserve evidence, then isolate/scale down the owning ReplicaSet/Deployment.",
-          "trap": "Deleting a single pod managed by a controller without quarantining or scaling down."
+          "trapNote": "Deleting a single pod managed by a controller without quarantining or scaling down."
         }
       ]
     }
@@ -2007,14 +2029,25 @@
       "isDiagnosticTrap": true,
       "prompt": "A multi-tenant cluster needs untrusted user workloads isolated from the shared host Linux kernel using gVisor (`runsc`). Which Kubernetes resources are required?",
       "options": [
-        "Only a PodSecurityPolicy annotation",
-        "A cluster-scoped `RuntimeClass` (`handler: runsc`) referenced by `spec.runtimeClassName: gvisor` on the Pod",
-        "Setting `hostPID: false` alone provides a separate kernel",
-        "A ConfigMap mounted at `/etc/gvisor`"
+        {
+          "label": "Only a PodSecurityPolicy annotation",
+          "explanation": "Incorrect. Assuming namespaces/seccomp replace kernel-level isolation from gVisor or Kata."
+        },
+        {
+          "label": "A cluster-scoped `RuntimeClass` (`handler: runsc`) referenced by `spec.runtimeClassName: gvisor` on the Pod",
+          "explanation": "Correct. Kubernetes delegates sandbox selection to a `RuntimeClass` object whose `handler` matches the containerd runtime handler (e.g., `runsc` for gVisor or `kata` for Kata Containers), referenced via `spec.runtimeClassName`."
+        },
+        {
+          "label": "Setting `hostPID: false` alone provides a separate kernel",
+          "explanation": "Incorrect. Assuming namespaces/seccomp replace kernel-level isolation from gVisor or Kata."
+        },
+        {
+          "label": "A ConfigMap mounted at `/etc/gvisor`",
+          "explanation": "Incorrect. Assuming namespaces/seccomp replace kernel-level isolation from gVisor or Kata."
+        }
       ],
       "correctIndex": 1,
-      "explanation": "Kubernetes delegates sandbox selection to a `RuntimeClass` object whose `handler` matches the containerd runtime handler (e.g., `runsc` for gVisor or `kata` for Kata Containers), referenced via `spec.runtimeClassName`.",
-      "trap": "Assuming namespaces/seccomp replace kernel-level isolation from gVisor or Kata."
+      "trapNote": "Assuming namespaces/seccomp replace kernel-level isolation from gVisor or Kata."
     },
     {
       "id": "cks-trap-15-falco-syscalls",
@@ -2023,14 +2056,25 @@
       "isDiagnosticTrap": true,
       "prompt": "You want to alert in real time whenever a container spawns a shell (`/bin/sh`) or opens `/etc/shadow` for reading. Which Kubernetes/CNCF mechanism detects these in-container Linux syscalls?",
       "options": [
-        "kube-apiserver Audit Policy at Metadata level",
-        "Falco (kernel module / eBPF probe) evaluating runtime syscall rules on each node",
-        "ValidatingAdmissionPolicy CEL expressions",
-        "CoreDNS query logging"
+        {
+          "label": "kube-apiserver Audit Policy at Metadata level",
+          "explanation": "Incorrect. Confusing Kubernetes API audit logs with in-container Linux syscall monitoring."
+        },
+        {
+          "label": "Falco (kernel module / eBPF probe) evaluating runtime syscall rules on each node",
+          "explanation": "Correct. Admission and API audit logs only observe Kubernetes API calls; Falco monitors host/container Linux syscalls via kernel module or eBPF."
+        },
+        {
+          "label": "ValidatingAdmissionPolicy CEL expressions",
+          "explanation": "Incorrect. Confusing Kubernetes API audit logs with in-container Linux syscall monitoring."
+        },
+        {
+          "label": "CoreDNS query logging",
+          "explanation": "Incorrect. Confusing Kubernetes API audit logs with in-container Linux syscall monitoring."
+        }
       ],
       "correctIndex": 1,
-      "explanation": "Admission and API audit logs only observe Kubernetes API calls; Falco monitors host/container Linux syscalls via kernel module or eBPF.",
-      "trap": "Confusing Kubernetes API audit logs with in-container Linux syscall monitoring."
+      "trapNote": "Confusing Kubernetes API audit logs with in-container Linux syscall monitoring."
     }
   ],
   "alignment": {

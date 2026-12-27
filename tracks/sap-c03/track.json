@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.2",
+  "version": "1.1.3",
   "id": "sap-c03",
   "code": "SAP-C03",
   "title": "AWS SAP-C03 Workbench",
@@ -215,7 +215,7 @@
       ],
       "steps": [
         {
-          "id": "0.2.1",
+          "id": "sap-0.2.1",
           "title": "Enable AWS Organizations, Sandbox OU & IAM Identity Center (AWS Console)",
           "explanation": "Complete this initial setup in the right-hand AWS Console pane (no CLI credentials needed yet):\n1. Click \"Open AWS Organizations Console\" below and click \"Create an organization\" (All Features).\n2. Select Root → Actions → Create new Organizational Unit named Sandbox.\n3. Create a member account for your labs (required so the Step 3 SCP actually enforces guardrails — SCPs never apply to the Management Account): click \"Add an AWS account\" → \"Create an AWS account\" → name it sap-c03-sandbox with a unique email (plus-addressing like you+sandbox@domain.com works), then select the new account under Root → Actions → Move → Sandbox.\n4. Open IAM Identity Center from the Console search bar and click Enable if not already enabled.\n5. Open the IAM Identity Center left navigation menu (click the sidebar toggle icon to the left of \"IAM Identity Center / Dashboard\" if collapsed) → Users → Add user (any username is fine; skip groups and click Next → Add user).\n6. In the left sidebar, go to Multi-account permissions → Permission sets → Create permission set → keep Predefined permission set → select AdministratorAccess → Next → Next → Create.\n7. In the left sidebar, go to Multi-account permissions → AWS accounts → check your Management Account and sap-c03-sandbox → Assign users or groups → Users tab → pick your user → Next → check AdministratorAccess → Submit. Then copy your AWS access portal URL from the Dashboard.",
           "consoleUrl": "https://us-east-1.console.aws.amazon.com/organizations/v2/home/accounts",
@@ -223,7 +223,7 @@
           "commands": []
         },
         {
-          "id": "0.2.3",
+          "id": "sap-0.2.3",
           "title": "Authenticate the AWS CLI via IAM Identity Center SSO (no static keys)",
           "explanation": "Connect the terminal to AWS using short-lived SSO credentials from Step 1 (no long-lived IAM access keys). Configure sap-mgmt for your Management Account (needed for Steps 3–4) and sap-lab for your sap-c03-sandbox member account (for Domain 1–5 labs).\nValues to enter when aws configure sso prompts you:\n• SSO session name: sap-c03 (reuse the same name for both profiles)\n• SSO start URL: your AWS access portal URL from the IAM Identity Center Dashboard (Dual-stack or IPv4-only both work)\n• SSO region: us-east-1 (the Primary Region shown on your IAM Identity Center Dashboard)\n• SSO registration scopes: press Enter to accept default (sso:account:access)\n• Browser sign-in: on WSL, copy the verification URL into your Windows browser if a browser does not open automatically\n• Account & role: choose Management Account → AdministratorAccess for sap-mgmt, and sap-c03-sandbox → AdministratorAccess for sap-lab\n• Default client Region: us-east-1  |  Default output format: json\nAfter configuring, select sap-mgmt in the top bar profile dropdown (or run aws login for a quick default-profile login).",
           "consoleUrl": "https://us-east-1.console.aws.amazon.com/singlesignon/home",
@@ -252,7 +252,7 @@
           }
         },
         {
-          "id": "0.2.2",
+          "id": "sap-0.2.2",
           "title": "Enable SCPs and attach a Region + Root-User Guardrail to Sandbox OU",
           "explanation": "Service Control Policies (SCPs) set the maximum permission boundary for every member account in an OU. Select your Management Account profile (`sap-mgmt` or `default`) in the top bar, then enable SCPs and attach a guardrail restricting lab work to `us-east-1` and `us-west-2` — a classic SAP-C03 Domain 2 pattern.",
           "consoleUrl": "https://us-east-1.console.aws.amazon.com/organizations/v2/home/policies/service-control-policy",
@@ -274,7 +274,7 @@
           }
         },
         {
-          "id": "0.2.4",
+          "id": "sap-0.2.4",
           "title": "Create a monthly AWS Budget email alert (<= $50/month)",
           "explanation": "Before spinning up any real AWS resources, set up a MONTHLY COST budget at your sandbox cap (recommended $15–$50/month; verified up to $50 by default or set MAX_MONTHLY_BUDGET) with an ACTUAL or FORECASTED email alert at or below 100% of your budget limit. Note: AWS Budgets email notifications alert you promptly but do NOT automatically stop spending unless you also attach an AWS Budgets Action.",
           "consoleUrl": "https://us-east-1.console.aws.amazon.com/billing/home#/budgets",
@@ -3877,7 +3877,7 @@
           "commands": [
             {
               "label": "Create Glue DB/table, LF-Tag, analyst role & LF-TBAC grant",
-              "command": "ACCT=$(aws sts get-caller-identity --query Account --output text)\naws glue create-database --database-input '{\"Name\":\"sap_c03_lake_db\",\"Description\":\"SAP-C03 LF-TBAC lab database\"}' 2>/dev/null || true\naws glue create-table --database-name sap_c03_lake_db --table-input '{\"Name\":\"orders_curated\",\"StorageDescriptor\":{\"Columns\":[{\"Name\":\"order_id\",\"Type\":\"string\"},{\"Name\":\"amount\",\"Type\":\"double\"}],\"Location\":\"s3://sap-c03-placeholder-lake/orders/\",\"InputFormat\":\"org.apache.hadoop.mapred.TextInputFormat\",\"OutputFormat\":\"org.apache.hadoop.hive.ql.io.HiveIgnoreKeyTextOutputFormat\",\"SerdeInfo\":{\"SerializationLibrary\":\"org.apache.hadoop.hive.serde2.lazy.LazySimpleSerDe\"}}}' 2>/dev/null || true\naws lakeformation create-lf-tag --tag-key classification --tag-values public confidential 2>/dev/null || true\naws lakeformation add-lf-tags-to-resource --resource '{\"Table\":{\"DatabaseName\":\"sap_c03_lake_db\",\"Name\":\"orders_curated\"}}' --lf-tags '[{\"TagKey\":\"classification\",\"TagValues\":[\"public\"]}]'\nprintf '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::%s:root\"},\"Action\":\"sts:AssumeRole\"}]}\n' \"$ACCT\" > ./sap-c03-lf-trust.json\nROLE_ARN=$(aws iam create-role --role-name sap-c03-lf-analyst --assume-role-policy-document file://sap-c03-lf-trust.json --query Role.Arn --output text 2>/dev/null || aws iam get-role --role-name sap-c03-lf-analyst --query Role.Arn --output text)\naws lakeformation grant-permissions --principal \"DataLakePrincipalIdentifier=$ROLE_ARN\" --resource '{\"LFTagPolicy\":{\"ResourceType\":\"TABLE\",\"Expression\":[{\"TagKey\":\"classification\",\"TagValues\":[\"public\"]}]}}' --permissions SELECT DESCRIBE\necho \"LF_TBAC_CONFIGURED ROLE=$ROLE_ARN\""
+              "command": "set -euo pipefail\nACCT=$(aws sts get-caller-identity --query Account --output text)\nCALLER_ARN=$(aws sts get-caller-identity --query Arn --output text)\nREGION=$(aws configure get region 2>/dev/null || echo \"${AWS_REGION:-us-east-1}\")\nBUCKET=\"sap-c03-lake-${ACCT}-${REGION}\"\n\n# Ensure caller is a Lake Formation data lake administrator on fresh accounts\nCURRENT_SETTINGS=$(aws lakeformation get-data-lake-settings --query DataLakeSettings --output json)\nUPDATED_SETTINGS=$(echo \"$CURRENT_SETTINGS\" | jq --arg arn \"$CALLER_ARN\" '.DataLakeAdmins = (((.DataLakeAdmins // []) + [{\"DataLakePrincipalIdentifier\": $arn}]) | unique_by(.DataLakePrincipalIdentifier))')\naws lakeformation put-data-lake-settings --data-lake-settings \"$UPDATED_SETTINGS\"\n\n# Create a real S3 data lake bucket for the Glue table location\nif ! aws s3api head-bucket --bucket \"$BUCKET\" 2>/dev/null; then\n  aws s3 mb \"s3://${BUCKET}\" --region \"$REGION\"\nfi\n\n# Create Glue database, table, and LF-Tag without swallowing permission or validation errors\nif ! aws glue get-database --name sap_c03_lake_db >/dev/null 2>&1; then\n  aws glue create-database --database-input '{\"Name\":\"sap_c03_lake_db\",\"Description\":\"SAP-C03 LF-TBAC lab database\"}'\nfi\nif ! aws glue get-table --database-name sap_c03_lake_db --name orders_curated >/dev/null 2>&1; then\n  aws glue create-table --database-name sap_c03_lake_db --table-input \"$(jq -n --arg loc \"s3://${BUCKET}/orders/\" '{Name:\"orders_curated\",StorageDescriptor:{Columns:[{Name:\"order_id\",Type:\"string\"},{Name:\"amount\",Type:\"double\"}],Location:$loc,InputFormat:\"org.apache.hadoop.mapred.TextInputFormat\",OutputFormat:\"org.apache.hadoop.hive.ql.io.HiveIgnoreKeyTextOutputFormat\",SerdeInfo:{SerializationLibrary:\"org.apache.hadoop.hive.serde2.lazy.LazySimpleSerDe\"}}}')\"\nfi\nif ! aws lakeformation get-lf-tag --tag-key classification >/dev/null 2>&1; then\n  aws lakeformation create-lf-tag --tag-key classification --tag-values public confidential\nfi\n\naws lakeformation add-lf-tags-to-resource --resource '{\"Table\":{\"DatabaseName\":\"sap_c03_lake_db\",\"Name\":\"orders_curated\"}}' --lf-tags '[{\"TagKey\":\"classification\",\"TagValues\":[\"public\"]}]'\nprintf '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::%s:root\"},\"Action\":\"sts:AssumeRole\"}]}\n' \"$ACCT\" > ./sap-c03-lf-trust.json\nif aws iam get-role --role-name sap-c03-lf-analyst >/dev/null 2>&1; then\n  ROLE_ARN=$(aws iam get-role --role-name sap-c03-lf-analyst --query Role.Arn --output text)\nelse\n  ROLE_ARN=$(aws iam create-role --role-name sap-c03-lf-analyst --assume-role-policy-document file://sap-c03-lf-trust.json --query Role.Arn --output text)\nfi\naws lakeformation grant-permissions --principal \"DataLakePrincipalIdentifier=$ROLE_ARN\" --resource '{\"LFTagPolicy\":{\"ResourceType\":\"TABLE\",\"Expression\":[{\"TagKey\":\"classification\",\"TagValues\":[\"public\"]}]}}' --permissions SELECT DESCRIBE\necho \"LF_TBAC_CONFIGURED BUCKET=$BUCKET ROLE=$ROLE_ARN\""
             }
           ],
           "verification": {
@@ -3890,7 +3890,7 @@
       "teardownCommands": [
         {
           "label": "Revoke LF-TBAC grant, delete LF-Tag, Glue DB/table & IAM role",
-          "command": "ROLE_ARN=$(aws iam get-role --role-name sap-c03-lf-analyst --query Role.Arn --output text 2>/dev/null || true)\n[ -n \"$ROLE_ARN\" ] && aws lakeformation revoke-permissions --principal \"DataLakePrincipalIdentifier=$ROLE_ARN\" --resource '{\"LFTagPolicy\":{\"ResourceType\":\"TABLE\",\"Expression\":[{\"TagKey\":\"classification\",\"TagValues\":[\"public\"]}]}}' --permissions SELECT DESCRIBE || true\naws glue delete-table --database-name sap_c03_lake_db --name orders_curated || true\naws glue delete-database --name sap_c03_lake_db || true\naws lakeformation delete-lf-tag --tag-key classification || true\naws iam delete-role --role-name sap-c03-lf-analyst || true\nrm -f ./sap-c03-lf-trust.json"
+          "command": "ACCT=$(aws sts get-caller-identity --query Account --output text 2>/dev/null || true)\nREGION=$(aws configure get region 2>/dev/null || echo \"${AWS_REGION:-us-east-1}\")\nBUCKET=\"sap-c03-lake-${ACCT}-${REGION}\"\nROLE_ARN=$(aws iam get-role --role-name sap-c03-lf-analyst --query Role.Arn --output text 2>/dev/null || true)\n[ -n \"$ROLE_ARN\" ] && aws lakeformation revoke-permissions --principal \"DataLakePrincipalIdentifier=$ROLE_ARN\" --resource '{\"LFTagPolicy\":{\"ResourceType\":\"TABLE\",\"Expression\":[{\"TagKey\":\"classification\",\"TagValues\":[\"public\"]}]}}' --permissions SELECT DESCRIBE || true\naws glue delete-table --database-name sap_c03_lake_db --name orders_curated || true\naws glue delete-database --database-name sap_c03_lake_db || true\naws lakeformation delete-lf-tag --tag-key classification || true\naws iam delete-role --role-name sap-c03-lf-analyst || true\n[ -n \"$ACCT\" ] && aws s3 rb \"s3://${BUCKET}\" --force || true\nrm -f ./sap-c03-lf-trust.json"
         }
       ]
     },
@@ -6127,6 +6127,249 @@
           ],
           "correctIndex": 0,
           "takeaway": "Safe ECS DevSecOps = CodeBuild polls async ECR/Inspector scan + CodeDeploy ECSCanary10Percent10Minutes + CloudWatch Alarm auto-rollback."
+        }
+      ]
+    },
+    "lab-1.11-ipv6-ipam-hybrid-dns": {
+      "matrix": {
+        "title": "IPv6 Egress & Hybrid DNS Decision Matrix",
+        "columns": [
+          "Requirement",
+          "Best AWS Service",
+          "Why",
+          "Common Exam Trap"
+        ],
+        "rows": [
+          [
+            "Private IPv6 outbound internet without inbound access",
+            "Egress-Only Internet Gateway",
+            "Stateful IPv6-only egress; blocks internet-initiated inbound connections",
+            "NAT Gateway (IPv4-only; unnecessary cost for native IPv6)"
+          ],
+          [
+            "Centralized CIDR allocation across 100+ AWS Organizations accounts",
+            "Amazon VPC IPAM",
+            "Automated CIDR pools, overlap prevention, and cross-account sharing via RAM",
+            "Manual spreadsheets or per-VPC CIDR picking"
+          ],
+          [
+            "Bidirectional DNS between on-prem AD and multiple VPCs",
+            "Route 53 Resolver Inbound + Outbound Endpoints + RAM Rules",
+            "Centralizes forwarding rules in a shared network account via RAM",
+            "Deploying EC2 BIND forwarders in every spoke VPC"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "sap-dp-1.11-1",
+          "prompt": "Workloads in dual-stack private subnets need outbound IPv6 access to download patches from public IPv6 repositories, while strictly preventing unsolicited inbound connections from the internet. Which gateway should you attach and target in the private route table?",
+          "options": [
+            {
+              "label": "Attach an Internet Gateway and add a ::/0 route directly from the private subnet",
+              "explanation": "Incorrect. Routing ::/0 directly to an IGW makes IPv6 instances publicly reachable if security groups or NACLs are misconfigured."
+            },
+            {
+              "label": "Attach an Egress-Only Internet Gateway and add a ::/0 route from the private subnet",
+              "explanation": "Correct. An Egress-Only Internet Gateway allows outbound IPv6 traffic while dropping all internet-initiated inbound connections, with no NAT hourly or data processing fees."
+            },
+            {
+              "label": "Deploy a NAT Gateway in the public subnet and route ::/0 to it",
+              "explanation": "Incorrect. NAT Gateways translate IPv4 (and DNS64/NAT64 for IPv6-to-IPv4), not native IPv6-to-IPv6 egress."
+            },
+            {
+              "label": "Use a Transit Gateway with a blackhole ::/0 route",
+              "explanation": "Incorrect. A blackhole route drops all outbound IPv6 traffic."
+            }
+          ],
+          "correctIndex": 1,
+          "trapNote": "Always pair private IPv6 outbound egress with an Egress-Only Internet Gateway, never a NAT Gateway."
+        },
+        {
+          "id": "sap-dp-1.11-2",
+          "prompt": "An enterprise with 80 AWS accounts needs every spoke VPC to resolve on-premises corp.internal DNS names over Direct Connect without deploying resolver endpoints in every account. What is the most cost-effective architecture?",
+          "options": [
+            {
+              "label": "Create a Route 53 Resolver Outbound Endpoint in every spoke account",
+              "explanation": "Incorrect. Per-account resolver endpoints multiply ENI hourly costs across 80 accounts unnecessarily."
+            },
+            {
+              "label": "Create a centralized Route 53 Resolver Outbound Endpoint and forwarding rule in the Shared Services account, and share the rule with the Organization via AWS RAM",
+              "explanation": "Correct. Sharing a single centralized Resolver forwarding rule via AWS RAM lets all 80 spoke VPCs forward corp.internal queries through one shared outbound endpoint."
+            },
+            {
+              "label": "Create a public Route 53 hosted zone for corp.internal",
+              "explanation": "Incorrect. Public hosted zones expose internal DNS records to the public internet and cannot resolve private on-premises IPs."
+            },
+            {
+              "label": "Enable DNS hostnames on each VPC without any forwarding rule",
+              "explanation": "Incorrect. VPC DNS hostnames only control AWS-provided EC2 DNS names, not on-premises forwarding."
+            }
+          ],
+          "correctIndex": 1,
+          "trapNote": "Share Route 53 Resolver rules via AWS RAM from a central network account instead of duplicating endpoints per account."
+        }
+      ]
+    },
+    "lab-1.12-lakeformation-tbac-dax": {
+      "matrix": {
+        "title": "Data Lake Governance & Low-Latency Cache Matrix",
+        "columns": [
+          "Requirement",
+          "Best AWS Service",
+          "Why",
+          "Common Exam Trap"
+        ],
+        "rows": [
+          [
+            "Fine-grained table/column access across 500+ Glue tables for 30 teams",
+            "Lake Formation LF-TBAC",
+            "Grants scale by tag expressions (e.g., classification=public) instead of named tables",
+            "Maintaining per-table IAM/S3 bucket policies"
+          ],
+          [
+            "Cross-account analytics sharing without copying S3 objects",
+            "Lake Formation + AWS RAM",
+            "Shares catalog resources or LF-Tag permissions directly across accounts",
+            "S3 Cross-Region/Same-Region Replication to duplicate petabytes"
+          ],
+          [
+            "Microsecond read latency on hot DynamoDB keys with zero app API rewrite",
+            "DynamoDB Accelerator (DAX)",
+            "DynamoDB API-compatible in-memory write-through cache",
+            "ElastiCache Redis (requires application cache-aside code changes)"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "sap-dp-1.12-1",
+          "prompt": "A data platform manages 1,200 Glue Data Catalog tables across 25 analytics teams, with new tables added daily. Managing named-resource grants is hitting policy limits and delaying onboarding. How should you redesign access control?",
+          "options": [
+            {
+              "label": "Switch to Lake Formation Tag-Based Access Control (LF-TBAC) using classification and domain LF-Tags",
+              "explanation": "Correct. LF-TBAC grants permissions against tag expressions so newly tagged tables inherit access automatically without creating per-table grants or hitting policy limits."
+            },
+            {
+              "label": "Attach an inline IAM policy listing every S3 prefix to each analyst role",
+              "explanation": "Incorrect. Inline IAM policies hit character limits and require manual updates for every new table."
+            },
+            {
+              "label": "Copy each team’s allowed tables into separate S3 buckets nightly",
+              "explanation": "Incorrect. Duplicating data increases storage cost, adds latency, and breaks single-source-of-truth governance."
+            },
+            {
+              "label": "Grant s3:GetObject on * to all analytics roles and rely on Athena saved queries",
+              "explanation": "Incorrect. Saved queries are not a security boundary and overly broad S3 permissions violate least privilege."
+            }
+          ],
+          "correctIndex": 0,
+          "trapNote": "When an exam prompt mentions hundreds of tables and growing teams in a Glue/Athena lake, LF-TBAC is the scalable governance answer."
+        },
+        {
+          "id": "sap-dp-1.12-2",
+          "prompt": "A high-traffic e-commerce catalog stored in DynamoDB needs sub-millisecond read latency for hot product pages without changing DynamoDB GetItem/Query application code. Which caching layer fits best?",
+          "options": [
+            {
+              "label": "Amazon ElastiCache for Valkey in cache-aside mode",
+              "explanation": "Incorrect. ElastiCache requires rewriting application read/write paths to query and invalidate the cache separately."
+            },
+            {
+              "label": "Amazon DynamoDB Accelerator (DAX)",
+              "explanation": "Correct. DAX is a fully managed, DynamoDB API-compatible in-memory cache delivering microsecond read latency with minimal client endpoint change."
+            },
+            {
+              "label": "Amazon CloudFront in front of DynamoDB Streams",
+              "explanation": "Incorrect. CloudFront cannot front DynamoDB directly without an API layer and does not serve DynamoDB SDK calls."
+            },
+            {
+              "label": "DynamoDB Global Tables in a single Region",
+              "explanation": "Incorrect. Global Tables replicate across Regions for multi-Region availability, not microsecond in-memory caching."
+            }
+          ],
+          "correctIndex": 1,
+          "trapNote": "DAX = DynamoDB API-compatible microsecond caching; ElastiCache = custom data structures or non-DynamoDB/SQL caching."
+        }
+      ]
+    },
+    "lab-2.9-organizations-rcp-compliance": {
+      "matrix": {
+        "title": "Organizations Guardrails & Data Perimeter Matrix",
+        "columns": [
+          "Control Goal",
+          "Best AWS Mechanism",
+          "Why",
+          "Common Exam Trap"
+        ],
+        "rows": [
+          [
+            "Restrict max permissions for IAM principals in member accounts",
+            "Service Control Policy (SCP)",
+            "Sets principal permission boundary across an OU/account",
+            "Thinking SCPs restrict external principals accessing your S3 bucket"
+          ],
+          [
+            "Restrict max permissions on resources (even against external principals)",
+            "Resource Control Policy (RCP)",
+            "Enforces org-wide resource guardrails such as aws:PrincipalOrgID and aws:SecureTransport",
+            "Using SCP alone to block anonymous/external access to public buckets"
+          ],
+          [
+            "Verify S3/KMS/IAM policies against unintended external access before deploy",
+            "IAM Access Analyzer (Policy Validation + External Access)",
+            "Automated reasoning detects overly permissive policies and external sharing",
+            "Manual JSON peer review alone"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "sap-dp-2.9-1",
+          "prompt": "Security requires an organization-wide guardrail guaranteeing that NO S3 bucket in any member account can ever be accessed by an external AWS account outside the Organization — even if a developer attaches a permissive bucket policy. Which Organizations policy enforces this centrally?",
+          "options": [
+            {
+              "label": "A Service Control Policy (SCP) denying s3:GetObject when aws:PrincipalOrgID does not match",
+              "explanation": "Incorrect. SCPs only govern IAM principals inside your Organization; they do not restrict external AWS principals calling your S3 bucket."
+            },
+            {
+              "label": "A Resource Control Policy (RCP) attached to the Organization root denying S3 access unless aws:PrincipalOrgID matches your org",
+              "explanation": "Correct. RCPs set the maximum available permissions for supported resources (such as S3, KMS, SQS, Secrets Manager, STS) regardless of whether the caller is internal or external."
+            },
+            {
+              "label": "An IAM permissions boundary attached to the developer role",
+              "explanation": "Incorrect. A permissions boundary limits the developer role, not external callers hitting an already-misconfigured bucket policy."
+            },
+            {
+              "label": "AWS Config managed rule s3-bucket-public-read-prohibited in detective mode",
+              "explanation": "Incorrect. AWS Config is detective after the fact, not a preventive central guardrail."
+            }
+          ],
+          "correctIndex": 1,
+          "trapNote": "SCPs restrict your principals; RCPs restrict access TO your resources (including from external principals)."
+        },
+        {
+          "id": "sap-dp-2.9-2",
+          "prompt": "You want to enforce that every S3 request to any bucket in the Production OU uses TLS (aws:SecureTransport = true) and verify in CI that newly authored IAM policies contain no syntax or security warnings. Which combination achieves both?",
+          "options": [
+            {
+              "label": "An RCP requiring aws:SecureTransport = true on S3 resources + IAM Access Analyzer ValidatePolicy in CI",
+              "explanation": "Correct. An RCP preventively enforces TLS across all Production OU buckets, while IAM Access Analyzer ValidatePolicy catches policy errors and overly permissive statements before deployment."
+            },
+            {
+              "label": "A Security Group denying port 80 on S3 VPC endpoints + CloudTrail Insights",
+              "explanation": "Incorrect. S3 Gateway endpoints do not use Security Groups, and CloudTrail Insights detects anomalous API volume rather than policy syntax."
+            },
+            {
+              "label": "AWS WAF attached to the S3 bucket + Amazon Inspector",
+              "explanation": "Incorrect. AWS WAF does not attach directly to S3 buckets, and Inspector scans compute/ECR/Lambda rather than IAM policy JSON."
+            },
+            {
+              "label": "An S3 Lifecycle rule + AWS Trusted Advisor",
+              "explanation": "Incorrect. Lifecycle rules manage object storage tiers and Trusted Advisor is a periodic check, not a preventive CI/org control."
+            }
+          ],
+          "correctIndex": 0,
+          "trapNote": "Pair RCPs for preventive org-wide resource guardrails with IAM Access Analyzer for pre-deploy policy validation."
         }
       ]
     }

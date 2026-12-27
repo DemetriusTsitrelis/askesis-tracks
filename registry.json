@@ -8,7 +8,7 @@
       "title": "AWS AIP-C01 Workbench",
       "examName": "AWS Certified Generative AI Developer – Professional",
       "shortBadge": "AIP-C01 • Dec 2026",
-      "version": "1.1.3",
+      "version": "1.1.4",
       "contentVersion": "AIP-C01 (2026 Exam Guide)",
       "reviewedDate": "2026-12-26",
       "alignment": {
@@ -22,7 +22,7 @@
       "domainsCount": 6,
       "labsCount": 11,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/aip-c01/track.json",
-      "trackSha256": "c722df724804e6de008dba6cbf0af705f4a2e48fcae7979f057fc0d6d5f20209"
+      "trackSha256": "545a29f839eafacdcc9eaa40bf75ae041d3e0c440691a8020ee5f8953b6865b0"
     },
     {
       "id": "ccar-f",
@@ -30,7 +30,7 @@
       "title": "Claude Architect (CCAR-F) Workbench",
       "examName": "Claude Certified Architect – Foundations",
       "shortBadge": "CCAR-F • Local Mock API",
-      "version": "1.1.2",
+      "version": "1.1.3",
       "contentVersion": "CCAR-F (v1.2 Dec 2026 Blueprint)",
       "reviewedDate": "2026-12-27",
       "alignment": {
@@ -45,7 +45,7 @@
       "domainsCount": 6,
       "labsCount": 8,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ccar-f/track.json",
-      "trackSha256": "5ecf87c7898325304e5e6ea87aca9942c071ac9b02f64ad9b7f044abc468972f",
+      "trackSha256": "8fccd6e1a6fb450adc7e779767c14879bd115628cfaf99065322720dcec95ba1",
       "stackFiles": [
         {
           "path": "compose.yaml",
@@ -75,7 +75,7 @@
       "title": "Claude Certified Architect – Professional Workbench",
       "examName": "Claude Certified Architect – Professional",
       "shortBadge": "CCAR-P • Enterprise Stack",
-      "version": "1.3.1",
+      "version": "1.3.2",
       "contentVersion": "CCAR-P (Dec 2026 Official Exam Guide)",
       "reviewedDate": "2026-12-27",
       "alignment": {
@@ -90,7 +90,7 @@
       "domainsCount": 7,
       "labsCount": 10,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ccar-p/track.json",
-      "trackSha256": "2514c42978f0771ab686997bd14edc63cd65d193230c83fdc7cd34a0f0d8d3f0",
+      "trackSha256": "0a3f8c7dce138e2145b51c72ad09318cba7bf07a6fdc221091fd21427dacea3a",
       "stackFiles": [
         {
           "path": "compose.yaml",
@@ -120,7 +120,7 @@
       "title": "Kubernetes CKS Workbench",
       "examName": "Certified Kubernetes Security Specialist",
       "shortBadge": "CKS • Local k3s",
-      "version": "1.1.2",
+      "version": "1.1.3",
       "contentVersion": "CKS (2025/2026 Blueprint)",
       "reviewedDate": "2026-12-24",
       "alignment": {
@@ -135,7 +135,7 @@
       "domainsCount": 7,
       "labsCount": 12,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/cks/track.json",
-      "trackSha256": "2b114f25817a45fc9c119a86c727678d663df40fb24cc99ca51372939209480d",
+      "trackSha256": "aff8a6877bf9a4a2342ab3c03c1512bdf81f04d1779548fdbca33877143d6a7d",
       "stackFiles": [
         {
           "path": "audit-policy.yaml",
@@ -165,7 +165,7 @@
       "title": "GitLab Certified CI/CD & DevSecOps Workbench",
       "examName": "GitLab Certified CI/CD & DevSecOps",
       "shortBadge": "GitLab CI/CD • Local Stack",
-      "version": "1.3.3",
+      "version": "1.3.4",
       "contentVersion": "GitLab CI/CD & DevSecOps (2026 Blueprint)",
       "reviewedDate": "2026-12-27",
       "alignment": {
@@ -179,7 +179,7 @@
       "domainsCount": 6,
       "labsCount": 9,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/gitlab-cicd/track.json",
-      "trackSha256": "71e04189efad7be5f9f64d4d9e977fe61b2fb5203af542d917c48165c8a23648",
+      "trackSha256": "aff2501a7fa0704617ee34fc0e45ab8e8cd17154df9fee0bc30cd730b08363d7",
       "stackFiles": [
         {
           "path": "compose.yaml",
@@ -209,7 +209,7 @@
       "title": "Helm & Kubernetes Packaging Workbench",
       "examName": "Developing Helm Charts (SC104) & Kubernetes Packaging",
       "shortBadge": "Helm • Local k3s + OCI",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "contentVersion": "Helm v3 (SC104 SkillCred + Askesis Packaging Curriculum)",
       "reviewedDate": "2026-12-27",
       "alignment": {
@@ -223,7 +223,7 @@
       "domainsCount": 6,
       "labsCount": 9,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/helm-k8s/track.json",
-      "trackSha256": "4d3e759347f77831f7c3faee28cc09508b9991a8bdcfde2542df7d80d32c5c51",
+      "trackSha256": "0e4040497801764682c47830c51787d1729b71210a8b3c0346a899e9533539b6",
       "stackFiles": [
         {
           "path": "compose.yaml",
@@ -253,7 +253,7 @@
       "title": "Istio ICA Workbench",
       "examName": "Istio Certified Associate",
       "shortBadge": "ICA • Local Istio",
-      "version": "1.2.1",
+      "version": "1.2.2",
       "contentVersion": "ICA (CNCF 4-Domain Curriculum 20/35/25/20)",
       "reviewedDate": "2026-12-27",
       "alignment": {
@@ -268,7 +268,7 @@
       "domainsCount": 5,
       "labsCount": 9,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ica/track.json",
-      "trackSha256": "e2b3d6ded579a8366f584164a26ba87ddc9c5b86345048c2afc9f85daa6d4f68",
+      "trackSha256": "d5c67fa1f183cab4bcbefe1bc68819721900f94330793c4634b03949af6ba86f",
       "stackFiles": [
         {
           "path": "compose.yaml",
@@ -293,7 +293,7 @@
       "title": "LangChain Certified Agent Engineer Workbench",
       "examName": "LangChain Certified Agent Engineer",
       "shortBadge": "LCAE • Local Agent Server & LangSmith",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "contentVersion": "LCAE (2026 Blueprint)",
       "reviewedDate": "2026-12-27",
       "alignment": {
@@ -308,7 +308,7 @@
       "domainsCount": 4,
       "labsCount": 9,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/lcae/track.json",
-      "trackSha256": "6765fe975eac0c72479200549ffc0992e938cf9b808bec9187d3c31840011e6d",
+      "trackSha256": "2ac6ea67a51a02f830edf5b67dfe5e1ba3bbfbae4b8b227bf54e4493d6226930",
       "stackFiles": [
         {
           "path": "agent-server/Containerfile",
@@ -343,7 +343,7 @@
       "title": "AWS SAP-C03 Workbench",
       "examName": "AWS Certified Solutions Architect – Professional",
       "shortBadge": "SAP-C03 • Dec 2026",
-      "version": "1.1.2",
+      "version": "1.1.3",
       "contentVersion": "SAP-C03 (2026 Exam Guide)",
       "reviewedDate": "2026-12-26",
       "alignment": {
@@ -357,7 +357,7 @@
       "domainsCount": 6,
       "labsCount": 41,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/sap-c03/track.json",
-      "trackSha256": "1374926043b6d636a42d92f65cb868a94179e011f8808a812b2a483e1fea35e9"
+      "trackSha256": "d194cd6096452a3476a6dc99e788a20d484857bee922bf598fc14a88fdf4a494"
     },
     {
       "id": "scs-c03",
@@ -365,7 +365,7 @@
       "title": "AWS SCS-C03 Workbench",
       "examName": "AWS Certified Security – Specialty",
       "shortBadge": "SCS-C03 • Dec 2026",
-      "version": "1.1.2",
+      "version": "1.1.3",
       "contentVersion": "SCS-C03 (2026 Exam Guide)",
       "reviewedDate": "2026-12-26",
       "alignment": {
@@ -379,7 +379,7 @@
       "domainsCount": 7,
       "labsCount": 12,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/scs-c03/track.json",
-      "trackSha256": "4abc9baa6f57a9ee879b13587eeed9e2b15dfdc0e75756dfaed7382d18678cfc"
+      "trackSha256": "15e1c692d7194e5dc5760b18eac70dfb57862529aee79737f36adaed3bdceaa4"
     },
     {
       "id": "secai-plus",
@@ -387,7 +387,7 @@
       "title": "CompTIA SecAI+ (CY0-001) Workbench",
       "examName": "CompTIA SecAI+ (CY0-001)",
       "shortBadge": "SecAI+ • Defensive AI Gateway",
-      "version": "1.3.2",
+      "version": "1.3.3",
       "contentVersion": "CompTIA SecAI+ (CY0-001 Official 17/40/24/19)",
       "reviewedDate": "2026-12-27",
       "alignment": {
@@ -402,7 +402,7 @@
       "domainsCount": 4,
       "labsCount": 9,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/secai-plus/track.json",
-      "trackSha256": "986187d5b147de11edfd0952294907a6e3fda0a7c605288cf9245048cd0a0986",
+      "trackSha256": "8999d38575a06cf9f0f95ec550a6d2a833573b5e3eef15fe7cb0c8291748046e",
       "stackFiles": [
         {
           "path": "ai-gateway/Containerfile",
@@ -432,7 +432,7 @@
       "title": "CompTIA Security+ (SY0-801) Workbench",
       "examName": "CompTIA Security+ (SY0-801 / V8)",
       "shortBadge": "SY0-801 • Local",
-      "version": "2.2.5",
+      "version": "2.2.6",
       "contentVersion": "SY0-801 (CompTIA Security+ V8 Exam Objectives)",
       "reviewedDate": "2026-12-26",
       "alignment": {
@@ -446,7 +446,7 @@
       "domainsCount": 5,
       "labsCount": 11,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/security-plus/track.json",
-      "trackSha256": "61c36db69879a7a0a094c2438a4a8d57faeb42d7b1796afce8c570e7d067ca4a",
+      "trackSha256": "a20f443031c93365dd5bd062ff176e5561c473a6ebb5eb5e3b55d7a16e9f5681",
       "stackFiles": [
         {
           "path": "compose.yaml",
@@ -516,7 +516,7 @@
       "title": "HashiCorp Terraform Associate (004) Workbench",
       "examName": "HashiCorp Certified: Terraform Associate (004)",
       "shortBadge": "Terraform 004 • Floci + HTTP Backend",
-      "version": "1.2.2",
+      "version": "1.2.3",
       "contentVersion": "Terraform Associate (004) — Askesis Weighted Curriculum",
       "reviewedDate": "2026-12-26",
       "alignment": {
@@ -531,7 +531,7 @@
       "domainsCount": 5,
       "labsCount": 10,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/terraform-004/track.json",
-      "trackSha256": "54dfedab5a7dc137fe99aae8a1a89fb750dce6e444409a5f872184e1d05a615e",
+      "trackSha256": "488463d6c44801fa1ef68bf103bfaf4026efb897ef77f04522d16044f0ddb22a",
       "stackFiles": [
         {
           "path": "compose.yaml",

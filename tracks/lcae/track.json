@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.1",
+  "version": "1.1.2",
   "id": "lcae",
   "code": "LCAE",
   "title": "LangChain Certified Agent Engineer Workbench",
@@ -1085,14 +1085,25 @@
           "id": "lcae-dp-1-3-1",
           "prompt": "Why should a production LangGraph agent persist checkpoints before invoking an external side-effecting tool?",
           "options": [
-            "To make prompts longer",
-            "So failed runs can resume or replay deterministically without duplicating completed upstream steps",
-            "To disable HITL interrupts",
-            "To bypass state reducers"
+            {
+              "label": "To make prompts longer",
+              "explanation": "Incorrect. Keeping thread state only in ephemeral process RAM."
+            },
+            {
+              "label": "So failed runs can resume or replay deterministically without duplicating completed upstream steps",
+              "explanation": "Correct. Durable checkpoints enable fault-tolerant resume, HITL pause/resume, and dead-letter replay without re-running earlier nodes."
+            },
+            {
+              "label": "To disable HITL interrupts",
+              "explanation": "Incorrect. Keeping thread state only in ephemeral process RAM."
+            },
+            {
+              "label": "To bypass state reducers",
+              "explanation": "Incorrect. Keeping thread state only in ephemeral process RAM."
+            }
           ],
           "correctIndex": 1,
-          "explanation": "Durable checkpoints enable fault-tolerant resume, HITL pause/resume, and dead-letter replay without re-running earlier nodes.",
-          "trap": "Keeping thread state only in ephemeral process RAM."
+          "trapNote": "Keeping thread state only in ephemeral process RAM."
         }
       ]
     },
@@ -1119,14 +1130,25 @@
           "id": "lcae-dp-3-2-1",
           "prompt": "In an Agent Server deployment, which double-texting strategy queues the second message to execute strictly after the first run finishes?",
           "options": [
-            "reject",
-            "enqueue",
-            "interrupt",
-            "rollback"
+            {
+              "label": "reject",
+              "explanation": "Incorrect. Confusing `enqueue` (wait and run sequentially) with `interrupt` (cancel active run)."
+            },
+            {
+              "label": "enqueue",
+              "explanation": "Correct. `enqueue` serializes concurrent thread inputs so the second run starts only after the active run completes."
+            },
+            {
+              "label": "interrupt",
+              "explanation": "Incorrect. Confusing `enqueue` (wait and run sequentially) with `interrupt` (cancel active run)."
+            },
+            {
+              "label": "rollback",
+              "explanation": "Incorrect. Confusing `enqueue` (wait and run sequentially) with `interrupt` (cancel active run)."
+            }
           ],
           "correctIndex": 1,
-          "explanation": "`enqueue` serializes concurrent thread inputs so the second run starts only after the active run completes.",
-          "trap": "Confusing `enqueue` (wait and run sequentially) with `interrupt` (cancel active run)."
+          "trapNote": "Confusing `enqueue` (wait and run sequentially) with `interrupt` (cancel active run)."
         }
       ]
     },
@@ -1153,14 +1175,25 @@
           "id": "lcae-dp-4-2-1",
           "prompt": "Users downvote 15 production traces where the agent misrouted refund requests. What is the highest-leverage next step in the LCAE lifecycle?",
           "options": [
-            "Delete the traces to keep dashboards clean",
-            "Promote those failing traces into a golden offline evaluation dataset and gate prompt/graph fixes against it in CI",
-            "Increase LLM temperature",
-            "Turn off tracing to save storage"
+            {
+              "label": "Delete the traces to keep dashboards clean",
+              "explanation": "Incorrect. Tweaking prompts ad-hoc without locking failures into a repeatable regression dataset."
+            },
+            {
+              "label": "Promote those failing traces into a golden offline evaluation dataset and gate prompt/graph fixes against it in CI",
+              "explanation": "Correct. Turning real production failures into permanent regression test cases closes the observability-to-evaluation flywheel."
+            },
+            {
+              "label": "Increase LLM temperature",
+              "explanation": "Incorrect. Tweaking prompts ad-hoc without locking failures into a repeatable regression dataset."
+            },
+            {
+              "label": "Turn off tracing to save storage",
+              "explanation": "Incorrect. Tweaking prompts ad-hoc without locking failures into a repeatable regression dataset."
+            }
           ],
           "correctIndex": 1,
-          "explanation": "Turning real production failures into permanent regression test cases closes the observability-to-evaluation flywheel.",
-          "trap": "Tweaking prompts ad-hoc without locking failures into a repeatable regression dataset."
+          "trapNote": "Tweaking prompts ad-hoc without locking failures into a repeatable regression dataset."
         }
       ]
     }

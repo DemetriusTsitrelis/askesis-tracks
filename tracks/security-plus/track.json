@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "2.2.5",
+  "version": "2.2.6",
   "id": "security-plus",
   "code": "SY0-801",
   "title": "CompTIA Security+ (SY0-801) Workbench",
@@ -1592,14 +1592,25 @@
           "id": "secplus-dp-2-2-1",
           "prompt": "A vulnerability scanner flags a CVSS 9.8 RCE on an internet-facing gateway (listed in CISA KEV) and a CVSS 8.1 local privilege escalation on an air-gapped lab box. Which must be remediated first?",
           "options": [
-            "The air-gapped local privilege escalation because it affects root",
-            "The internet-facing CVSS 9.8 CISA KEV vulnerability",
-            "Wait for the monthly patch window to batch both",
-            "Mark both as false positives until exploited"
+            {
+              "label": "The air-gapped local privilege escalation because it affects root",
+              "explanation": "Incorrect. Ignoring reachability/exposure and active-exploitation intelligence when prioritizing CVEs."
+            },
+            {
+              "label": "The internet-facing CVSS 9.8 CISA KEV vulnerability",
+              "explanation": "Correct. Exposure + active exploitation (CISA KEV) + critical severity always outranks isolated internal vulnerabilities."
+            },
+            {
+              "label": "Wait for the monthly patch window to batch both",
+              "explanation": "Incorrect. Ignoring reachability/exposure and active-exploitation intelligence when prioritizing CVEs."
+            },
+            {
+              "label": "Mark both as false positives until exploited",
+              "explanation": "Incorrect. Ignoring reachability/exposure and active-exploitation intelligence when prioritizing CVEs."
+            }
           ],
           "correctIndex": 1,
-          "explanation": "Exposure + active exploitation (CISA KEV) + critical severity always outranks isolated internal vulnerabilities.",
-          "trap": "Ignoring reachability/exposure and active-exploitation intelligence when prioritizing CVEs."
+          "trapNote": "Ignoring reachability/exposure and active-exploitation intelligence when prioritizing CVEs."
         }
       ]
     },
@@ -1632,14 +1643,25 @@
           "id": "secplus-dp-3-2-1",
           "prompt": "An organization runs nightly backups at 02:00 UTC. A storage array fails at 14:00 UTC and restoration completes at 16:00 UTC. What were the actual data loss (RPO) and downtime (RTO)?",
           "options": [
-            "RPO = 2 hours, RTO = 12 hours",
-            "RPO = 12 hours, RTO = 2 hours",
-            "RPO = 14 hours, RTO = 16 hours",
-            "RPO = 0 hours, RTO = 2 hours"
+            {
+              "label": "RPO = 2 hours, RTO = 12 hours",
+              "explanation": "Incorrect. Swapping RPO and RTO definitions."
+            },
+            {
+              "label": "RPO = 12 hours, RTO = 2 hours",
+              "explanation": "Correct. Data from 02:00 to 14:00 (12 hours) was lost (RPO), and the outage lasted from 14:00 to 16:00 (2 hours, RTO)."
+            },
+            {
+              "label": "RPO = 14 hours, RTO = 16 hours",
+              "explanation": "Incorrect. Swapping RPO and RTO definitions."
+            },
+            {
+              "label": "RPO = 0 hours, RTO = 2 hours",
+              "explanation": "Incorrect. Swapping RPO and RTO definitions."
+            }
           ],
           "correctIndex": 1,
-          "explanation": "Data from 02:00 to 14:00 (12 hours) was lost (RPO), and the outage lasted from 14:00 to 16:00 (2 hours, RTO).",
-          "trap": "Swapping RPO and RTO definitions."
+          "trapNote": "Swapping RPO and RTO definitions."
         }
       ]
     },
@@ -1672,14 +1694,25 @@
           "id": "secplus-dp-4-3-1",
           "prompt": "During an active breach, which forensic artifact should be collected FIRST according to RFC 3227 order of volatility?",
           "options": [
-            "Archived backup tapes",
-            "Disk image of the root partition",
-            "RAM / live process memory and active network connections",
-            "Firewall logs stored on the SIEM"
+            {
+              "label": "Archived backup tapes",
+              "explanation": "Incorrect. Imaging disk or rebooting first, destroying volatile memory."
+            },
+            {
+              "label": "Disk image of the root partition",
+              "explanation": "Incorrect. Imaging disk or rebooting first, destroying volatile memory."
+            },
+            {
+              "label": "RAM / live process memory and active network connections",
+              "explanation": "Correct. RAM, CPU registers, and active network state are lost immediately on power-off or reboot and must be collected before disk/backups."
+            },
+            {
+              "label": "Firewall logs stored on the SIEM",
+              "explanation": "Incorrect. Imaging disk or rebooting first, destroying volatile memory."
+            }
           ],
           "correctIndex": 2,
-          "explanation": "RAM, CPU registers, and active network state are lost immediately on power-off or reboot and must be collected before disk/backups.",
-          "trap": "Imaging disk or rebooting first, destroying volatile memory."
+          "trapNote": "Imaging disk or rebooting first, destroying volatile memory."
         }
       ]
     },
@@ -1712,14 +1745,25 @@
           "id": "secplus-dp-5-2-1",
           "prompt": "A vendor provides a SOC 2 Type I report. Why might security governance still require a SOC 2 Type II report before approving production PII processing?",
           "options": [
-            "Type I only covers physical security",
-            "Type I evaluates control design at a single point in time, whereas Type II tests operating effectiveness over a period (e.g., 6-12 months)",
-            "Type II is required only for government agencies",
-            "Type I is self-signed by the vendor"
+            {
+              "label": "Type I only covers physical security",
+              "explanation": "Incorrect. Treating SOC 2 Type I and Type II as interchangeable."
+            },
+            {
+              "label": "Type I evaluates control design at a single point in time, whereas Type II tests operating effectiveness over a period (e.g., 6-12 months)",
+              "explanation": "Correct. SOC 2 Type II verifies that controls actually operated effectively over an audit window, not just on one day."
+            },
+            {
+              "label": "Type II is required only for government agencies",
+              "explanation": "Incorrect. Treating SOC 2 Type I and Type II as interchangeable."
+            },
+            {
+              "label": "Type I is self-signed by the vendor",
+              "explanation": "Incorrect. Treating SOC 2 Type I and Type II as interchangeable."
+            }
           ],
           "correctIndex": 1,
-          "explanation": "SOC 2 Type II verifies that controls actually operated effectively over an audit window, not just on one day.",
-          "trap": "Treating SOC 2 Type I and Type II as interchangeable."
+          "trapNote": "Treating SOC 2 Type I and Type II as interchangeable."
         }
       ]
     }
@@ -2076,30 +2120,54 @@
     {
       "id": "secplus-diag-v8-ai-risks",
       "domainId": "secplus-d2",
-      "question": "Employees paste confidential customer source code and PII into an unapproved public generative AI web chat to summarize tickets. Which Security+ (SY0-801) risk category does this primarily represent?",
       "options": [
-        "Hardware TPM attestation failure.",
-        "Shadow AI data exposure and privacy leakage into an untrusted third-party AI service.",
-        "BGP route hijacking at the ISP edge.",
-        "Physical tailgating in a server room."
+        {
+          "label": "Hardware TPM attestation failure.",
+          "explanation": "Incorrect. SY0-801 Objective 2.5 explicitly covers AI security risks including shadow AI usage, prompt data exposure, privacy leakage, and model/prompt manipulation."
+        },
+        {
+          "label": "Shadow AI data exposure and privacy leakage into an untrusted third-party AI service.",
+          "explanation": "Correct. SY0-801 Objective 2.5 explicitly covers AI security risks including shadow AI usage, prompt data exposure, privacy leakage, and model/prompt manipulation."
+        },
+        {
+          "label": "BGP route hijacking at the ISP edge.",
+          "explanation": "Incorrect. SY0-801 Objective 2.5 explicitly covers AI security risks including shadow AI usage, prompt data exposure, privacy leakage, and model/prompt manipulation."
+        },
+        {
+          "label": "Physical tailgating in a server room.",
+          "explanation": "Incorrect. SY0-801 Objective 2.5 explicitly covers AI security risks including shadow AI usage, prompt data exposure, privacy leakage, and model/prompt manipulation."
+        }
       ],
       "correctIndex": 1,
-      "trapExplanation": "SY0-801 Objective 2.5 explicitly covers AI security risks including shadow AI usage, prompt data exposure, privacy leakage, and model/prompt manipulation.",
-      "officialTask": "2.5"
+      "officialTask": "2.5",
+      "prompt": "Employees paste confidential customer source code and PII into an unapproved public generative AI web chat to summarize tickets. Which Security+ (SY0-801) risk category does this primarily represent?",
+      "trapNote": "SY0-801 Objective 2.5 explicitly covers AI security risks including shadow AI usage, prompt data exposure, privacy leakage, and model/prompt manipulation."
     },
     {
       "id": "secplus-diag-v8-soar-ai",
       "domainId": "secplus-d4",
-      "question": "A security operations team introduces AI-assisted SOAR playbooks to enrich alerts and propose firewall blocks. Which safeguard best prevents automated false-positive outages?",
       "options": [
-        "Grant the playbook unrestricted permission to modify core border routers automatically.",
-        "Require scoped guardrails, deterministic validation checks, and human-in-the-loop approval before high-impact production changes.",
-        "Disable all audit logging on automated playbooks to reduce SIEM storage costs.",
-        "Replace change management entirely with autonomous AI execution."
+        {
+          "label": "Grant the playbook unrestricted permission to modify core border routers automatically.",
+          "explanation": "Incorrect. SY0-801 Objective 4.6 emphasizes safe automation and AI-assisted security orchestration with validation guardrails and human approval for high-impact actions."
+        },
+        {
+          "label": "Require scoped guardrails, deterministic validation checks, and human-in-the-loop approval before high-impact production changes.",
+          "explanation": "Correct. SY0-801 Objective 4.6 emphasizes safe automation and AI-assisted security orchestration with validation guardrails and human approval for high-impact actions."
+        },
+        {
+          "label": "Disable all audit logging on automated playbooks to reduce SIEM storage costs.",
+          "explanation": "Incorrect. SY0-801 Objective 4.6 emphasizes safe automation and AI-assisted security orchestration with validation guardrails and human approval for high-impact actions."
+        },
+        {
+          "label": "Replace change management entirely with autonomous AI execution.",
+          "explanation": "Incorrect. SY0-801 Objective 4.6 emphasizes safe automation and AI-assisted security orchestration with validation guardrails and human approval for high-impact actions."
+        }
       ],
       "correctIndex": 1,
-      "trapExplanation": "SY0-801 Objective 4.6 emphasizes safe automation and AI-assisted security orchestration with validation guardrails and human approval for high-impact actions.",
-      "officialTask": "4.6"
+      "officialTask": "4.6",
+      "prompt": "A security operations team introduces AI-assisted SOAR playbooks to enrich alerts and propose firewall blocks. Which safeguard best prevents automated false-positive outages?",
+      "trapNote": "SY0-801 Objective 4.6 emphasizes safe automation and AI-assisted security orchestration with validation guardrails and human approval for high-impact actions."
     },
     {
       "id": "secplus-trap-15-control-types",
@@ -2108,14 +2176,25 @@
       "isDiagnosticTrap": true,
       "prompt": "A company installs motion-activated floodlights and warning signs around a datacenter perimeter, plus a SIEM rule that alerts when a door is propped open. How are these controls classified?",
       "options": [
-        "Floodlights/signs = Physical Deterrent; SIEM alert = Technical Detective",
-        "Floodlights/signs = Technical Preventive; SIEM alert = Managerial Corrective",
-        "Floodlights/signs = Operational Compensating; SIEM alert = Physical Preventive",
-        "Both are Administrative Preventive controls"
+        {
+          "label": "Floodlights/signs = Physical Deterrent; SIEM alert = Technical Detective",
+          "explanation": "Correct. Signs and lighting discourage intrusion (Physical Deterrent), while SIEM alerting identifies an event in progress (Technical Detective)."
+        },
+        {
+          "label": "Floodlights/signs = Technical Preventive; SIEM alert = Managerial Corrective",
+          "explanation": "Incorrect. Confusing Deterrent (discourages) with Preventive (physically blocks)."
+        },
+        {
+          "label": "Floodlights/signs = Operational Compensating; SIEM alert = Physical Preventive",
+          "explanation": "Incorrect. Confusing Deterrent (discourages) with Preventive (physically blocks)."
+        },
+        {
+          "label": "Both are Administrative Preventive controls",
+          "explanation": "Incorrect. Confusing Deterrent (discourages) with Preventive (physically blocks)."
+        }
       ],
       "correctIndex": 0,
-      "explanation": "Signs and lighting discourage intrusion (Physical Deterrent), while SIEM alerting identifies an event in progress (Technical Detective).",
-      "trap": "Confusing Deterrent (discourages) with Preventive (physically blocks)."
+      "trapNote": "Confusing Deterrent (discourages) with Preventive (physically blocks)."
     },
     {
       "id": "secplus-trap-16-change-mgmt",
@@ -2124,14 +2203,25 @@
       "isDiagnosticTrap": true,
       "prompt": "An engineer deploys an emergency firewall rule change without CAB review, accidentally opening SSH (22/TCP) to 0.0.0.0/0. Which change-management safeguard was bypassed?",
       "options": [
-        "Vulnerability scanning",
-        "Impact analysis, peer approval, and documented rollback/backout plan",
-        "Data loss prevention",
-        "Business continuity testing"
+        {
+          "label": "Vulnerability scanning",
+          "explanation": "Incorrect. Assuming emergency changes skip documentation and peer verification entirely."
+        },
+        {
+          "label": "Impact analysis, peer approval, and documented rollback/backout plan",
+          "explanation": "Correct. Even emergency changes require expedited security impact review, documented approval, and a tested backout plan."
+        },
+        {
+          "label": "Data loss prevention",
+          "explanation": "Incorrect. Assuming emergency changes skip documentation and peer verification entirely."
+        },
+        {
+          "label": "Business continuity testing",
+          "explanation": "Incorrect. Assuming emergency changes skip documentation and peer verification entirely."
+        }
       ],
       "correctIndex": 1,
-      "explanation": "Even emergency changes require expedited security impact review, documented approval, and a tested backout plan.",
-      "trap": "Assuming emergency changes skip documentation and peer verification entirely."
+      "trapNote": "Assuming emergency changes skip documentation and peer verification entirely."
     },
     {
       "id": "secplus-trap-17-threat-actors",
@@ -2140,14 +2230,25 @@
       "isDiagnosticTrap": true,
       "prompt": "An intrusion uses a previously unknown zero-day exploit, custom living-off-the-land persistence, and patiently exfiltrates aerospace R&D designs over 9 months without deploying ransomware. Which threat actor profile best fits?",
       "options": [
-        "Script kiddie",
-        "Nation-state / Advanced Persistent Threat (APT)",
-        "Hacktivist",
-        "Opportunistic financially motivated affiliate"
+        {
+          "label": "Script kiddie",
+          "explanation": "Incorrect. Conflating financially motivated ransomware groups with espionage-driven nation-state APTs."
+        },
+        {
+          "label": "Nation-state / Advanced Persistent Threat (APT)",
+          "explanation": "Correct. High sophistication, zero-day funding, long dwell time, and IP espionage point directly to a Nation-state / APT actor."
+        },
+        {
+          "label": "Hacktivist",
+          "explanation": "Incorrect. Conflating financially motivated ransomware groups with espionage-driven nation-state APTs."
+        },
+        {
+          "label": "Opportunistic financially motivated affiliate",
+          "explanation": "Incorrect. Conflating financially motivated ransomware groups with espionage-driven nation-state APTs."
+        }
       ],
       "correctIndex": 1,
-      "explanation": "High sophistication, zero-day funding, long dwell time, and IP espionage point directly to a Nation-state / APT actor.",
-      "trap": "Conflating financially motivated ransomware groups with espionage-driven nation-state APTs."
+      "trapNote": "Conflating financially motivated ransomware groups with espionage-driven nation-state APTs."
     },
     {
       "id": "secplus-trap-18-threat-vectors",
@@ -2156,14 +2257,25 @@
       "isDiagnosticTrap": true,
       "prompt": "Attackers compromise an upstream third-party software vendor's CI build server and insert a backdoor into a signed update pushed to 4,000 enterprise customers. Which threat vector is this?",
       "options": [
-        "Typosquatting",
-        "Supply-chain compromise",
-        "Watering hole attack",
-        "Evil twin wireless attack"
+        {
+          "label": "Typosquatting",
+          "explanation": "Incorrect. Confusing watering-hole (compromising a website targets visit) with supply-chain compromise."
+        },
+        {
+          "label": "Supply-chain compromise",
+          "explanation": "Correct. Trojanizing a trusted vendor's signed update pipeline is a classic software supply-chain compromise."
+        },
+        {
+          "label": "Watering hole attack",
+          "explanation": "Incorrect. Confusing watering-hole (compromising a website targets visit) with supply-chain compromise."
+        },
+        {
+          "label": "Evil twin wireless attack",
+          "explanation": "Incorrect. Confusing watering-hole (compromising a website targets visit) with supply-chain compromise."
+        }
       ],
       "correctIndex": 1,
-      "explanation": "Trojanizing a trusted vendor's signed update pipeline is a classic software supply-chain compromise.",
-      "trap": "Confusing watering-hole (compromising a website targets visit) with supply-chain compromise."
+      "trapNote": "Confusing watering-hole (compromising a website targets visit) with supply-chain compromise."
     },
     {
       "id": "secplus-trap-19-arch-models",
@@ -2172,14 +2284,25 @@
       "isDiagnosticTrap": true,
       "prompt": "A hybrid enterprise replaces its legacy flat VPN with per-request identity, device posture verification, and micro-segmented Policy Enforcement Points (PEPs) mediated by a Policy Decision Point (PDP). Which architecture model is this?",
       "options": [
-        "Castle-and-moat perimeter security",
-        "Zero Trust Architecture (ZTA)",
-        "Air-gapped OT enclave",
-        "Shared-responsibility IaaS only"
+        {
+          "label": "Castle-and-moat perimeter security",
+          "explanation": "Incorrect. Assuming a corporate VPN alone satisfies Zero Trust."
+        },
+        {
+          "label": "Zero Trust Architecture (ZTA)",
+          "explanation": "Correct. Zero Trust eliminates implicit network trust and enforces continuous verification through Control Plane (PDP) and Data Plane (PEP) components."
+        },
+        {
+          "label": "Air-gapped OT enclave",
+          "explanation": "Incorrect. Assuming a corporate VPN alone satisfies Zero Trust."
+        },
+        {
+          "label": "Shared-responsibility IaaS only",
+          "explanation": "Incorrect. Assuming a corporate VPN alone satisfies Zero Trust."
+        }
       ],
       "correctIndex": 1,
-      "explanation": "Zero Trust eliminates implicit network trust and enforces continuous verification through Control Plane (PDP) and Data Plane (PEP) components.",
-      "trap": "Assuming a corporate VPN alone satisfies Zero Trust."
+      "trapNote": "Assuming a corporate VPN alone satisfies Zero Trust."
     },
     {
       "id": "secplus-trap-20-security-awareness",
@@ -2188,14 +2311,25 @@
       "isDiagnosticTrap": true,
       "prompt": "After a quarterly phishing simulation, 18% of finance staff clicked the link while only 4% reported it via the phishing button. What is the most effective program improvement?",
       "options": [
-        "Terminate everyone who clicked the simulated link",
-        "Deliver targeted role-based refresher training (e.g., BEC/invoice fraud) and track click-rate + report-rate trends over time",
-        "Disable external email for the finance department",
-        "Stop running simulations because employees complained"
+        {
+          "label": "Terminate everyone who clicked the simulated link",
+          "explanation": "Incorrect. Using punitive actions instead of measurable, role-based awareness improvement."
+        },
+        {
+          "label": "Deliver targeted role-based refresher training (e.g., BEC/invoice fraud) and track click-rate + report-rate trends over time",
+          "explanation": "Correct. Effective security awareness programs use metrics (click rate, report rate, time-to-report) to drive role-specific training and positive reporting culture."
+        },
+        {
+          "label": "Disable external email for the finance department",
+          "explanation": "Incorrect. Using punitive actions instead of measurable, role-based awareness improvement."
+        },
+        {
+          "label": "Stop running simulations because employees complained",
+          "explanation": "Incorrect. Using punitive actions instead of measurable, role-based awareness improvement."
+        }
       ],
       "correctIndex": 1,
-      "explanation": "Effective security awareness programs use metrics (click rate, report rate, time-to-report) to drive role-specific training and positive reporting culture.",
-      "trap": "Using punitive actions instead of measurable, role-based awareness improvement."
+      "trapNote": "Using punitive actions instead of measurable, role-based awareness improvement."
     }
   ],
   "alignment": {

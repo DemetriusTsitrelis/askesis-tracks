@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.3.1",
+  "version": "1.3.2",
   "id": "ccar-p",
   "code": "CCAR-P",
   "title": "Claude Certified Architect – Professional Workbench",
@@ -1293,14 +1293,25 @@
           "id": "ccar-p-dp-5-2-1",
           "prompt": "A high-severity AI governance exception expired 14 days ago with no renewal or compensating control verification. What should an automated release gate do?",
           "options": [
-            "Automatically extend the exception for 90 days",
-            "Fail closed (BLOCK release) and open a high-severity audit finding with a short remediation SLA",
-            "Downgrade the finding to informational",
-            "Ignore the exception until the annual audit"
+            {
+              "label": "Automatically extend the exception for 90 days",
+              "explanation": "Incorrect. Auto-renewing expired exceptions without fresh risk-owner sign-off."
+            },
+            {
+              "label": "Fail closed (BLOCK release) and open a high-severity audit finding with a short remediation SLA",
+              "explanation": "Correct. Time-bounded risk exceptions must fail closed on expiration so temporary waivers never silently become permanent security debt."
+            },
+            {
+              "label": "Downgrade the finding to informational",
+              "explanation": "Incorrect. Auto-renewing expired exceptions without fresh risk-owner sign-off."
+            },
+            {
+              "label": "Ignore the exception until the annual audit",
+              "explanation": "Incorrect. Auto-renewing expired exceptions without fresh risk-owner sign-off."
+            }
           ],
           "correctIndex": 1,
-          "explanation": "Time-bounded risk exceptions must fail closed on expiration so temporary waivers never silently become permanent security debt.",
-          "trap": "Auto-renewing expired exceptions without fresh risk-owner sign-off."
+          "trapNote": "Auto-renewing expired exceptions without fresh risk-owner sign-off."
         }
       ]
     },
@@ -1333,14 +1344,25 @@
           "id": "ccar-p-dp-6-2-1",
           "prompt": "Executives ask whether to migrate a regulated support agent from Sonnet to Haiku to cut token spend by 70%. What evidence should drive the decision?",
           "options": [
-            "Public marketing leaderboard scores only",
-            "Domain-specific golden evaluation results (groundedness, policy compliance, latency) paired with TCO and risk-tier analysis",
-            "Developer preference from 3 manual prompts",
-            "The lowest input-token price per million"
+            {
+              "label": "Public marketing leaderboard scores only",
+              "explanation": "Incorrect. Choosing models by price or generic benchmarks instead of task-specific golden evals."
+            },
+            {
+              "label": "Domain-specific golden evaluation results (groundedness, policy compliance, latency) paired with TCO and risk-tier analysis",
+              "explanation": "Correct. Professional architecture decisions pair golden domain evaluations with TCO and risk-tier thresholds."
+            },
+            {
+              "label": "Developer preference from 3 manual prompts",
+              "explanation": "Incorrect. Choosing models by price or generic benchmarks instead of task-specific golden evals."
+            },
+            {
+              "label": "The lowest input-token price per million",
+              "explanation": "Incorrect. Choosing models by price or generic benchmarks instead of task-specific golden evals."
+            }
           ],
           "correctIndex": 1,
-          "explanation": "Professional architecture decisions pair golden domain evaluations with TCO and risk-tier thresholds.",
-          "trap": "Choosing models by price or generic benchmarks instead of task-specific golden evals."
+          "trapNote": "Choosing models by price or generic benchmarks instead of task-specific golden evals."
         }
       ]
     },
@@ -1373,14 +1395,25 @@
           "id": "ccar-p-dp-7-2-1",
           "prompt": "After a developer inserts `Current timestamp: ${Date.now()}` at line 1 of the shared system prompt, Claude API costs jump 4x overnight. What is the root cause?",
           "options": [
-            "Anthropic raised token prices",
-            "Putting a dynamic value at the start of the prompt prefix busts prompt caching on every request",
-            "PreToolUse hooks doubled token usage",
-            "Message Batches became synchronous"
+            {
+              "label": "Anthropic raised token prices",
+              "explanation": "Incorrect. Placing dynamic per-request metadata before static cached instructions."
+            },
+            {
+              "label": "Putting a dynamic value at the start of the prompt prefix busts prompt caching on every request",
+              "explanation": "Correct. Prompt caching requires an identical static prefix; placing a changing timestamp at the start invalidates the entire cached prefix."
+            },
+            {
+              "label": "PreToolUse hooks doubled token usage",
+              "explanation": "Incorrect. Placing dynamic per-request metadata before static cached instructions."
+            },
+            {
+              "label": "Message Batches became synchronous",
+              "explanation": "Incorrect. Placing dynamic per-request metadata before static cached instructions."
+            }
           ],
           "correctIndex": 1,
-          "explanation": "Prompt caching requires an identical static prefix; placing a changing timestamp at the start invalidates the entire cached prefix.",
-          "trap": "Placing dynamic per-request metadata before static cached instructions."
+          "trapNote": "Placing dynamic per-request metadata before static cached instructions."
         }
       ]
     }
@@ -1795,30 +1828,54 @@
     {
       "id": "ccar-p-diag-d6-lifecycle",
       "domainId": "ccar-p-d6",
-      "question": "A regulated financial enterprise plans to migrate a production Claude workflow to a newly released minor model version before an upcoming deprecation deadline. Which rollout strategy best manages stakeholder risk?",
       "options": [
-        "Cut over 100% of production traffic immediately on release day to minimize dual-billing.",
-        "Run the candidate model in shadow mode against the pinned CI evaluation dataset, review regression deltas and cost impact with product/risk stakeholders, then phase traffic via canary.",
-        "Freeze on the deprecated model indefinitely until the API returns HTTP 410.",
-        "Ask engineers to manually spot-check five prompts in a staging chat window and approve cutover."
+        {
+          "label": "Cut over 100% of production traffic immediately on release day to minimize dual-billing.",
+          "explanation": "Incorrect. Skipping automated regression evals or waiting for hard deprecation creates unmeasured accuracy and compliance risk; shadow evaluation plus phased canary sign-off aligns technical verification with stakeholder governance."
+        },
+        {
+          "label": "Run the candidate model in shadow mode against the pinned CI evaluation dataset, review regression deltas and cost impact with product/risk stakeholders, then phase traffic via canary.",
+          "explanation": "Correct. Skipping automated regression evals or waiting for hard deprecation creates unmeasured accuracy and compliance risk; shadow evaluation plus phased canary sign-off aligns technical verification with stakeholder governance."
+        },
+        {
+          "label": "Freeze on the deprecated model indefinitely until the API returns HTTP 410.",
+          "explanation": "Incorrect. Skipping automated regression evals or waiting for hard deprecation creates unmeasured accuracy and compliance risk; shadow evaluation plus phased canary sign-off aligns technical verification with stakeholder governance."
+        },
+        {
+          "label": "Ask engineers to manually spot-check five prompts in a staging chat window and approve cutover.",
+          "explanation": "Incorrect. Skipping automated regression evals or waiting for hard deprecation creates unmeasured accuracy and compliance risk; shadow evaluation plus phased canary sign-off aligns technical verification with stakeholder governance."
+        }
       ],
       "correctIndex": 1,
-      "trapExplanation": "Skipping automated regression evals or waiting for hard deprecation creates unmeasured accuracy and compliance risk; shadow evaluation plus phased canary sign-off aligns technical verification with stakeholder governance.",
-      "officialTask": "ccar-p-6.2"
+      "officialTask": "ccar-p-6.2",
+      "prompt": "A regulated financial enterprise plans to migrate a production Claude workflow to a newly released minor model version before an upcoming deprecation deadline. Which rollout strategy best manages stakeholder risk?",
+      "trapNote": "Skipping automated regression evals or waiting for hard deprecation creates unmeasured accuracy and compliance risk; shadow evaluation plus phased canary sign-off aligns technical verification with stakeholder governance."
     },
     {
       "id": "ccar-p-diag-d7-enablement",
       "domainId": "ccar-p-d7",
-      "question": "An organization rolling out Claude Code across 40 microservices wants every repository to enforce consistent test commands, architectural rules, and a hard block against editing production migration files. What is the most maintainable approach?",
       "options": [
-        "Send a quarterly email reminding developers to paste rules into every prompt manually.",
-        "Commit versioned CLAUDE.md guidance alongside deterministic PreToolUse hooks that block forbidden paths and run automated verification.",
-        "Disable all tool permissions so developers copy-paste code manually from the web UI.",
-        "Rely solely on system prompt politeness without tool-level enforcement."
+        {
+          "label": "Send a quarterly email reminding developers to paste rules into every prompt manually.",
+          "explanation": "Incorrect. Prompt instructions alone are advisory; combining version-controlled CLAUDE.md conventions with deterministic tool hooks delivers repeatable team productivity and hard operational guardrails."
+        },
+        {
+          "label": "Commit versioned CLAUDE.md guidance alongside deterministic PreToolUse hooks that block forbidden paths and run automated verification.",
+          "explanation": "Correct. Prompt instructions alone are advisory; combining version-controlled CLAUDE.md conventions with deterministic tool hooks delivers repeatable team productivity and hard operational guardrails."
+        },
+        {
+          "label": "Disable all tool permissions so developers copy-paste code manually from the web UI.",
+          "explanation": "Incorrect. Prompt instructions alone are advisory; combining version-controlled CLAUDE.md conventions with deterministic tool hooks delivers repeatable team productivity and hard operational guardrails."
+        },
+        {
+          "label": "Rely solely on system prompt politeness without tool-level enforcement.",
+          "explanation": "Incorrect. Prompt instructions alone are advisory; combining version-controlled CLAUDE.md conventions with deterministic tool hooks delivers repeatable team productivity and hard operational guardrails."
+        }
       ],
       "correctIndex": 1,
-      "trapExplanation": "Prompt instructions alone are advisory; combining version-controlled CLAUDE.md conventions with deterministic tool hooks delivers repeatable team productivity and hard operational guardrails.",
-      "officialTask": "ccar-p-7.1"
+      "officialTask": "ccar-p-7.1",
+      "prompt": "An organization rolling out Claude Code across 40 microservices wants every repository to enforce consistent test commands, architectural rules, and a hard block against editing production migration files. What is the most maintainable approach?",
+      "trapNote": "Prompt instructions alone are advisory; combining version-controlled CLAUDE.md conventions with deterministic tool hooks delivers repeatable team productivity and hard operational guardrails."
     }
   ],
   "alignment": {

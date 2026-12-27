@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.3",
+  "version": "1.1.4",
   "id": "aip-c01",
   "code": "AIP-C01",
   "title": "AWS AIP-C01 Workbench",
@@ -158,7 +158,7 @@
       ],
       "steps": [
         {
-          "id": "0.2.1",
+          "id": "aip-0.2.1",
           "title": "Enable AWS Organizations, Sandbox OU & IAM Identity Center (AWS Console)",
           "explanation": "Complete this initial setup in the right-hand AWS Console pane (no CLI credentials needed yet):\n1. Click \"Open AWS Organizations Console\" below and click \"Create an organization\" (All Features).\n2. Select Root → Actions → Create new Organizational Unit named Sandbox.\n3. Create a member account for your labs (required so the Step 3 SCP actually enforces guardrails — SCPs never apply to the Management Account): click \"Add an AWS account\" → \"Create an AWS account\" → name it aip-c01-sandbox with a unique email (plus-addressing like you+sandbox@domain.com works), then select the new account under Root → Actions → Move → Sandbox.\n4. Open IAM Identity Center from the Console search bar and click Enable if not already enabled.\n5. Open the IAM Identity Center left navigation menu (click the sidebar toggle icon to the left of \"IAM Identity Center / Dashboard\" if collapsed) → Users → Add user (any username is fine; skip groups and click Next → Add user).\n6. In the left sidebar, go to Multi-account permissions → Permission sets → Create permission set → keep Predefined permission set → select AdministratorAccess → Next → Next → Create.\n7. In the left sidebar, go to Multi-account permissions → AWS accounts → check your Management Account and aip-c01-sandbox → Assign users or groups → Users tab → pick your user → Next → check AdministratorAccess → Submit. Then copy your AWS access portal URL from the Dashboard.",
           "consoleUrl": "https://us-east-1.console.aws.amazon.com/organizations/v2/home/accounts",
@@ -166,7 +166,7 @@
           "commands": []
         },
         {
-          "id": "0.2.3",
+          "id": "aip-0.2.3",
           "title": "Authenticate the AWS CLI via IAM Identity Center SSO (no static keys)",
           "explanation": "Connect the terminal to AWS using short-lived SSO credentials from Step 1 (no long-lived IAM access keys). Configure aip-mgmt for your Management Account (needed for Steps 3–4) and aip-lab for your aip-c01-sandbox member account (for Domain 1–5 labs).\nValues to enter when aws configure sso prompts you:\n• SSO session name: aip-c01 (reuse the same name for both profiles)\n• SSO start URL: your AWS access portal URL from the IAM Identity Center Dashboard (Dual-stack or IPv4-only both work)\n• SSO region: us-east-1 (the Primary Region shown on your IAM Identity Center Dashboard)\n• SSO registration scopes: press Enter to accept default (sso:account:access)\n• Browser sign-in: on WSL, copy the verification URL into your Windows browser if a browser does not open automatically\n• Account & role: choose Management Account → AdministratorAccess for aip-mgmt, and aip-c01-sandbox → AdministratorAccess for aip-lab\n• Default client Region: us-east-1  |  Default output format: json\nAfter configuring, select aip-mgmt in the top bar profile dropdown (or run aws login for a quick default-profile login).",
           "consoleUrl": "https://us-east-1.console.aws.amazon.com/singlesignon/home",
@@ -195,7 +195,7 @@
           }
         },
         {
-          "id": "0.2.2",
+          "id": "aip-0.2.2",
           "title": "Enable SCPs and attach a Region + Root-User Guardrail to Sandbox OU",
           "explanation": "Service Control Policies (SCPs) set the maximum permission boundary for every member account in an OU. Select your Management Account profile (`aip-mgmt` or `default`) in the top bar, then enable SCPs and attach a guardrail restricting lab work to `us-east-1` and `us-west-2` — a classic AIP-C01 Domain 2 pattern.",
           "consoleUrl": "https://us-east-1.console.aws.amazon.com/organizations/v2/home/policies/service-control-policy",
@@ -217,7 +217,7 @@
           }
         },
         {
-          "id": "0.2.4",
+          "id": "aip-0.2.4",
           "title": "Create a monthly AWS Budget email alert (<= $50/month)",
           "explanation": "Before spinning up any real AWS resources, set up a MONTHLY COST budget at your sandbox cap (recommended $15–$50/month; verified up to $50 by default or set MAX_MONTHLY_BUDGET) with an ACTUAL or FORECASTED email alert at or below 100% of your budget limit. Note: AWS Budgets email notifications alert you promptly but do NOT automatically stop spending unless you also attach an AWS Budgets Action.",
           "consoleUrl": "https://us-east-1.console.aws.amazon.com/billing/home#/budgets",
@@ -1292,6 +1292,249 @@
           "takeaway": "Automated large-scale evaluation of open-ended RAG quality (faithfulness, correctness, completeness) = **Bedrock Model Evaluation (LLM-as-a-Judge)**."
         }
       ]
+    },
+    "aip-lab-2.2-prompt-versions-canary-routing": {
+      "matrix": {
+        "title": "Prompt Lifecycle & Model Routing Matrix",
+        "columns": [
+          "Requirement",
+          "Best AWS Pattern",
+          "Why",
+          "Common Exam Trap"
+        ],
+        "rows": [
+          [
+            "Immutable prompt rollback & versioned release across prod",
+            "Amazon Bedrock Prompt Management (DRAFT -> immutable numeric versions)",
+            "Pins production traffic to immutable prompt snapshots",
+            "Editing a single mutable prompt string in-place"
+          ],
+          [
+            "Balance cost & quality dynamically across simple vs complex queries",
+            "Amazon Bedrock Intelligent Prompt Routing",
+            "Routes simple prompts to smaller models and complex prompts to flagship models",
+            "Sending 100% of queries to the largest model"
+          ],
+          [
+            "Compare prompt/model latency & cost before full cutover",
+            "Shadow / Canary routing with CloudWatch metrics & eval suite",
+            "Measures real accuracy/latency delta with bounded blast radius",
+            "100% big-bang cutover with no golden eval"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "aip-dp-2.2-1",
+          "prompt": "A team iterates on system prompts in Amazon Bedrock Prompt Management and wants production microservices to never change behavior when engineers edit the DRAFT prompt. How should production invoke prompts?",
+          "options": [
+            {
+              "label": "Create immutable numbered Prompt Versions and reference a specific version ARN in production",
+              "explanation": "Correct. Immutable numbered Prompt Versions freeze the template, variables, and model config so edits to DRAFT never affect production until an explicit version promotion."
+            },
+            {
+              "label": "Invoke DRAFT directly in production and ask engineers not to save during business hours",
+              "explanation": "Incorrect. Calling DRAFT exposes production immediately to untested prompt edits."
+            },
+            {
+              "label": "Store prompts in S3 with public read access",
+              "explanation": "Incorrect. Public S3 buckets create a security exposure and lack Bedrock Prompt Management versioning/testing."
+            },
+            {
+              "label": "Hardcode prompts inside container base images only",
+              "explanation": "Incorrect. Rebuilding container images for every prompt tweak slows iteration and loses centralized prompt governance."
+            }
+          ],
+          "correctIndex": 0,
+          "trapNote": "Always pin production to immutable Bedrock Prompt Versions, never DRAFT."
+        },
+        {
+          "id": "aip-dp-2.2-2",
+          "prompt": "A customer support assistant sends 75% simple FAQ queries and 25% complex multi-step reasoning queries to a flagship model, exceeding budget. How can you cut inference cost while preserving quality on complex requests?",
+          "options": [
+            {
+              "label": "Use Amazon Bedrock Intelligent Prompt Routing (or a lightweight intent router) to route simple queries to a fast/low-cost model and complex queries to the flagship model",
+              "explanation": "Correct. Model-tier routing matches query difficulty to model capability, slashing token spend while keeping high accuracy on hard queries."
+            },
+            {
+              "label": "Set max_tokens to 20 on the flagship model",
+              "explanation": "Incorrect. Truncating outputs to 20 tokens breaks complex answers."
+            },
+            {
+              "label": "Increase temperature to 1.0 to speed up generation",
+              "explanation": "Incorrect. Temperature controls randomness, not cost or routing."
+            },
+            {
+              "label": "Disable all system prompts",
+              "explanation": "Incorrect. Removing system instructions degrades accuracy and safety without solving model over-provisioning."
+            }
+          ],
+          "correctIndex": 0,
+          "trapNote": "High volume of simple + complex queries -> Bedrock Intelligent Prompt Routing across model tiers."
+        }
+      ]
+    },
+    "aip-lab-3.3-guardrails-contextual-grounding": {
+      "matrix": {
+        "title": "Bedrock Guardrails Safety & Grounding Matrix",
+        "columns": [
+          "Risk",
+          "Best Guardrail Control",
+          "Why",
+          "Common Exam Trap"
+        ],
+        "rows": [
+          [
+            "RAG answer invents facts absent from retrieved chunks",
+            "Bedrock Guardrails Contextual Grounding Check (Grounding + Relevance)",
+            "Scores response faithfulness against retrieved source context and blocks hallucinations",
+            "Lowering temperature to 0 alone (reduces randomness, does not guarantee grounding)"
+          ],
+          [
+            "User attempts jailbreak / prompt override",
+            "Bedrock Guardrails Prompt Attack Filter",
+            "Detects and blocks adversarial instruction overrides before model execution",
+            "Relying only on \"ignore bad instructions\" in the system prompt"
+          ],
+          [
+            "PII leakage in prompts or responses",
+            "Bedrock Guardrails Sensitive Information Filters (PII redact/block)",
+            "Masks or blocks SSNs, emails, and custom regex patterns deterministically",
+            "Manual post-hoc log auditing only"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "aip-dp-3.3-1",
+          "prompt": "A financial RAG assistant occasionally fabricates policy numbers that do not appear in the retrieved Knowledge Base chunks. Which Amazon Bedrock Guardrails feature directly detects and blocks ungrounded statements at inference time?",
+          "options": [
+            {
+              "label": "Contextual Grounding Check (grounding and relevance thresholds)",
+              "explanation": "Correct. Contextual Grounding evaluates whether generated claims are supported by the retrieved source passages and whether the answer addresses the user query, blocking hallucinations above threshold."
+            },
+            {
+              "label": "Word filters blocking the word \"hallucination\"",
+              "explanation": "Incorrect. Keyword filters cannot detect fabricated policy numbers or ungrounded claims."
+            },
+            {
+              "label": "Increasing top_p to 0.99",
+              "explanation": "Incorrect. Raising top_p increases sampling diversity and can worsen hallucinations."
+            },
+            {
+              "label": "Enabling S3 Versioning on the Knowledge Base bucket",
+              "explanation": "Incorrect. S3 Versioning tracks document history, not runtime response faithfulness."
+            }
+          ],
+          "correctIndex": 0,
+          "trapNote": "Runtime RAG hallucination blocking = Bedrock Guardrails Contextual Grounding Check."
+        },
+        {
+          "id": "aip-dp-3.3-2",
+          "prompt": "A healthcare chat app must automatically redact patient SSNs and email addresses from both user inputs and model outputs before responses reach the browser. Which control enforces this with minimal custom code?",
+          "options": [
+            {
+              "label": "Amazon Bedrock Guardrails Sensitive Information Filters configured to ANONYMIZE/BLOCK PII entities",
+              "explanation": "Correct. Guardrails Sensitive Information Filters inspect both inputs and outputs and deterministically mask or block configured PII entities."
+            },
+            {
+              "label": "Ask the foundation model in the system prompt to please not print PII",
+              "explanation": "Incorrect. System prompt instructions are probabilistic and cannot guarantee deterministic PII redaction."
+            },
+            {
+              "label": "Enable CloudFront gzip compression",
+              "explanation": "Incorrect. Compression does not redact PII."
+            },
+            {
+              "label": "Set max_tokens to 500",
+              "explanation": "Incorrect. Output length limits do not filter sensitive data."
+            }
+          ],
+          "correctIndex": 0,
+          "trapNote": "Deterministic PII masking/blocking on inputs & outputs = Bedrock Guardrails Sensitive Information Filters."
+        }
+      ]
+    },
+    "aip-lab-5.2-automated-eval-pipeline-cw-alarms": {
+      "matrix": {
+        "title": "GenAI Evaluation & Observability Matrix",
+        "columns": [
+          "Goal",
+          "Best AWS Approach",
+          "Why",
+          "Common Exam Trap"
+        ],
+        "rows": [
+          [
+            "Score model accuracy, toxicity & robustness on a golden dataset",
+            "Amazon Bedrock Model Evaluation (Automatic / LLM-as-a-Judge / Human)",
+            "Reproducible benchmark metrics stored in S3 before promotion",
+            "Spot-checking 3 manual prompts in the console"
+          ],
+          [
+            "Detect production quality/latency regressions automatically",
+            "Bedrock Model Invocation Logging + CloudWatch Metrics & Alarms",
+            "Tracks invocation latency, token counts, errors, and custom eval scores",
+            "Only monitoring HTTP 200 status codes"
+          ],
+          [
+            "Prevent silent prompt regression in CI/CD",
+            "Golden S3 eval dataset + automated pass-rate gate",
+            "Fails deployment if groundedness/accuracy drops below threshold",
+            "Deploying prompt changes straight to prod without eval"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "aip-dp-5.2-1",
+          "prompt": "Before promoting a new prompt version and foundation model in CI/CD, you want automated scoring of faithfulness, correctness, and answer relevance against a curated 200-example S3 dataset, blocking deployment if quality drops below 85%. What should you build?",
+          "options": [
+            {
+              "label": "An automated evaluation pipeline using Amazon Bedrock Model Evaluation (LLM-as-a-Judge + deterministic checks) over the S3 golden dataset with a CI threshold gate",
+              "explanation": "Correct. Running Bedrock Model Evaluation against a versioned S3 golden dataset produces objective regression metrics that gate promotion safely."
+            },
+            {
+              "label": "Monitor only HTTP 200 responses from InvokeModel in CloudWatch",
+              "explanation": "Incorrect. A model can return HTTP 200 while producing completely wrong or hallucinated answers."
+            },
+            {
+              "label": "Ask one developer to test two sample questions manually",
+              "explanation": "Incorrect. Ad-hoc manual testing misses regressions across edge cases."
+            },
+            {
+              "label": "Disable Model Invocation Logging to improve latency",
+              "explanation": "Incorrect. Disabling invocation logging removes observability needed to debug quality regressions."
+            }
+          ],
+          "correctIndex": 0,
+          "trapNote": "Pair versioned S3 golden datasets with Bedrock Model Evaluation + threshold gates for GenAI CI/CD."
+        },
+        {
+          "id": "aip-dp-5.2-2",
+          "prompt": "Production users report degraded answer quality after a Knowledge Base sync, even though API error rates remain 0%. Which telemetry setup helps detect and diagnose this fastest?",
+          "options": [
+            {
+              "label": "Bedrock Model Invocation Logging to S3/CloudWatch Logs paired with continuous sampled evaluation metrics published to CloudWatch Alarms",
+              "explanation": "Correct. Invocation logs capture prompts, retrieved contexts, and completions, while sampled eval metrics alarm on faithfulness/relevance drops even when HTTP 200 rates stay 100%."
+            },
+            {
+              "label": "EC2 CPU utilization alarms",
+              "explanation": "Incorrect. Bedrock is serverless; EC2 CPU does not reflect RAG retrieval or model quality."
+            },
+            {
+              "label": "VPC Flow Logs",
+              "explanation": "Incorrect. Network flow logs only show packet metadata, not prompt/response quality."
+            },
+            {
+              "label": "S3 Access Analyzer",
+              "explanation": "Incorrect. Access Analyzer checks bucket permissions, not answer quality."
+            }
+          ],
+          "correctIndex": 0,
+          "trapNote": "HTTP 200 != good GenAI output; monitor Bedrock Invocation Logs + quality metric alarms."
+        }
+      ]
     }
   },
   "diagnosticTrapQuestions": [
@@ -1501,6 +1744,330 @@
       ],
       "correctIndex": 0,
       "takeaway": "Bedrock Model Invocation Logging stores raw prompts/completions — always protect destinations with **CMK encryption, least-privilege policies, short retention, and Guardrails PII redaction**."
+    },
+    {
+      "id": "aip-trap-d1-chunking-strategy",
+      "domainId": "aip-domain-1",
+      "topic": "RAG Chunking Strategy",
+      "isDiagnosticTrap": true,
+      "prompt": "A Bedrock Knowledge Base ingests 80-page legal contracts where clauses span multiple paragraphs and cross-reference section headings. Fixed 100-token chunks break mid-clause and degrade retrieval precision. Which chunking strategy improves context preservation?",
+      "options": [
+        {
+          "label": "Hierarchical or semantic chunking (parent-child chunks with metadata/heading preservation)",
+          "explanation": "Correct. Hierarchical/semantic chunking retrieves precise child chunks while returning richer parent context so multi-paragraph legal clauses remain intact."
+        },
+        {
+          "label": "Reduce chunk size to 20 tokens with 0 overlap",
+          "explanation": "Incorrect. Tiny chunks destroy sentence and clause context."
+        },
+        {
+          "label": "Disable embeddings and use random sampling",
+          "explanation": "Incorrect. Without embeddings, semantic retrieval fails."
+        },
+        {
+          "label": "Concatenate all 80 pages into a single vector without chunking",
+          "explanation": "Incorrect. Exceeding embedding token limits truncates most of the document and dilutes vector similarity."
+        }
+      ],
+      "correctIndex": 0,
+      "trapNote": "Structured/long documents with cross-paragraph context benefit from hierarchical or semantic chunking."
+    },
+    {
+      "id": "aip-trap-d1-hybrid-search",
+      "domainId": "aip-domain-1",
+      "topic": "Hybrid Search in RAG",
+      "isDiagnosticTrap": true,
+      "prompt": "Engineers search a technical manual Knowledge Base for exact error codes like ERR-4092-XJ alongside conceptual questions. Pure vector similarity search frequently misses exact error-code matches. What retrieval enhancement solves this?",
+      "options": [
+        {
+          "label": "Hybrid search combining BM25 keyword search with dense vector similarity (e.g., OpenSearch Serverless hybrid query) + reranking",
+          "explanation": "Correct. Hybrid search preserves exact lexical matches for error codes/SKUs while retaining semantic recall for natural-language queries."
+        },
+        {
+          "label": "Increase LLM temperature to 0.9",
+          "explanation": "Incorrect. LLM sampling temperature does not fix missing retrieval chunks."
+        },
+        {
+          "label": "Remove all numeric tokens during ingestion",
+          "explanation": "Incorrect. Stripping numbers deletes the exact error codes engineers search for."
+        },
+        {
+          "label": "Switch to a smaller embedding dimension only",
+          "explanation": "Incorrect. Smaller embeddings do not provide exact lexical keyword matching."
+        }
+      ],
+      "correctIndex": 0,
+      "trapNote": "Exact IDs/error codes + conceptual queries in RAG = Hybrid Search (BM25 + vector) + reranker."
+    },
+    {
+      "id": "aip-trap-d1-rag-vs-finetune",
+      "domainId": "aip-domain-1",
+      "topic": "RAG vs Fine-Tuning vs Continued Pre-Training",
+      "isDiagnosticTrap": true,
+      "prompt": "An enterprise wants an assistant to answer questions about HR policies that change weekly, with exact document citations and per-department access control. Which approach is best?",
+      "options": [
+        {
+          "label": "Retrieval-Augmented Generation (RAG) with Amazon Bedrock Knowledge Bases and metadata filtering",
+          "explanation": "Correct. RAG handles frequently changing facts cleanly without retraining, provides source citations, and enforces access control via metadata filters."
+        },
+        {
+          "label": "Fine-tune the base model every week on the updated HR PDFs",
+          "explanation": "Incorrect. Fine-tuning is expensive, slow for weekly factual updates, cannot guarantee citations, and cannot enforce per-user document ACLs."
+        },
+        {
+          "label": "Continued pre-training from scratch on HR PDFs",
+          "explanation": "Incorrect. Continued pre-training teaches broad domain vocabulary, not weekly policy lookup with citations."
+        },
+        {
+          "label": "Increase max_tokens without providing any documents",
+          "explanation": "Incorrect. Output length does not supply private HR policy knowledge."
+        }
+      ],
+      "correctIndex": 0,
+      "trapNote": "Dynamic facts + citations + access control = RAG; consistent tone/output format = fine-tuning."
+    },
+    {
+      "id": "aip-trap-d1-metadata-filtering",
+      "domainId": "aip-domain-1",
+      "topic": "Knowledge Base Metadata Filtering",
+      "isDiagnosticTrap": true,
+      "prompt": "A multi-tenant Bedrock Knowledge Base stores documents for 50 customer tenants in one vector index. How do you ensure queries from Tenant A NEVER retrieve chunks belonging to Tenant B?",
+      "options": [
+        {
+          "label": "Attach tenant_id metadata sidecar files during ingestion and enforce a mandatory retrievalConfiguration vectorSearchConfiguration filter on tenant_id at query time",
+          "explanation": "Correct. Metadata filtering restricts vector search strictly to chunks matching the authenticated tenant_id before results ever reach the LLM."
+        },
+        {
+          "label": "Ask the LLM in the system prompt to ignore documents from other tenants",
+          "explanation": "Incorrect. Prompt instructions are not a tenant isolation boundary and are vulnerable to prompt injection."
+        },
+        {
+          "label": "Sort retrieved chunks alphabetically by tenant name",
+          "explanation": "Incorrect. Sorting does not prevent cross-tenant retrieval."
+        },
+        {
+          "label": "Use higher top_k so Tenant A chunks appear somewhere in the list",
+          "explanation": "Incorrect. Increasing top_k exposes even more cross-tenant chunks to the model context."
+        }
+      ],
+      "correctIndex": 0,
+      "trapNote": "Enforce tenant/role document isolation at retrieval time via mandatory metadata filters (or separate indexes), never via prompt instructions."
+    },
+    {
+      "id": "aip-trap-d1-embedding-mismatch",
+      "domainId": "aip-domain-1",
+      "topic": "Embedding Model Consistency",
+      "isDiagnosticTrap": true,
+      "prompt": "After upgrading the query-time embedding model from Titan Embed v1 to Titan Embed v2 without re-indexing existing OpenSearch vectors, RAG recall collapses to near zero. Why?",
+      "options": [
+        {
+          "label": "Embedding spaces across different models/versions are incompatible; documents must be re-embedded and re-indexed with the exact same embedding model used at query time",
+          "explanation": "Correct. Vector similarity is only meaningful when document and query vectors come from the same embedding model and vector space."
+        },
+        {
+          "label": "OpenSearch Serverless deletes vectors every 24 hours",
+          "explanation": "Incorrect. OpenSearch does not auto-delete indexed vectors."
+        },
+        {
+          "label": "Titan Embed v2 only works with SQL databases",
+          "explanation": "Incorrect. Titan Embed v2 works with OpenSearch Serverless and other vector stores."
+        },
+        {
+          "label": "The LLM temperature was set too low",
+          "explanation": "Incorrect. Retrieval collapse is caused by mismatched embedding spaces, not LLM temperature."
+        }
+      ],
+      "correctIndex": 0,
+      "trapNote": "Always re-index the entire corpus whenever you change the embedding model or vector dimension."
+    },
+    {
+      "id": "aip-trap-d2-bedrock-agents-action-groups",
+      "domainId": "aip-domain-2",
+      "topic": "Bedrock Agents & Action Groups",
+      "isDiagnosticTrap": true,
+      "prompt": "A Bedrock Agent must look up live order status in an internal ERP system and initiate refunds only after checking eligibility. How should you connect the agent to those backend actions?",
+      "options": [
+        {
+          "label": "Define Bedrock Agent Action Groups backed by OpenAPI schemas (or function definitions) and AWS Lambda executors with least-privilege IAM roles",
+          "explanation": "Correct. Action Groups let Bedrock Agents invoke structured backend APIs via Lambda with strict schema contracts and IAM permissions."
+        },
+        {
+          "label": "Paste the entire ERP database dump into the system prompt",
+          "explanation": "Incorrect. Static dumps cannot reflect live order status or execute refunds and exceed context limits."
+        },
+        {
+          "label": "Give the foundation model direct root SQL credentials in the prompt",
+          "explanation": "Incorrect. Models cannot open TCP sockets directly and putting credentials in prompts is a severe security flaw."
+        },
+        {
+          "label": "Use Amazon Comprehend entity detection alone",
+          "explanation": "Incorrect. Comprehend extracts entities but cannot orchestrate multi-step ERP tool execution."
+        }
+      ],
+      "correctIndex": 0,
+      "trapNote": "Bedrock Agents execute live backend tools via Action Groups (OpenAPI/function schema + Lambda)."
+    },
+    {
+      "id": "aip-trap-d2-converse-api-portability",
+      "domainId": "aip-domain-2",
+      "topic": "Bedrock Converse API",
+      "isDiagnosticTrap": true,
+      "prompt": "An application needs to switch seamlessly between Anthropic Claude, Amazon Nova, and Meta Llama models for multi-turn chat and tool use without rewriting provider-specific JSON request/response payloads. Which Bedrock API should you use?",
+      "options": [
+        {
+          "label": "The Amazon Bedrock Converse / ConverseStream API",
+          "explanation": "Correct. Converse provides a unified message, system-prompt, tool-use, and guardrail interface across supported Bedrock models."
+        },
+        {
+          "label": "Raw InvokeModel with hardcoded provider-specific body fields",
+          "explanation": "Incorrect. InvokeModel requires distinct provider-specific JSON schemas for each model family."
+        },
+        {
+          "label": "CreateModelCustomizationJob",
+          "explanation": "Incorrect. That API launches fine-tuning jobs, not runtime inference."
+        },
+        {
+          "label": "Amazon Translate",
+          "explanation": "Incorrect. Amazon Translate performs language translation, not multi-model chat/tool inference."
+        }
+      ],
+      "correctIndex": 0,
+      "trapNote": "Model-agnostic chat, streaming, and tool use on Bedrock = Converse / ConverseStream API."
+    },
+    {
+      "id": "aip-trap-d2-streaming-ttft",
+      "domainId": "aip-domain-2",
+      "topic": "Reducing Perceived Latency (TTFT)",
+      "isDiagnosticTrap": true,
+      "prompt": "Users complain that a document-summarization chat UI freezes for 12 seconds before displaying a 600-word response. Total generation time cannot be reduced further with the chosen model. How do you dramatically improve perceived responsiveness?",
+      "options": [
+        {
+          "label": "Use ConverseStream / InvokeModelWithResponseStream to stream tokens to the client as they are generated",
+          "explanation": "Correct. Streaming lowers Time To First Token (TTFT) from 12 seconds to under a second, giving users immediate progressive output."
+        },
+        {
+          "label": "Switch to Bedrock Batch Inference",
+          "explanation": "Incorrect. Batch Inference is asynchronous and optimized for high-volume offline jobs, not interactive chat."
+        },
+        {
+          "label": "Increase max_tokens to 8192",
+          "explanation": "Incorrect. Raising max_tokens does not reduce time to first token."
+        },
+        {
+          "label": "Poll S3 every 30 seconds for completed answers",
+          "explanation": "Incorrect. Polling adds latency rather than reducing it."
+        }
+      ],
+      "correctIndex": 0,
+      "trapNote": "Interactive UX latency -> ConverseStream / InvokeModelWithResponseStream to optimize TTFT."
+    },
+    {
+      "id": "aip-trap-d2-step-functions-agent-workflow",
+      "domainId": "aip-domain-2",
+      "topic": "Deterministic Workflow Orchestration",
+      "isDiagnosticTrap": true,
+      "prompt": "A regulated loan-underwriting workflow must ALWAYS execute identity verification, credit check, LLM risk summary, and human approval in a guaranteed, auditable order with retries and timeouts. Which orchestration pattern fits best?",
+      "options": [
+        {
+          "label": "AWS Step Functions state machine orchestrating deterministic steps and invoking Bedrock for the risk-summary state, with a waitForTaskToken human-approval step",
+          "explanation": "Correct. Step Functions guarantees deterministic step ordering, built-in retries, audit trails, and durable human-in-the-loop pause/resume."
+        },
+        {
+          "label": "Let a free-form autonomous LLM loop decide whether to run the credit check",
+          "explanation": "Incorrect. Autonomous loops are non-deterministic and risk skipping mandatory compliance steps."
+        },
+        {
+          "label": "Run all steps inside a single synchronous API Gateway integration with a 29-second timeout",
+          "explanation": "Incorrect. Human approval cannot complete inside a 29-second API Gateway timeout."
+        },
+        {
+          "label": "Use S3 Static Website Hosting scripts",
+          "explanation": "Incorrect. Client-side static scripts cannot enforce regulated backend underwriting workflows."
+        }
+      ],
+      "correctIndex": 0,
+      "trapNote": "Strict deterministic compliance workflows with HITL pauses = AWS Step Functions + Bedrock states."
+    },
+    {
+      "id": "aip-trap-d3-privatelink-bedrock",
+      "domainId": "aip-domain-3",
+      "topic": "Private Bedrock Connectivity",
+      "isDiagnosticTrap": true,
+      "prompt": "A regulated healthcare VPC has no Internet Gateway or NAT Gateway, yet applications in private subnets must invoke Amazon Bedrock models without traffic traversing the public internet. How do you configure connectivity?",
+      "options": [
+        {
+          "label": "Create AWS PrivateLink VPC Interface Endpoints for bedrock-runtime (and bedrock/bedrock-agent-runtime as needed) with Private DNS enabled and a least-privilege VPC endpoint policy",
+          "explanation": "Correct. PrivateLink interface endpoints keep all Bedrock API traffic on the AWS private network with zero internet egress."
+        },
+        {
+          "label": "Attach an Internet Gateway to the private subnet",
+          "explanation": "Incorrect. Adding an IGW violates the no-public-internet requirement."
+        },
+        {
+          "label": "Use an S3 Gateway Endpoint to call Bedrock",
+          "explanation": "Incorrect. S3 Gateway Endpoints only route Amazon S3 traffic, not Bedrock Runtime APIs."
+        },
+        {
+          "label": "Use CloudFront in front of Bedrock",
+          "explanation": "Incorrect. CloudFront routes over public edge networks, not private VPC-only connectivity."
+        }
+      ],
+      "correctIndex": 0,
+      "trapNote": "Private VPC-to-Bedrock invocation without internet egress = PrivateLink Interface Endpoint (bedrock-runtime)."
+    },
+    {
+      "id": "aip-trap-d4-batch-inference-cost",
+      "domainId": "aip-domain-4",
+      "topic": "Batch Inference vs On-Demand vs Provisioned Throughput",
+      "isDiagnosticTrap": true,
+      "prompt": "An analytics team needs to classify 2 million archived customer support tickets overnight (8-hour SLA) at the lowest possible Amazon Bedrock cost. Which invocation mode should they choose?",
+      "options": [
+        {
+          "label": "Amazon Bedrock Batch Inference reading JSONL inputs from S3 and writing results back to S3",
+          "explanation": "Correct. Batch Inference is purpose-built for large offline workloads and provides up to 50% lower pricing than On-Demand without reserving 24/7 Provisioned Throughput."
+        },
+        {
+          "label": "Purchase 6-month Provisioned Throughput capacity for a one-time overnight job",
+          "explanation": "Incorrect. Provisioned Throughput is for sustained, predictable high-volume real-time traffic, not occasional batch jobs."
+        },
+        {
+          "label": "Send 2 million sequential synchronous InvokeModel calls from one Lambda",
+          "explanation": "Incorrect. Single-Lambda sequential calls time out at 15 minutes and pay full On-Demand rates."
+        },
+        {
+          "label": "Enable Bedrock Prompt Caching without changing the synchronous loop",
+          "explanation": "Incorrect. Prompt caching helps repeated prefixes but does not replace asynchronous Batch Inference discounts for 2M offline records."
+        }
+      ],
+      "correctIndex": 0,
+      "trapNote": "Large offline/overnight GenAI processing at ~50% lower cost = Bedrock Batch Inference."
+    },
+    {
+      "id": "aip-trap-d4-prompt-caching-prefix",
+      "domainId": "aip-domain-4",
+      "topic": "Prompt Caching Prefix Stability",
+      "isDiagnosticTrap": true,
+      "prompt": "Every RAG request prepends a 15,000-token company policy handbook to the system prompt, plus a per-request timestamp on line 1. Bedrock Prompt Caching hit rate is 0%. How do you fix it?",
+      "options": [
+        {
+          "label": "Move the dynamic timestamp after the cache checkpoint (e.g., into the user message) so the 15,000-token static prefix is byte-for-byte identical across requests",
+          "explanation": "Correct. Prompt caching matches from the start of the prompt; any dynamic value placed before the cache breakpoint invalidates the entire prefix."
+        },
+        {
+          "label": "Increase temperature to 0.8",
+          "explanation": "Incorrect. Temperature does not affect prompt cache prefix matching."
+        },
+        {
+          "label": "Shuffle the order of policy sections on every call",
+          "explanation": "Incorrect. Changing prefix order guarantees 0% cache hits."
+        },
+        {
+          "label": "Disable system prompts completely",
+          "explanation": "Incorrect. Removing the handbook breaks the application requirement."
+        }
+      ],
+      "correctIndex": 0,
+      "trapNote": "Prompt caching requires an immutable static prefix BEFORE any dynamic per-request variables."
     }
   ],
   "alignment": {

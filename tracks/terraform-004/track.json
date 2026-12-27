@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.2",
+  "version": "1.2.3",
   "id": "terraform-004",
   "code": "Terraform 004",
   "title": "HashiCorp Terraform Associate (004) Workbench",
@@ -1242,14 +1242,25 @@
           "id": "tf004-dp-1-2-1",
           "prompt": "A team commits `.terraform.lock.hcl` from macOS (`darwin_arm64`), and Linux CI (`linux_amd64`) fails checksum verification during `terraform init`. How should you fix the lockfile properly?",
           "options": [
-            "Delete `.terraform.lock.hcl` from Git",
-            "Run `terraform providers lock -platform=darwin_arm64 -platform=linux_amd64` and commit the updated lockfile",
-            "Add `TF_SKIP_LOCK=1` in CI",
-            "Switch to local state"
+            {
+              "label": "Delete `.terraform.lock.hcl` from Git",
+              "explanation": "Incorrect. Deleting the dependency lockfile instead of populating multi-platform hashes."
+            },
+            {
+              "label": "Run `terraform providers lock -platform=darwin_arm64 -platform=linux_amd64` and commit the updated lockfile",
+              "explanation": "Correct. `terraform providers lock` records multi-platform checksums so every OS verifies the same pinned provider version."
+            },
+            {
+              "label": "Add `TF_SKIP_LOCK=1` in CI",
+              "explanation": "Incorrect. Deleting the dependency lockfile instead of populating multi-platform hashes."
+            },
+            {
+              "label": "Switch to local state",
+              "explanation": "Incorrect. Deleting the dependency lockfile instead of populating multi-platform hashes."
+            }
           ],
           "correctIndex": 1,
-          "explanation": "`terraform providers lock` records multi-platform checksums so every OS verifies the same pinned provider version.",
-          "trap": "Deleting the dependency lockfile instead of populating multi-platform hashes."
+          "trapNote": "Deleting the dependency lockfile instead of populating multi-platform hashes."
         }
       ]
     },
@@ -1282,14 +1293,25 @@
           "id": "tf004-dp-2-2-1",
           "prompt": "An engineer marks `variable \"db_password\" { sensitive = true }` and stores state in a shared Git repository. Is the password safe?",
           "options": [
-            "Yes, Terraform encrypts sensitive variables in state automatically",
-            "No — `sensitive = true` only redacts CLI/plan output; the plaintext value is still written to `terraform.tfstate`",
-            "Yes, as long as no output references it",
-            "Only if `terraform fmt` is run first"
+            {
+              "label": "Yes, Terraform encrypts sensitive variables in state automatically",
+              "explanation": "Incorrect. Assuming `sensitive = true` protects `terraform.tfstate`."
+            },
+            {
+              "label": "No — `sensitive = true` only redacts CLI/plan output; the plaintext value is still written to `terraform.tfstate`",
+              "explanation": "Correct. Terraform state files store resource attributes in plaintext; state must never be committed to Git and must live in an encrypted, access-controlled remote backend."
+            },
+            {
+              "label": "Yes, as long as no output references it",
+              "explanation": "Incorrect. Assuming `sensitive = true` protects `terraform.tfstate`."
+            },
+            {
+              "label": "Only if `terraform fmt` is run first",
+              "explanation": "Incorrect. Assuming `sensitive = true` protects `terraform.tfstate`."
+            }
           ],
           "correctIndex": 1,
-          "explanation": "Terraform state files store resource attributes in plaintext; state must never be committed to Git and must live in an encrypted, access-controlled remote backend.",
-          "trap": "Assuming `sensitive = true` protects `terraform.tfstate`."
+          "trapNote": "Assuming `sensitive = true` protects `terraform.tfstate`."
         }
       ]
     },
@@ -1322,14 +1344,25 @@
           "id": "tf004-dp-3-3-1",
           "prompt": "A CI drift-detection job runs `terraform plan -detailed-exitcode` and exits with status code `2`. What does exit code `2` mean?",
           "options": [
-            "Syntax or provider authentication error",
-            "Succeeded with zero changes",
-            "Succeeded with a non-empty diff (pending changes or drift detected)",
-            "State lock contention (423 Locked)"
+            {
+              "label": "Syntax or provider authentication error",
+              "explanation": "Incorrect. Treating exit code 2 as a fatal Terraform error."
+            },
+            {
+              "label": "Succeeded with zero changes",
+              "explanation": "Incorrect. Treating exit code 2 as a fatal Terraform error."
+            },
+            {
+              "label": "Succeeded with a non-empty diff (pending changes or drift detected)",
+              "explanation": "Correct. With `-detailed-exitcode`, `0` = no changes, `1` = error, and `2` = succeeded with changes present."
+            },
+            {
+              "label": "State lock contention (423 Locked)",
+              "explanation": "Incorrect. Treating exit code 2 as a fatal Terraform error."
+            }
           ],
           "correctIndex": 2,
-          "explanation": "With `-detailed-exitcode`, `0` = no changes, `1` = error, and `2` = succeeded with changes present.",
-          "trap": "Treating exit code 2 as a fatal Terraform error."
+          "trapNote": "Treating exit code 2 as a fatal Terraform error."
         }
       ]
     }

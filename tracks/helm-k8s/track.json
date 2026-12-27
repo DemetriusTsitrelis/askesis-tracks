@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.1",
+  "version": "1.1.2",
   "id": "helm-k8s",
   "code": "Helm",
   "title": "Helm & Kubernetes Packaging Workbench",
@@ -1260,14 +1260,25 @@
           "id": "helm-dp-2.2-1",
           "prompt": "Which command renders a Helm chart locally with debug YAML output WITHOUT requiring a running Kubernetes cluster?",
           "options": [
-            "helm install --wait",
-            "helm template <name> <chart> --debug",
-            "helm history",
-            "helm rollback"
+            {
+              "label": "helm install --wait",
+              "explanation": "Incorrect. Running `helm install` against a live cluster just to debug Go template syntax."
+            },
+            {
+              "label": "helm template <name> <chart> --debug",
+              "explanation": "Correct. `helm template --debug` renders manifests client-side and prints partial output even on template errors to pinpoint the failing line."
+            },
+            {
+              "label": "helm history",
+              "explanation": "Incorrect. Running `helm install` against a live cluster just to debug Go template syntax."
+            },
+            {
+              "label": "helm rollback",
+              "explanation": "Incorrect. Running `helm install` against a live cluster just to debug Go template syntax."
+            }
           ],
           "correctIndex": 1,
-          "explanation": "`helm template --debug` renders manifests client-side and prints partial output even on template errors to pinpoint the failing line.",
-          "trap": "Running `helm install` against a live cluster just to debug Go template syntax."
+          "trapNote": "Running `helm install` against a live cluster just to debug Go template syntax."
         }
       ]
     },
@@ -1294,14 +1305,25 @@
           "id": "helm-dp-4.2-1",
           "prompt": "What is the key difference between `helm dependency build` and `helm dependency update`?",
           "options": [
-            "There is no difference",
-            "`build` reconstructs `charts/` from the pinned versions in `Chart.lock`; `update` resolves latest versions matching `Chart.yaml` and rewrites `Chart.lock`",
-            "`build` uploads charts to OCI",
-            "`update` deletes `Chart.yaml`"
+            {
+              "label": "There is no difference",
+              "explanation": "Incorrect. Using `update` in CI when reproducible locked builds are required."
+            },
+            {
+              "label": "`build` reconstructs `charts/` from the pinned versions in `Chart.lock`; `update` resolves latest versions matching `Chart.yaml` and rewrites `Chart.lock`",
+              "explanation": "Correct. Use `helm dependency build` for deterministic builds from `Chart.lock`."
+            },
+            {
+              "label": "`build` uploads charts to OCI",
+              "explanation": "Incorrect. Using `update` in CI when reproducible locked builds are required."
+            },
+            {
+              "label": "`update` deletes `Chart.yaml`",
+              "explanation": "Incorrect. Using `update` in CI when reproducible locked builds are required."
+            }
           ],
           "correctIndex": 1,
-          "explanation": "Use `helm dependency build` for deterministic builds from `Chart.lock`.",
-          "trap": "Using `update` in CI when reproducible locked builds are required."
+          "trapNote": "Using `update` in CI when reproducible locked builds are required."
         }
       ]
     },
@@ -1328,14 +1350,25 @@
           "id": "helm-dp-3.2-1",
           "prompt": "After a failed `helm upgrade --atomic` automatically rolls back a release from revision 2 back to revision 1's configuration, what revision number does `helm history` assign to the rollback?",
           "options": [
-            "Revision 1 (overwrites it)",
-            "Revision 3 (rollbacks create a new immutable revision)",
-            "Revision 0",
-            "Revision 2 is deleted"
+            {
+              "label": "Revision 1 (overwrites it)",
+              "explanation": "Incorrect. Expecting rollback to decrement the revision counter."
+            },
+            {
+              "label": "Revision 3 (rollbacks create a new immutable revision)",
+              "explanation": "Correct. Helm release history is append-only; rolling back to revision 1's state creates revision 3."
+            },
+            {
+              "label": "Revision 0",
+              "explanation": "Incorrect. Expecting rollback to decrement the revision counter."
+            },
+            {
+              "label": "Revision 2 is deleted",
+              "explanation": "Incorrect. Expecting rollback to decrement the revision counter."
+            }
           ],
           "correctIndex": 1,
-          "explanation": "Helm release history is append-only; rolling back to revision 1's state creates revision 3.",
-          "trap": "Expecting rollback to decrement the revision counter."
+          "trapNote": "Expecting rollback to decrement the revision counter."
         }
       ]
     }

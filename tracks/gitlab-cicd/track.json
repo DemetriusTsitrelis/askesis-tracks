@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.3.3",
+  "version": "1.3.4",
   "id": "gitlab-cicd",
   "code": "GitLab CI/CD",
   "title": "GitLab Certified CI/CD & DevSecOps Workbench",
@@ -1161,14 +1161,25 @@
           "id": "gitlab-dp-2-2-1",
           "prompt": "A `docs_lint` job in stage `test` does not depend on any `build` job or build artifacts. How should it start immediately alongside `build`?",
           "options": [
-            "Set `when: always`",
-            "Set `needs: []`",
-            "Set `allow_failure: true`",
-            "Remove `stages:` completely"
+            {
+              "label": "Set `when: always`",
+              "explanation": "Incorrect. Assuming `when: always` bypasses stage ordering."
+            },
+            {
+              "label": "Set `needs: []`",
+              "explanation": "Correct. `needs: []` tells GitLab's DAG scheduler the job has zero upstream dependencies and can run immediately when the pipeline starts."
+            },
+            {
+              "label": "Set `allow_failure: true`",
+              "explanation": "Incorrect. Assuming `when: always` bypasses stage ordering."
+            },
+            {
+              "label": "Remove `stages:` completely",
+              "explanation": "Incorrect. Assuming `when: always` bypasses stage ordering."
+            }
           ],
           "correctIndex": 1,
-          "explanation": "`needs: []` tells GitLab's DAG scheduler the job has zero upstream dependencies and can run immediately when the pipeline starts.",
-          "trap": "Assuming `when: always` bypasses stage ordering."
+          "trapNote": "Assuming `when: always` bypasses stage ordering."
         }
       ]
     },
@@ -1195,14 +1206,25 @@
           "id": "gitlab-dp-3-2-1",
           "prompt": "You add a `when: manual` approval job before `deploy_prod`, yet `deploy_prod` still runs automatically without waiting. Why?",
           "options": [
-            "GitLab ignores `when: manual` on protected branches",
-            "Manual jobs default to `allow_failure: true` (non-blocking) unless you explicitly set `allow_failure: false`",
-            "`resource_group` overrides manual jobs",
-            "Manual jobs only work in stage 1"
+            {
+              "label": "GitLab ignores `when: manual` on protected branches",
+              "explanation": "Incorrect. Forgetting `allow_failure: false` on a `when: manual` approval job."
+            },
+            {
+              "label": "Manual jobs default to `allow_failure: true` (non-blocking) unless you explicitly set `allow_failure: false`",
+              "explanation": "Correct. Setting `allow_failure: false` turns a manual job into a blocking deployment gate."
+            },
+            {
+              "label": "`resource_group` overrides manual jobs",
+              "explanation": "Incorrect. Forgetting `allow_failure: false` on a `when: manual` approval job."
+            },
+            {
+              "label": "Manual jobs only work in stage 1",
+              "explanation": "Incorrect. Forgetting `allow_failure: false` on a `when: manual` approval job."
+            }
           ],
           "correctIndex": 1,
-          "explanation": "Setting `allow_failure: false` turns a manual job into a blocking deployment gate.",
-          "trap": "Forgetting `allow_failure: false` on a `when: manual` approval job."
+          "trapNote": "Forgetting `allow_failure: false` on a `when: manual` approval job."
         }
       ]
     },
@@ -1229,14 +1251,25 @@
           "id": "gitlab-dp-4-2-1",
           "prompt": "Why must a secret caught by Secret Detection in a pushed branch be rotated even if the next commit deletes it?",
           "options": [
-            "GitLab runners cache deleted files forever",
-            "The original commit object remains accessible in Git history and any clones/forks",
-            "Secret Detection only scans `.env` files",
-            "It breaks `gitlab-ci.yml` syntax"
+            {
+              "label": "GitLab runners cache deleted files forever",
+              "explanation": "Incorrect. Assuming a follow-up commit removes exposure."
+            },
+            {
+              "label": "The original commit object remains accessible in Git history and any clones/forks",
+              "explanation": "Correct. Once a credential is pushed to a remote repository, treat it as compromised and revoke/rotate it immediately."
+            },
+            {
+              "label": "Secret Detection only scans `.env` files",
+              "explanation": "Incorrect. Assuming a follow-up commit removes exposure."
+            },
+            {
+              "label": "It breaks `gitlab-ci.yml` syntax",
+              "explanation": "Incorrect. Assuming a follow-up commit removes exposure."
+            }
           ],
           "correctIndex": 1,
-          "explanation": "Once a credential is pushed to a remote repository, treat it as compromised and revoke/rotate it immediately.",
-          "trap": "Assuming a follow-up commit removes exposure."
+          "trapNote": "Assuming a follow-up commit removes exposure."
         }
       ]
     }

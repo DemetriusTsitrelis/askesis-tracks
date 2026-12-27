@@ -102,6 +102,43 @@ function validateTrack(dirName, track, trackDir) {
     }
   }
 
+  const validateQuestion = (q, loc) => {
+    assert(q && typeof q === 'object', `${dirName}: ${loc} must be an object`);
+    assert(typeof q.id === 'string' && q.id.trim().length > 0, `${dirName}: ${loc} missing id`);
+    assert(typeof q.prompt === 'string' && q.prompt.trim().length > 0, `${dirName}: ${loc} (${q.id}) missing non-empty prompt`);
+    assert(Array.isArray(q.options) && q.options.length >= 2, `${dirName}: ${loc} (${q.id}) needs at least 2 options`);
+    for (let i = 0; i < q.options.length; i++) {
+      const opt = q.options[i];
+      assert(
+        opt && typeof opt === 'object' && typeof opt.label === 'string' && opt.label.trim().length > 0,
+        `${dirName}: ${loc} (${q.id}) option[${i}] must be an object with non-empty label`
+      );
+      assert(
+        typeof opt.explanation === 'string' && opt.explanation.trim().length > 0,
+        `${dirName}: ${loc} (${q.id}) option[${i}] must have non-empty explanation`
+      );
+    }
+    const hasCi = Number.isInteger(q.correctIndex) && q.correctIndex >= 0 && q.correctIndex < q.options.length;
+    const hasCis =
+      Array.isArray(q.correctIndices) &&
+      q.correctIndices.length > 0 &&
+      q.correctIndices.every((idx) => Number.isInteger(idx) && idx >= 0 && idx < q.options.length);
+    assert(hasCi || hasCis, `${dirName}: ${loc} (${q.id}) missing valid correctIndex/correctIndices`);
+  };
+
+  if (track.decisionPractice && typeof track.decisionPractice === 'object') {
+    for (const [labKey, entry] of Object.entries(track.decisionPractice)) {
+      assert(labIds.has(labKey), `${dirName}: decisionPractice[${labKey}] does not match any lab id`);
+      for (const sc of entry?.scenarios || []) {
+        validateQuestion(sc, `decisionPractice[${labKey}]`);
+      }
+    }
+  }
+  for (const q of track.diagnosticTrapQuestions || []) {
+    validateQuestion(q, 'diagnosticTrapQuestions');
+    assert(domainIds.has(q.domainId), `${dirName}: diagnosticTrapQuestions (${q.id}) unknown domainId ${q.domainId}`);
+  }
+
   if (track.provider === 'container-compose') {
     assert(track.composeStack && track.composeStack.id === track.id, `${dirName}: composeStack.id must match track.id`);
     const composePath = path.join(trackDir, 'stack', 'compose.yaml');

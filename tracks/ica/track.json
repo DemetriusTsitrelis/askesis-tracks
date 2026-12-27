@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.1",
+  "version": "1.2.2",
   "id": "ica",
   "code": "ICA",
   "title": "Istio ICA Workbench",
@@ -1073,14 +1073,25 @@
           "id": "ica-dp-2.2-1",
           "prompt": "A VirtualService references `subset: v2` for host `checkout`, but `kubectl get dr` shows no DestinationRule defines `v2`. What happens at runtime?",
           "options": [
-            "Istio automatically creates subset v2",
-            "Requests matching the v2 route fail with HTTP 503 (no healthy upstream) and `istioctl analyze` flags IST0101",
-            "Traffic silently falls back to v1",
-            "Envoy ignores the VirtualService completely"
+            {
+              "label": "Istio automatically creates subset v2",
+              "explanation": "Incorrect. Applying a VirtualService with subsets before creating the corresponding DestinationRule."
+            },
+            {
+              "label": "Requests matching the v2 route fail with HTTP 503 (no healthy upstream) and `istioctl analyze` flags IST0101",
+              "explanation": "Correct. Every VirtualService subset must exist in a matching DestinationRule; otherwise Envoy has no target cluster and returns 503."
+            },
+            {
+              "label": "Traffic silently falls back to v1",
+              "explanation": "Incorrect. Applying a VirtualService with subsets before creating the corresponding DestinationRule."
+            },
+            {
+              "label": "Envoy ignores the VirtualService completely",
+              "explanation": "Incorrect. Applying a VirtualService with subsets before creating the corresponding DestinationRule."
+            }
           ],
           "correctIndex": 1,
-          "explanation": "Every VirtualService subset must exist in a matching DestinationRule; otherwise Envoy has no target cluster and returns 503.",
-          "trap": "Applying a VirtualService with subsets before creating the corresponding DestinationRule."
+          "trapNote": "Applying a VirtualService with subsets before creating the corresponding DestinationRule."
         }
       ]
     },
@@ -1107,14 +1118,25 @@
           "id": "ica-dp-4.2-1",
           "prompt": "Under `outboundTrafficPolicy.mode: REGISTRY_ONLY`, a pod in namespace `app` gets connection refused when calling `https://api.stripe.com`. What Istio resource enables controlled egress?",
           "options": [
-            "PeerAuthentication",
-            "ServiceEntry (`location: MESH_EXTERNAL`)",
-            "RequestAuthentication",
-            "Telemetry"
+            {
+              "label": "PeerAuthentication",
+              "explanation": "Incorrect. Switching the entire mesh back to `ALLOW_ANY` instead of registering explicit `ServiceEntry` hosts."
+            },
+            {
+              "label": "ServiceEntry (`location: MESH_EXTERNAL`)",
+              "explanation": "Correct. `ServiceEntry` registers external destinations in Istio's internal service registry so Envoy permits and observes outbound traffic."
+            },
+            {
+              "label": "RequestAuthentication",
+              "explanation": "Incorrect. Switching the entire mesh back to `ALLOW_ANY` instead of registering explicit `ServiceEntry` hosts."
+            },
+            {
+              "label": "Telemetry",
+              "explanation": "Incorrect. Switching the entire mesh back to `ALLOW_ANY` instead of registering explicit `ServiceEntry` hosts."
+            }
           ],
           "correctIndex": 1,
-          "explanation": "`ServiceEntry` registers external destinations in Istio's internal service registry so Envoy permits and observes outbound traffic.",
-          "trap": "Switching the entire mesh back to `ALLOW_ANY` instead of registering explicit `ServiceEntry` hosts."
+          "trapNote": "Switching the entire mesh back to `ALLOW_ANY` instead of registering explicit `ServiceEntry` hosts."
         }
       ]
     }
