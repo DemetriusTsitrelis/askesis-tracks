@@ -8,7 +8,7 @@
       "title": "AWS AIP-C01 Workbench",
       "examName": "AWS Certified Generative AI Developer – Professional",
       "shortBadge": "AIP-C01 • Dec 2026",
-      "version": "1.1.2",
+      "version": "1.1.3",
       "contentVersion": "AIP-C01 (2026 Exam Guide)",
       "reviewedDate": "2026-12-26",
       "alignment": {
@@ -22,7 +22,7 @@
       "domainsCount": 6,
       "labsCount": 11,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/aip-c01/track.json",
-      "trackSha256": "79884303978b4acf5283549a7460ef93b1a4310b0e01a48279a675bf4643e4f4"
+      "trackSha256": "c722df724804e6de008dba6cbf0af705f4a2e48fcae7979f057fc0d6d5f20209"
     },
     {
       "id": "ccar-f",
@@ -120,7 +120,7 @@
       "title": "Kubernetes CKS Workbench",
       "examName": "Certified Kubernetes Security Specialist",
       "shortBadge": "CKS • Local k3s",
-      "version": "1.0.2",
+      "version": "1.1.0",
       "contentVersion": "CKS (2025/2026 Blueprint)",
       "reviewedDate": "2026-12-24",
       "alignment": {
@@ -128,13 +128,14 @@
         "provider": "CNCF / Linux Foundation",
         "blueprintVersion": "CKS (2025/2026 Curriculum)",
         "blueprintUrl": "https://github.com/cncf/curriculum/blob/master/cks/README.md",
-        "reviewedDate": "2026-12-26"
+        "reviewedDate": "2026-12-26",
+        "emulatorNote": "Local k3s cluster executes real Kubernetes RBAC, NetworkPolicies, Pod Security Admission, ValidatingAdmissionPolicy, Seccomp, Secrets, Trivy/Cosign supply-chain checks, API audit logs, and live pod incident containment. Host-kernel runtime sandboxes (gVisor/Kata RuntimeClass, cks-4.4) and kernel/eBPF Falco syscall probes (cks-6.1) require a non-nested host kernel and are explicitly scoped as drill-only topics."
       },
       "provider": "container-compose",
       "domainsCount": 7,
-      "labsCount": 10,
+      "labsCount": 12,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/cks/track.json",
-      "trackSha256": "a66a3b4271ddf56d204a5929bc5d9d24d283676ec3de88814680af272091b80f",
+      "trackSha256": "4bde19a936b7cf6daea1cc715ac893b6f9f957fba46419d1aa7658e77a7e6fc6",
       "stackFiles": [
         {
           "path": "audit-policy.yaml",
@@ -430,7 +431,7 @@
       "title": "CompTIA Security+ (SY0-801) Workbench",
       "examName": "CompTIA Security+ (SY0-801 / V8)",
       "shortBadge": "SY0-801 • Local",
-      "version": "2.1.0",
+      "version": "2.2.0",
       "contentVersion": "SY0-801 (CompTIA Security+ V8 Exam Objectives)",
       "reviewedDate": "2026-12-26",
       "alignment": {
@@ -442,9 +443,9 @@
       },
       "provider": "container-compose",
       "domainsCount": 5,
-      "labsCount": 7,
+      "labsCount": 11,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/security-plus/track.json",
-      "trackSha256": "f388e45922753164b31f551bf0eec96a42c0b8e31f5807e71be94653fbade45c",
+      "trackSha256": "05e6bc287615fc78465d78f05824bc0a7b9235f52109f832a6c51ddcf8f5389a",
       "stackFiles": [
         {
           "path": "compose.yaml",
@@ -514,7 +515,7 @@
       "title": "HashiCorp Terraform Associate (004) Workbench",
       "examName": "HashiCorp Certified: Terraform Associate (004)",
       "shortBadge": "Terraform 004 • Floci + HTTP Backend",
-      "version": "1.1.1",
+      "version": "1.2.0",
       "contentVersion": "Terraform Associate (004) — Askesis Weighted Curriculum",
       "reviewedDate": "2026-12-26",
       "alignment": {
@@ -527,9 +528,9 @@
       },
       "provider": "container-compose",
       "domainsCount": 5,
-      "labsCount": 7,
+      "labsCount": 10,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/terraform-004/track.json",
-      "trackSha256": "65ab61d4feaef23174f6deed0ebc5fd4ea6145bb46150d78016268b49edc3552",
+      "trackSha256": "de96a61002947cc083b0720bee0dddf3051c55b28bb0f1b0cd31c9e956bcfba1",
       "stackFiles": [
         {
           "path": "compose.yaml",

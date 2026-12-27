@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "2.1.0",
+  "version": "2.2.0",
   "id": "security-plus",
   "code": "SY0-801",
   "title": "CompTIA Security+ (SY0-801) Workbench",
@@ -90,7 +90,7 @@
           "id": "2.4",
           "title": "Examine common vulnerabilities and associated risks",
           "summary": "Evaluate software, configuration, and architectural vulnerabilities to prioritize remediation.",
-          "coverage": "drill"
+          "coverage": "lab"
         },
         {
           "id": "2.5",
@@ -124,13 +124,13 @@
           "id": "3.3",
           "title": "Understand concepts related to data protection",
           "summary": "Protect data at rest, in transit, and in use through classification and DLP.",
-          "coverage": "drill"
+          "coverage": "lab"
         },
         {
           "id": "3.4",
           "title": "Explain the importance of resilience and recovery in security architectures",
           "summary": "Support continuity through backups, redundancy, failover, and recovery testing.",
-          "coverage": "drill"
+          "coverage": "lab"
         }
       ]
     },
@@ -164,7 +164,7 @@
           "id": "4.4",
           "title": "Describe security monitoring and alerting concepts",
           "summary": "Use SIEM logs, alerts, and dashboards to detect threats.",
-          "coverage": "drill"
+          "coverage": "lab"
         },
         {
           "id": "4.5",
@@ -182,13 +182,13 @@
           "id": "4.7",
           "title": "Implement incident response activities",
           "summary": "Execute preparation, detection, containment, eradication, recovery, and lessons learned.",
-          "coverage": "drill"
+          "coverage": "lab"
         },
         {
           "id": "4.8",
           "title": "Use data sources to support investigations",
           "summary": "Analyze forensic logs, packet captures, and telemetry during investigations.",
-          "coverage": "drill"
+          "coverage": "lab"
         }
       ]
     },
@@ -204,7 +204,7 @@
           "id": "5.1",
           "title": "Define elements of an effective security governance program",
           "summary": "Establish policies, standards, procedures, and security oversight.",
-          "coverage": "drill"
+          "coverage": "lab"
         },
         {
           "id": "5.2",
@@ -216,7 +216,7 @@
           "id": "5.3",
           "title": "Explain third-party risk management concepts",
           "summary": "Evaluate vendor security posture, SLAs, and supply-chain risks.",
-          "coverage": "drill"
+          "coverage": "lab"
         },
         {
           "id": "5.4",
@@ -784,6 +784,174 @@
         {
           "label": "Remove Lab 5.1 governance workspace and reset SecOps UI",
           "command": "rm -rf /workspace/lab-5-1 && curl -fsS -X POST \"$SECOPS_UI_URL/api/reset\" | jq ."
+        }
+      ]
+    },
+    {
+      "id": "secplus-lab-2-2",
+      "number": "2.2",
+      "domainId": "secplus-d2",
+      "title": "Vulnerability Assessment, Configuration Hardening & Attack Surface Reduction",
+      "duration": "25 min",
+      "difficulty": "Intermediate",
+      "taskIds": [
+        "2.4"
+      ],
+      "summary": "Audit a multi-service application configuration for common SY0-801 vulnerabilities (default credentials, weak TLS 1.0, debug endpoints, unpatched critical CVEs, and world-readable key permissions), apply targeted remediations, and verify zero critical exposures remain.",
+      "examSignals": [
+        "Identify & remediate misconfigurations (weak protocols, default credentials, excessive permissions) -> Hardening baseline + least privilege before compensating controls.",
+        "Prioritize remediation when patch windows are constrained -> Remediate internet-facing / actively exploited critical CVEs first, then enforce compensating controls."
+      ],
+      "architectureDiagram": "┌────────────────────┐    audit    ┌──────────────────────────┐    remediate    ┌──────────────────────┐\n│ Service Configs &  │ ──────────► │ Exposure & CVE Scanner   │ ──────────────► │ Hardened Baseline    │\n│ CVE Inventory JSON │             │ (TLS/Creds/Perms/CVSS)   │                 │ (0 Critical Findings)│\n└────────────────────┘             └──────────────────────────┘                 └──────────────────────┘",
+      "steps": [
+        {
+          "id": "secplus-lab-2-2-step-1",
+          "title": "Audit vulnerable service configs, remediate exposures, and re-scan",
+          "objective": "Detect and remediate weak TLS, default credentials, world-readable private keys, and critical unpatched packages.",
+          "commands": [
+            {
+              "label": "Create vulnerable baseline, audit findings, apply hardening remediations & verify",
+              "command": "LAB=/workspace/secplus-lab-2-2 && rm -rf \"$LAB\" && mkdir -p \"$LAB\"\ncat << 'EOF' > \"$LAB/service-config.json\"\n{\"service\":\"payments-api\",\"tls_min_version\":\"1.0\",\"debug_endpoint\":true,\"default_admin_enabled\":true,\"packages\":[{\"name\":\"openssl\",\"version\":\"3.0.1\",\"cve\":\"CVE-2024-0001\",\"cvss\":9.8,\"exposed\":true},{\"name\":\"zlib\",\"version\":\"1.2.13\",\"cve\":null,\"cvss\":0.0,\"exposed\":false}]}\nEOF\nprintf 'PRIVATE_KEY_MATERIAL\\n' > \"$LAB/api.key\" && chmod 644 \"$LAB/api.key\"\npython3 - << 'PY'\nimport json, os, stat\ncfg = json.load(open(\"/workspace/secplus-lab-2-2/service-config.json\"))\nfindings = []\nif cfg[\"tls_min_version\"] not in (\"1.2\", \"1.3\"): findings.append(\"WEAK_TLS\")\nif cfg[\"debug_endpoint\"]: findings.append(\"DEBUG_EXPOSED\")\nif cfg[\"default_admin_enabled\"]: findings.append(\"DEFAULT_CREDS\")\nif any(p[\"cvss\"] >= 9.0 and p[\"exposed\"] for p in cfg[\"packages\"]): findings.append(\"CRITICAL_EXPOSED_CVE\")\nif (os.stat(\"/workspace/secplus-lab-2-2/api.key\").st_mode & 0o077) != 0: findings.append(\"KEY_WORLD_READABLE\")\nprint(\"BEFORE_FINDINGS:\", findings)\nassert len(findings) == 5\nPY\njq '.tls_min_version=\"1.3\" | .debug_endpoint=false | .default_admin_enabled=false | .packages[0].version=\"3.0.15\" | .packages[0].cve=null | .packages[0].cvss=0.0' \"$LAB/service-config.json\" > \"$LAB/service-config.hardened.json\"\nmv \"$LAB/service-config.hardened.json\" \"$LAB/service-config.json\"\nchmod 600 \"$LAB/api.key\"\necho \"HARDENING_APPLIED\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm TLS 1.3, disabled debug/default admin, patched critical CVE, and 0600 key permissions",
+            "command": "python3 - << 'PY'\nimport json, os\ncfg = json.load(open(\"/workspace/secplus-lab-2-2/service-config.json\"))\nmode = os.stat(\"/workspace/secplus-lab-2-2/api.key\").st_mode & 0o777\nassert cfg[\"tls_min_version\"] == \"1.3\"\nassert cfg[\"debug_endpoint\"] is False and cfg[\"default_admin_enabled\"] is False\nassert all(p[\"cvss\"] < 7.0 for p in cfg[\"packages\"])\nassert mode == 0o600\nprint(\"SECPLUS_VULN_HARDENING_VERIFIED\")\nPY",
+            "expectedOutput": "SECPLUS_VULN_HARDENING_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove lab workspace",
+          "command": "rm -rf /workspace/secplus-lab-2-2"
+        }
+      ]
+    },
+    {
+      "id": "secplus-lab-3-2",
+      "number": "3.2",
+      "domainId": "secplus-d3",
+      "title": "Data Protection, Encryption at Rest & Resilience Recovery (RPO/RTO) Drill",
+      "duration": "25 min",
+      "difficulty": "Intermediate",
+      "taskIds": [
+        "3.3",
+        "3.4"
+      ],
+      "summary": "Classify sensitive customer records, protect data at rest with AES-256-CBC + PBKDF2 encryption and SHA-256 integrity manifests, simulate ransomware/corruption on primary storage, and execute a verified backup restoration validating RPO and RTO targets.",
+      "examSignals": [
+        "Protect regulated PII/PCI data at rest -> Classification + strong authenticated/salted encryption + key separation.",
+        "Verify resilience & disaster recovery -> Regular tested immutable/offline backups measured against RPO (max data loss) and RTO (max downtime)."
+      ],
+      "architectureDiagram": "┌──────────────────┐  encrypt+hash  ┌────────────────────┐  corrupt  ┌───────────────────┐\n│ Classified PII   │ ─────────────► │ Encrypted Backup   │ ────────► │ Verified Restore  │\n│ Dataset (JSON)   │                │ + SHA-256 Manifest │           │ (RPO/RTO Checked) │\n└──────────────────┘                └────────────────────┘           └───────────────────┘",
+      "steps": [
+        {
+          "id": "secplus-lab-3-2-step-1",
+          "title": "Encrypt classified records, simulate primary corruption, and verify backup restore",
+          "objective": "Encrypt data at rest, protect an offline backup copy with integrity hashing, and prove full recovery.",
+          "commands": [
+            {
+              "label": "Create classified dataset, encrypt backup, simulate corruption & restore",
+              "command": "LAB=/workspace/secplus-lab-3-2 && rm -rf \"$LAB\" && mkdir -p \"$LAB/primary\" \"$LAB/backup\" \"$LAB/restored\"\ncat << 'EOF' > \"$LAB/primary/customers.json\"\n[{\"id\":\"C-101\",\"classification\":\"Restricted-PII\",\"email\":\"alice@example.org\",\"region\":\"US\"},{\"id\":\"C-102\",\"classification\":\"Restricted-PII\",\"email\":\"bob@example.org\",\"region\":\"EU\"}]\nEOF\nsha256sum \"$LAB/primary/customers.json\" | awk '{print $1}' > \"$LAB/backup/customers.sha256\"\nopenssl rand -hex 32 > \"$LAB/backup.key\" && chmod 600 \"$LAB/backup.key\"\nopenssl enc -aes-256-cbc -pbkdf2 -iter 100000 -salt -in \"$LAB/primary/customers.json\" -out \"$LAB/backup/customers.json.enc\" -pass file:\"$LAB/backup.key\"\nprintf 'CORRUPTED_BY_RANSOMWARE' > \"$LAB/primary/customers.json\"\nSTART_S=$(date +%s)\nopenssl enc -d -aes-256-cbc -pbkdf2 -iter 100000 -in \"$LAB/backup/customers.json.enc\" -out \"$LAB/restored/customers.json\" -pass file:\"$LAB/backup.key\"\nEND_S=$(date +%s)\necho \"RTO_SECONDS=$((END_S - START_S))\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm restored data matches original SHA-256, backup ciphertext is not plaintext, and primary corruption is detected",
+            "command": "LAB=/workspace/secplus-lab-3-2\nORIG=$(cat \"$LAB/backup/customers.sha256\")\nREST=$(sha256sum \"$LAB/restored/customers.json\" | awk '{print $1}')\nPRIM=$(sha256sum \"$LAB/primary/customers.json\" | awk '{print $1}')\n! grep -q \"alice@example.org\" \"$LAB/backup/customers.json.enc\"\n[ \"$ORIG\" = \"$REST\" ] && [ \"$ORIG\" != \"$PRIM\" ] && echo \"SECPLUS_DATA_RESILIENCE_VERIFIED\"",
+            "expectedOutput": "SECPLUS_DATA_RESILIENCE_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove lab workspace",
+          "command": "rm -rf /workspace/secplus-lab-3-2"
+        }
+      ]
+    },
+    {
+      "id": "secplus-lab-4-3",
+      "number": "4.3",
+      "domainId": "secplus-d4",
+      "title": "Incident Response Containment, Log Correlation & Forensic Chain-of-Custody",
+      "duration": "30 min",
+      "difficulty": "Intermediate",
+      "taskIds": [
+        "4.4",
+        "4.7",
+        "4.8"
+      ],
+      "summary": "Correlate multi-source telemetry (authentication logs, DNS query logs, and firewall alerts) to reconstruct an attack timeline, isolate the compromised host/account via containment rules, and seal forensic evidence with SHA-256 chain-of-custody hashes.",
+      "examSignals": [
+        "Order of Incident Response phases (NIST SP 800-61) -> Preparation -> Detection & Analysis -> Containment, Eradication & Recovery -> Post-Incident Activity.",
+        "Preserve forensic admissibility -> Collect volatile/log evidence in order of volatility and record cryptographic SHA-256 hashes + chain-of-custody metadata."
+      ],
+      "architectureDiagram": "┌──────────────────┐   correlate   ┌────────────────────┐   contain   ┌──────────────────────┐\n│ Auth + DNS + FW  │ ────────────► │ Attack Timeline    │ ──────────► │ Containment Blocklist│\n│ Multi-Source Logs│               │ (Compromised Host) │             │ + SHA-256 Evidence   │\n└──────────────────┘               └────────────────────┘             └──────────────────────┘",
+      "steps": [
+        {
+          "id": "secplus-lab-4-3-step-1",
+          "title": "Correlate multi-source logs, generate containment actions, and hash evidence",
+          "objective": "Identify the compromised account/host across auth + DNS + firewall logs, isolate it, and record chain-of-custody hashes.",
+          "commands": [
+            {
+              "label": "Correlate SIEM logs, build timeline, isolate compromised host & generate chain-of-custody",
+              "command": "LAB=/workspace/secplus-lab-4-3 && rm -rf \"$LAB\" && mkdir -p \"$LAB/evidence\"\ncat << 'EOF' > \"$LAB/evidence/telemetry.jsonl\"\n{\"ts\":\"2026-12-27T01:00:01Z\",\"src\":\"auth\",\"host\":\"wkst-14\",\"user\":\"jdoe\",\"event\":\"login_fail\",\"ip\":\"198.51.100.77\"}\n{\"ts\":\"2026-12-27T01:00:04Z\",\"src\":\"auth\",\"host\":\"wkst-14\",\"user\":\"jdoe\",\"event\":\"login_success\",\"ip\":\"198.51.100.77\"}\n{\"ts\":\"2026-12-27T01:02:10Z\",\"src\":\"dns\",\"host\":\"wkst-14\",\"user\":\"jdoe\",\"query\":\"aGVsbG8.exfil.bad-domain.test\",\"bytes\":48200}\n{\"ts\":\"2026-12-27T01:02:15Z\",\"src\":\"fw\",\"host\":\"wkst-14\",\"action\":\"alert\",\"dst_ip\":\"203.0.113.99\",\"port\":443}\nEOF\npython3 - << 'PY'\nimport hashlib, json\nevents = [json.loads(l) for l in open(\"/workspace/secplus-lab-4-3/evidence/telemetry.jsonl\")]\nsuspect_hosts = sorted({e[\"host\"] for e in events if e.get(\"src\")==\"dns\" and \"exfil.\" in e.get(\"query\",\"\")})\nblock_ips = sorted({e.get(\"ip\") or e.get(\"dst_ip\") for e in events if e[\"host\"] in suspect_hosts and (e.get(\"ip\") or e.get(\"dst_ip\"))})\ncontainment = {\"isolated_hosts\": suspect_hosts, \"blocked_ips\": block_ips, \"disabled_users\": sorted({e[\"user\"] for e in events if e[\"host\"] in suspect_hosts and \"user\" in e})}\njson.dump(containment, open(\"/workspace/secplus-lab-4-3/containment.json\", \"w\"), indent=2)\nraw = open(\"/workspace/secplus-lab-4-3/evidence/telemetry.jsonl\", \"rb\").read()\ncoc = {\"file\":\"telemetry.jsonl\",\"sha256\":hashlib.sha256(raw).hexdigest(),\"events\":len(events),\"timeline\":[e[\"ts\"]+\":\"+e[\"src\"] for e in events]}\njson.dump(coc, open(\"/workspace/secplus-lab-4-3/chain-of-custody.json\", \"w\"), indent=2)\nprint(\"IR_CONTAINMENT_READY\", containment)\nPY"
+            }
+          ],
+          "verification": {
+            "description": "Confirm compromised host/user/IPs are isolated in containment.json and SHA-256 chain-of-custody matches raw evidence",
+            "command": "LAB=/workspace/secplus-lab-4-3\nREAL_SHA=$(sha256sum \"$LAB/evidence/telemetry.jsonl\" | awk '{print $1}')\nCOC_SHA=$(jq -r '.sha256' \"$LAB/chain-of-custody.json\")\njq -e '(.isolated_hosts | index(\"wkst-14\")) != null and (.disabled_users | index(\"jdoe\")) != null and (.blocked_ips | index(\"198.51.100.77\")) != null and (.blocked_ips | index(\"203.0.113.99\")) != null' \"$LAB/containment.json\" >/dev/null\n[ \"$REAL_SHA\" = \"$COC_SHA\" ] && echo \"SECPLUS_IR_FORENSICS_VERIFIED\"",
+            "expectedOutput": "SECPLUS_IR_FORENSICS_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove lab workspace",
+          "command": "rm -rf /workspace/secplus-lab-4-3"
+        }
+      ]
+    },
+    {
+      "id": "secplus-lab-5-2",
+      "number": "5.2",
+      "domainId": "secplus-d5",
+      "title": "Security Governance Policy Evaluation & Third-Party Vendor Risk Assessment",
+      "duration": "20 min",
+      "difficulty": "Intermediate",
+      "taskIds": [
+        "5.1",
+        "5.3"
+      ],
+      "summary": "Evaluate third-party SaaS vendor security questionnaires (SOC 2 Type II, MFA enforcement, breach-notification SLA, and encryption standards) against organizational security governance policies to classify vendor risk and block non-compliant onboarding.",
+      "examSignals": [
+        "Governance hierarchy -> Policies (mandatory high-level) -> Standards (mandatory baselines) -> Procedures (step-by-step) -> Guidelines (recommended).",
+        "Third-party risk management -> Require SOC 2 Type II / ISO 27001 attestation, breach notification SLAs, right-to-audit clauses, and data-destruction terms in MSAs/DPAs."
+      ],
+      "architectureDiagram": "┌────────────────────┐   evaluate   ┌─────────────────────────┐   gate   ┌────────────────────┐\n│ Vendor Questionnaires│ ──────────► │ Governance Policy Engine │ ───────► │ Approved / Blocked │\n│ (SOC2/SLA/MFA/DPA) │              │ (Mandatory Baseline)    │          │ Onboarding Report  │\n└────────────────────┘              └─────────────────────────┘          └────────────────────┘",
+      "steps": [
+        {
+          "id": "secplus-lab-5-2-step-1",
+          "title": "Evaluate vendor questionnaires against security governance baselines",
+          "objective": "Score vendor compliance against mandatory policy controls (SOC 2 Type II, MFA, <=24h breach notice, right-to-audit).",
+          "commands": [
+            {
+              "label": "Run vendor governance & third-party risk gate evaluation",
+              "command": "LAB=/workspace/secplus-lab-5-2 && rm -rf \"$LAB\" && mkdir -p \"$LAB\"\ncat << 'EOF' > \"$LAB/vendors.json\"\n[{\"name\":\"Acme-Payroll\",\"soc2_type2\":true,\"sso_mfa\":true,\"breach_notice_hours\":24,\"right_to_audit\":true},{\"name\":\"ShadowCRM\",\"soc2_type2\":false,\"sso_mfa\":false,\"breach_notice_hours\":168,\"right_to_audit\":false}]\nEOF\npython3 - << 'PY'\nimport json\nvendors = json.load(open(\"/workspace/secplus-lab-5-2/vendors.json\"))\nreport = []\nfor v in vendors:\n    gaps = []\n    if not v[\"soc2_type2\"]: gaps.append(\"MISSING_SOC2_TYPE2\")\n    if not v[\"sso_mfa\"]: gaps.append(\"NO_SSO_MFA\")\n    if v[\"breach_notice_hours\"] > 24: gaps.append(\"BREACH_SLA_EXCEEDS_24H\")\n    if not v[\"right_to_audit\"]: gaps.append(\"NO_RIGHT_TO_AUDIT\")\n    report.append({\"vendor\": v[\"name\"], \"decision\": \"APPROVE\" if not gaps else \"BLOCK_REMEDIATE\", \"gaps\": gaps})\njson.dump(report, open(\"/workspace/secplus-lab-5-2/vendor-report.json\", \"w\"), indent=2)\nprint(json.dumps(report, indent=2))\nPY"
+            }
+          ],
+          "verification": {
+            "description": "Confirm compliant vendor is approved and non-compliant vendor is blocked with all 4 governance gaps identified",
+            "command": "jq -e '(.[] | select(.vendor==\"Acme-Payroll\") | .decision == \"APPROVE\") and (.[] | select(.vendor==\"ShadowCRM\") | .decision == \"BLOCK_REMEDIATE\" and (.gaps | length) == 4)' /workspace/secplus-lab-5-2/vendor-report.json >/dev/null && echo \"SECPLUS_VENDOR_GOVERNANCE_VERIFIED\"",
+            "expectedOutput": "SECPLUS_VENDOR_GOVERNANCE_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove lab workspace",
+          "command": "rm -rf /workspace/secplus-lab-5-2"
         }
       ]
     }
@@ -1362,6 +1530,130 @@
           "takeaway": "HIPAA ePHI third-party vendor = Business Associate Agreement (BAA); uptime metrics = SLA; confidentiality = NDA."
         }
       ]
+    },
+    "secplus-lab-2-2": {
+      "matrix": [
+        {
+          "scenario": "Unpatched critical RCE on public API with no vendor patch yet",
+          "bestOption": "Compensating WAF/virtual patch + network segmentation",
+          "why": "Reduces exploitability immediately until vendor patch is available",
+          "trap": "Accepting critical risk without compensating controls"
+        },
+        {
+          "scenario": "Legacy app requires TLS 1.0 internally",
+          "bestOption": "Terminate TLS 1.3 at reverse proxy + isolate legacy segment",
+          "why": "Prevents protocol downgrade exposure on untrusted networks",
+          "trap": "Enabling TLS 1.0 globally on edge load balancer"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "secplus-dp-2-2-1",
+          "prompt": "A vulnerability scanner flags a CVSS 9.8 RCE on an internet-facing gateway (listed in CISA KEV) and a CVSS 8.1 local privilege escalation on an air-gapped lab box. Which must be remediated first?",
+          "options": [
+            "The air-gapped local privilege escalation because it affects root",
+            "The internet-facing CVSS 9.8 CISA KEV vulnerability",
+            "Wait for the monthly patch window to batch both",
+            "Mark both as false positives until exploited"
+          ],
+          "correctIndex": 1,
+          "explanation": "Exposure + active exploitation (CISA KEV) + critical severity always outranks isolated internal vulnerabilities.",
+          "trap": "Ignoring reachability/exposure and active-exploitation intelligence when prioritizing CVEs."
+        }
+      ]
+    },
+    "secplus-lab-3-2": {
+      "matrix": [
+        {
+          "scenario": "Ransomware encrypts primary database and online NAS shares",
+          "bestOption": "Offline/immutable 3-2-1-1-0 backup restore",
+          "why": "Air-gapped or WORM immutable copies cannot be encrypted by attackers",
+          "trap": "Relying solely on RAID or synchronous replication (replicates corruption)"
+        },
+        {
+          "scenario": "Business can tolerate at most 15 min of lost transactions and 1 hour downtime",
+          "bestOption": "RPO <= 15m (continuous log shipping), RTO <= 60m (warm standby)",
+          "why": "RPO governs backup frequency; RTO governs restoration speed",
+          "trap": "Confusing RPO (data loss window) with RTO (recovery time)"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "secplus-dp-3-2-1",
+          "prompt": "An organization runs nightly backups at 02:00 UTC. A storage array fails at 14:00 UTC and restoration completes at 16:00 UTC. What were the actual data loss (RPO) and downtime (RTO)?",
+          "options": [
+            "RPO = 2 hours, RTO = 12 hours",
+            "RPO = 12 hours, RTO = 2 hours",
+            "RPO = 14 hours, RTO = 16 hours",
+            "RPO = 0 hours, RTO = 2 hours"
+          ],
+          "correctIndex": 1,
+          "explanation": "Data from 02:00 to 14:00 (12 hours) was lost (RPO), and the outage lasted from 14:00 to 16:00 (2 hours, RTO).",
+          "trap": "Swapping RPO and RTO definitions."
+        }
+      ]
+    },
+    "secplus-lab-4-3": {
+      "matrix": [
+        {
+          "scenario": "Workstation is actively beaconing to a C2 server",
+          "bestOption": "Network-isolate host (EDR containment) before wiping",
+          "why": "Stops lateral movement/exfiltration while preserving volatile forensic evidence",
+          "trap": "Immediately unplugging power or reimaging before capturing volatile memory/logs"
+        },
+        {
+          "scenario": "Legal team requires logs as court-admissible evidence",
+          "bestOption": "SHA-256 hash + signed chain-of-custody log",
+          "why": "Proves evidence integrity and tracks every custodian",
+          "trap": "Emailing unhashed log excerpts"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "secplus-dp-4-3-1",
+          "prompt": "During an active breach, which forensic artifact should be collected FIRST according to RFC 3227 order of volatility?",
+          "options": [
+            "Archived backup tapes",
+            "Disk image of the root partition",
+            "RAM / live process memory and active network connections",
+            "Firewall logs stored on the SIEM"
+          ],
+          "correctIndex": 2,
+          "explanation": "RAM, CPU registers, and active network state are lost immediately on power-off or reboot and must be collected before disk/backups.",
+          "trap": "Imaging disk or rebooting first, destroying volatile memory."
+        }
+      ]
+    },
+    "secplus-lab-5-2": {
+      "matrix": [
+        {
+          "scenario": "Onboarding a SaaS vendor processing EU customer PII",
+          "bestOption": "Require SOC 2 Type II + signed DPA + breach-notification SLA + right-to-audit",
+          "why": "Establishes verifiable control effectiveness and legal accountability",
+          "trap": "Accepting a self-attested marketing brochure or SOC 2 Type I point-in-time report as continuous proof"
+        },
+        {
+          "scenario": "Setting mandatory password length across all corporate systems",
+          "bestOption": "Security Standard (backed by Access Control Policy)",
+          "why": "Standards define mandatory technical baselines; guidelines are optional recommendations",
+          "trap": "Publishing mandatory rules as a non-binding Guideline"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "secplus-dp-5-2-1",
+          "prompt": "A vendor provides a SOC 2 Type I report. Why might security governance still require a SOC 2 Type II report before approving production PII processing?",
+          "options": [
+            "Type I only covers physical security",
+            "Type I evaluates control design at a single point in time, whereas Type II tests operating effectiveness over a period (e.g., 6-12 months)",
+            "Type II is required only for government agencies",
+            "Type I is self-signed by the vendor"
+          ],
+          "correctIndex": 1,
+          "explanation": "SOC 2 Type II verifies that controls actually operated effectively over an audit window, not just on one day.",
+          "trap": "Treating SOC 2 Type I and Type II as interchangeable."
+        }
+      ]
     }
   },
   "diagnosticTrapQuestions": [
@@ -1740,6 +2032,102 @@
       "correctIndex": 1,
       "trapExplanation": "SY0-801 Objective 4.6 emphasizes safe automation and AI-assisted security orchestration with validation guardrails and human approval for high-impact actions.",
       "officialTask": "4.6"
+    },
+    {
+      "id": "secplus-trap-15-control-types",
+      "domainId": "secplus-d1",
+      "topic": "Security Control Categories & Functions (SY0-801 1.1)",
+      "isDiagnosticTrap": true,
+      "prompt": "A company installs motion-activated floodlights and warning signs around a datacenter perimeter, plus a SIEM rule that alerts when a door is propped open. How are these controls classified?",
+      "options": [
+        "Floodlights/signs = Physical Deterrent; SIEM alert = Technical Detective",
+        "Floodlights/signs = Technical Preventive; SIEM alert = Managerial Corrective",
+        "Floodlights/signs = Operational Compensating; SIEM alert = Physical Preventive",
+        "Both are Administrative Preventive controls"
+      ],
+      "correctIndex": 0,
+      "explanation": "Signs and lighting discourage intrusion (Physical Deterrent), while SIEM alerting identifies an event in progress (Technical Detective).",
+      "trap": "Confusing Deterrent (discourages) with Preventive (physically blocks)."
+    },
+    {
+      "id": "secplus-trap-16-change-mgmt",
+      "domainId": "secplus-d1",
+      "topic": "Change Management Security Impact (SY0-801 1.2)",
+      "isDiagnosticTrap": true,
+      "prompt": "An engineer deploys an emergency firewall rule change without CAB review, accidentally opening SSH (22/TCP) to 0.0.0.0/0. Which change-management safeguard was bypassed?",
+      "options": [
+        "Vulnerability scanning",
+        "Impact analysis, peer approval, and documented rollback/backout plan",
+        "Data loss prevention",
+        "Business continuity testing"
+      ],
+      "correctIndex": 1,
+      "explanation": "Even emergency changes require expedited security impact review, documented approval, and a tested backout plan.",
+      "trap": "Assuming emergency changes skip documentation and peer verification entirely."
+    },
+    {
+      "id": "secplus-trap-17-threat-actors",
+      "domainId": "secplus-d2",
+      "topic": "Threat Actor Attributes & Motivations (SY0-801 2.1)",
+      "isDiagnosticTrap": true,
+      "prompt": "An intrusion uses a previously unknown zero-day exploit, custom living-off-the-land persistence, and patiently exfiltrates aerospace R&D designs over 9 months without deploying ransomware. Which threat actor profile best fits?",
+      "options": [
+        "Script kiddie",
+        "Nation-state / Advanced Persistent Threat (APT)",
+        "Hacktivist",
+        "Opportunistic financially motivated affiliate"
+      ],
+      "correctIndex": 1,
+      "explanation": "High sophistication, zero-day funding, long dwell time, and IP espionage point directly to a Nation-state / APT actor.",
+      "trap": "Conflating financially motivated ransomware groups with espionage-driven nation-state APTs."
+    },
+    {
+      "id": "secplus-trap-18-threat-vectors",
+      "domainId": "secplus-d2",
+      "topic": "Threat Vectors & Supply-Chain Attack Surfaces (SY0-801 2.2)",
+      "isDiagnosticTrap": true,
+      "prompt": "Attackers compromise an upstream third-party software vendor's CI build server and insert a backdoor into a signed update pushed to 4,000 enterprise customers. Which threat vector is this?",
+      "options": [
+        "Typosquatting",
+        "Supply-chain compromise",
+        "Watering hole attack",
+        "Evil twin wireless attack"
+      ],
+      "correctIndex": 1,
+      "explanation": "Trojanizing a trusted vendor's signed update pipeline is a classic software supply-chain compromise.",
+      "trap": "Confusing watering-hole (compromising a website targets visit) with supply-chain compromise."
+    },
+    {
+      "id": "secplus-trap-19-arch-models",
+      "domainId": "secplus-d3",
+      "topic": "Architecture Models & Zero Trust vs. Perimeter (SY0-801 3.1)",
+      "isDiagnosticTrap": true,
+      "prompt": "A hybrid enterprise replaces its legacy flat VPN with per-request identity, device posture verification, and micro-segmented Policy Enforcement Points (PEPs) mediated by a Policy Decision Point (PDP). Which architecture model is this?",
+      "options": [
+        "Castle-and-moat perimeter security",
+        "Zero Trust Architecture (ZTA)",
+        "Air-gapped OT enclave",
+        "Shared-responsibility IaaS only"
+      ],
+      "correctIndex": 1,
+      "explanation": "Zero Trust eliminates implicit network trust and enforces continuous verification through Control Plane (PDP) and Data Plane (PEP) components.",
+      "trap": "Assuming a corporate VPN alone satisfies Zero Trust."
+    },
+    {
+      "id": "secplus-trap-20-security-awareness",
+      "domainId": "secplus-d5",
+      "topic": "Security Awareness Metrics & Phishing Simulations (SY0-801 5.6)",
+      "isDiagnosticTrap": true,
+      "prompt": "After a quarterly phishing simulation, 18% of finance staff clicked the link while only 4% reported it via the phishing button. What is the most effective program improvement?",
+      "options": [
+        "Terminate everyone who clicked the simulated link",
+        "Deliver targeted role-based refresher training (e.g., BEC/invoice fraud) and track click-rate + report-rate trends over time",
+        "Disable external email for the finance department",
+        "Stop running simulations because employees complained"
+      ],
+      "correctIndex": 1,
+      "explanation": "Effective security awareness programs use metrics (click rate, report rate, time-to-report) to drive role-specific training and positive reporting culture.",
+      "trap": "Using punitive actions instead of measurable, role-based awareness improvement."
     }
   ],
   "alignment": {

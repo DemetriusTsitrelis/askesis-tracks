@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.2",
+  "version": "1.1.3",
   "id": "aip-c01",
   "code": "AIP-C01",
   "title": "AWS AIP-C01 Workbench",
@@ -843,8 +843,8 @@
             }
           ],
           "verification": {
-            "description": "Verify S3 JSONL eval dataset exists and CloudWatch Alarm guards SchemaPassRate < 100%",
-            "command": "ACCT=$(aws sts get-caller-identity --query Account --output text)\nBKT=\"aip-c01-eval-$ACCT\"\naws s3api head-object --bucket \"$BKT\" --key datasets/eval-v1.jsonl >/dev/null && \\\nALM=$(aws cloudwatch describe-alarms --alarm-names aip-c01-eval-regression-alarm --query \"MetricAlarms[0].ComparisonOperator\" --output text) && \\\n[ \"$ALM\" = \"LessThanThreshold\" ] && echo \"EVAL_ALARM_PIPELINE_VERIFIED\"",
+            "description": "Confirm S3 bucket versioning is Enabled, JSONL eval dataset exists, CloudWatch received SchemaPassRate and EvaluationLatencyMs datapoints, and regression alarm is configured",
+            "command": "ACCT=$(aws sts get-caller-identity --query Account --output text)\nBKT=\"aip-c01-eval-$ACCT\"\nVER=$(aws s3api get-bucket-versioning --bucket \"$BKT\" --query Status --output text)\naws s3api head-object --bucket \"$BKT\" --key datasets/eval-v1.jsonl >/dev/null\nOP=$(aws cloudwatch describe-alarms --alarm-names aip-c01-eval-regression-alarm --query \"MetricAlarms[0].ComparisonOperator\" --output text)\nSTART=$(date -u -d '30 minutes ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || python3 -c \"import datetime; print((datetime.datetime.now(datetime.timezone.utc)-datetime.timedelta(minutes=30)).strftime('%Y-%m-%dT%H:%M:%SZ'))\")\nEND=$(date -u +%Y-%m-%dT%H:%M:%SZ)\nPASS_CNT=$(aws cloudwatch get-metric-statistics --namespace Askesis/GenAI --metric-name SchemaPassRate --dimensions Name=Track,Value=aip-c01 Name=PromptVersion,Value=v2 --start-time \"$START\" --end-time \"$END\" --period 300 --statistics Maximum --query \"length(Datapoints)\" --output text)\nLAT_CNT=$(aws cloudwatch get-metric-statistics --namespace Askesis/GenAI --metric-name EvaluationLatencyMs --dimensions Name=Track,Value=aip-c01 Name=PromptVersion,Value=v2 --start-time \"$START\" --end-time \"$END\" --period 300 --statistics Maximum --query \"length(Datapoints)\" --output text)\necho \"VERSIONING=$VER ALARM_OP=$OP PASS_DATAPOINTS=$PASS_CNT LAT_DATAPOINTS=$LAT_CNT\"\n[ \"$VER\" = \"Enabled\" ] && [ \"$OP\" = \"LessThanThreshold\" ] && [ \"$PASS_CNT\" -ge 1 ] && [ \"$LAT_CNT\" -ge 1 ] && echo \"EVAL_ALARM_PIPELINE_VERIFIED\"",
             "expectContains": "EVAL_ALARM_PIPELINE_VERIFIED"
           }
         }

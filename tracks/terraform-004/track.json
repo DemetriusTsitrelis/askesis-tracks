@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.1",
+  "version": "1.2.0",
   "id": "terraform-004",
   "code": "Terraform 004",
   "title": "HashiCorp Terraform Associate (004) Workbench",
@@ -721,6 +721,133 @@
           "command": "if [ -d /workspace/lab7-floci ]; then (cd /workspace/lab7-floci && terraform destroy -auto-approve || true); fi && rm -rf /workspace/lab7-floci"
         }
       ]
+    },
+    {
+      "id": "tf004-lab-1-2",
+      "number": "1.2",
+      "domainId": "tf004-d1",
+      "title": "Provider Version Constraints, Dependency Graph (terraform graph) & Lockfile Upgrades",
+      "duration": "25 min",
+      "difficulty": "Intermediate",
+      "taskIds": [
+        "tf004-1.2",
+        "tf004-1.3"
+      ],
+      "summary": "Configure pessimistic (~>) provider version constraints, inspect implicit vs. explicit resource edges using terraform graph, verify .terraform.lock.hcl checksum pinning, and test terraform init -upgrade behavior against the offline provider mirror.",
+      "examSignals": [
+        "Prevent surprise breaking provider upgrades -> Pin pessimistic constraints (~> X.Y) in required_providers and commit .terraform.lock.hcl; use terraform init -upgrade only when intentionally updating.",
+        "Visualize implicit vs. explicit resource ordering -> terraform graph outputs a DOT DAG where attribute references create implicit edges and depends_on creates explicit edges."
+      ],
+      "architectureDiagram": "┌──────────────────┐   init    ┌────────────────────────┐   graph   ┌───────────────────────┐\n│ required_providers│ ────────► │ .terraform.lock.hcl    │ ────────► │ DAG (Implicit +       │\n│ (~> constraint)  │           │ (SHA-256 h1: Checksums)│           │  depends_on Edges)    │\n└──────────────────┘           └────────────────────────┘           └───────────────────────┘",
+      "steps": [
+        {
+          "id": "tf004-lab-1-2-step-1",
+          "title": "Verify provider version constraints, inspect terraform graph, and run init -upgrade",
+          "objective": "Confirm implicit and explicit dependency edges in terraform graph and validate .terraform.lock.hcl hashes across init -upgrade.",
+          "commands": [
+            {
+              "label": "Create multi-resource config, init, export dependency graph & test init -upgrade",
+              "command": "LAB=/workspace/tf004-lab-1-2 && rm -rf \"$LAB\" && mkdir -p \"$LAB\" && cd \"$LAB\"\ncat << 'EOF' > main.tf\nterraform {\n  required_version = \">= 1.10.0\"\n  required_providers {\n    local  = { source = \"hashicorp/local\",  version = \">= 2.0.0\" }\n    random = { source = \"hashicorp/random\", version = \">= 3.0.0\" }\n  }\n}\nresource \"random_id\" \"seed\" { byte_length = 4 }\nresource \"local_file\" \"primary\" {\n  filename = \"${path.module}/primary.txt\"\n  content  = \"seed=${random_id.seed.hex}\"\n}\nresource \"local_file\" \"audit\" {\n  filename   = \"${path.module}/audit.txt\"\n  content    = \"audit-ready\"\n  depends_on = [local_file.primary]\n}\nEOF\nterraform init -no-color\nterraform graph > graph.dot\nterraform apply -auto-approve -no-color\nterraform init -upgrade -no-color\ngrep -E 'local_file.audit|local_file.primary|random_id.seed' graph.dot"
+            }
+          ],
+          "verification": {
+            "description": "Confirm graph.dot encodes both implicit (primary -> seed) and explicit (audit -> primary) edges and .terraform.lock.hcl records both providers",
+            "command": "cd /workspace/tf004-lab-1-2\ngrep -q 'local_file.primary.*random_id.seed' graph.dot\ngrep -q 'local_file.audit.*local_file.primary' graph.dot\ngrep -q 'provider \"registry.terraform.io/hashicorp/local\"' .terraform.lock.hcl\ngrep -q 'provider \"registry.terraform.io/hashicorp/random\"' .terraform.lock.hcl\necho \"TF004_GRAPH_LOCKFILE_VERIFIED\"",
+            "expectedOutput": "TF004_GRAPH_LOCKFILE_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Destroy resources & remove workspace",
+          "command": "cd /workspace/tf004-lab-1-2 && terraform destroy -auto-approve -no-color && cd /workspace && rm -rf /workspace/tf004-lab-1-2"
+        }
+      ]
+    },
+    {
+      "id": "tf004-lab-2-2",
+      "number": "2.2",
+      "domainId": "tf004-d2",
+      "title": "Resource Lifecycle Rules (replace_triggered_by, ignore_changes) & Sensitive State Security",
+      "duration": "30 min",
+      "difficulty": "Intermediate",
+      "taskIds": [
+        "tf004-2.1",
+        "tf004-2.3"
+      ],
+      "summary": "Practice lifecycle meta-arguments (replace_triggered_by with terraform_data, create_before_destroy, ignore_changes) and audit terraform.tfstate directly to observe why sensitive=true redacts CLI output while still storing secrets in plaintext state.",
+      "examSignals": [
+        "Force replacement of resource B whenever resource A or a trigger value changes -> lifecycle { replace_triggered_by = [terraform_data.trigger] }.",
+        "Security-sensitive state handling -> Marking a variable/output sensitive = true only masks CLI/plan logs; terraform.tfstate STILL contains plaintext values, so state MUST be encrypted at rest with strict RBAC (or use ephemeral/write-only patterns)."
+      ],
+      "architectureDiagram": "┌────────────────────┐  replace_triggered_by  ┌──────────────────────┐   audit   ┌────────────────────┐\n│ terraform_data.rev │ ─────────────────────► │ local_sensitive_file │ ────────► │ terraform.tfstate  │\n│ (rotation trigger) │                        │ + random_password    │           │ (Plaintext Risk!)  │\n└────────────────────┘                        └──────────────────────┘           └────────────────────┘",
+      "steps": [
+        {
+          "id": "tf004-lab-2-2-step-1",
+          "title": "Test replace_triggered_by rotation and inspect sensitive values in terraform.tfstate",
+          "objective": "Trigger deterministic replacement via terraform_data + replace_triggered_by and verify CLI masking vs. plaintext state exposure.",
+          "commands": [
+            {
+              "label": "Apply config with replace_triggered_by & audit sensitive state handling",
+              "command": "LAB=/workspace/tf004-lab-2-2 && rm -rf \"$LAB\" && mkdir -p \"$LAB\" && cd \"$LAB\"\ncat << 'EOF' > main.tf\nterraform {\n  required_providers {\n    local  = { source = \"hashicorp/local\" }\n    random = { source = \"hashicorp/random\" }\n  }\n}\nvariable \"rotation_epoch\" { type = string; default = \"v1\" }\nresource \"terraform_data\" \"rotation\" { input = var.rotation_epoch }\nresource \"random_password\" \"db_secret\" {\n  length  = 20\n  special = false\n  lifecycle {\n    replace_triggered_by = [terraform_data.rotation]\n    create_before_destroy = true\n  }\n}\nresource \"local_sensitive_file\" \"creds\" {\n  filename        = \"${path.module}/db.secret\"\n  content         = random_password.db_secret.result\n  file_permission = \"0600\"\n}\noutput \"secret_masked\" {\n  value     = random_password.db_secret.result\n  sensitive = true\n}\nEOF\nterraform init -no-color\nterraform apply -auto-approve -no-color\nSECRET_V1=$(jq -r '.resources[] | select(.type==\"random_password\") | .instances[0].attributes.result' terraform.tfstate)\necho \"STATE_HAS_PLAINTEXT_LEN=${#SECRET_V1}\"\nterraform apply -auto-approve -no-color -var=\"rotation_epoch=v2\"\nSECRET_V2=$(jq -r '.resources[] | select(.type==\"random_password\") | .instances[0].attributes.result' terraform.tfstate)\necho \"ROTATED=$([ \"$SECRET_V1\" != \"$SECRET_V2\" ] && echo yes || echo no)\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm CLI output masks sensitive output, state holds the rotated 20-char password, and db.secret has 0600 permissions",
+            "command": "cd /workspace/tf004-lab-2-2\nOUT_LINE=$(terraform output -no-color)\necho \"$OUT_LINE\" | grep -q \"(sensitive value)\"\nSTATE_VAL=$(jq -r '.resources[] | select(.type==\"random_password\") | .instances[0].attributes.result' terraform.tfstate)\nFILE_VAL=$(cat db.secret)\nMODE=$(stat -c \"%a\" db.secret)\n[ \"${#STATE_VAL}\" -eq 20 ] && [ \"$STATE_VAL\" = \"$FILE_VAL\" ] && [ \"$MODE\" = \"600\" ] && echo \"TF004_LIFECYCLE_STATE_SECURITY_VERIFIED\"",
+            "expectedOutput": "TF004_LIFECYCLE_STATE_SECURITY_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Destroy resources & remove workspace",
+          "command": "cd /workspace/tf004-lab-2-2 && terraform destroy -auto-approve -no-color && cd /workspace && rm -rf /workspace/tf004-lab-2-2"
+        }
+      ]
+    },
+    {
+      "id": "tf004-lab-3-3",
+      "number": "3.3",
+      "domainId": "tf004-d3",
+      "title": "Plan JSON Interpretation (terraform show -json) & Modern -replace Remediation",
+      "duration": "25 min",
+      "difficulty": "Intermediate",
+      "taskIds": [
+        "tf004-3.1",
+        "tf004-3.2",
+        "tf004-3.3"
+      ],
+      "summary": "Save binary execution plans, parse resource_changes[].change.actions via terraform show -json to distinguish create, update, and delete/create (replace), force deterministic resource replacement with terraform apply -replace= (instead of deprecated taint), and verify zero-drift with -detailed-exitcode.",
+      "examSignals": [
+        "Force recreation of a degraded resource in modern Terraform -> Use terraform apply -replace='ADDRESS' (preferred over deprecated terraform taint because it does not mutate state before apply).",
+        "Interpret terraform plan -detailed-exitcode -> 0 = no changes, 1 = error, 2 = changes/drift present."
+      ],
+      "architectureDiagram": "┌────────────────────┐  plan -out  ┌───────────────────────┐  show -json  ┌────────────────────┐\n│ terraform apply    │ ──────────► │ Saved Binary Plan     │ ───────────► │ actions:           │\n│ -replace=ADDRESS   │             │ (replace.tfplan)      │              │ [\"delete\",\"create\"]│\n└────────────────────┘             └───────────────────────┘              └────────────────────┘",
+      "steps": [
+        {
+          "id": "tf004-lab-3-3-step-1",
+          "title": "Inspect saved plan JSON for -replace actions and verify zero-drift post-apply",
+          "objective": "Verify that -replace produces a [delete, create] action in terraform show -json and leaves exit code 0 after apply.",
+          "commands": [
+            {
+              "label": "Apply baseline, plan -replace to binary file, inspect JSON actions & apply",
+              "command": "LAB=/workspace/tf004-lab-3-3 && rm -rf \"$LAB\" && mkdir -p \"$LAB\" && cd \"$LAB\"\ncat << 'EOF' > main.tf\nterraform {\n  required_providers {\n    local  = { source = \"hashicorp/local\" }\n    random = { source = \"hashicorp/random\" }\n  }\n}\nresource \"random_id\" \"node\" { byte_length = 4 }\nresource \"local_file\" \"node_cfg\" {\n  filename = \"${path.module}/node.txt\"\n  content  = \"node-id=${random_id.node.hex}\"\n}\nEOF\nterraform init -no-color\nterraform apply -auto-approve -no-color\nOLD_ID=$(cat node.txt)\nterraform plan -replace=\"random_id.node\" -out=replace.tfplan -no-color\nterraform show -json replace.tfplan > replace.plan.json\njq '.resource_changes[] | {address, actions: .change.actions}' replace.plan.json\nterraform apply -auto-approve -no-color replace.tfplan\nNEW_ID=$(cat node.txt)\necho \"OLD=$OLD_ID NEW=$NEW_ID\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm saved plan recorded delete+create on random_id.node and subsequent plan -detailed-exitcode returns 0 (zero drift)",
+            "command": "cd /workspace/tf004-lab-3-3\njq -e '.resource_changes[] | select(.address==\"random_id.node\") | .change.actions == [\"delete\",\"create\"]' replace.plan.json >/dev/null\nterraform plan -detailed-exitcode -no-color >/dev/null\necho \"TF004_PLAN_REPLACE_VERIFIED\"",
+            "expectedOutput": "TF004_PLAN_REPLACE_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Destroy resources & remove workspace",
+          "command": "cd /workspace/tf004-lab-3-3 && terraform destroy -auto-approve -no-color && cd /workspace && rm -rf /workspace/tf004-lab-3-3"
+        }
+      ]
     }
   ],
   "decisionPractice": {
@@ -1059,6 +1186,99 @@
           ],
           "correctIndex": 0,
           "takeaway": "Know Sentinel's three enforcement levels: advisory (warn), soft-mandatory (block with authorized override), and hard-mandatory (unconditional block)."
+        }
+      ]
+    },
+    "tf004-lab-1-2": {
+      "matrix": [
+        {
+          "scenario": "Allow patch upgrades on provider 5.31.x without jumping to 5.32.0",
+          "bestOption": "version = \"~> 5.31.0\"",
+          "why": "Pessimistic constraint (~>) allows only the rightmost component to increment",
+          "trap": "Using \"~> 5.31\" (which allows 5.32..5.99) when only patches are intended"
+        },
+        {
+          "scenario": "Reproduce identical provider binaries across dev and CI",
+          "bestOption": "Commit .terraform.lock.hcl and run terraform init (without -upgrade)",
+          "why": "Enforces recorded provider versions and cryptographic h1:/zh: hashes",
+          "trap": "Git-ignoring .terraform.lock.hcl or running -upgrade on every CI build"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "tf004-dp-1-2-1",
+          "prompt": "A team commits `.terraform.lock.hcl` from macOS (`darwin_arm64`), and Linux CI (`linux_amd64`) fails checksum verification during `terraform init`. How should you fix the lockfile properly?",
+          "options": [
+            "Delete `.terraform.lock.hcl` from Git",
+            "Run `terraform providers lock -platform=darwin_arm64 -platform=linux_amd64` and commit the updated lockfile",
+            "Add `TF_SKIP_LOCK=1` in CI",
+            "Switch to local state"
+          ],
+          "correctIndex": 1,
+          "explanation": "`terraform providers lock` records multi-platform checksums so every OS verifies the same pinned provider version.",
+          "trap": "Deleting the dependency lockfile instead of populating multi-platform hashes."
+        }
+      ]
+    },
+    "tf004-lab-2-2": {
+      "matrix": [
+        {
+          "scenario": "Prevent a database secret from leaking in CI logs AND from state",
+          "bestOption": "sensitive = true + encrypted remote backend with strict IAM (or ephemeral/write-only attributes)",
+          "why": "sensitive=true hides CLI output only; remote encryption + RBAC or ephemeral resources protect state",
+          "trap": "Believing sensitive=true encrypts values inside terraform.tfstate"
+        },
+        {
+          "scenario": "Replace a resource whenever a config-map version string changes",
+          "bestOption": "lifecycle { replace_triggered_by = [terraform_data.rev] }",
+          "why": "Declaratively forces recreation without external scripts",
+          "trap": "Using deprecated terraform taint in CI scripts"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "tf004-dp-2-2-1",
+          "prompt": "An engineer marks `variable \"db_password\" { sensitive = true }` and stores state in a shared Git repository. Is the password safe?",
+          "options": [
+            "Yes, Terraform encrypts sensitive variables in state automatically",
+            "No — `sensitive = true` only redacts CLI/plan output; the plaintext value is still written to `terraform.tfstate`",
+            "Yes, as long as no output references it",
+            "Only if `terraform fmt` is run first"
+          ],
+          "correctIndex": 1,
+          "explanation": "Terraform state files store resource attributes in plaintext; state must never be committed to Git and must live in an encrypted, access-controlled remote backend.",
+          "trap": "Assuming `sensitive = true` protects `terraform.tfstate`."
+        }
+      ]
+    },
+    "tf004-lab-3-3": {
+      "matrix": [
+        {
+          "scenario": "Recreate a single corrupted instance safely in CI",
+          "bestOption": "terraform apply -replace='aws_instance.app'",
+          "why": "Plans and executes replacement in one atomic workflow without pre-mutating state",
+          "trap": "Running deprecated terraform taint before plan"
+        },
+        {
+          "scenario": "Detect out-of-band console changes in a scheduled drift pipeline",
+          "bestOption": "terraform plan -refresh-only -detailed-exitcode",
+          "why": "Exit code 2 flags drift cleanly without modifying real infrastructure",
+          "trap": "Running terraform apply -auto-approve in a drift-check job"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "tf004-dp-3-3-1",
+          "prompt": "A CI drift-detection job runs `terraform plan -detailed-exitcode` and exits with status code `2`. What does exit code `2` mean?",
+          "options": [
+            "Syntax or provider authentication error",
+            "Succeeded with zero changes",
+            "Succeeded with a non-empty diff (pending changes or drift detected)",
+            "State lock contention (423 Locked)"
+          ],
+          "correctIndex": 2,
+          "explanation": "With `-detailed-exitcode`, `0` = no changes, `1` = error, and `2` = succeeded with changes present.",
+          "trap": "Treating exit code 2 as a fatal Terraform error."
         }
       ]
     }

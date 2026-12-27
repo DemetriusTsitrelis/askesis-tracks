@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.2",
+  "version": "1.1.0",
   "id": "cks",
   "code": "CKS",
   "title": "Kubernetes CKS Workbench",
@@ -887,6 +887,90 @@
           "command": "kubectl delete namespace cks-audit --ignore-not-found"
         }
       ]
+    },
+    {
+      "id": "cks-lab-2.2-apiserver-kubelet-hardening",
+      "number": "2.2",
+      "domainId": "cks-domain-2",
+      "title": "API-Server & Kubelet Hardening Audit (Anonymous Auth, RBAC & Admission)",
+      "duration": "25 min",
+      "difficulty": "Intermediate",
+      "taskIds": [
+        "cks-1.2",
+        "cks-2.3"
+      ],
+      "summary": "Audit the live local k3s API server for CKS cluster-hardening controls: prove unauthenticated requests to kube-system Secrets are denied (HTTP 401/403), verify no ClusterRoleBinding grants system:anonymous or system:unauthenticated cluster-admin access, and confirm API audit logging is active.",
+      "examSignals": [
+        "Harden kube-apiserver -> Disable --anonymous-auth=false, enforce --authorization-mode=Node,RBAC (never AlwaysAllow), and audit ClusterRoleBindings for system:anonymous / system:unauthenticated.",
+        "Harden kubelet -> Enforce authentication.anonymous.enabled: false, authorization.mode: Webhook, and --read-only-port=0."
+      ],
+      "architectureDiagram": "┌──────────────────┐   unauth curl   ┌──────────────────────┐   RBAC audit   ┌─────────────────────────┐\n│ Unauthenticated  │ ──── 401/403 ─► │ kube-apiserver       │ ─────────────► │ No system:anonymous /   │\n│ Client Probe     │                 │ (Node,RBAC + Audit)  │                │ unauthenticated Bindings│\n└──────────────────┘                 └──────────────────────┘                └─────────────────────────┘",
+      "steps": [
+        {
+          "id": "cks-lab-2.2-step-1",
+          "title": "Probe unauthenticated API access and audit dangerous RBAC subjects",
+          "objective": "Verify unauthenticated Secret reads return 401/403 and zero ClusterRoleBindings grant privileged access to anonymous/unauthenticated subjects.",
+          "commands": [
+            {
+              "label": "Audit API-server anonymous auth, dangerous ClusterRoleBindings & audit log presence",
+              "command": "sync-kubeconfig\nANON_STATUS=$(curl -sk -o /dev/null -w \"%{http_code}\" https://k3s:6443/api/v1/namespaces/kube-system/secrets)\necho \"UNAUTH_SECRETS_HTTP=$ANON_STATUS\"\nBAD_CRB=$(kubectl get clusterrolebindings -o json | jq '[.items[] | select((.subjects // [])[] | .name==\"system:anonymous\" or .name==\"system:unauthenticated\") | select(.roleRef.name==\"cluster-admin\")] | length')\necho \"DANGEROUS_ANON_CLUSTERADMIN_BINDINGS=$BAD_CRB\"\nkubectl api-resources --api-group=admissionregistration.k8s.io -o name\nls -la /var/log/k3s-audit/audit.log"
+            }
+          ],
+          "verification": {
+            "description": "Confirm unauthenticated kube-system Secret probe returns 401 or 403, zero anonymous cluster-admin bindings exist, and API audit log is writable/present",
+            "command": "sync-kubeconfig\nANON_STATUS=$(curl -sk -o /dev/null -w \"%{http_code}\" https://k3s:6443/api/v1/namespaces/kube-system/secrets)\nBAD_CRB=$(kubectl get clusterrolebindings -o json | jq '[.items[] | select((.subjects // [])[] | .name==\"system:anonymous\" or .name==\"system:unauthenticated\") | select(.roleRef.name==\"cluster-admin\")] | length')\n([ \"$ANON_STATUS\" = \"401\" ] || [ \"$ANON_STATUS\" = \"403\" ]) && [ \"$BAD_CRB\" -eq 0 ] && [ -f /var/log/k3s-audit/audit.log ] && echo \"CKS_APISERVER_HARDENING_VERIFIED\"",
+            "expectedOutput": "CKS_APISERVER_HARDENING_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "No cluster mutations to clean up (read-only posture audit)",
+          "command": "echo \"Audit was read-only; nothing to delete.\""
+        }
+      ]
+    },
+    {
+      "id": "cks-lab-6.2-runtime-incident-investigation",
+      "number": "6.2",
+      "domainId": "cks-domain-6",
+      "title": "Live Runtime Incident Investigation, Evidence Capture & Pod Quarantine",
+      "duration": "30 min",
+      "difficulty": "Advanced",
+      "taskIds": [
+        "cks-6.2",
+        "cks-6.3"
+      ],
+      "summary": "Investigate a simulated compromised pod in namespace cks-ir inside the live k3s cluster: capture process list, writable filesystem artifacts, and API audit events before applying a quarantine default-deny NetworkPolicy that isolates the pod without destroying forensic evidence (kernel/eBPF Falco rules remain drill-only outside nested k3s).",
+      "examSignals": [
+        "Contain a compromised pod without destroying volatile forensic evidence -> Label the pod (quarantine=true) and apply a default-deny Ingress+Egress NetworkPolicy before scaling down or deleting.",
+        "Correlate pod compromise with control-plane actions -> Inspect kube-apiserver audit logs for exec/create/secret events tied to the pod's ServiceAccount."
+      ],
+      "architectureDiagram": "┌──────────────────┐   inspect    ┌───────────────────────┐   quarantine   ┌─────────────────────────┐\n│ Suspect Pod      │ ───────────► │ Forensic Snapshot     │ ─────────────► │ Quarantine NetworkPolicy│\n│ (cks-ir ns)      │              │ (ps + /tmp + audit)   │                │ (Deny All In/Out)       │\n└──────────────────┘              └───────────────────────┘                └─────────────────────────┘",
+      "steps": [
+        {
+          "id": "cks-lab-6.2-step-1",
+          "title": "Deploy suspect pod, capture runtime forensics, and quarantine via NetworkPolicy",
+          "objective": "Preserve process/filesystem evidence from a running pod and isolate all ingress/egress traffic via a quarantine NetworkPolicy.",
+          "commands": [
+            {
+              "label": "Deploy suspect pod, capture forensic evidence & apply quarantine NetworkPolicy",
+              "command": "sync-kubeconfig\nkubectl create namespace cks-ir --dry-run=client -o yaml | kubectl apply -f -\nkubectl -n cks-ir run suspect-app --image=busybox:1.36 --restart=Never --labels=\"app=suspect,quarantine=true\" -- /bin/sh -c 'echo \"EXFIL_MARKER_99\" > /tmp/beacon.log; sleep 3600'\nkubectl -n cks-ir wait --for=condition=Ready pod/suspect-app --timeout=60s\nmkdir -p /workspace/cks-ir-evidence\nkubectl -n cks-ir exec suspect-app -- ps > /workspace/cks-ir-evidence/ps.txt\nkubectl -n cks-ir exec suspect-app -- cat /tmp/beacon.log > /workspace/cks-ir-evidence/beacon.txt\ncat << 'EOF' | kubectl apply -f -\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: quarantine-suspect-pods\n  namespace: cks-ir\nspec:\n  podSelector:\n    matchLabels:\n      quarantine: \"true\"\n  policyTypes:\n  - Ingress\n  - Egress\nEOF\nsha256sum /workspace/cks-ir-evidence/* > /workspace/cks-ir-evidence/SHA256SUMS\necho \"QUARANTINE_COMPLETE\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm forensic artifacts + SHA256SUMS exist, suspect pod remains preserved for analysis, and quarantine NetworkPolicy blocks both Ingress and Egress",
+            "command": "sync-kubeconfig\ngrep -q \"EXFIL_MARKER_99\" /workspace/cks-ir-evidence/beacon.txt\nsha256sum -c /workspace/cks-ir-evidence/SHA256SUMS >/dev/null\nkubectl -n cks-ir get netpol quarantine-suspect-pods -o json | jq -e '.spec.podSelector.matchLabels.quarantine == \"true\" and (.spec.policyTypes | index(\"Ingress\")) != null and (.spec.policyTypes | index(\"Egress\")) != null' >/dev/null\nkubectl -n cks-ir get pod suspect-app -o jsonpath='{.status.phase}' | grep -q Running\necho \"CKS_RUNTIME_IR_VERIFIED\"",
+            "expectedOutput": "CKS_RUNTIME_IR_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Delete cks-ir namespace & forensic workspace",
+          "command": "sync-kubeconfig && kubectl delete namespace cks-ir --ignore-not-found && rm -rf /workspace/cks-ir-evidence"
+        }
+      ]
     }
   ],
   "decisionPractice": {
@@ -1458,6 +1542,68 @@
           "takeaway": "Use audit logs for API abuse and Falco for syscall behavior. Do not mark Falco complete unless a rule actually fires."
         }
       ]
+    },
+    "cks-lab-2.2-apiserver-kubelet-hardening": {
+      "matrix": [
+        {
+          "scenario": "Unauthenticated curl to kube-apiserver succeeds with 200 OK",
+          "bestOption": "Set --anonymous-auth=false and audit system:anonymous ClusterRoleBindings",
+          "why": "Prevents anonymous discovery and privilege escalation on exposed API endpoints",
+          "trap": "Only adding a NetworkPolicy while leaving AlwaysAllow or anonymous bindings active"
+        },
+        {
+          "scenario": "Kubelet port 10255 exposes unauthenticated pod metadata",
+          "bestOption": "Set --read-only-port=0, anonymous.enabled=false, authorization.mode=Webhook",
+          "why": "Eliminates unauthenticated kubelet read/exec exposure",
+          "trap": "Leaving kubelet authorization.mode=AlwaysAllow"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "cks-dp-2.2-1",
+          "prompt": "During a CKS cluster audit, you find `--authorization-mode=AlwaysAllow,RBAC` on `kube-apiserver`. What is the security impact?",
+          "options": [
+            "RBAC overrides AlwaysAllow so requests are still denied",
+            "AlwaysAllow authorizes every request immediately, completely bypassing RBAC",
+            "Only kube-system pods are affected",
+            "It only affects anonymous users"
+          ],
+          "correctIndex": 1,
+          "explanation": "Authorization modes are evaluated in order and the first allow wins; `AlwaysAllow` permits every request before RBAC is even checked.",
+          "trap": "Assuming RBAC still enforces denials when `AlwaysAllow` is listed."
+        }
+      ]
+    },
+    "cks-lab-6.2-runtime-incident-investigation": {
+      "matrix": [
+        {
+          "scenario": "Suspicious pod is exfiltrating data and forensics team needs live state",
+          "bestOption": "Apply default-deny quarantine NetworkPolicy + capture ps/logs/audit before deletion",
+          "why": "Stops active damage immediately without wiping volatile memory/filesystem artifacts",
+          "trap": "Running kubectl delete pod immediately (destroys evidence and triggers Deployment respawn)"
+        },
+        {
+          "scenario": "Need real-time syscall detection for /etc/shadow reads across nodes",
+          "bestOption": "Falco kernel/eBPF DaemonSet on host kernel (drill-only outside nested k3s)",
+          "why": "Falco hooks Linux syscalls via eBPF/kernel module at runtime",
+          "trap": "Expecting kube-apiserver audit logs to capture in-container filesystem syscalls"
+        }
+      ],
+      "scenarios": [
+        {
+          "id": "cks-dp-6.2-1",
+          "prompt": "Why does `kubectl delete pod` alone fail as an incident containment action for a compromised Deployment pod?",
+          "options": [
+            "kubectl delete cannot remove Running pods",
+            "The ReplicaSet immediately recreates a fresh pod from the same compromised image, and live forensic evidence is destroyed",
+            "It deletes the entire namespace",
+            "It disables kube-apiserver audit logging"
+          ],
+          "correctIndex": 1,
+          "explanation": "Quarantine via NetworkPolicy first to stop exfiltration and preserve evidence, then isolate/scale down the owning ReplicaSet/Deployment.",
+          "trap": "Deleting a single pod managed by a controller without quarantining or scaling down."
+        }
+      ]
     }
   },
   "diagnosticTrapQuestions": [
@@ -1819,6 +1965,38 @@
       ],
       "correctIndex": 0,
       "takeaway": "Runtime sandboxes are RuntimeClass handlers such as gVisor or Kata. Seccomp and PSA are necessary and still share the node kernel."
+    },
+    {
+      "id": "cks-trap-14-runtimeclass-gvisor",
+      "domainId": "cks-domain-4",
+      "topic": "Runtime Sandboxes: gVisor / Kata RuntimeClass (Drill-Only cks-4.4)",
+      "isDiagnosticTrap": true,
+      "prompt": "A multi-tenant cluster needs untrusted user workloads isolated from the shared host Linux kernel using gVisor (`runsc`). Which Kubernetes resources are required?",
+      "options": [
+        "Only a PodSecurityPolicy annotation",
+        "A cluster-scoped `RuntimeClass` (`handler: runsc`) referenced by `spec.runtimeClassName: gvisor` on the Pod",
+        "Setting `hostPID: false` alone provides a separate kernel",
+        "A ConfigMap mounted at `/etc/gvisor`"
+      ],
+      "correctIndex": 1,
+      "explanation": "Kubernetes delegates sandbox selection to a `RuntimeClass` object whose `handler` matches the containerd runtime handler (e.g., `runsc` for gVisor or `kata` for Kata Containers), referenced via `spec.runtimeClassName`.",
+      "trap": "Assuming namespaces/seccomp replace kernel-level isolation from gVisor or Kata."
+    },
+    {
+      "id": "cks-trap-15-falco-syscalls",
+      "domainId": "cks-domain-6",
+      "topic": "Runtime Syscall Detection with Falco eBPF/Kernel Rules (Drill-Only cks-6.1)",
+      "isDiagnosticTrap": true,
+      "prompt": "You want to alert in real time whenever a container spawns a shell (`/bin/sh`) or opens `/etc/shadow` for reading. Which Kubernetes/CNCF mechanism detects these in-container Linux syscalls?",
+      "options": [
+        "kube-apiserver Audit Policy at Metadata level",
+        "Falco (kernel module / eBPF probe) evaluating runtime syscall rules on each node",
+        "ValidatingAdmissionPolicy CEL expressions",
+        "CoreDNS query logging"
+      ],
+      "correctIndex": 1,
+      "explanation": "Admission and API audit logs only observe Kubernetes API calls; Falco monitors host/container Linux syscalls via kernel module or eBPF.",
+      "trap": "Confusing Kubernetes API audit logs with in-container Linux syscall monitoring."
     }
   ],
   "alignment": {
@@ -1826,6 +2004,7 @@
     "provider": "CNCF / Linux Foundation",
     "blueprintVersion": "CKS (2025/2026 Curriculum)",
     "blueprintUrl": "https://github.com/cncf/curriculum/blob/master/cks/README.md",
-    "reviewedDate": "2026-12-26"
+    "reviewedDate": "2026-12-26",
+    "emulatorNote": "Local k3s cluster executes real Kubernetes RBAC, NetworkPolicies, Pod Security Admission, ValidatingAdmissionPolicy, Seccomp, Secrets, Trivy/Cosign supply-chain checks, API audit logs, and live pod incident containment. Host-kernel runtime sandboxes (gVisor/Kata RuntimeClass, cks-4.4) and kernel/eBPF Falco syscall probes (cks-6.1) require a non-nested host kernel and are explicitly scoped as drill-only topics."
   }
 }
