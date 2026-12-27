@@ -1,0 +1,1408 @@
+{
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "id": "helm-k8s",
+  "code": "Helm",
+  "title": "Helm & Kubernetes Packaging Workbench",
+  "examName": "Helm & Kubernetes Packaging",
+  "shortBadge": "Helm • Local k3s + OCI",
+  "contentVersion": "Helm v3 (2026 CNCF Packaging Blueprint)",
+  "reviewedDate": "2026-12-26",
+  "provider": "container-compose",
+  "resourcePrefix": "helm-lab",
+  "composeStack": {
+    "id": "helm-k8s",
+    "label": "Helm k3s + Local OCI Registry Workbench",
+    "projectName": "cert-workbench-helm-k8s",
+    "learnerService": "workbench",
+    "learnerContainerName": "cert-workbench-helm-k8s-workbench",
+    "defaultBrowserUrl": "http://localhost:8096",
+    "quickLinks": [
+      {
+        "label": "Local Lab Status UI (:8096)",
+        "url": "http://localhost:8096"
+      }
+    ],
+    "defaultEnv": [
+      "TERM=xterm-256color",
+      "HOME=/home/learner",
+      "KUBECONFIG=/home/learner/.kube/config",
+      "HELM_OCI_REGISTRY=oci-registry:5000"
+    ]
+  },
+  "domains": [
+    {
+      "id": "helm-domain-0",
+      "number": 0,
+      "title": "Module 0: Local Helm k3s & OCI Stack",
+      "shortTitle": "Local Stack",
+      "examWeight": 0,
+      "description": "Verify the isolated multi-container k3s v1.31 cluster, internal OCI chart registry, and learner workbench tooling (helm v3, kubectl, gpg, jq, openssl) running locally at $0 cloud cost.",
+      "tasks": [
+        {
+          "id": "helm-0.1",
+          "title": "Verify local k3s cluster, Helm v3 CLI, and internal OCI chart registry"
+        }
+      ]
+    },
+    {
+      "id": "helm-domain-1",
+      "number": 1,
+      "title": "Domain 1: Chart Structure & Packaging",
+      "shortTitle": "Chart Structure",
+      "examWeight": 18,
+      "description": "Author Chart.yaml v2 metadata, organize chart files, exclude non-release artifacts with .helmignore, handle crds/ lifecycle boundaries, and validate/package charts with helm lint, helm template, and helm package.",
+      "tasks": [
+        {
+          "id": "helm-1.1",
+          "title": "Author valid Chart.yaml metadata (apiVersion: v2, type, SemVer version vs appVersion) and chart layout"
+        },
+        {
+          "id": "helm-1.2",
+          "title": "Validate, dry-run render, and package charts with helm lint, helm template, and helm package"
+        },
+        {
+          "id": "helm-1.3",
+          "title": "Manage crds/ installation behavior and .helmignore packaging exclusions"
+        }
+      ]
+    },
+    {
+      "id": "helm-domain-2",
+      "number": 2,
+      "title": "Domain 2: Go Templates, Values Overlays & Schema Validation",
+      "shortTitle": "Templates & Values",
+      "examWeight": 24,
+      "description": "Build maintainable Go templates with Sprig pipelines, named helpers in _helpers.tpl, flow control and scoping, multi-environment values overlays, and strict values.schema.json contracts.",
+      "tasks": [
+        {
+          "id": "helm-2.1",
+          "title": "Write Go templates with pipelines, Sprig functions, required, with/range, and whitespace chomping"
+        },
+        {
+          "id": "helm-2.2",
+          "title": "Author reusable named templates in _helpers.tpl (define/include) and NOTES.txt output"
+        },
+        {
+          "id": "helm-2.3",
+          "title": "Layer multi-environment values overlays (-f, --set, --set-string, null deletion) and enforce values.schema.json"
+        }
+      ]
+    },
+    {
+      "id": "helm-domain-3",
+      "number": 3,
+      "title": "Domain 3: Release Lifecycle, Upgrades, Rollbacks & Testing",
+      "shortTitle": "Release Lifecycle",
+      "examWeight": 24,
+      "description": "Manage deterministic Helm v3 release deployments, inspect Secret-backed release storage, execute atomic/waited upgrades, run helm test verification hooks, and recover via helm rollback.",
+      "tasks": [
+        {
+          "id": "helm-3.1",
+          "title": "Execute deterministic installs and upgrades (--install, --atomic, --wait) and inspect release Secrets"
+        },
+        {
+          "id": "helm-3.2",
+          "title": "Audit release revisions (helm history, helm get values/manifest) and recover with helm rollback"
+        },
+        {
+          "id": "helm-3.3",
+          "title": "Author and execute release verification tests (helm.sh/hook: test) with helm test"
+        }
+      ]
+    },
+    {
+      "id": "helm-domain-4",
+      "number": 4,
+      "title": "Domain 4: Lifecycle Hooks, Library Charts & Subchart Dependencies",
+      "shortTitle": "Hooks & Subcharts",
+      "examWeight": 18,
+      "description": "Orchestrate weighted lifecycle hooks with cleanup policies, share template logic via type: library charts, and compose umbrella charts with Chart.lock, global values, aliases, and conditions.",
+      "tasks": [
+        {
+          "id": "helm-4.1",
+          "title": "Orchestrate lifecycle hooks (pre-install, pre-upgrade, post-upgrade) with hook-weight and hook-delete-policy"
+        },
+        {
+          "id": "helm-4.2",
+          "title": "Build and consume a type: library chart alongside subchart dependencies and Chart.lock"
+        },
+        {
+          "id": "helm-4.3",
+          "title": "Pass configuration across parent/child charts using global values, alias, and condition"
+        }
+      ]
+    },
+    {
+      "id": "helm-domain-5",
+      "number": 5,
+      "title": "Domain 5: OCI Registries, Provenance/Signing & Chart Security",
+      "shortTitle": "OCI & Security",
+      "examWeight": 16,
+      "description": "Distribute charts via OCI-compliant registries, sign and verify chart archives with PGP/GPG provenance files, and harden rendered Kubernetes workloads against Pod Security Standards.",
+      "tasks": [
+        {
+          "id": "helm-5.1",
+          "title": "Push, pull, inspect, and install charts via an OCI-compliant registry (oci://)"
+        },
+        {
+          "id": "helm-5.2",
+          "title": "Sign chart archives with GPG provenance files (helm package --sign) and verify integrity (helm verify)"
+        },
+        {
+          "id": "helm-5.3",
+          "title": "Harden chart workloads for restricted Pod Security Admission and prevent secret leakage"
+        }
+      ]
+    }
+  ],
+  "labs": [
+    {
+      "id": "helm-lab-0.1-stack-setup",
+      "domainId": "helm-domain-0",
+      "number": "0.1",
+      "title": "Local Helm k3s Cluster & OCI Registry Verification",
+      "summary": "Verify the isolated local k3s v1.31 cluster, Helm v3.16 CLI, GPG signing tools, and internal OCI chart registry (oci-registry:5000) running at $0 cloud cost.",
+      "estimatedMinutes": 10,
+      "estimatedCost": "$0.00 (100% local containers)",
+      "taskIds": [
+        "helm-0.1"
+      ],
+      "skillIds": [
+        "k3s",
+        "helm",
+        "kubectl",
+        "oci-registry"
+      ],
+      "architectureDiagram": "┌──────────────────────────────────────────────────────────────────┐\n│  Private Compose Bridge Network (helm-k8s-net)                   │\n│                                                                  │\n│  ┌──────────────────────────┐    ┌────────────────────────────┐  │\n│  │ helm-k8s-workbench       │───▶│ k3s v1.31 Control Plane    │  │\n│  │ helm v3, kubectl, gpg,jq │    │ API https://k3s:6443       │  │\n│  └────────────┬─────────────┘    └────────────────────────────┘  │\n│               │                                                  │\n│               ▼                  ┌────────────────────────────┐  │\n│  ┌──────────────────────────┐    │ status-ui (nginx :8096)    │  │\n│  │ oci-registry (registry:2)│    │ Local UI: 127.0.0.1:8096   │  │\n│  │ oci://oci-registry:5000  │    └────────────────────────────┘  │\n│  └──────────────────────────┘                                    │\n└──────────────────────────────────────────────────────────────────┘",
+      "objectives": [
+        "Confirm the local k3s v1.31 node is Ready and kubeconfig points to https://k3s:6443.",
+        "Verify helm v3, kubectl, gpg, jq, and openssl are installed in the workbench container.",
+        "Confirm the internal OCI chart registry (http://oci-registry:5000/v2/) and status UI (:8096) respond cleanly."
+      ],
+      "steps": [
+        {
+          "id": "helm-0.1.1",
+          "title": "Sync kubeconfig and verify k3s node readiness",
+          "explanation": "Click **Start Stack** in the TopBar if the stack is stopped, then sync kubeconfig from the shared volume and confirm the k3s node reports `Ready`.",
+          "commands": [
+            {
+              "label": "Sync kubeconfig and check cluster nodes",
+              "command": "sync-kubeconfig\nkubectl get nodes -o wide"
+            }
+          ],
+          "verification": {
+            "description": "k3s node is Ready and reachable via kubectl",
+            "command": "sync-kubeconfig && kubectl get nodes --no-headers | grep -w Ready && echo \"K3S_NODE_READY\"",
+            "expectContains": "K3S_NODE_READY"
+          }
+        },
+        {
+          "id": "helm-0.1.2",
+          "title": "Verify Helm v3 CLI, GPG, and local OCI registry",
+          "explanation": "Confirm `helm`, `gpg`, `jq`, and the internal `registry:2` OCI endpoint (`oci-registry:5000`) are operational before starting Domains 1–5.",
+          "commands": [
+            {
+              "label": "Check CLI versions and OCI registry /v2/ endpoint",
+              "command": "helm version --short\ngpg --version | head -n 1\ncurl -fsSI http://oci-registry:5000/v2/ | head -n 5\ncurl -fsS http://status-ui:8096/health"
+            }
+          ],
+          "verification": {
+            "description": "Helm v3, GPG, OCI registry, and status UI are all reachable",
+            "command": "helm version --short | grep -q '^v3\\.' && gpg --version >/dev/null && curl -fsS http://oci-registry:5000/v2/ >/dev/null && curl -fsS http://status-ui:8096/health | grep -q ok && echo \"HELM_STACK_READY\"",
+            "expectContains": "HELM_STACK_READY"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "No resources created in Module 0",
+          "command": "echo \"Module 0 is read-only; no teardown needed.\""
+        }
+      ]
+    },
+    {
+      "id": "helm-lab-1.1-chart-structure-packaging",
+      "domainId": "helm-domain-1",
+      "number": "1.1",
+      "title": "Chart Structure, .helmignore, CRDs & Packaging",
+      "summary": "Author a Helm v2-schema application chart from scratch, enforce packaging exclusions with .helmignore, bundle a CustomResourceDefinition under crds/, catch invalid metadata with helm lint --strict, and inspect the packaged .tgz archive.",
+      "estimatedMinutes": 25,
+      "estimatedCost": "$0.00 (100% local containers)",
+      "taskIds": [
+        "helm-1.1",
+        "helm-1.2",
+        "helm-1.3"
+      ],
+      "skillIds": [
+        "chart-yaml",
+        "helm-lint",
+        "helm-template",
+        "helm-package",
+        "crds",
+        "helmignore"
+      ],
+      "architectureDiagram": "  /workspace/lab-1.1/edge-api/\n  ├── Chart.yaml          (apiVersion: v2, type: application, version: 1.2.0)\n  ├── values.yaml         (default config)\n  ├── .helmignore         (excludes *.secret, notes/, *.bak)\n  ├── crds/\n  │   └── edgewidget-crd.yaml  (installed once; never templated/upgraded)\n  └── templates/\n      └── configmap.yaml  (templated K8s manifest)\n         │\n         ▼  helm lint --strict && helm package\n  dist/edge-api-1.2.0.tgz  ──▶ tar -tzf verifies exclusions & crds/",
+      "objectives": [
+        "Author a valid apiVersion: v2 Chart.yaml distinguishing SemVer version from appVersion.",
+        "Use .helmignore to keep local secrets and scratch files out of packaged .tgz archives.",
+        "Bundle a CRD under crds/ and verify helm template --include-crds behavior vs default rendering.",
+        "Verify helm lint --strict rejects malformed Chart.yaml metadata before packaging."
+      ],
+      "steps": [
+        {
+          "id": "helm-1.1.1",
+          "title": "Create chart layout with Chart.yaml, values.yaml, template, and CRD",
+          "explanation": "Build a clean Helm v3 chart directory (`apiVersion: v2`). Place a static CRD YAML under `crds/` (remember: Helm installs `crds/` on initial install but never templates, upgrades, or deletes them).",
+          "commands": [
+            {
+              "label": "Scaffold edge-api chart with crds/ and templates/",
+              "command": "rm -rf /workspace/lab-1.1 && mkdir -p /workspace/lab-1.1/edge-api/templates /workspace/lab-1.1/edge-api/crds /workspace/lab-1.1/edge-api/notes /workspace/lab-1.1/dist\n\ncat <<'EOF' > /workspace/lab-1.1/edge-api/Chart.yaml\napiVersion: v2\nname: edge-api\ndescription: Domain 1 chart structure and packaging lab\ntype: application\nversion: 1.2.0\nappVersion: \"2026.1-rc1\"\nEOF\n\ncat <<'EOF' > /workspace/lab-1.1/edge-api/values.yaml\nconfig:\n  logLevel: info\n  region: local-dev\nEOF\n\ncat <<'EOF' > /workspace/lab-1.1/edge-api/templates/configmap.yaml\napiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: {{ .Release.Name }}-edge-config\n  labels:\n    app.kubernetes.io/name: {{ .Chart.Name }}\n    app.kubernetes.io/version: {{ .Chart.AppVersion | quote }}\ndata:\n  LOG_LEVEL: {{ .Values.config.logLevel | quote }}\n  REGION: {{ .Values.config.region | quote }}\nEOF\n\ncat <<'EOF' > /workspace/lab-1.1/edge-api/crds/edgewidget-crd.yaml\napiVersion: apiextensions.k8s.io/v1\nkind: CustomResourceDefinition\nmetadata:\n  name: edgewidgets.labs.helm.local\nspec:\n  group: labs.helm.local\n  scope: Namespaced\n  names:\n    plural: edgewidgets\n    singular: edgewidget\n    kind: EdgeWidget\n  versions:\n    - name: v1alpha1\n      served: true\n      storage: true\n      schema:\n        openAPIV3Schema:\n          type: object\nEOF"
+            }
+          ],
+          "verification": {
+            "description": "edge-api passes helm lint --strict and renders both ConfigMap and CRD with --include-crds",
+            "command": "helm lint --strict /workspace/lab-1.1/edge-api && helm template demo /workspace/lab-1.1/edge-api --include-crds | grep -q 'kind: CustomResourceDefinition' && echo \"CHART_STRUCTURE_OK\"",
+            "expectContains": "CHART_STRUCTURE_OK"
+          }
+        },
+        {
+          "id": "helm-1.1.2",
+          "title": "Enforce .helmignore exclusions and verify helm package output",
+          "explanation": "Create sensitive scratch files inside the chart directory and exclude them via `.helmignore`. Package the chart into a `.tgz` archive and verify the excluded files are omitted while `crds/` is preserved.",
+          "commands": [
+            {
+              "label": "Add .helmignore, create scratch files, and package chart",
+              "command": "echo \"TOP_SECRET_TOKEN=do-not-package\" > /workspace/lab-1.1/edge-api/local.secret\necho \"internal scratch\" > /workspace/lab-1.1/edge-api/notes/todo.txt\n\ncat <<'EOF' > /workspace/lab-1.1/edge-api/.helmignore\n*.secret\nnotes/\n*.bak\nEOF\n\nhelm package /workspace/lab-1.1/edge-api -d /workspace/lab-1.1/dist\ntar -tzf /workspace/lab-1.1/dist/edge-api-1.2.0.tgz"
+            }
+          ],
+          "verification": {
+            "description": "Packaged archive contains crds/edgewidget-crd.yaml and excludes local.secret and notes/",
+            "command": "tar -tzf /workspace/lab-1.1/dist/edge-api-1.2.0.tgz | grep -q 'edge-api/crds/edgewidget-crd.yaml' && ! tar -tzf /workspace/lab-1.1/dist/edge-api-1.2.0.tgz | grep -qE '(local\\.secret|notes/)' && echo \"PACKAGE_EXCLUSIONS_VERIFIED\"",
+            "expectContains": "PACKAGE_EXCLUSIONS_VERIFIED"
+          }
+        },
+        {
+          "id": "helm-1.1.3",
+          "title": "Negative check: verify helm lint --strict catches invalid SemVer",
+          "explanation": "Helm requires `Chart.yaml` `version` to be strict SemVer2 (unlike `appVersion`, which is free-form). Copy the chart, break `version`, and confirm `helm lint --strict` fails with a non-zero exit code.",
+          "commands": [
+            {
+              "label": "Test lint failure on non-SemVer Chart.yaml version",
+              "command": "cp -r /workspace/lab-1.1/edge-api /workspace/lab-1.1/edge-api-bad\nsed -i 's/^version: 1.2.0$/version: v1.2-not-semver/' /workspace/lab-1.1/edge-api-bad/Chart.yaml\nhelm lint --strict /workspace/lab-1.1/edge-api-bad || echo \"EXPECTED_LINT_FAILURE\""
+            }
+          ],
+          "verification": {
+            "description": "helm lint --strict exits non-zero on non-SemVer chart version",
+            "command": "! helm lint --strict /workspace/lab-1.1/edge-api-bad >/dev/null 2>&1 && echo \"LINT_REJECTED_BAD_SEMVER\"",
+            "expectContains": "LINT_REJECTED_BAD_SEMVER"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove Lab 1.1 workspace directory",
+          "command": "rm -rf /workspace/lab-1.1"
+        }
+      ]
+    },
+    {
+      "id": "helm-lab-2.1-templates-values-schema",
+      "domainId": "helm-domain-2",
+      "number": "2.1",
+      "title": "Go Templates, _helpers.tpl, Values Overlays & values.schema.json",
+      "summary": "Build reusable named templates in _helpers.tpl using define/include, enforce required inputs and JSON Schema validation via values.schema.json, and verify multi-file overlay precedence, null key deletion, and --set-string.",
+      "estimatedMinutes": 30,
+      "estimatedCost": "$0.00 (100% local containers)",
+      "taskIds": [
+        "helm-2.1",
+        "helm-2.2",
+        "helm-2.3"
+      ],
+      "skillIds": [
+        "go-templates",
+        "sprig",
+        "helpers-tpl",
+        "values-schema",
+        "values-overlays"
+      ],
+      "architectureDiagram": "  values.yaml (defaults)\n     + -f prod.yaml (overlay, deletes debug flag via null)\n     + --set-string image.tag=0042 (preserves leading zeros)\n        │\n        ▼  validated against values.schema.json (JSON Schema draft-07)\n  ┌────────────────────────────────────────────────────────┐\n  │ templates/_helpers.tpl  (define/include + nindent)     │\n  │ templates/configmap.yaml (required, range, with, $)    │\n  │ templates/NOTES.txt     (post-install operator output) │\n  └────────────────────────────────────────────────────────┘",
+      "objectives": [
+        "Author reusable named templates in _helpers.tpl and pipe them via include + nindent.",
+        "Use required, range, with (preserving root $ scope), and whitespace chomping ({{- / -}}).",
+        "Enforce value types, enums, and bounds with values.schema.json and prove invalid values fail rendering.",
+        "Demonstrate values precedence (values.yaml < -f overlay < --set), null key deletion, and --set-string."
+      ],
+      "steps": [
+        {
+          "id": "helm-2.1.1",
+          "title": "Author _helpers.tpl, templated manifests, NOTES.txt, and values.schema.json",
+          "explanation": "Create a chart `orders-svc` with `_helpers.tpl` named templates, a `required` check on `ownerTeam`, a `range` loop over environment variables, a `with` block that references root `$.Release.Name`, and a strict `values.schema.json`.",
+          "commands": [
+            {
+              "label": "Create orders-svc chart with helpers, templates, and JSON Schema",
+              "command": "rm -rf /workspace/lab-2.1 && mkdir -p /workspace/lab-2.1/orders-svc/templates\n\ncat <<'EOF' > /workspace/lab-2.1/orders-svc/Chart.yaml\napiVersion: v2\nname: orders-svc\ndescription: Domain 2 templates and schema validation lab\ntype: application\nversion: 0.1.0\nappVersion: \"1.0.0\"\nEOF\n\ncat <<'EOF' > /workspace/lab-2.1/orders-svc/values.yaml\nenv: dev\nreplicaCount: 1\nownerTeam: platform\nimage:\n  repository: busybox\n  tag: \"1.36\"\nfeatureFlags:\n  debug: \"true\"\n  metrics: \"true\"\nextraLabels:\n  tier: backend\nEOF\n\ncat <<'EOF' > /workspace/lab-2.1/orders-svc/values.schema.json\n{\n  \"$schema\": \"http://json-schema.org/draft-07/schema#\",\n  \"type\": \"object\",\n  \"required\": [\"env\", \"replicaCount\", \"image\"],\n  \"properties\": {\n    \"env\": { \"type\": \"string\", \"enum\": [\"dev\", \"staging\", \"prod\"] },\n    \"replicaCount\": { \"type\": \"integer\", \"minimum\": 1, \"maximum\": 10 },\n    \"ownerTeam\": { \"type\": \"string\", \"minLength\": 1 },\n    \"image\": {\n      \"type\": \"object\",\n      \"required\": [\"repository\", \"tag\"],\n      \"properties\": {\n        \"repository\": { \"type\": \"string\", \"minLength\": 1 },\n        \"tag\": { \"type\": \"string\", \"minLength\": 1 }\n      }\n    }\n  }\n}\nEOF\n\ncat <<'EOF' > /workspace/lab-2.1/orders-svc/templates/_helpers.tpl\n{{- define \"orders.fullname\" -}}\n{{- printf \"%s-%s\" .Release.Name .Chart.Name | trunc 63 | trimSuffix \"-\" -}}\n{{- end -}}\n\n{{- define \"orders.labels\" -}}\napp.kubernetes.io/name: {{ .Chart.Name }}\napp.kubernetes.io/instance: {{ .Release.Name }}\napp.kubernetes.io/part-of: {{ required \"ownerTeam is required!\" .Values.ownerTeam | quote }}\nenv: {{ .Values.env | quote }}\n{{- end -}}\nEOF\n\ncat <<'EOF' > /workspace/lab-2.1/orders-svc/templates/configmap.yaml\napiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: {{ include \"orders.fullname\" . }}\n  labels:\n    {{- include \"orders.labels\" . | nindent 4 }}\n    {{- with .Values.extraLabels }}\n    {{- toYaml . | nindent 4 }}\n    release-ref: {{ $.Release.Name }}\n    {{- end }}\ndata:\n  IMAGE_REF: {{ printf \"%s:%s\" .Values.image.repository .Values.image.tag | quote }}\n  REPLICAS: {{ .Values.replicaCount | quote }}\n  {{- range $k, $v := .Values.featureFlags }}\n  FLAG_{{ $k | upper }}: {{ $v | quote }}\n  {{- end }}\nEOF\n\ncat <<'EOF' > /workspace/lab-2.1/orders-svc/templates/NOTES.txt\nRelease {{ .Release.Name }} deployed in env={{ .Values.env }} with {{ .Values.replicaCount }} replica(s).\nEOF"
+            }
+          ],
+          "verification": {
+            "description": "Default values pass lint and render named labels, range flags, and root $ release-ref",
+            "command": "helm lint --strict /workspace/lab-2.1/orders-svc && helm template shop /workspace/lab-2.1/orders-svc | grep -q 'release-ref: shop' && helm template shop /workspace/lab-2.1/orders-svc | grep -q 'FLAG_METRICS: \"true\"' && echo \"TEMPLATES_AND_HELPERS_OK\"",
+            "expectContains": "TEMPLATES_AND_HELPERS_OK"
+          }
+        },
+        {
+          "id": "helm-2.1.2",
+          "title": "Negative enforcement: verify values.schema.json blocks invalid inputs",
+          "explanation": "Pass an out-of-range `replicaCount=99` and an unsupported `env=qa` to confirm Helm aborts rendering before producing broken Kubernetes YAML.",
+          "commands": [
+            {
+              "label": "Test schema rejection on invalid env and replicaCount",
+              "command": "helm template shop /workspace/lab-2.1/orders-svc --set env=qa || echo \"BLOCKED_BAD_ENV\"\nhelm template shop /workspace/lab-2.1/orders-svc --set replicaCount=99 || echo \"BLOCKED_BAD_REPLICAS\""
+            }
+          ],
+          "verification": {
+            "description": "Both invalid values fail schema validation with non-zero exit codes",
+            "command": "! helm template shop /workspace/lab-2.1/orders-svc --set env=qa >/dev/null 2>&1 && ! helm template shop /workspace/lab-2.1/orders-svc --set replicaCount=99 >/dev/null 2>&1 && echo \"SCHEMA_ENFORCEMENT_VERIFIED\"",
+            "expectContains": "SCHEMA_ENFORCEMENT_VERIFIED"
+          }
+        },
+        {
+          "id": "helm-2.1.3",
+          "title": "Layer multi-file overlays, delete a key with null, and preserve strings with --set-string",
+          "explanation": "Create a `prod.yaml` overlay that sets `env: prod`, increases `replicaCount: 3`, and removes `featureFlags.debug` by setting it to `null`. Override `image.tag` with `--set-string image.tag=0042` so Helm preserves the leading zeros as a string instead of coercing it to an integer.",
+          "commands": [
+            {
+              "label": "Render with prod.yaml overlay and --set-string",
+              "command": "cat <<'EOF' > /workspace/lab-2.1/prod.yaml\nenv: prod\nreplicaCount: 3\nfeatureFlags:\n  debug: null\nEOF\n\nhelm template shop /workspace/lab-2.1/orders-svc -f /workspace/lab-2.1/prod.yaml --set-string image.tag=0042"
+            }
+          ],
+          "verification": {
+            "description": "Rendered manifest has IMAGE_REF busybox:0042, REPLICAS 3, and FLAG_DEBUG removed",
+            "command": "OUT=$(helm template shop /workspace/lab-2.1/orders-svc -f /workspace/lab-2.1/prod.yaml --set-string image.tag=0042)\necho \"$OUT\" | grep -q 'IMAGE_REF: \"busybox:0042\"' && echo \"$OUT\" | grep -q 'REPLICAS: \"3\"' && ! echo \"$OUT\" | grep -q 'FLAG_DEBUG' && echo \"OVERLAY_PRECEDENCE_VERIFIED\"",
+            "expectContains": "OVERLAY_PRECEDENCE_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove Lab 2.1 workspace directory",
+          "command": "rm -rf /workspace/lab-2.1"
+        }
+      ]
+    },
+    {
+      "id": "helm-lab-3.1-release-lifecycle-testing",
+      "domainId": "helm-domain-3",
+      "number": "3.1",
+      "title": "Release Lifecycle, Atomic Upgrades, Rollbacks & helm test",
+      "summary": "Deploy a live chart into k3s with helm upgrade --install --wait, inspect Secret-backed release storage, execute helm test verification pods, prove --atomic auto-rolls back a broken upgrade, and recover an earlier version with helm rollback.",
+      "estimatedMinutes": 30,
+      "estimatedCost": "$0.00 (100% local containers)",
+      "taskIds": [
+        "helm-3.1",
+        "helm-3.2",
+        "helm-3.3"
+      ],
+      "skillIds": [
+        "helm-upgrade",
+        "helm-atomic",
+        "helm-rollback",
+        "helm-history",
+        "helm-test"
+      ],
+      "architectureDiagram": "  helm upgrade --install web-app --wait\n       │\n       ├──▶ Rev 1 (deployed) ──▶ Secret: sh.helm.release.v1.web-app.v1\n       │                         └──▶ helm test (hook: test Pod -> HTTP 200)\n       ├──▶ Broken upgrade (--atomic --timeout 25s)\n       │    └──▶ Readiness fails ──▶ Auto-rollback to healthy Rev 1!\n       ├──▶ Valid upgrade (banner=v2)\n       └──▶ helm rollback web-app 1 ──▶ New monotonic revision created",
+      "objectives": [
+        "Install a chart with helm upgrade --install --create-namespace --wait and inspect its sh.helm.release.v1 Secret.",
+        "Author a helm.sh/hook: test Pod and run helm test to validate the live Service.",
+        "Trigger a failing upgrade with --atomic and verify Helm automatically rolls back.",
+        "Perform a valid upgrade, inspect helm history and helm get values, and execute helm rollback."
+      ],
+      "steps": [
+        {
+          "id": "helm-3.1.1",
+          "title": "Create web-app chart with readinessProbe and helm.sh/hook: test Pod",
+          "explanation": "Author a lightweight `busybox:1.36` HTTP service chart that serves a configurable banner on port 8080, includes a readiness probe on `probePath`, and ships a `templates/tests/test-connection.yaml` Pod annotated with `helm.sh/hook: test`.",
+          "commands": [
+            {
+              "label": "Create web-app chart with test hook",
+              "command": "rm -rf /workspace/lab-3.1 && mkdir -p /workspace/lab-3.1/web-app/templates/tests\n\ncat <<'EOF' > /workspace/lab-3.1/web-app/Chart.yaml\napiVersion: v2\nname: web-app\ndescription: Domain 3 release lifecycle and testing lab\ntype: application\nversion: 1.0.0\nappVersion: \"1.0.0\"\nEOF\n\ncat <<'EOF' > /workspace/lab-3.1/web-app/values.yaml\nbanner: \"hello-v1\"\nprobePath: \"/\"\nreplicaCount: 1\nEOF\n\ncat <<'EOF' > /workspace/lab-3.1/web-app/templates/deployment.yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: {{ .Release.Name }}\n  labels:\n    app: {{ .Release.Name }}\nspec:\n  replicas: {{ .Values.replicaCount }}\n  selector:\n    matchLabels:\n      app: {{ .Release.Name }}\n  template:\n    metadata:\n      labels:\n        app: {{ .Release.Name }}\n    spec:\n      containers:\n        - name: web\n          image: busybox:1.36\n          command: [\"sh\", \"-c\", \"mkdir -p /www && echo '{{ .Values.banner }}' > /www/index.html && exec httpd -f -p 8080 -h /www\"]\n          ports:\n            - containerPort: 8080\n          readinessProbe:\n            httpGet:\n              path: {{ .Values.probePath }}\n              port: 8080\n            initialDelaySeconds: 1\n            periodSeconds: 2\nEOF\n\ncat <<'EOF' > /workspace/lab-3.1/web-app/templates/service.yaml\napiVersion: v1\nkind: Service\nmetadata:\n  name: {{ .Release.Name }}\nspec:\n  selector:\n    app: {{ .Release.Name }}\n  ports:\n    - port: 80\n      targetPort: 8080\nEOF\n\ncat <<'EOF' > /workspace/lab-3.1/web-app/templates/tests/test-connection.yaml\napiVersion: v1\nkind: Pod\nmetadata:\n  name: {{ .Release.Name }}-test-connection\n  annotations:\n    \"helm.sh/hook\": test\n    \"helm.sh/hook-delete-policy\": before-hook-creation,hook-succeeded\nspec:\n  restartPolicy: Never\n  containers:\n    - name: wget\n      image: busybox:1.36\n      command: [\"sh\", \"-c\", \"wget -qO- http://{{ .Release.Name }}:80/ | grep -q '{{ .Values.banner }}'\"]\nEOF"
+            }
+          ],
+          "verification": {
+            "description": "web-app chart passes helm lint --strict",
+            "command": "helm lint --strict /workspace/lab-3.1/web-app && echo \"WEB_APP_LINT_OK\"",
+            "expectContains": "WEB_APP_LINT_OK"
+          }
+        },
+        {
+          "id": "helm-3.1.2",
+          "title": "Install release, inspect sh.helm.release.v1 Secret, and run helm test",
+          "explanation": "Deploy `web-app` into namespace `helm-lab-3-1` using `helm upgrade --install --create-namespace --wait`. Inspect the Helm v3 release Secret in Kubernetes and execute `helm test`.",
+          "commands": [
+            {
+              "label": "Install release, inspect release Secret, and run helm test",
+              "command": "sync-kubeconfig\nhelm upgrade --install web-app /workspace/lab-3.1/web-app --namespace helm-lab-3-1 --create-namespace --wait --timeout 90s\nkubectl get secrets -n helm-lab-3-1 -l owner=helm\nhelm test web-app -n helm-lab-3-1 --logs"
+            }
+          ],
+          "verification": {
+            "description": "Release Secret exists and helm test succeeds",
+            "command": "kubectl get secret -n helm-lab-3-1 sh.helm.release.v1.web-app.v1 >/dev/null && helm test web-app -n helm-lab-3-1 && echo \"INSTALL_AND_TEST_VERIFIED\"",
+            "expectContains": "INSTALL_AND_TEST_VERIFIED"
+          }
+        },
+        {
+          "id": "helm-3.1.3",
+          "title": "Negative check: trigger a failing --atomic upgrade and verify auto-rollback",
+          "explanation": "Attempt an upgrade with `--set probePath=/nonexistent --atomic --timeout 20s`. Because the new pod never becomes Ready within 20s, Helm automatically rolls back to the healthy previous state and returns a non-zero exit code.",
+          "commands": [
+            {
+              "label": "Run broken upgrade with --atomic and inspect history",
+              "command": "helm upgrade web-app /workspace/lab-3.1/web-app -n helm-lab-3-1 --set banner=broken-v2 --set probePath=/nonexistent --atomic --timeout 20s || echo \"ATOMIC_ROLLBACK_TRIGGERED\"\nhelm history web-app -n helm-lab-3-1"
+            }
+          ],
+          "verification": {
+            "description": "Release remains deployed on hello-v1 after failed --atomic upgrade",
+            "command": "helm status web-app -n helm-lab-3-1 -o json | jq -r '.info.status' | grep -qx 'deployed' && helm get manifest web-app -n helm-lab-3-1 | grep -q 'hello-v1' && echo \"ATOMIC_ROLLBACK_VERIFIED\"",
+            "expectContains": "ATOMIC_ROLLBACK_VERIFIED"
+          }
+        },
+        {
+          "id": "helm-3.1.4",
+          "title": "Perform a valid upgrade, inspect values/history, and roll back to revision 1",
+          "explanation": "Upgrade `banner=hello-v2` with `--wait`, confirm `helm get values` shows the override, then roll back to revision `1` with `helm rollback web-app 1 --wait`. Observe that `helm rollback` creates a new monotonic revision in `helm history`.",
+          "commands": [
+            {
+              "label": "Upgrade to hello-v2, inspect values, then roll back to revision 1",
+              "command": "helm upgrade web-app /workspace/lab-3.1/web-app -n helm-lab-3-1 --set banner=hello-v2 --wait --timeout 60s\nhelm get values web-app -n helm-lab-3-1\nhelm rollback web-app 1 -n helm-lab-3-1 --wait --timeout 60s\nhelm history web-app -n helm-lab-3-1"
+            }
+          ],
+          "verification": {
+            "description": "Rollback restored hello-v1 and recorded Rollback to 1 in helm history",
+            "command": "helm history web-app -n helm-lab-3-1 | grep -q 'Rollback to 1' && helm test web-app -n helm-lab-3-1 && echo \"ROLLBACK_AND_HISTORY_VERIFIED\"",
+            "expectContains": "ROLLBACK_AND_HISTORY_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Uninstall web-app release and delete namespace",
+          "command": "helm uninstall web-app -n helm-lab-3-1 2>/dev/null || true\nkubectl delete namespace helm-lab-3-1 --ignore-not-found\nrm -rf /workspace/lab-3.1"
+        }
+      ]
+    },
+    {
+      "id": "helm-lab-4.1-hooks-library-subcharts",
+      "domainId": "helm-domain-4",
+      "number": "4.1",
+      "title": "Lifecycle Hooks, Library Charts & Umbrella Subchart Dependencies",
+      "summary": "Author a type: library chart, wire it with a conditional subchart into an umbrella chart using Chart.lock and global values, and orchestrate weighted pre-install/post-upgrade hook Jobs with automatic cleanup policies.",
+      "estimatedMinutes": 35,
+      "estimatedCost": "$0.00 (100% local containers)",
+      "taskIds": [
+        "helm-4.1",
+        "helm-4.2",
+        "helm-4.3"
+      ],
+      "skillIds": [
+        "helm-hooks",
+        "library-charts",
+        "subcharts",
+        "chart-lock",
+        "global-values"
+      ],
+      "architectureDiagram": "  umbrella-app/ (Chart.yaml dependencies + Chart.lock)\n  ├── dependency: common-lib (type: library -> shared labels/security helpers)\n  ├── dependency: cache-subchart (alias: cache, condition: cache.enabled)\n  │   └── inherits .Values.global.environment from parent!\n  └── templates/hooks/\n      ├── pre-install Job  (weight: -5, delete-policy: before-hook-creation,hook-succeeded)\n      └── post-upgrade Job (weight:  5, delete-policy: before-hook-creation,hook-succeeded)",
+      "objectives": [
+        "Build a type: library chart and verify helm install refuses to install it directly.",
+        "Compose an umbrella chart with dependencies, Chart.lock, alias, condition, and global values.",
+        "Configure weighted pre-install and post-upgrade hook Jobs with hook-delete-policy cleanup.",
+        "Verify conditional subchart toggling (cache.enabled=false) and automatic hook Job cleanup."
+      ],
+      "steps": [
+        {
+          "id": "helm-4.1.1",
+          "title": "Create type: library chart (common-lib) and verify it is not directly installable",
+          "explanation": "Library charts (`type: library`) only export named templates (`_*.tpl`) for other charts to include. Confirm `helm install` rejects direct installation of a library chart.",
+          "commands": [
+            {
+              "label": "Create common-lib library chart and test direct install rejection",
+              "command": "rm -rf /workspace/lab-4.1 && mkdir -p /workspace/lab-4.1/common-lib/templates\n\ncat <<'EOF' > /workspace/lab-4.1/common-lib/Chart.yaml\napiVersion: v2\nname: common-lib\ndescription: Shared organizational template helpers\ntype: library\nversion: 1.0.0\nEOF\n\ncat <<'EOF' > /workspace/lab-4.1/common-lib/templates/_common.tpl\n{{- define \"common.standardLabels\" -}}\napp.kubernetes.io/managed-by: {{ .Release.Service }}\napp.kubernetes.io/part-of: umbrella-platform\nplatform.env: {{ .Values.global.environment | default \"dev\" | quote }}\n{{- end -}}\nEOF\n\nhelm install should-fail /workspace/lab-4.1/common-lib 2>&1 || echo \"LIBRARY_NOT_INSTALLABLE\""
+            }
+          ],
+          "verification": {
+            "description": "helm install exits non-zero on type: library chart",
+            "command": "! helm install should-fail /workspace/lab-4.1/common-lib >/dev/null 2>&1 && echo \"LIBRARY_REJECTION_VERIFIED\"",
+            "expectContains": "LIBRARY_REJECTION_VERIFIED"
+          }
+        },
+        {
+          "id": "helm-4.1.2",
+          "title": "Create cache-subchart and umbrella-app with dependencies, Chart.lock, and hooks",
+          "explanation": "Create `cache-subchart` (consuming `.Values.global.environment`) and `umbrella-app` referencing both `common-lib` and `cache-subchart` (`alias: cache`, `condition: cache.enabled`). Add weighted `pre-install` (`-5`) and `post-upgrade` (`5`) hook Jobs with `hook-delete-policy: before-hook-creation,hook-succeeded`, then run `helm dependency update`.",
+          "commands": [
+            {
+              "label": "Create cache-subchart, umbrella-app, hooks, and build Chart.lock",
+              "command": "mkdir -p /workspace/lab-4.1/cache-subchart/templates /workspace/lab-4.1/umbrella-app/templates\n\ncat <<'EOF' > /workspace/lab-4.1/cache-subchart/Chart.yaml\napiVersion: v2\nname: cache-subchart\ndescription: Optional cache subchart\ntype: application\nversion: 1.0.0\nEOF\n\ncat <<'EOF' > /workspace/lab-4.1/cache-subchart/values.yaml\nmaxMemory: \"128Mi\"\nEOF\n\ncat <<'EOF' > /workspace/lab-4.1/cache-subchart/templates/configmap.yaml\napiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: {{ .Release.Name }}-cache-cfg\ndata:\n  MAX_MEMORY: {{ .Values.maxMemory | quote }}\n  GLOBAL_ENV: {{ .Values.global.environment | quote }}\nEOF\n\ncat <<'EOF' > /workspace/lab-4.1/umbrella-app/Chart.yaml\napiVersion: v2\nname: umbrella-app\ndescription: Umbrella chart with library, subchart, and lifecycle hooks\ntype: application\nversion: 1.0.0\ndependencies:\n  - name: common-lib\n    version: \"1.0.0\"\n    repository: \"file://../common-lib\"\n  - name: cache-subchart\n    alias: cache\n    version: \"1.0.0\"\n    repository: \"file://../cache-subchart\"\n    condition: cache.enabled\nEOF\n\ncat <<'EOF' > /workspace/lab-4.1/umbrella-app/values.yaml\nglobal:\n  environment: staging\ncache:\n  enabled: true\n  maxMemory: \"256Mi\"\nEOF\n\ncat <<'EOF' > /workspace/lab-4.1/umbrella-app/templates/configmap.yaml\napiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: {{ .Release.Name }}-app-cfg\n  labels:\n    {{- include \"common.standardLabels\" . | nindent 4 }}\ndata:\n  COMPONENT: \"umbrella-api\"\nEOF\n\ncat <<'EOF' > /workspace/lab-4.1/umbrella-app/templates/hook-pre-install.yaml\napiVersion: batch/v1\nkind: Job\nmetadata:\n  name: {{ .Release.Name }}-pre-install-check\n  annotations:\n    \"helm.sh/hook\": pre-install\n    \"helm.sh/hook-weight\": \"-5\"\n    \"helm.sh/hook-delete-policy\": before-hook-creation,hook-succeeded\nspec:\n  backoffLimit: 1\n  template:\n    spec:\n      restartPolicy: Never\n      containers:\n        - name: precheck\n          image: busybox:1.36\n          command: [\"sh\", \"-c\", \"echo pre-install-hook-ok\"]\nEOF\n\ncat <<'EOF' > /workspace/lab-4.1/umbrella-app/templates/hook-post-upgrade.yaml\napiVersion: batch/v1\nkind: Job\nmetadata:\n  name: {{ .Release.Name }}-post-upgrade-notify\n  annotations:\n    \"helm.sh/hook\": post-upgrade\n    \"helm.sh/hook-weight\": \"5\"\n    \"helm.sh/hook-delete-policy\": before-hook-creation,hook-succeeded\nspec:\n  backoffLimit: 1\n  template:\n    spec:\n      restartPolicy: Never\n      containers:\n        - name: notify\n          image: busybox:1.36\n          command: [\"sh\", \"-c\", \"echo post-upgrade-hook-ok\"]\nEOF\n\nhelm dependency update /workspace/lab-4.1/umbrella-app\nls -la /workspace/lab-4.1/umbrella-app/charts /workspace/lab-4.1/umbrella-app/Chart.lock"
+            }
+          ],
+          "verification": {
+            "description": "Chart.lock exists and umbrella-app renders both library labels and subchart global values",
+            "command": "test -f /workspace/lab-4.1/umbrella-app/Chart.lock && helm template demo /workspace/lab-4.1/umbrella-app | grep -q 'GLOBAL_ENV: \"staging\"' && helm template demo /workspace/lab-4.1/umbrella-app | grep -q 'platform.env: \"staging\"' && echo \"UMBRELLA_DEPS_VERIFIED\"",
+            "expectContains": "UMBRELLA_DEPS_VERIFIED"
+          }
+        },
+        {
+          "id": "helm-4.1.3",
+          "title": "Install umbrella-app, verify hook cleanup, and toggle subchart off on upgrade",
+          "explanation": "Install `umbrella-app` into `helm-lab-4-1`. The `pre-install` Job runs before resources are created and is automatically deleted upon success by `hook-delete-policy`. Then upgrade with `--set cache.enabled=false` to trigger the `post-upgrade` hook and remove the optional subchart ConfigMap.",
+          "commands": [
+            {
+              "label": "Install umbrella-app, verify subchart + hook cleanup, then upgrade with cache.enabled=false",
+              "command": "sync-kubeconfig\nhelm upgrade --install platform /workspace/lab-4.1/umbrella-app -n helm-lab-4-1 --create-namespace --wait --timeout 90s\nkubectl get configmaps,jobs -n helm-lab-4-1\nhelm upgrade platform /workspace/lab-4.1/umbrella-app -n helm-lab-4-1 --set cache.enabled=false --wait --timeout 90s\nkubectl get configmaps,jobs -n helm-lab-4-1"
+            }
+          ],
+          "verification": {
+            "description": "Parent ConfigMap exists, cache subchart ConfigMap was removed when cache.enabled=false, and succeeded hook Jobs were cleaned up",
+            "command": "kubectl get cm -n helm-lab-4-1 platform-app-cfg >/dev/null && ! kubectl get cm -n helm-lab-4-1 platform-cache-cfg >/dev/null 2>&1 && test -z \"$(kubectl get jobs -n helm-lab-4-1 -o name)\" && echo \"HOOKS_AND_SUBCHART_TOGGLE_VERIFIED\"",
+            "expectContains": "HOOKS_AND_SUBCHART_TOGGLE_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Uninstall platform release and delete namespace",
+          "command": "helm uninstall platform -n helm-lab-4-1 2>/dev/null || true\nkubectl delete namespace helm-lab-4-1 --ignore-not-found\nrm -rf /workspace/lab-4.1"
+        }
+      ]
+    },
+    {
+      "id": "helm-lab-5.1-oci-provenance-security",
+      "domainId": "helm-domain-5",
+      "number": "5.1",
+      "title": "OCI Registries, GPG Provenance Signing & Restricted Chart Hardening",
+      "summary": "Harden a chart for Kubernetes Pod Security Admission restricted mode, sign the packaged archive with GPG provenance (.prov), prove helm verify rejects tampered archives, and push/pull/install the chart via the local OCI registry.",
+      "estimatedMinutes": 35,
+      "estimatedCost": "$0.00 (100% local containers)",
+      "taskIds": [
+        "helm-5.1",
+        "helm-5.2",
+        "helm-5.3"
+      ],
+      "skillIds": [
+        "oci-registry",
+        "helm-push",
+        "helm-verify",
+        "gpg-provenance",
+        "pod-security-restricted"
+      ],
+      "architectureDiagram": "  secure-app/ (non-root, drop ALL caps, readOnlyRootFilesystem, RuntimeDefault)\n       │\n       ├──▶ helm package --sign --keyring secring.gpg\n       │    ├── secure-app-1.0.0.tgz\n       │    └── secure-app-1.0.0.tgz.prov  ──▶ helm verify (passes clean, FAILS tampered)\n       │\n       └──▶ helm push ... oci://oci-registry:5000/charts --plain-http\n            └──▶ helm upgrade --install ... oci://oci-registry:5000/charts/secure-app\n                 └──▶ Deployed into PSA enforce=restricted namespace!",
+      "objectives": [
+        "Author a hardened chart Deployment compliant with Pod Security Admission enforce=restricted.",
+        "Prove an unhardened override (runAsNonRoot=false) is rejected by the restricted namespace.",
+        "Sign a chart with GPG (helm package --sign), verify it with helm verify, and confirm tampered archives fail verification.",
+        "Push, inspect (helm show chart), and install a chart directly from the internal OCI registry (oci://oci-registry:5000)."
+      ],
+      "steps": [
+        {
+          "id": "helm-5.1.1",
+          "title": "Create hardened secure-app chart and PSA restricted namespace",
+          "explanation": "Create namespace `helm-lab-5-1` with `pod-security.kubernetes.io/enforce=restricted` and author `secure-app` with `runAsNonRoot: true`, `runAsUser: 1000`, `allowPrivilegeEscalation: false`, `capabilities.drop: [ALL]`, `readOnlyRootFilesystem: true`, `seccompProfile.type: RuntimeDefault`, and an `emptyDir` at `/tmp`.",
+          "commands": [
+            {
+              "label": "Create restricted namespace and hardened secure-app chart",
+              "command": "sync-kubeconfig\nkubectl create namespace helm-lab-5-1 --dry-run=client -o yaml | kubectl apply -f -\nkubectl label namespace helm-lab-5-1 pod-security.kubernetes.io/enforce=restricted --overwrite\n\nrm -rf /workspace/lab-5.1 && mkdir -p /workspace/lab-5.1/secure-app/templates /workspace/lab-5.1/dist\n\ncat <<'EOF' > /workspace/lab-5.1/secure-app/Chart.yaml\napiVersion: v2\nname: secure-app\ndescription: Hardened OCI-published chart for Domain 5\ntype: application\nversion: 1.0.0\nappVersion: \"1.0.0\"\nEOF\n\ncat <<'EOF' > /workspace/lab-5.1/secure-app/values.yaml\nsecurity:\n  runAsNonRoot: true\n  runAsUser: 1000\n  allowPrivilegeEscalation: false\n  readOnlyRootFilesystem: true\nEOF\n\ncat <<'EOF' > /workspace/lab-5.1/secure-app/templates/deployment.yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: {{ .Release.Name }}\nspec:\n  replicas: 1\n  selector:\n    matchLabels:\n      app: {{ .Release.Name }}\n  template:\n    metadata:\n      labels:\n        app: {{ .Release.Name }}\n    spec:\n      automountServiceAccountToken: false\n      securityContext:\n        runAsNonRoot: {{ .Values.security.runAsNonRoot }}\n        runAsUser: {{ .Values.security.runAsUser }}\n        seccompProfile:\n          type: RuntimeDefault\n      containers:\n        - name: app\n          image: busybox:1.36\n          command: [\"sh\", \"-c\", \"echo ok > /tmp/index.html && exec httpd -f -p 8080 -h /tmp\"]\n          ports:\n            - containerPort: 8080\n          securityContext:\n            allowPrivilegeEscalation: {{ .Values.security.allowPrivilegeEscalation }}\n            readOnlyRootFilesystem: {{ .Values.security.readOnlyRootFilesystem }}\n            capabilities:\n              drop: [\"ALL\"]\n          volumeMounts:\n            - name: tmp\n              mountPath: /tmp\n      volumes:\n        - name: tmp\n          emptyDir: {}\nEOF"
+            }
+          ],
+          "verification": {
+            "description": "Namespace enforces restricted PSA and unhardened override is rejected on dry-run",
+            "command": "kubectl get ns helm-lab-5-1 -o jsonpath='{.metadata.labels.pod-security\\.kubernetes\\.io/enforce}' | grep -qx 'restricted' && ! (helm template insecure /workspace/lab-5.1/secure-app --set security.runAsNonRoot=false --set security.allowPrivilegeEscalation=true | kubectl apply -n helm-lab-5-1 --dry-run=server -f - >/dev/null 2>&1) && echo \"PSA_RESTRICTED_ENFORCED\"",
+            "expectContains": "PSA_RESTRICTED_ENFORCED"
+          }
+        },
+        {
+          "id": "helm-5.1.2",
+          "title": "Generate GPG keypair, sign chart with provenance (.prov), and test tamper detection",
+          "explanation": "Generate a local GPG signing key, export legacy `secring.gpg` and `pubring.gpg` keyrings required by Helm v3's OpenPGP verifier, sign the chart with `helm package --sign`, verify it with `helm verify`, and confirm a modified copy fails verification.",
+          "commands": [
+            {
+              "label": "Generate GPG keys, sign chart, verify clean and tampered archives",
+              "command": "export GNUPGHOME=/workspace/lab-5.1/gnupg\nmkdir -p \"$GNUPGHOME\" && chmod 700 \"$GNUPGHOME\"\ncat <<'EOF' > \"$GNUPGHOME/keygen.batch\"\n%echo Generating Helm signing key\nKey-Type: RSA\nKey-Length: 2048\nName-Real: Helm Lab Signer\nName-Email: signer@helm-lab.local\nExpire-Date: 0\n%no-protection\n%commit\nEOF\ngpg --batch --gen-key \"$GNUPGHOME/keygen.batch\"\ngpg --export-secret-keys \"signer@helm-lab.local\" > /workspace/lab-5.1/secring.gpg\ngpg --export \"signer@helm-lab.local\" > /workspace/lab-5.1/pubring.gpg\n\nhelm package /workspace/lab-5.1/secure-app --sign --key \"Helm Lab Signer\" --keyring /workspace/lab-5.1/secring.gpg -d /workspace/lab-5.1/dist\nhelm verify --keyring /workspace/lab-5.1/pubring.gpg /workspace/lab-5.1/dist/secure-app-1.0.0.tgz\n\ncp /workspace/lab-5.1/dist/secure-app-1.0.0.tgz /workspace/lab-5.1/dist/tampered.tgz\ncp /workspace/lab-5.1/dist/secure-app-1.0.0.tgz.prov /workspace/lab-5.1/dist/tampered.tgz.prov\nprintf 'X' >> /workspace/lab-5.1/dist/tampered.tgz\nhelm verify --keyring /workspace/lab-5.1/pubring.gpg /workspace/lab-5.1/dist/tampered.tgz 2>&1 || echo \"TAMPERED_ARCHIVE_REJECTED\""
+            }
+          ],
+          "verification": {
+            "description": "Clean signed chart passes helm verify and tampered archive fails helm verify",
+            "command": "helm verify --keyring /workspace/lab-5.1/pubring.gpg /workspace/lab-5.1/dist/secure-app-1.0.0.tgz >/dev/null && ! helm verify --keyring /workspace/lab-5.1/pubring.gpg /workspace/lab-5.1/dist/tampered.tgz >/dev/null 2>&1 && echo \"PROVENANCE_VERIFIED\"",
+            "expectContains": "PROVENANCE_VERIFIED"
+          }
+        },
+        {
+          "id": "helm-5.1.3",
+          "title": "Push chart to local OCI registry, inspect metadata, and install from oci://",
+          "explanation": "Push `secure-app-1.0.0.tgz` to `oci://oci-registry:5000/charts` using `--plain-http`, inspect it remotely with `helm show chart`, and install it directly from the OCI reference into the PSA `restricted` namespace.",
+          "commands": [
+            {
+              "label": "Push to OCI registry, inspect, and install into restricted namespace",
+              "command": "helm push /workspace/lab-5.1/dist/secure-app-1.0.0.tgz oci://oci-registry:5000/charts --plain-http\ncurl -fsS http://oci-registry:5000/v2/_catalog | jq .\nhelm show chart oci://oci-registry:5000/charts/secure-app --version 1.0.0 --plain-http\nhelm upgrade --install secure-app oci://oci-registry:5000/charts/secure-app --version 1.0.0 --plain-http -n helm-lab-5-1 --wait --timeout 90s\nkubectl get pods -n helm-lab-5-1"
+            }
+          ],
+          "verification": {
+            "description": "Chart is listed in OCI registry catalog and Deployment is Ready in restricted namespace",
+            "command": "curl -fsS http://oci-registry:5000/v2/_catalog | grep -q 'charts/secure-app' && kubectl rollout status deployment/secure-app -n helm-lab-5-1 --timeout=60s && echo \"OCI_DEPLOY_VERIFIED\"",
+            "expectContains": "OCI_DEPLOY_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Uninstall secure-app release, delete namespace, and clean workspace",
+          "command": "helm uninstall secure-app -n helm-lab-5-1 2>/dev/null || true\nkubectl delete namespace helm-lab-5-1 --ignore-not-found\nrm -rf /workspace/lab-5.1"
+        }
+      ]
+    }
+  ],
+  "decisionPractice": {
+    "helm-lab-1.1-chart-structure-packaging": {
+      "matrix": {
+        "title": "Chart Packaging & CRD Lifecycle Boundaries",
+        "columns": [
+          "Artifact / Command",
+          "Behavior in Helm v3",
+          "Common Exam Trap"
+        ],
+        "rows": [
+          [
+            "`Chart.yaml` `version`",
+            "Strict SemVer2 chart release version (required)",
+            "Using non-SemVer strings like `v1.2-prod` fails `helm lint`"
+          ],
+          [
+            "`Chart.yaml` `appVersion`",
+            "Informational string for the packaged application version",
+            "Assuming `appVersion` must be SemVer or auto-updates image tags"
+          ],
+          [
+            "`crds/` directory",
+            "Installed once before templates on initial `helm install`",
+            "Expecting `helm upgrade` or `helm uninstall` to update or delete CRDs (Helm intentionally does neither)"
+          ],
+          [
+            "`.helmignore`",
+            "Excludes matching files from `helm package` `.tgz` archives",
+            "Forgetting `.helmignore` and leaking local `.env` or secret files into published charts"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "helm-dp-1.1",
+          "prompt": "You add a new field to a CustomResourceDefinition located in `crds/widget-crd.yaml`, bump `Chart.yaml` `version` from `1.0.0` to `1.1.0`, and run `helm upgrade`. Why is the CRD in the cluster unchanged?",
+          "options": [
+            {
+              "label": "Helm intentionally never upgrades or deletes CRDs inside `crds/` to prevent accidental cluster-wide data loss",
+              "explanation": "Correct — Helm installs `crds/` only when they do not already exist; CRD upgrades must be applied separately (e.g., `kubectl apply`) or managed by a dedicated CRD chart/operator."
+            },
+            {
+              "label": "You forgot to pass `--include-crds` to `helm upgrade`",
+              "explanation": "`--include-crds` is a flag for `helm template`, not `helm upgrade`."
+            },
+            {
+              "label": "`crds/` files must use Go template expressions to trigger upgrades",
+              "explanation": "Helm explicitly forbids Go templating inside the `crds/` directory."
+            },
+            {
+              "label": "CRDs are only upgraded when `appVersion` also changes",
+              "explanation": "`appVersion` is purely informational metadata and has no effect on CRD installation."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Helm installs `crds/` on first install only — it never templates, upgrades, or uninstalls them."
+        },
+        {
+          "id": "helm-dp-1.2",
+          "prompt": "Before pushing a chart to production, you want to validate both template rendering AND Kubernetes API schema compatibility without creating any objects in the cluster. Which command gives the strongest pre-flight check?",
+          "options": [
+            {
+              "label": "`helm template` only",
+              "explanation": "`helm template` renders locally offline without contacting the Kubernetes API server."
+            },
+            {
+              "label": "`helm install --dry-run=server` (or `helm upgrade --dry-run=server`) after `helm lint --strict`",
+              "explanation": "Correct — `helm lint --strict` validates chart structure, and `--dry-run=server` sends rendered manifests to `kube-apiserver` for admission and schema validation without persisting objects."
+            },
+            {
+              "label": "`helm package --verify`",
+              "explanation": "`helm package` builds an archive and does not validate against the cluster API server."
+            },
+            {
+              "label": "`helm show values`",
+              "explanation": "`helm show values` only prints the default `values.yaml`."
+            }
+          ],
+          "correctIndex": 1,
+          "takeaway": "Combine `helm lint --strict` (static chart hygiene) with `--dry-run=server` (live API server & admission validation)."
+        }
+      ]
+    },
+    "helm-lab-2.1-templates-values-schema": {
+      "matrix": {
+        "title": "Template Actions & Values Precedence",
+        "columns": [
+          "Construct / Flag",
+          "How It Works",
+          "When to Use It"
+        ],
+        "rows": [
+          [
+            "`include \"name\" . | nindent 4`",
+            "Returns rendered string so it can be piped into Sprig functions",
+            "Always prefer over `template` when indentation or string transforms are needed"
+          ],
+          [
+            "`template \"name\" .`",
+            "Built-in Go action that writes directly to output (not pipeable)",
+            "Avoid for YAML blocks needing `indent`/`nindent`"
+          ],
+          [
+            "`values.yaml` < `-f a.yaml` < `-f b.yaml` < `--set`",
+            "Rightmost `-f` overrides left; `--set` overrides all `-f` files",
+            "Keep base defaults in `values.yaml`, env overrides in `-f`, CI tags in `--set-string`"
+          ],
+          [
+            "`key: null` in overlay",
+            "Deletes `key` from the merged values map",
+            "Removing an unwanted default flag or annotation from a parent `values.yaml`"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "helm-dp-2.1",
+          "prompt": "Inside a `{{- with .Values.ingress }}` block, you write `name: {{ .Release.Name }}` and Helm renders an empty string or errors. What is the fix?",
+          "options": [
+            {
+              "label": "Use `{{ $.Release.Name }}` because `with` rebinds `.` to `.Values.ingress` while `$` always points to the root context",
+              "explanation": "Correct — both `with` and `range` change the current dot (`.`) scope, whereas `$` stays anchored to the top-level template object."
+            },
+            {
+              "label": "Replace `with` with `include`",
+              "explanation": "`include` invokes a named template; it does not replace conditional scoping."
+            },
+            {
+              "label": "Move `.Release.Name` into `values.yaml`",
+              "explanation": "`.Release` is a built-in Helm object populated at runtime, not defined in `values.yaml`."
+            },
+            {
+              "label": "Add `| quote` after `.Release.Name`",
+              "explanation": "Quoting an undefined field still evaluates to empty."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Inside `with` and `range`, `.` is rebound to the inner object — always use `$` to reach `.Release`, `.Chart`, or top-level `.Values`."
+        },
+        {
+          "id": "helm-dp-2.2",
+          "prompt": "A CI pipeline runs `helm upgrade app ./chart --set image.tag=12345678` and Kubernetes fails because the Deployment receives `1.2345678e+07` or an integer instead of a string. How do you prevent type coercion?",
+          "options": [
+            {
+              "label": "Pass `--set-string image.tag=12345678` (and enforce `type: string` in `values.schema.json`)",
+              "explanation": "Correct — `--set-string` forces Helm to store the value as a string, and `values.schema.json` catches accidental numeric coercion early."
+            },
+            {
+              "label": "Pass `--atomic` to `helm upgrade`",
+              "explanation": "`--atomic` handles rollback on failure, not YAML/CLI type coercion."
+            },
+            {
+              "label": "Use `--reuse-values`",
+              "explanation": "`--reuse-values` keeps previous release values rather than forcing string types."
+            },
+            {
+              "label": "Rename `image.tag` to `image.version`",
+              "explanation": "The YAML parser coerces unquoted numeric values regardless of key name."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Use `--set-string` for commit SHAs, numeric build IDs, and leading-zero tags, backed by `values.schema.json`."
+        }
+      ]
+    },
+    "helm-lab-3.1-release-lifecycle-testing": {
+      "matrix": {
+        "title": "Upgrade & Recovery Flags Comparison",
+        "columns": [
+          "Flag / Command",
+          "Effect on Values or Resources",
+          "Production Guidance"
+        ],
+        "rows": [
+          [
+            "`--atomic`",
+            "Implies `--wait`; rolls back automatically if upgrade fails or times out",
+            "Recommended for automated CI/CD upgrades with an explicit `--timeout`"
+          ],
+          [
+            "`--cleanup-on-fail`",
+            "Deletes NEW resources created during a failed upgrade (does not roll back modified ones)",
+            "Lighter than `--atomic`, but leaves prior partial changes unless rolled back"
+          ],
+          [
+            "`--reuse-values`",
+            "Keeps last release's values and merges new overrides; ignores new chart `values.yaml` defaults",
+            "Trap when upgrading to a new chart version that introduces new required keys"
+          ],
+          [
+            "`--reset-values`",
+            "Discards previous release overrides and resets to the chart's `values.yaml` (+ any `-f`/`--set` passed now)",
+            "Safest when full declarative values files are checked into Git"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "helm-dp-3.1",
+          "prompt": "Your release is at revision 4. You run `helm rollback my-app 2` and it succeeds. What revision number is now active in `helm history my-app`?",
+          "options": [
+            {
+              "label": "Revision 2, and revisions 3 and 4 are deleted",
+              "explanation": "Helm never deletes history on rollback."
+            },
+            {
+              "label": "Revision 5, whose manifest and values match revision 2",
+              "explanation": "Correct — Helm release revisions are strictly monotonic; rolling back from 4 to 2 creates revision 5 with description `Rollback to 2`."
+            },
+            {
+              "label": "Revision 4 is overwritten in place",
+              "explanation": "Each Helm state transition creates a new Secret revision (`sh.helm.release.v1.<name>.v5`)."
+            },
+            {
+              "label": "Revision 1",
+              "explanation": "You rolled back to revision 2, creating revision 5."
+            }
+          ],
+          "correctIndex": 1,
+          "takeaway": "`helm rollback` always increments the revision counter (creating a new revision) so audit history stays intact."
+        },
+        {
+          "id": "helm-dp-3.2",
+          "prompt": "A team runs `helm upgrade api ./chart --reuse-values --set replicaCount=4` after upgrading the chart from `1.0.0` to `2.0.0`, which added a new default key `.Values.metrics.port` in `values.yaml`. The upgrade fails with a nil pointer error. Why?",
+          "options": [
+            {
+              "label": "`--reuse-values` reuses the previous release's computed values and ignores newly added keys in the new chart's `values.yaml`",
+              "explanation": "Correct — `--reuse-values` does not merge new chart defaults; pass declarative `-f` files (or `--reset-then-reuse-values` in newer workflows) instead."
+            },
+            {
+              "label": "`--set` cannot be combined with `--reuse-values`",
+              "explanation": "`--set` can be combined with `--reuse-values`, but new chart defaults are still skipped."
+            },
+            {
+              "label": "Helm v3 requires `helm uninstall` before minor/major chart upgrades",
+              "explanation": "In-place `helm upgrade` is standard across chart versions."
+            },
+            {
+              "label": "The release Secret reached its 1 MB limit",
+              "explanation": "A nil pointer error indicates a missing template value, not Secret size."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Avoid `--reuse-values` across chart version upgrades; maintain version-controlled `-f env.yaml` files for reproducible upgrades."
+        }
+      ]
+    },
+    "helm-lab-4.1-hooks-library-subcharts": {
+      "matrix": {
+        "title": "Hooks, Library Charts & Subchart Patterns",
+        "columns": [
+          "Feature",
+          "Key Mechanism",
+          "Critical Gotcha"
+        ],
+        "rows": [
+          [
+            "Lifecycle Hooks",
+            "`helm.sh/hook`, `hook-weight` (ascending), `hook-delete-policy`",
+            "Hook resources are NOT managed by the release and are NOT deleted by `helm uninstall` unless `hook-delete-policy` removes them"
+          ],
+          [
+            "Library Chart (`type: library`)",
+            "Exports `_*.tpl` named templates for consuming charts",
+            "Cannot be installed directly and produces no manifests by itself"
+          ],
+          [
+            "Subchart Values",
+            "Parent configures child under `<subchart-name-or-alias>:` key",
+            "Child cannot read arbitrary parent keys — only its own key and `.Values.global`"
+          ],
+          [
+            "`Chart.lock`",
+            "Pins exact resolved dependency versions and digests",
+            "`helm dependency build` strictly honors `Chart.lock`; `helm dependency update` re-resolves from `Chart.yaml`"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "helm-dp-4.1",
+          "prompt": "You configure two `pre-upgrade` Jobs: Job A has `helm.sh/hook-weight: \"-5\"` and Job B has `helm.sh/hook-weight: \"10\"`. Neither sets `helm.sh/hook-delete-policy`. In what order do they run, and what happens on the next `helm upgrade`?",
+          "options": [
+            {
+              "label": "Job A runs first (`-5` < `10`), then Job B; the next upgrade fails with `AlreadyExists` unless `before-hook-creation` or `hook-succeeded` delete policy is set",
+              "explanation": "Correct — Helm sorts hooks in ascending numeric weight order, and default delete policy is `before-hook-creation` only in Helm v3 if omitted, whereas leaving completed Jobs or reusing names without proper delete policy causes stale resources to linger after `helm uninstall`."
+            },
+            {
+              "label": "Job B runs first because higher weights have higher priority",
+              "explanation": "Hook weights execute in ASCENDING order (most negative first, highest positive last)."
+            },
+            {
+              "label": "Both Jobs run in parallel and are automatically deleted on `helm uninstall`",
+              "explanation": "Different weights run sequentially, and hook resources are not deleted on `helm uninstall`."
+            },
+            {
+              "label": "Negative hook weights are invalid in Helm v3",
+              "explanation": "Negative integers (as quoted strings, e.g., `\"-5\"`) are valid and commonly used to run earlier."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Hook weights run ascending (`-5` before `0` before `10`), must be quoted strings, and should always specify explicit `hook-delete-policy`."
+        },
+        {
+          "id": "helm-dp-4.2",
+          "prompt": "An umbrella chart includes the `postgresql` subchart twice (for `orders` and `billing` databases). How do you configure independent values for each instance in the parent `values.yaml`?",
+          "options": [
+            {
+              "label": "Assign distinct `alias:` names (`orders-db` and `billing-db`) in `Chart.yaml` `dependencies:` and configure `orders-db:` and `billing-db:` in parent `values.yaml`",
+              "explanation": "Correct — `alias` lets a parent chart import the same subchart multiple times with isolated value namespaces."
+            },
+            {
+              "label": "Put both database configs under `.Values.global`",
+              "explanation": "`.Values.global` is shared across ALL subcharts and cannot isolate two instances of the same chart."
+            },
+            {
+              "label": "Edit the `.tgz` files inside `charts/` directly",
+              "explanation": "Hand-editing `charts/*.tgz` breaks reproducibility and `Chart.lock` digests."
+            },
+            {
+              "label": "Set `type: library` on `postgresql`",
+              "explanation": "Library charts cannot render Kubernetes workloads."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Use `alias:` in `Chart.yaml` `dependencies:` whenever an umbrella chart needs multiple independent instances of the same subchart."
+        }
+      ]
+    },
+    "helm-lab-5.1-oci-provenance-security": {
+      "matrix": {
+        "title": "OCI Distribution, Provenance & Secret Hygiene",
+        "columns": [
+          "Security Layer",
+          "Helm v3 Mechanism",
+          "What It Protects Against"
+        ],
+        "rows": [
+          [
+            "OCI Chart Distribution",
+            "`oci://registry/repo/chart`, `helm registry login`, `helm push/pull`",
+            "Eliminates `index.yaml` bottlenecks; unifies chart and container image RBAC/scanning"
+          ],
+          [
+            "Provenance Signing",
+            "`helm package --sign` (`.prov`) + `helm verify` / `helm install --verify`",
+            "Detects tampered `.tgz` chart archives and proves publisher PGP identity"
+          ],
+          [
+            "Release Storage Secrets",
+            "`sh.helm.release.v1.<name>.v<N>` (base64 + gzip, NOT encrypted by Helm)",
+            "Requires Kubernetes etcd encryption at rest, strict RBAC on Secrets, and external secret stores (External Secrets / SOPS / Vault)"
+          ],
+          [
+            "Workload Hardening",
+            "Non-root, `drop: [ALL]`, `readOnlyRootFilesystem: true`, `RuntimeDefault` seccomp",
+            "Prevents container breakout and passes PSA `enforce=restricted` namespaces"
+          ]
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "helm-dp-5.1",
+          "prompt": "A security audit flags that plaintext database passwords passed via `--set db.password=...` are readable by anyone with `get secrets` in the release namespace, even if the app uses a separate Secret. Why, and what is the production fix?",
+          "options": [
+            {
+              "label": "Helm v3 stores the full rendered manifest and supplied values inside `sh.helm.release.v1.*` Secrets (only gzip+base64 encoded); use External Secrets Operator / CSI Secrets Store / Vault instead of passing raw secrets into Helm values",
+              "explanation": "Correct — Helm release Secrets contain every value passed via `-f` or `--set`, so secrets should be referenced externally at runtime rather than embedded in Helm values."
+            },
+            {
+              "label": "Helm v3 encrypts `--set` values with AES-256 automatically, so only `-f values.yaml` leaks",
+              "explanation": "Helm does NOT encrypt `--set` values; both `-f` and `--set` are stored in the release Secret."
+            },
+            {
+              "label": "Switching the Helm storage driver to `configmap` encrypts the release payload",
+              "explanation": "ConfigMaps are even less protected than Secrets and are not encrypted."
+            },
+            {
+              "label": "Signing the chart with `helm package --sign` encrypts `values.yaml`",
+              "explanation": "`.prov` files provide cryptographic integrity and authenticity signatures, not encryption."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Never pass raw production credentials into Helm values; reference externally synced Secrets (External Secrets Operator, Vault, or KMS/SOPS) and restrict RBAC on release Secrets."
+        },
+        {
+          "id": "helm-dp-5.2",
+          "prompt": "Your organization migrates from a classic HTTP Helm chart repository to an OCI registry (`oci://registry.example.com/charts`). Which command is NO LONGER used for OCI registries?",
+          "options": [
+            {
+              "label": "`helm repo add` and `helm repo update` (OCI registries do not use `index.yaml`)",
+              "explanation": "Correct — OCI registries use `helm registry login`, `helm push`, `helm pull`, and direct `oci://` URLs with `helm install`/`helm upgrade`."
+            },
+            {
+              "label": "`helm package`",
+              "explanation": "You still package a chart into a `.tgz` archive before running `helm push`."
+            },
+            {
+              "label": "`helm upgrade --install`",
+              "explanation": "`helm upgrade --install` accepts `oci://...` references directly."
+            },
+            {
+              "label": "`helm show values`",
+              "explanation": "`helm show values oci://... --version ...` works directly against OCI registries."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "OCI registries replace `helm repo add`/`index.yaml` with `helm registry login`, `helm push`, and direct `oci://` chart URLs."
+        }
+      ]
+    }
+  },
+  "diagnosticTrapQuestions": [
+    {
+      "id": "helm-trap-1-crds-upgrade",
+      "domainId": "helm-domain-1",
+      "topic": "CRD Lifecycle in crds/ Directory",
+      "isDiagnosticTrap": true,
+      "prompt": "A chart places a CustomResourceDefinition in `crds/mycrd.yaml`. What happens when you run `helm uninstall my-release`?",
+      "options": [
+        {
+          "label": "Helm leaves the CRD intact in the cluster and does NOT delete it",
+          "explanation": "Correct — Helm never deletes or upgrades CRDs in `crds/` because deleting a CRD cascades and wipes every custom resource of that kind across the entire cluster."
+        },
+        {
+          "label": "Helm deletes the CRD and all custom resources automatically",
+          "explanation": "Helm explicitly avoids deleting CRDs to prevent catastrophic cluster-wide data loss."
+        },
+        {
+          "label": "Helm prompts interactively before deleting the CRD",
+          "explanation": "Helm CLI does not prompt for CRD deletion during `helm uninstall`."
+        },
+        {
+          "label": "Helm moves the CRD into a backup ConfigMap",
+          "explanation": "Helm does not back up CRDs into ConfigMaps."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Files in `crds/` are installed once on initial `helm install`, never templated, never upgraded by `helm upgrade`, and never deleted by `helm uninstall`."
+    },
+    {
+      "id": "helm-trap-2-version-vs-appversion",
+      "domainId": "helm-domain-1",
+      "topic": "Chart.yaml version vs appVersion",
+      "isDiagnosticTrap": true,
+      "prompt": "Which statement accurately contrasts `version` and `appVersion` in `Chart.yaml`?",
+      "options": [
+        {
+          "label": "`version` must strictly follow SemVer2 for chart packaging/dependencies, while `appVersion` is an informational string for the packaged application",
+          "explanation": "Correct — `version` governs chart packaging and dependency resolution; `appVersion` is metadata (often quoted) that does not require SemVer2."
+        },
+        {
+          "label": "`appVersion` automatically overrides `image.tag` in all Deployment templates",
+          "explanation": "Templates only use `.Chart.AppVersion` if explicitly referenced (e.g., `default .Chart.AppVersion .Values.image.tag`)."
+        },
+        {
+          "label": "Both `version` and `appVersion` must be identical",
+          "explanation": "Chart versions and application versions evolve independently."
+        },
+        {
+          "label": "`version` is optional in `apiVersion: v2` charts",
+          "explanation": "`apiVersion`, `name`, and `version` are mandatory fields in `Chart.yaml`."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "`version` is the required SemVer2 chart version; `appVersion` is informational metadata for the application inside."
+    },
+    {
+      "id": "helm-trap-3-include-vs-template",
+      "domainId": "helm-domain-2",
+      "topic": "include Function vs template Action",
+      "isDiagnosticTrap": true,
+      "prompt": "Why does `{{ template \"mychart.labels\" . | nindent 4 }}` fail to parse in a Helm chart?",
+      "options": [
+        {
+          "label": "`template` is a built-in Go action that writes directly to output and cannot be piped; you must use Helm's `include` function (`{{ include \"mychart.labels\" . | nindent 4 }}`)",
+          "explanation": "Correct — `include` returns a string value that can be piped into `indent`, `nindent`, `upper`, or other Sprig functions."
+        },
+        {
+          "label": "`nindent` only works in `_helpers.tpl`",
+          "explanation": "`nindent` works in any template file."
+        },
+        {
+          "label": "Named templates cannot accept `.` as context",
+          "explanation": "Passing `.` (or a dict) is standard for named templates."
+        },
+        {
+          "label": "`template` was removed in Helm v3",
+          "explanation": "`template` still exists in Go's `text/template`, but `include` is preferred because it is pipeable."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Always use `include` instead of `template` whenever you need to pipe output into `indent`/`nindent` or other functions."
+    },
+    {
+      "id": "helm-trap-4-with-scope",
+      "domainId": "helm-domain-2",
+      "topic": "Root Scope ($) Inside with/range Blocks",
+      "isDiagnosticTrap": true,
+      "prompt": "Inside `{{- range .Values.hosts }}`, how do you reference the release name?",
+      "options": [
+        {
+          "label": "`{{ $.Release.Name }}`",
+          "explanation": "Correct — `range` rebinds `.` to each list element, while `$` always remains bound to the root template context."
+        },
+        {
+          "label": "`{{ .Release.Name }}`",
+          "explanation": "Inside `range`, `.` is the current loop item, not the root object."
+        },
+        {
+          "label": "`{{ ..Release.Name }}`",
+          "explanation": "`..` is invalid Go template syntax."
+        },
+        {
+          "label": "`{{ root.Release.Name }}`",
+          "explanation": "There is no built-in `root` identifier; `$` is the root variable."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Use `$` to access `.Release`, `.Chart`, or top-level `.Values` from inside `with` or `range` blocks."
+    },
+    {
+      "id": "helm-trap-5-set-null-and-string",
+      "domainId": "helm-domain-2",
+      "topic": "Values Deletion (null) & Type Coercion (--set-string)",
+      "isDiagnosticTrap": true,
+      "prompt": "Which TWO statements about Helm value overrides are TRUE? (Select TWO)",
+      "options": [
+        {
+          "label": "Setting a key to `null` in an overlay `-f` file (or `--set key=null`) removes that key from the merged values map",
+          "explanation": "Correct — `null` deletes a key inherited from `values.yaml` or an earlier `-f` file."
+        },
+        {
+          "label": "`--set-string` forces values to remain strings so numeric tags like `0042` or `123456` are not coerced into numbers",
+          "explanation": "Correct — `--set-string` bypasses YAML numeric/boolean auto-typing."
+        },
+        {
+          "label": "When multiple `-f` flags are passed (`-f a.yaml -f b.yaml`), the leftmost file (`a.yaml`) wins",
+          "explanation": "The RIGHTMOST `-f` file wins, and `--set` overrides all `-f` files."
+        },
+        {
+          "label": "`values.schema.json` is only evaluated during `helm package`",
+          "explanation": "Helm validates `values.schema.json` on `install`, `upgrade`, `lint`, and `template`."
+        }
+      ],
+      "correctIndex": 0,
+      "correctIndices": [
+        0,
+        1
+      ],
+      "takeaway": "Rightmost `-f` wins, `--set` beats `-f`, `null` deletes keys, and `--set-string` prevents numeric/boolean coercion."
+    },
+    {
+      "id": "helm-trap-6-reuse-vs-reset-values",
+      "domainId": "helm-domain-3",
+      "topic": "helm upgrade --reuse-values vs --reset-values",
+      "isDiagnosticTrap": true,
+      "prompt": "What happens if you pass BOTH `--reuse-values` and `--reset-values` to `helm upgrade`?",
+      "options": [
+        {
+          "label": "`--reset-values` takes precedence and clears previous release values, ignoring `--reuse-values`",
+          "explanation": "Correct — in Helm v3, `--reset-values` overrides `--reuse-values` if both are supplied."
+        },
+        {
+          "label": "Helm merges both flags identically to `--atomic`",
+          "explanation": "Neither flag has anything to do with `--atomic`."
+        },
+        {
+          "label": "Helm automatically rolls back to revision 1",
+          "explanation": "Neither flag triggers a rollback."
+        },
+        {
+          "label": "The flags are ignored unless `--wait` is also specified",
+          "explanation": "Value merge flags operate independently of `--wait`."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "In Helm v3, `--reset-values` discards prior release overrides (and takes precedence over `--reuse-values`); prefer explicit `-f` files in Git."
+    },
+    {
+      "id": "helm-trap-7-rollback-revision",
+      "domainId": "helm-domain-3",
+      "topic": "Monotonic Release Revision History",
+      "isDiagnosticTrap": true,
+      "prompt": "Release `payments` has revisions 1, 2, and 3. After running `helm rollback payments 1`, which Secret stores the active release state?",
+      "options": [
+        {
+          "label": "`sh.helm.release.v1.payments.v4`",
+          "explanation": "Correct — rolling back creates a brand-new revision (`v4`) whose payload matches revision 1."
+        },
+        {
+          "label": "`sh.helm.release.v1.payments.v1`",
+          "explanation": "`v1` remains in history as `superseded`; `v4` is the newly deployed revision."
+        },
+        {
+          "label": "`sh.helm.release.v1.payments.v3`",
+          "explanation": "`v3` becomes `superseded` after the rollback."
+        },
+        {
+          "label": "No Secret is stored in Helm v3 because Tiller was removed",
+          "explanation": "Helm v3 stores release state directly in Kubernetes Secrets in the release namespace."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Helm v3 stores every release revision in a Secret named `sh.helm.release.v1.<release>.v<N>`, and `helm rollback` always appends a new `v<N+1>`."
+    },
+    {
+      "id": "helm-trap-8-atomic-wait",
+      "domainId": "helm-domain-3",
+      "topic": "helm upgrade --atomic Behavior",
+      "isDiagnosticTrap": true,
+      "prompt": "When running `helm upgrade my-app ./chart --atomic`, what does `--atomic` do automatically?",
+      "options": [
+        {
+          "label": "It implicitly enables `--wait` and automatically rolls back the release if the upgrade fails or exceeds `--timeout`",
+          "explanation": "Correct — `--atomic` waits for resources to become Ready and reverts the release on failure."
+        },
+        {
+          "label": "It pauses the upgrade for manual approval before applying manifests",
+          "explanation": "`--atomic` is non-interactive."
+        },
+        {
+          "label": "It runs `helm test` automatically after every upgrade",
+          "explanation": "`helm test` must be invoked as a separate step after `helm upgrade`."
+        },
+        {
+          "label": "It disables `--timeout` so Helm waits indefinitely",
+          "explanation": "`--atomic` uses `--timeout` (default 5m) to decide when to abort and roll back."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "`--atomic` implies `--wait` and rolls back on failure/timeout, but does NOT run `helm test` automatically."
+    },
+    {
+      "id": "helm-trap-9-hook-cleanup",
+      "domainId": "helm-domain-4",
+      "topic": "Helm Hook Ownership & Cleanup",
+      "isDiagnosticTrap": true,
+      "prompt": "A `post-install` database migration Job has `helm.sh/hook: post-install` and `helm.sh/hook-delete-policy: before-hook-creation`. After `helm uninstall` removes the release, the completed Job still exists in the namespace. Why?",
+      "options": [
+        {
+          "label": "Hook resources are not managed as regular release manifests, so `helm uninstall` does not delete them; add `hook-succeeded` to `hook-delete-policy` to clean them up after completion",
+          "explanation": "Correct — `before-hook-creation` only deletes a prior hook before a new run; `hook-succeeded` deletes the hook immediately after it succeeds."
+        },
+        {
+          "label": "Kubernetes never allows deleting Jobs",
+          "explanation": "Jobs can be deleted normally or via `hook-delete-policy: hook-succeeded`."
+        },
+        {
+          "label": "`post-install` hooks are converted into CronJobs",
+          "explanation": "Hooks remain whatever Kubernetes kind you authored."
+        },
+        {
+          "label": "`helm uninstall` requires `--keep-history` to delete hooks",
+          "explanation": "`--keep-history` preserves release history Secrets; it does not delete hooks."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Always pair `before-hook-creation` with `hook-succeeded` (when logs aren't needed afterward) so hook Jobs don't linger after `helm uninstall`."
+    },
+    {
+      "id": "helm-trap-10-library-chart",
+      "domainId": "helm-domain-4",
+      "topic": "Library Charts (type: library)",
+      "isDiagnosticTrap": true,
+      "prompt": "What happens when a developer runs `helm install my-lib ./common-lib` on a chart whose `Chart.yaml` sets `type: library`?",
+      "options": [
+        {
+          "label": "Helm exits with an error stating that library charts are not installable",
+          "explanation": "Correct — `type: library` charts exist solely to share named templates with consuming `type: application` charts."
+        },
+        {
+          "label": "Helm installs a ConfigMap containing all `_*.tpl` files",
+          "explanation": "Library charts cannot be installed and do not generate manifests on their own."
+        },
+        {
+          "label": "Helm silently succeeds with 0 resources created",
+          "explanation": "Helm explicitly rejects `helm install` on `type: library` charts."
+        },
+        {
+          "label": "Helm converts the chart to `type: application` automatically",
+          "explanation": "Helm never mutates `Chart.yaml` `type`."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "`type: library` charts provide reusable `_*.tpl` helpers via `dependencies:` and can never be installed directly."
+    },
+    {
+      "id": "helm-trap-11-oci-vs-classic-repo",
+      "domainId": "helm-domain-5",
+      "topic": "OCI Chart Registries vs Classic HTTP Repos",
+      "isDiagnosticTrap": true,
+      "prompt": "You want to install version `1.2.0` of chart `api` hosted in an OCI registry at `oci://ghcr.io/org/charts/api`. Which command is valid in Helm v3?",
+      "options": [
+        {
+          "label": "`helm install my-api oci://ghcr.io/org/charts/api --version 1.2.0`",
+          "explanation": "Correct — Helm v3 installs OCI charts directly from `oci://` URLs without `helm repo add`."
+        },
+        {
+          "label": "`helm repo add my-oci oci://ghcr.io/org/charts && helm install my-api my-oci/api`",
+          "explanation": "`helm repo add` does not support `oci://` registries."
+        },
+        {
+          "label": "`helm install my-api ghcr.io/org/charts/api:1.2.0`",
+          "explanation": "OCI references in Helm must use the `oci://` scheme and `--version` (not `:tag` syntax)."
+        },
+        {
+          "label": "`helm pull --index oci://ghcr.io/org/charts/index.yaml`",
+          "explanation": "OCI registries do not use `index.yaml`."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Use `oci://<registry>/<repo>/<chart>` with `--version` directly in `helm install`, `helm upgrade`, `helm pull`, and `helm show`."
+    },
+    {
+      "id": "helm-trap-12-chart-security-multi",
+      "domainId": "helm-domain-5",
+      "topic": "Chart Provenance & Release Storage Security",
+      "isDiagnosticTrap": true,
+      "prompt": "Which TWO practices directly strengthen Helm chart and release security in production? (Select TWO)",
+      "options": [
+        {
+          "label": "Sign chart archives with `helm package --sign` and require `helm verify` / `helm install --verify` against trusted public keyrings",
+          "explanation": "Correct — cryptographic provenance files (`.prov`) detect tampered archives and verify publisher identity."
+        },
+        {
+          "label": "Keep sensitive credentials out of Helm values (use External Secrets / Vault / CSI) and enforce strict RBAC + etcd encryption on `sh.helm.release.v1.*` Secrets",
+          "explanation": "Correct — Helm release Secrets store base64+gzip encoded values and manifests, not encrypted data."
+        },
+        {
+          "label": "Switch Helm's storage driver to `HELM_DRIVER=configmap` to hide release data",
+          "explanation": "ConfigMaps are less restricted than Secrets and are not encrypted at rest."
+        },
+        {
+          "label": "Pass `--insecure-skip-tls-verify` when pulling from production OCI registries",
+          "explanation": "Disabling TLS verification exposes chart pulls to MITM tampering."
+        }
+      ],
+      "correctIndex": 0,
+      "correctIndices": [
+        0,
+        1
+      ],
+      "takeaway": "Combine signed chart provenance (`--verify`), hardened Pod `securityContext`, external secret injection, and tight RBAC on Helm release Secrets."
+    }
+  ]
+}
