@@ -67,7 +67,7 @@ function buildStatusSummary() {
   return {
     ok: true,
     service: 'security-plus-secops-ui',
-    exam: 'CompTIA Security+ (SY0-701)',
+    exam: 'CompTIA Security+ (SY0-801)',
     port: PORT,
     totalReports: reports.length,
     counts: { pass: passCount, warning: warnCount, fail: failCount },
@@ -100,7 +100,7 @@ function renderDashboardHtml() {
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Security+ (SY0-701) SecOps &amp; Compliance UI</title>
+  <title>Security+ (SY0-801) SecOps &amp; Compliance UI</title>
   <style>
     :root { color-scheme: dark; }
     body { font-family: system-ui, -apple-system, sans-serif; margin: 0; padding: 24px; background: #0f172a; color: #e2e8f0; }
@@ -133,7 +133,7 @@ function renderDashboardHtml() {
   <div class="container">
     <header>
       <div>
-        <h1>CompTIA Security+ (SY0-701) &mdash; Local SecOps &amp; Compliance UI</h1>
+        <h1>CompTIA Security+ (SY0-801) &mdash; Local SecOps &amp; Compliance UI</h1>
         <div class="subtitle">Defensive Security Operations, PKI, Hardening, SBOM &amp; Governance Status Dashboard (127.0.0.1:${PORT})</div>
       </div>
       <button class="btn" onclick="window.location.reload()">Refresh Status</button>

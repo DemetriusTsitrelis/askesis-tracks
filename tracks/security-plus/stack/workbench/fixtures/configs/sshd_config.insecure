@@ -1,4 +1,4 @@
-# Baseline insecure sshd_config fixture for Security+ SY0-701 hardening lab
+# Baseline insecure sshd_config fixture for Security+ SY0-801 hardening lab
 Port 22
 Protocol 1
 PermitRootLogin yes

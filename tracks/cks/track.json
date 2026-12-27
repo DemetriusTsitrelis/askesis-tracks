@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.0",
+  "version": "1.1.1",
   "id": "cks",
   "code": "CKS",
   "title": "Kubernetes CKS Workbench",
@@ -892,16 +892,16 @@
       "id": "cks-lab-2.2-apiserver-kubelet-hardening",
       "number": "2.2",
       "domainId": "cks-domain-2",
-      "title": "API-Server & Kubelet Hardening Audit (Anonymous Auth, RBAC & Admission)",
+      "title": "API-Server, RBAC & Audit Posture Hardening Audit",
       "difficulty": "Intermediate",
       "taskIds": [
         "cks-1.2",
         "cks-2.3"
       ],
-      "summary": "Audit the live local k3s API server for CKS cluster-hardening controls: prove unauthenticated requests to kube-system Secrets are denied (HTTP 401/403), verify no ClusterRoleBinding grants system:anonymous or system:unauthenticated cluster-admin access, and confirm API audit logging is active.",
+      "summary": "Audit the live local k3s API server for CKS cluster-hardening controls: prove unauthenticated requests to kube-system Secrets are denied (HTTP 401/403), verify no ClusterRoleBinding grants system:anonymous or system:unauthenticated cluster-admin access, and confirm API audit logging is active at /var/log/k8s-audit/audit.log.",
       "examSignals": [
         "Harden kube-apiserver -> Disable --anonymous-auth=false, enforce --authorization-mode=Node,RBAC (never AlwaysAllow), and audit ClusterRoleBindings for system:anonymous / system:unauthenticated.",
-        "Harden kubelet -> Enforce authentication.anonymous.enabled: false, authorization.mode: Webhook, and --read-only-port=0."
+        "Verify control-plane audit visibility -> Confirm kube-apiserver audit policy writes structured JSON events to /var/log/k8s-audit/audit.log."
       ],
       "architectureDiagram": "┌──────────────────┐   unauth curl   ┌──────────────────────┐   RBAC audit   ┌─────────────────────────┐\n│ Unauthenticated  │ ──── 401/403 ─► │ kube-apiserver       │ ─────────────► │ No system:anonymous /   │\n│ Client Probe     │                 │ (Node,RBAC + Audit)  │                │ unauthenticated Bindings│\n└──────────────────┘                 └──────────────────────┘                └─────────────────────────┘",
       "steps": [
@@ -911,12 +911,12 @@
           "commands": [
             {
               "label": "Audit API-server anonymous auth, dangerous ClusterRoleBindings & audit log presence",
-              "command": "sync-kubeconfig\nANON_STATUS=$(curl -sk -o /dev/null -w \"%{http_code}\" https://k3s:6443/api/v1/namespaces/kube-system/secrets)\necho \"UNAUTH_SECRETS_HTTP=$ANON_STATUS\"\nBAD_CRB=$(kubectl get clusterrolebindings -o json | jq '[.items[] | select((.subjects // [])[] | .name==\"system:anonymous\" or .name==\"system:unauthenticated\") | select(.roleRef.name==\"cluster-admin\")] | length')\necho \"DANGEROUS_ANON_CLUSTERADMIN_BINDINGS=$BAD_CRB\"\nkubectl api-resources --api-group=admissionregistration.k8s.io -o name\nls -la /var/log/k3s-audit/audit.log"
+              "command": "sync-kubeconfig\nANON_STATUS=$(curl -sk -o /dev/null -w \"%{http_code}\" https://k3s:6443/api/v1/namespaces/kube-system/secrets)\necho \"UNAUTH_SECRETS_HTTP=$ANON_STATUS\"\nBAD_CRB=$(kubectl get clusterrolebindings -o json | jq '[.items[] | select((.subjects // [])[] | .name==\"system:anonymous\" or .name==\"system:unauthenticated\") | select(.roleRef.name==\"cluster-admin\")] | length')\necho \"DANGEROUS_ANON_CLUSTERADMIN_BINDINGS=$BAD_CRB\"\nkubectl api-resources --api-group=admissionregistration.k8s.io -o name\nls -la /var/log/k8s-audit/audit.log"
             }
           ],
           "verification": {
             "description": "Confirm unauthenticated kube-system Secret probe returns 401 or 403, zero anonymous cluster-admin bindings exist, and API audit log is writable/present",
-            "command": "sync-kubeconfig\nANON_STATUS=$(curl -sk -o /dev/null -w \"%{http_code}\" https://k3s:6443/api/v1/namespaces/kube-system/secrets)\nBAD_CRB=$(kubectl get clusterrolebindings -o json | jq '[.items[] | select((.subjects // [])[] | .name==\"system:anonymous\" or .name==\"system:unauthenticated\") | select(.roleRef.name==\"cluster-admin\")] | length')\n([ \"$ANON_STATUS\" = \"401\" ] || [ \"$ANON_STATUS\" = \"403\" ]) && [ \"$BAD_CRB\" -eq 0 ] && [ -f /var/log/k3s-audit/audit.log ] && echo \"CKS_APISERVER_HARDENING_VERIFIED\"",
+            "command": "sync-kubeconfig\nANON_STATUS=$(curl -sk -o /dev/null -w \"%{http_code}\" https://k3s:6443/api/v1/namespaces/kube-system/secrets)\nBAD_CRB=$(kubectl get clusterrolebindings -o json | jq '[.items[] | select((.subjects // [])[] | .name==\"system:anonymous\" or .name==\"system:unauthenticated\") | select(.roleRef.name==\"cluster-admin\")] | length')\n([ \"$ANON_STATUS\" = \"401\" ] || [ \"$ANON_STATUS\" = \"403\" ]) && [ \"$BAD_CRB\" -eq 0 ] && [ -f /var/log/k8s-audit/audit.log ] && echo \"CKS_APISERVER_HARDENING_VERIFIED\"",
             "expectedOutput": "CKS_APISERVER_HARDENING_VERIFIED"
           },
           "explanation": "Verify unauthenticated Secret reads return 401/403 and zero ClusterRoleBindings grant privileged access to anonymous/unauthenticated subjects."
@@ -930,7 +930,10 @@
       ],
       "estimatedMinutes": 25,
       "estimatedCost": "$0 (local workbench)",
-      "skillIds": [],
+      "skillIds": [
+        "cks-apiserver-hardening",
+        "cks-rbac-audit"
+      ],
       "objectives": [
         "Audit the live local k3s API server for CKS cluster-hardening controls: prove unauthenticated requests to kube-system Secrets are denied (HTTP 401/403), verify no ClusterRoleBinding grants system:anonymous or system:unauthenticated cluster-admin access, and confirm API audit logging is active."
       ]
@@ -958,12 +961,12 @@
           "commands": [
             {
               "label": "Deploy suspect pod, capture forensic evidence & apply quarantine NetworkPolicy",
-              "command": "sync-kubeconfig\nkubectl create namespace cks-ir --dry-run=client -o yaml | kubectl apply -f -\nkubectl -n cks-ir run suspect-app --image=busybox:1.36 --restart=Never --labels=\"app=suspect,quarantine=true\" -- /bin/sh -c 'echo \"EXFIL_MARKER_99\" > /tmp/beacon.log; sleep 3600'\nkubectl -n cks-ir wait --for=condition=Ready pod/suspect-app --timeout=60s\nmkdir -p /workspace/cks-ir-evidence\nkubectl -n cks-ir exec suspect-app -- ps > /workspace/cks-ir-evidence/ps.txt\nkubectl -n cks-ir exec suspect-app -- cat /tmp/beacon.log > /workspace/cks-ir-evidence/beacon.txt\ncat << 'EOF' | kubectl apply -f -\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: quarantine-suspect-pods\n  namespace: cks-ir\nspec:\n  podSelector:\n    matchLabels:\n      quarantine: \"true\"\n  policyTypes:\n  - Ingress\n  - Egress\nEOF\nsha256sum /workspace/cks-ir-evidence/* > /workspace/cks-ir-evidence/SHA256SUMS\necho \"QUARANTINE_COMPLETE\""
+              "command": "sync-kubeconfig\nkubectl create namespace cks-ir --dry-run=client -o yaml | kubectl apply -f -\nkubectl -n cks-ir run suspect-app --image=busybox:1.36 --restart=Never --labels=\"app=suspect,quarantine=true\" -- /bin/sh -c 'echo \"EXFIL_MARKER_99\" > /tmp/beacon.log; sleep 3600'\nkubectl -n cks-ir wait --for=condition=Ready pod/suspect-app --timeout=60s\nmkdir -p /workspace/cks-ir-evidence\nkubectl -n cks-ir exec suspect-app -- ps > /workspace/cks-ir-evidence/ps.txt\nkubectl -n cks-ir exec suspect-app -- cat /tmp/beacon.log > /workspace/cks-ir-evidence/beacon.txt\ngrep -E '\"namespace\":\"cks-ir\"|suspect-app' /var/log/k8s-audit/audit.log | tail -n 20 > /workspace/cks-ir-evidence/audit-events.jsonl\ncat << 'EOF' | kubectl apply -f -\napiVersion: networking.k8s.io/v1\nkind: NetworkPolicy\nmetadata:\n  name: quarantine-suspect-pods\n  namespace: cks-ir\nspec:\n  podSelector:\n    matchLabels:\n      quarantine: \"true\"\n  policyTypes:\n  - Ingress\n  - Egress\nEOF\nsha256sum /workspace/cks-ir-evidence/* > /workspace/cks-ir-evidence/SHA256SUMS\necho \"QUARANTINE_COMPLETE AUDIT_EVENTS=$(wc -l < /workspace/cks-ir-evidence/audit-events.jsonl)\""
             }
           ],
           "verification": {
-            "description": "Confirm forensic artifacts + SHA256SUMS exist, suspect pod remains preserved for analysis, and quarantine NetworkPolicy blocks both Ingress and Egress",
-            "command": "sync-kubeconfig\ngrep -q \"EXFIL_MARKER_99\" /workspace/cks-ir-evidence/beacon.txt\nsha256sum -c /workspace/cks-ir-evidence/SHA256SUMS >/dev/null\nkubectl -n cks-ir get netpol quarantine-suspect-pods -o json | jq -e '.spec.podSelector.matchLabels.quarantine == \"true\" and (.spec.policyTypes | index(\"Ingress\")) != null and (.spec.policyTypes | index(\"Egress\")) != null' >/dev/null\nkubectl -n cks-ir get pod suspect-app -o jsonpath='{.status.phase}' | grep -q Running\necho \"CKS_RUNTIME_IR_VERIFIED\"",
+            "description": "Confirm forensic artifacts (ps, beacon, API audit events) + SHA256SUMS exist, suspect pod remains preserved, and quarantine NetworkPolicy blocks both Ingress and Egress",
+            "command": "sync-kubeconfig\ngrep -q \"EXFIL_MARKER_99\" /workspace/cks-ir-evidence/beacon.txt\n[ -s /workspace/cks-ir-evidence/audit-events.jsonl ]\nsha256sum -c /workspace/cks-ir-evidence/SHA256SUMS >/dev/null\nkubectl -n cks-ir get netpol quarantine-suspect-pods -o json | jq -e '.spec.podSelector.matchLabels.quarantine == \"true\" and (.spec.policyTypes | index(\"Ingress\")) != null and (.spec.policyTypes | index(\"Egress\")) != null' >/dev/null\nkubectl -n cks-ir get pod suspect-app -o jsonpath='{.status.phase}' | grep -q Running\necho \"CKS_RUNTIME_IR_VERIFIED\"",
             "expectedOutput": "CKS_RUNTIME_IR_VERIFIED"
           },
           "explanation": "Preserve process/filesystem evidence from a running pod and isolate all ingress/egress traffic via a quarantine NetworkPolicy."
@@ -977,7 +980,10 @@
       ],
       "estimatedMinutes": 30,
       "estimatedCost": "$0 (local workbench)",
-      "skillIds": [],
+      "skillIds": [
+        "cks-runtime-ir",
+        "cks-pod-quarantine"
+      ],
       "objectives": [
         "Investigate a simulated compromised pod in namespace cks-ir inside the live k3s cluster: capture process list, writable filesystem artifacts, and API audit events before applying a quarantine default-deny NetworkPolicy that isolates the pod without destroying forensic evidence (kernel/eBPF Falco rules remain drill-only outside nested k3s)."
       ]

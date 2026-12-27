@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.0",
+  "version": "1.2.1",
   "id": "terraform-004",
   "code": "Terraform 004",
   "title": "HashiCorp Terraform Associate (004) Workbench",
@@ -745,7 +745,7 @@
           "commands": [
             {
               "label": "Create multi-resource config, init, export dependency graph & test init -upgrade",
-              "command": "LAB=/workspace/tf004-lab-1-2 && rm -rf \"$LAB\" && mkdir -p \"$LAB\" && cd \"$LAB\"\ncat << 'EOF' > main.tf\nterraform {\n  required_version = \">= 1.10.0\"\n  required_providers {\n    local  = { source = \"hashicorp/local\",  version = \">= 2.0.0\" }\n    random = { source = \"hashicorp/random\", version = \">= 3.0.0\" }\n  }\n}\nresource \"random_id\" \"seed\" { byte_length = 4 }\nresource \"local_file\" \"primary\" {\n  filename = \"${path.module}/primary.txt\"\n  content  = \"seed=${random_id.seed.hex}\"\n}\nresource \"local_file\" \"audit\" {\n  filename   = \"${path.module}/audit.txt\"\n  content    = \"audit-ready\"\n  depends_on = [local_file.primary]\n}\nEOF\nterraform init -no-color\nterraform graph > graph.dot\nterraform apply -auto-approve -no-color\nterraform init -upgrade -no-color\ngrep -E 'local_file.audit|local_file.primary|random_id.seed' graph.dot"
+              "command": "LAB=/workspace/tf004-lab-1-2 && rm -rf \"$LAB\" && mkdir -p \"$LAB\" && cd \"$LAB\"\ncat << 'EOF' > main.tf\nterraform {\n  required_version = \">= 1.10.0\"\n  required_providers {\n    local  = { source = \"hashicorp/local\",  version = \"~> 2.0\" }\n    random = { source = \"hashicorp/random\", version = \"~> 3.0\" }\n  }\n}\nresource \"random_id\" \"seed\" { byte_length = 4 }\nresource \"local_file\" \"primary\" {\n  filename = \"${path.module}/primary.txt\"\n  content  = \"seed=${random_id.seed.hex}\"\n}\nresource \"local_file\" \"audit\" {\n  filename   = \"${path.module}/audit.txt\"\n  content    = \"audit-ready\"\n  depends_on = [local_file.primary]\n}\nEOF\nterraform init -no-color\nterraform graph > graph.dot\nterraform apply -auto-approve -no-color\nterraform init -upgrade -no-color\ngrep -E 'local_file.audit|local_file.primary|random_id.seed' graph.dot"
             }
           ],
           "verification": {
@@ -764,7 +764,10 @@
       ],
       "estimatedMinutes": 25,
       "estimatedCost": "$0 (local workbench)",
-      "skillIds": [],
+      "skillIds": [
+        "tf004-provider-constraints",
+        "tf004-dependency-graph"
+      ],
       "objectives": [
         "Configure pessimistic (~>) provider version constraints, inspect implicit vs. explicit resource edges using terraform graph, verify .terraform.lock.hcl checksum pinning, and test terraform init -upgrade behavior against the offline provider mirror."
       ]
@@ -792,12 +795,12 @@
           "commands": [
             {
               "label": "Apply config with replace_triggered_by & audit sensitive state handling",
-              "command": "LAB=/workspace/tf004-lab-2-2 && rm -rf \"$LAB\" && mkdir -p \"$LAB\" && cd \"$LAB\"\ncat << 'EOF' > main.tf\nterraform {\n  required_providers {\n    local  = { source = \"hashicorp/local\" }\n    random = { source = \"hashicorp/random\" }\n  }\n}\nvariable \"rotation_epoch\" { type = string; default = \"v1\" }\nresource \"terraform_data\" \"rotation\" { input = var.rotation_epoch }\nresource \"random_password\" \"db_secret\" {\n  length  = 20\n  special = false\n  lifecycle {\n    replace_triggered_by = [terraform_data.rotation]\n    create_before_destroy = true\n  }\n}\nresource \"local_sensitive_file\" \"creds\" {\n  filename        = \"${path.module}/db.secret\"\n  content         = random_password.db_secret.result\n  file_permission = \"0600\"\n}\noutput \"secret_masked\" {\n  value     = random_password.db_secret.result\n  sensitive = true\n}\nEOF\nterraform init -no-color\nterraform apply -auto-approve -no-color\nSECRET_V1=$(jq -r '.resources[] | select(.type==\"random_password\") | .instances[0].attributes.result' terraform.tfstate)\necho \"STATE_HAS_PLAINTEXT_LEN=${#SECRET_V1}\"\nterraform apply -auto-approve -no-color -var=\"rotation_epoch=v2\"\nSECRET_V2=$(jq -r '.resources[] | select(.type==\"random_password\") | .instances[0].attributes.result' terraform.tfstate)\necho \"ROTATED=$([ \"$SECRET_V1\" != \"$SECRET_V2\" ] && echo yes || echo no)\""
+              "command": "LAB=/workspace/tf004-lab-2-2 && rm -rf \"$LAB\" && mkdir -p \"$LAB\" && cd \"$LAB\"\ncat << 'EOF' > main.tf\nterraform {\n  required_providers {\n    local  = { source = \"hashicorp/local\" }\n    random = { source = \"hashicorp/random\" }\n  }\n}\nvariable \"rotation_epoch\" { type = string; default = \"v1\" }\nvariable \"external_tag\"   { type = string; default = \"initial\" }\nresource \"terraform_data\" \"rotation\" { input = var.rotation_epoch }\nresource \"terraform_data\" \"ignored_meta\" {\n  input = var.external_tag\n  lifecycle {\n    ignore_changes = [input]\n  }\n}\nresource \"random_password\" \"db_secret\" {\n  length  = 20\n  special = false\n  lifecycle {\n    replace_triggered_by  = [terraform_data.rotation]\n    create_before_destroy = true\n  }\n}\nresource \"local_sensitive_file\" \"creds\" {\n  filename        = \"${path.module}/db.secret\"\n  content         = random_password.db_secret.result\n  file_permission = \"0600\"\n}\noutput \"secret_masked\" {\n  value     = random_password.db_secret.result\n  sensitive = true\n}\nEOF\nterraform init -no-color\nterraform apply -auto-approve -no-color\nSECRET_V1=$(jq -r '.resources[] | select(.type==\"random_password\") | .instances[0].attributes.result' terraform.tfstate)\necho \"STATE_HAS_PLAINTEXT_LEN=${#SECRET_V1}\"\nterraform apply -auto-approve -no-color -var=\"rotation_epoch=v2\"\nSECRET_V2=$(jq -r '.resources[] | select(.type==\"random_password\") | .instances[0].attributes.result' terraform.tfstate)\necho \"ROTATED=$([ \"$SECRET_V1\" != \"$SECRET_V2\" ] && echo yes || echo no)\"\nterraform plan -detailed-exitcode -no-color -var=\"rotation_epoch=v2\" -var=\"external_tag=drift-ignored\""
             }
           ],
           "verification": {
-            "description": "Confirm CLI output masks sensitive output, state holds the rotated 20-char password, and db.secret has 0600 permissions",
-            "command": "cd /workspace/tf004-lab-2-2\nOUT_LINE=$(terraform output -no-color)\necho \"$OUT_LINE\" | grep -q \"(sensitive value)\"\nSTATE_VAL=$(jq -r '.resources[] | select(.type==\"random_password\") | .instances[0].attributes.result' terraform.tfstate)\nFILE_VAL=$(cat db.secret)\nMODE=$(stat -c \"%a\" db.secret)\n[ \"${#STATE_VAL}\" -eq 20 ] && [ \"$STATE_VAL\" = \"$FILE_VAL\" ] && [ \"$MODE\" = \"600\" ] && echo \"TF004_LIFECYCLE_STATE_SECURITY_VERIFIED\"",
+            "description": "Confirm CLI output masks sensitive output, state holds rotated 20-char password, db.secret is 0600, and changing external_tag produces exit code 0 due to ignore_changes",
+            "command": "cd /workspace/tf004-lab-2-2\nOUT_LINE=$(terraform output -no-color)\necho \"$OUT_LINE\" | grep -q \"(sensitive value)\"\nSTATE_VAL=$(jq -r '.resources[] | select(.type==\"random_password\") | .instances[0].attributes.result' terraform.tfstate)\nFILE_VAL=$(cat db.secret)\nMODE=$(stat -c \"%a\" db.secret)\nterraform plan -detailed-exitcode -no-color -var=\"rotation_epoch=v2\" -var=\"external_tag=changed-externally\" >/dev/null\n[ \"${#STATE_VAL}\" -eq 20 ] && [ \"$STATE_VAL\" = \"$FILE_VAL\" ] && [ \"$MODE\" = \"600\" ] && echo \"TF004_LIFECYCLE_STATE_SECURITY_VERIFIED\"",
             "expectedOutput": "TF004_LIFECYCLE_STATE_SECURITY_VERIFIED"
           },
           "explanation": "Trigger deterministic replacement via terraform_data + replace_triggered_by and verify CLI masking vs. plaintext state exposure."
@@ -811,7 +814,10 @@
       ],
       "estimatedMinutes": 30,
       "estimatedCost": "$0 (local workbench)",
-      "skillIds": [],
+      "skillIds": [
+        "tf004-lifecycle-rules",
+        "tf004-sensitive-state"
+      ],
       "objectives": [
         "Practice lifecycle meta-arguments (replace_triggered_by with terraform_data, create_before_destroy, ignore_changes) and audit terraform.tfstate directly to observe why sensitive=true redacts CLI output while still storing secrets in plaintext state."
       ]
@@ -859,7 +865,10 @@
       ],
       "estimatedMinutes": 25,
       "estimatedCost": "$0 (local workbench)",
-      "skillIds": [],
+      "skillIds": [
+        "tf004-json-plan-analysis",
+        "tf004-replace-drift"
+      ],
       "objectives": [
         "Save binary execution plans, parse resource_changes[].change.actions via terraform show -json to distinguish create, update, and delete/create (replace), force deterministic resource replacement with terraform apply -replace= (instead of deprecated taint), and verify zero-drift with -detailed-exitcode."
       ]

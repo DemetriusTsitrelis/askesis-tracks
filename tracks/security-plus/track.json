@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "2.2.0",
+  "version": "2.2.1",
   "id": "security-plus",
   "code": "SY0-801",
   "title": "CompTIA Security+ (SY0-801) Workbench",
@@ -244,8 +244,8 @@
       "id": "secplus-lab-1-1",
       "domainId": "secplus-d1",
       "number": "1.1",
-      "title": "PKI Hierarchy, X.509 mTLS Chain Verification & CRL Revocation",
-      "summary": "Verify the local Security+ workbench and SecOps UI (:8094), build a two-tier X.509 Certificate Authority (Root CA -> Intermediate CA), issue server and mTLS client certificates with Subject Alternative Names (SANs), and enforce revocation using a Certificate Revocation List (CRL).",
+      "title": "PKI Hierarchy, X.509 Certificate Chain Verification & CRL Revocation",
+      "summary": "Verify the local Security+ workbench and SecOps UI (:8094), build a two-tier X.509 Certificate Authority (Root CA -> Intermediate CA), issue server and X.509 client/server certificate client certificates with Subject Alternative Names (SANs), and enforce revocation using a Certificate Revocation List (CRL).",
       "estimatedMinutes": 20,
       "estimatedCost": "$0 (100% local containers)",
       "taskIds": [
@@ -828,7 +828,10 @@
       ],
       "estimatedMinutes": 25,
       "estimatedCost": "$0 (local workbench)",
-      "skillIds": [],
+      "skillIds": [
+        "secplus-vuln-hardening",
+        "secplus-cve-triage"
+      ],
       "objectives": [
         "Audit a multi-service application configuration for common SY0-801 vulnerabilities (default credentials, weak TLS 1.0, debug endpoints, unpatched critical CVEs, and world-readable key permissions), apply targeted remediations, and verify zero critical exposures remain."
       ]
@@ -843,7 +846,7 @@
         "3.3",
         "3.4"
       ],
-      "summary": "Classify sensitive customer records, protect data at rest with AES-256-CBC + PBKDF2 encryption and SHA-256 integrity manifests, simulate ransomware/corruption on primary storage, and execute a verified backup restoration validating RPO and RTO targets.",
+      "summary": "Classify sensitive customer records, protect backups with Encrypt-then-MAC (AES-256-CBC + HMAC-SHA256 verified before decryption) using separated key storage, simulate primary storage corruption, and assert verified byte-for-byte restore within a <=30s RTO target.",
       "examSignals": [
         "Protect regulated PII/PCI data at rest -> Classification + strong authenticated/salted encryption + key separation.",
         "Verify resilience & disaster recovery -> Regular tested immutable/offline backups measured against RPO (max data loss) and RTO (max downtime)."
@@ -856,12 +859,12 @@
           "commands": [
             {
               "label": "Create classified dataset, encrypt backup, simulate corruption & restore",
-              "command": "LAB=/workspace/secplus-lab-3-2 && rm -rf \"$LAB\" && mkdir -p \"$LAB/primary\" \"$LAB/backup\" \"$LAB/restored\"\ncat << 'EOF' > \"$LAB/primary/customers.json\"\n[{\"id\":\"C-101\",\"classification\":\"Restricted-PII\",\"email\":\"alice@example.org\",\"region\":\"US\"},{\"id\":\"C-102\",\"classification\":\"Restricted-PII\",\"email\":\"bob@example.org\",\"region\":\"EU\"}]\nEOF\nsha256sum \"$LAB/primary/customers.json\" | awk '{print $1}' > \"$LAB/backup/customers.sha256\"\nopenssl rand -hex 32 > \"$LAB/backup.key\" && chmod 600 \"$LAB/backup.key\"\nopenssl enc -aes-256-cbc -pbkdf2 -iter 100000 -salt -in \"$LAB/primary/customers.json\" -out \"$LAB/backup/customers.json.enc\" -pass file:\"$LAB/backup.key\"\nprintf 'CORRUPTED_BY_RANSOMWARE' > \"$LAB/primary/customers.json\"\nSTART_S=$(date +%s)\nopenssl enc -d -aes-256-cbc -pbkdf2 -iter 100000 -in \"$LAB/backup/customers.json.enc\" -out \"$LAB/restored/customers.json\" -pass file:\"$LAB/backup.key\"\nEND_S=$(date +%s)\necho \"RTO_SECONDS=$((END_S - START_S))\""
+              "command": "LAB=/workspace/secplus-lab-3-2 && KEYDIR=/tmp/secplus-kms-key && rm -rf \"$LAB\" \"$KEYDIR\" && mkdir -p \"$LAB/primary\" \"$LAB/backup\" \"$LAB/restored\" \"$KEYDIR\"\ncat << 'EOF' > \"$LAB/primary/customers.json\"\n[{\"id\":\"C-101\",\"classification\":\"Restricted-PII\",\"email\":\"alice@example.org\",\"region\":\"US\"},{\"id\":\"C-102\",\"classification\":\"Restricted-PII\",\"email\":\"bob@example.org\",\"region\":\"EU\"}]\nEOF\nsha256sum \"$LAB/primary/customers.json\" | awk '{print $1}' > \"$LAB/backup/customers.sha256\"\nopenssl rand -hex 32 > \"$KEYDIR/enc.key\" && openssl rand -hex 32 > \"$KEYDIR/mac.key\" && chmod 600 \"$KEYDIR/enc.key\" \"$KEYDIR/mac.key\"\nopenssl enc -aes-256-cbc -pbkdf2 -iter 100000 -salt -in \"$LAB/primary/customers.json\" -out \"$LAB/backup/customers.json.enc\" -pass file:\"$KEYDIR/enc.key\"\nopenssl dgst -sha256 -hmac \"$(cat \"$KEYDIR/mac.key\")\" \"$LAB/backup/customers.json.enc\" | awk '{print $2}' > \"$LAB/backup/customers.json.enc.hmac\"\nprintf 'CORRUPTED_BY_RANSOMWARE' > \"$LAB/primary/customers.json\"\nSTART_S=$(date +%s)\nCALC_MAC=$(openssl dgst -sha256 -hmac \"$(cat \"$KEYDIR/mac.key\")\" \"$LAB/backup/customers.json.enc\" | awk '{print $2}')\n[ \"$CALC_MAC\" = \"$(cat \"$LAB/backup/customers.json.enc.hmac\")\" ] || { echo \"CIPHERTEXT_TAMPERED\" >&2; exit 1; }\nopenssl enc -d -aes-256-cbc -pbkdf2 -iter 100000 -in \"$LAB/backup/customers.json.enc\" -out \"$LAB/restored/customers.json\" -pass file:\"$KEYDIR/enc.key\"\nEND_S=$(date +%s)\nRTO_SECONDS=$((END_S - START_S))\necho \"$RTO_SECONDS\" > \"$LAB/restored/rto_seconds.txt\"\necho \"RTO_SECONDS=$RTO_SECONDS TARGET_RTO_SECONDS=30\""
             }
           ],
           "verification": {
-            "description": "Confirm restored data matches original SHA-256, backup ciphertext is not plaintext, and primary corruption is detected",
-            "command": "LAB=/workspace/secplus-lab-3-2\nORIG=$(cat \"$LAB/backup/customers.sha256\")\nREST=$(sha256sum \"$LAB/restored/customers.json\" | awk '{print $1}')\nPRIM=$(sha256sum \"$LAB/primary/customers.json\" | awk '{print $1}')\n! grep -q \"alice@example.org\" \"$LAB/backup/customers.json.enc\"\n[ \"$ORIG\" = \"$REST\" ] && [ \"$ORIG\" != \"$PRIM\" ] && echo \"SECPLUS_DATA_RESILIENCE_VERIFIED\"",
+            "description": "Confirm HMAC-SHA256 authenticates ciphertext, key is separated from backup directory, restored plaintext matches original SHA-256, and measured RTO <= 30s",
+            "command": "LAB=/workspace/secplus-lab-3-2 && KEYDIR=/tmp/secplus-kms-key\nCALC_MAC=$(openssl dgst -sha256 -hmac \"$(cat \"$KEYDIR/mac.key\")\" \"$LAB/backup/customers.json.enc\" | awk '{print $2}')\n[ \"$CALC_MAC\" = \"$(cat \"$LAB/backup/customers.json.enc.hmac\")\" ]\n[ ! -f \"$LAB/backup.key\" ] && [ -f \"$KEYDIR/enc.key\" ]\nORIG=$(cat \"$LAB/backup/customers.sha256\")\nREST=$(sha256sum \"$LAB/restored/customers.json\" | awk '{print $1}')\nPRIM=$(sha256sum \"$LAB/primary/customers.json\" | awk '{print $1}')\nRTO=$(cat \"$LAB/restored/rto_seconds.txt\")\n! grep -q \"alice@example.org\" \"$LAB/backup/customers.json.enc\"\n[ \"$ORIG\" = \"$REST\" ] && [ \"$ORIG\" != \"$PRIM\" ] && [ \"$RTO\" -le 30 ] && echo \"SECPLUS_DATA_RESILIENCE_VERIFIED\"",
             "expectedOutput": "SECPLUS_DATA_RESILIENCE_VERIFIED"
           },
           "explanation": "Encrypt data at rest, protect an offline backup copy with integrity hashing, and prove full recovery."
@@ -869,13 +872,16 @@
       ],
       "teardownCommands": [
         {
-          "label": "Remove lab workspace",
-          "command": "rm -rf /workspace/secplus-lab-3-2"
+          "label": "Remove lab workspace & separated key directory",
+          "command": "rm -rf /workspace/secplus-lab-3-2 /tmp/secplus-kms-key"
         }
       ],
       "estimatedMinutes": 25,
       "estimatedCost": "$0 (local workbench)",
-      "skillIds": [],
+      "skillIds": [
+        "secplus-data-protection",
+        "secplus-rpo-rto-recovery"
+      ],
       "objectives": [
         "Classify sensitive customer records, protect data at rest with AES-256-CBC + PBKDF2 encryption and SHA-256 integrity manifests, simulate ransomware/corruption on primary storage, and execute a verified backup restoration validating RPO and RTO targets."
       ]
@@ -923,7 +929,10 @@
       ],
       "estimatedMinutes": 30,
       "estimatedCost": "$0 (local workbench)",
-      "skillIds": [],
+      "skillIds": [
+        "secplus-ir-containment",
+        "secplus-forensic-custody"
+      ],
       "objectives": [
         "Correlate multi-source telemetry (authentication logs, DNS query logs, and firewall alerts) to reconstruct an attack timeline, isolate the compromised host/account via containment rules, and seal forensic evidence with SHA-256 chain-of-custody hashes."
       ]
@@ -970,7 +979,10 @@
       ],
       "estimatedMinutes": 20,
       "estimatedCost": "$0 (local workbench)",
-      "skillIds": [],
+      "skillIds": [
+        "secplus-governance-policy",
+        "secplus-vendor-risk"
+      ],
       "objectives": [
         "Evaluate third-party SaaS vendor security questionnaires (SOC 2 Type II, MFA enforcement, breach-notification SLA, and encryption standards) against organizational security governance policies to classify vendor risk and block non-compliant onboarding."
       ]

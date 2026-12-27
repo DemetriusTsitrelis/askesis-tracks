@@ -120,7 +120,7 @@
       "title": "Kubernetes CKS Workbench",
       "examName": "Certified Kubernetes Security Specialist",
       "shortBadge": "CKS • Local k3s",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "contentVersion": "CKS (2025/2026 Blueprint)",
       "reviewedDate": "2026-12-24",
       "alignment": {
@@ -135,7 +135,7 @@
       "domainsCount": 7,
       "labsCount": 12,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/cks/track.json",
-      "trackSha256": "6109eb179fbb061fe98bb76beea677bad7f691333354d534d52213f10d304e25",
+      "trackSha256": "b8c3b4ebf2b1697839c530edd2d8f955ca443e3255f521ef9e5e6c48eec2d372",
       "stackFiles": [
         {
           "path": "audit-policy.yaml",
@@ -431,7 +431,7 @@
       "title": "CompTIA Security+ (SY0-801) Workbench",
       "examName": "CompTIA Security+ (SY0-801 / V8)",
       "shortBadge": "SY0-801 • Local",
-      "version": "2.2.0",
+      "version": "2.2.1",
       "contentVersion": "SY0-801 (CompTIA Security+ V8 Exam Objectives)",
       "reviewedDate": "2026-12-26",
       "alignment": {
@@ -445,7 +445,7 @@
       "domainsCount": 5,
       "labsCount": 11,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/security-plus/track.json",
-      "trackSha256": "07fda8ab3de0cb21c84f02656540ff3132404e06ccc81f5bdf3ce27ea32f584e",
+      "trackSha256": "4cb4488a556d478e393c1dd505c707ce3f209688285653ec1576d538b71f14be",
       "stackFiles": [
         {
           "path": "compose.yaml",
@@ -460,7 +460,7 @@
         {
           "path": "secops-ui/server.mjs",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/security-plus/stack/secops-ui/server.mjs",
-          "sha256": "c2b0acb0828661d6d0be41561620e271980420ab54eba791f8786126fd839d8a"
+          "sha256": "6d14a01369a2f1d2e9dd03f89868f2ab861390e3a2befab13d2b9d81e0493727"
         },
         {
           "path": "workbench/Containerfile",
@@ -475,7 +475,7 @@
         {
           "path": "workbench/fixtures/configs/sshd_config.insecure",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/security-plus/stack/workbench/fixtures/configs/sshd_config.insecure",
-          "sha256": "a313d9a260076af670b4febdc22b2883ae99459df8a360ea47d5c43a8d817f79"
+          "sha256": "25852bf868f21dc51b0ac660e291d6e8b7ad2e6008d6f35631c31765ff10cba2"
         },
         {
           "path": "workbench/fixtures/governance/risk-register.json",
@@ -515,7 +515,7 @@
       "title": "HashiCorp Terraform Associate (004) Workbench",
       "examName": "HashiCorp Certified: Terraform Associate (004)",
       "shortBadge": "Terraform 004 • Floci + HTTP Backend",
-      "version": "1.2.0",
+      "version": "1.2.1",
       "contentVersion": "Terraform Associate (004) — Askesis Weighted Curriculum",
       "reviewedDate": "2026-12-26",
       "alignment": {
@@ -530,7 +530,7 @@
       "domainsCount": 5,
       "labsCount": 10,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/terraform-004/track.json",
-      "trackSha256": "33241b2b26398b7812f34273b2d7f6924197465e0ff75c109930cc6d4ca13342",
+      "trackSha256": "67260108222cb0b7041c23acfc624e854551249cabc70c541159701dc4c871d1",
       "stackFiles": [
         {
           "path": "compose.yaml",
