@@ -55,6 +55,43 @@
       ]
     },
     {
+      "id": "ccar-p",
+      "code": "CCAR-P",
+      "title": "Claude Certified Architect – Professional Workbench",
+      "examName": "Claude Certified Architect – Professional",
+      "shortBadge": "CCAR-P • Enterprise Stack",
+      "version": "1.0.0",
+      "contentVersion": "CCAR-P (Dec 2026 Blueprint)",
+      "reviewedDate": "2026-12-26",
+      "provider": "container-compose",
+      "domainsCount": 7,
+      "labsCount": 7,
+      "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ccar-p/track.json",
+      "trackSha256": "d18c88ffb18ce52fcc031f75d63772aa4f97da6a4566c8845a8741eb2a2def1a",
+      "stackFiles": [
+        {
+          "path": "compose.yaml",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ccar-p/stack/compose.yaml",
+          "sha256": "a722f6012c5a88605329be3158268ebf8886f1f952c89cbe0433ed5d16ebbe37"
+        },
+        {
+          "path": "mock-gateway/Containerfile",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ccar-p/stack/mock-gateway/Containerfile",
+          "sha256": "b6cdea48eb9da71aad8a6a64025e8373c470b7f5b472e2563327f9fa5f983e0d"
+        },
+        {
+          "path": "mock-gateway/server.mjs",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ccar-p/stack/mock-gateway/server.mjs",
+          "sha256": "06dfbb03ffb415fd43340f9a5cf55f4d73838ffdfc902c374a7d2aaf79a46305"
+        },
+        {
+          "path": "workbench/Containerfile",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ccar-p/stack/workbench/Containerfile",
+          "sha256": "9490318993bfb7429648f5c980bb9c7f7b7d50c7e517200fcf12b07dc70748a1"
+        }
+      ]
+    },
+    {
       "id": "cks",
       "code": "CKS",
       "title": "Kubernetes CKS Workbench",
@@ -92,6 +129,80 @@
       ]
     },
     {
+      "id": "gitlab-cicd",
+      "code": "GitLab CI/CD",
+      "title": "GitLab Certified CI/CD & DevSecOps Workbench",
+      "examName": "GitLab Certified CI/CD & DevSecOps",
+      "shortBadge": "GitLab CI/CD • Local Stack",
+      "version": "1.0.0",
+      "contentVersion": "GitLab CI/CD & DevSecOps (2026 Blueprint)",
+      "reviewedDate": "2026-12-26",
+      "provider": "container-compose",
+      "domainsCount": 6,
+      "labsCount": 6,
+      "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/gitlab-cicd/track.json",
+      "trackSha256": "e0aea410cb67ac0ab225d774150c524195c307c0450502269bca009e3ae65a08",
+      "stackFiles": [
+        {
+          "path": "compose.yaml",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/gitlab-cicd/stack/compose.yaml",
+          "sha256": "c1ec49f72797012f03f79f3943ba22a838625c3423c51c5fcf24aaa6f6c78575"
+        },
+        {
+          "path": "simulator/Containerfile",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/gitlab-cicd/stack/simulator/Containerfile",
+          "sha256": "5a8f761f5165796ef08fab39d6f6a3568615d0e8235e8191f96e858ab83c13b7"
+        },
+        {
+          "path": "simulator/server.py",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/gitlab-cicd/stack/simulator/server.py",
+          "sha256": "f98b2d82af46197f000d49acaa21726cd8ec44ba3aa017eff6c1e4ca394d1ee7"
+        },
+        {
+          "path": "workbench/Containerfile",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/gitlab-cicd/stack/workbench/Containerfile",
+          "sha256": "87d825975b254823911276479b5d9f06363ceca498a51509acf14e59c956b790"
+        }
+      ]
+    },
+    {
+      "id": "helm-k8s",
+      "code": "Helm",
+      "title": "Helm & Kubernetes Packaging Workbench",
+      "examName": "Helm & Kubernetes Packaging",
+      "shortBadge": "Helm • Local k3s + OCI",
+      "version": "1.0.0",
+      "contentVersion": "Helm v3 (2026 CNCF Packaging Blueprint)",
+      "reviewedDate": "2026-12-26",
+      "provider": "container-compose",
+      "domainsCount": 6,
+      "labsCount": 6,
+      "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/helm-k8s/track.json",
+      "trackSha256": "57b02772456ab2301471e564075ba57e1f7e83062b4c5349efb570d72c7f8804",
+      "stackFiles": [
+        {
+          "path": "compose.yaml",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/helm-k8s/stack/compose.yaml",
+          "sha256": "001d5b3df7aa804591a21c89bd74cb2383ec03b4babbfc28521582a37f8f1201"
+        },
+        {
+          "path": "demo-index.html",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/helm-k8s/stack/demo-index.html",
+          "sha256": "8036a24e274ab0e6410e9f847b14257e1dd06d99f3328b1b8f543b7ba23907f1"
+        },
+        {
+          "path": "nginx-status.conf",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/helm-k8s/stack/nginx-status.conf",
+          "sha256": "30fea9eadcf7acaaa9ff817b59d71a077c4d9978c10e96828c8eb1bdb93f0dfe"
+        },
+        {
+          "path": "workbench/Containerfile",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/helm-k8s/stack/workbench/Containerfile",
+          "sha256": "a2b45ede35e264c989cf75b4d94ed484bcf27ddb250838ab5eeba278d75d1b89"
+        }
+      ]
+    },
+    {
       "id": "ica",
       "code": "ICA",
       "title": "Istio ICA Workbench",
@@ -124,6 +235,48 @@
       ]
     },
     {
+      "id": "lcae",
+      "code": "LCAE",
+      "title": "LangChain Certified Agent Engineer Workbench",
+      "examName": "LangChain Certified Agent Engineer",
+      "shortBadge": "LCAE • Local Agent Server & LangSmith",
+      "version": "1.0.0",
+      "contentVersion": "LCAE (2026 Blueprint)",
+      "reviewedDate": "2026-12-26",
+      "provider": "container-compose",
+      "domainsCount": 4,
+      "labsCount": 6,
+      "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/lcae/track.json",
+      "trackSha256": "5960a9d7c210698b9cc786d2e1351ae47da9c2c6195a92032acc51c6efc499b0",
+      "stackFiles": [
+        {
+          "path": "agent-server/Containerfile",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/lcae/stack/agent-server/Containerfile",
+          "sha256": "c0b3cbf3afdd540a115f63a7ece46a54b19c84b9f9d8addac0267a4cfb7f68a4"
+        },
+        {
+          "path": "agent-server/server.mjs",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/lcae/stack/agent-server/server.mjs",
+          "sha256": "ab08b78317d1528947602ee4bd2a43a55f543f4199f5e8ebf2d2e934d77ef397"
+        },
+        {
+          "path": "compose.yaml",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/lcae/stack/compose.yaml",
+          "sha256": "290c3e22390996587c64286bd4994cf71312c79f1d7c256a7e4e6c92ecf4145c"
+        },
+        {
+          "path": "workbench/Containerfile",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/lcae/stack/workbench/Containerfile",
+          "sha256": "0879f85dae252918dc892e6f94a2862db13dc6430b7b0f2a336ff2e1bc490d98"
+        },
+        {
+          "path": "workbench/lcae_kit/__init__.py",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/lcae/stack/workbench/lcae_kit/__init__.py",
+          "sha256": "953db5bc69f7b31e30c8a924bd28ac36979a4d4e53f667ca637a22eb8f7f97e5"
+        }
+      ]
+    },
+    {
       "id": "sap-c03",
       "code": "SAP-C03",
       "title": "AWS SAP-C03 Workbench",
@@ -152,6 +305,157 @@
       "labsCount": 8,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/scs-c03/track.json",
       "trackSha256": "c928684aa458d6123550f976779e61c8baae15884d703e405b834f498b67a177"
+    },
+    {
+      "id": "secai-plus",
+      "code": "SecAI+",
+      "title": "CompTIA SecAI+ (CY0-001) Workbench",
+      "examName": "CompTIA SecAI+ (CY0-001)",
+      "shortBadge": "SecAI+ • Defensive AI Gateway",
+      "version": "1.0.0",
+      "contentVersion": "CompTIA SecAI+ (CY0-001, V1 Feb 2026)",
+      "reviewedDate": "2026-12-26",
+      "provider": "container-compose",
+      "domainsCount": 4,
+      "labsCount": 6,
+      "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/secai-plus/track.json",
+      "trackSha256": "51f6935db8fd6f0757bdbfb1288f0364925760a7acce17c80f223ab6e09ae0c1",
+      "stackFiles": [
+        {
+          "path": "ai-gateway/Containerfile",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/secai-plus/stack/ai-gateway/Containerfile",
+          "sha256": "4542347d0e2b9c31ed8a506bd1c6e94a306756fec14e60ff6dbc364966c02c0f"
+        },
+        {
+          "path": "ai-gateway/server.py",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/secai-plus/stack/ai-gateway/server.py",
+          "sha256": "1ab0babb1577693b3914691964a8f33cbf495a3e5fe4046061f320c3c44bc1c1"
+        },
+        {
+          "path": "compose.yaml",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/secai-plus/stack/compose.yaml",
+          "sha256": "bc0957db6bc38f60764d2efa5e001cefd461f278b72e7157618862d5df4ae4dc"
+        },
+        {
+          "path": "workbench/Containerfile",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/secai-plus/stack/workbench/Containerfile",
+          "sha256": "836cbea1bcadf4f754696624496f119dafe6eefe18c06a2d073b939418510dde"
+        }
+      ]
+    },
+    {
+      "id": "security-plus",
+      "code": "SY0-701",
+      "title": "CompTIA Security+ (SY0-701) Workbench",
+      "examName": "CompTIA Security+ (SY0-701)",
+      "shortBadge": "SY0-701 • Local SecOps",
+      "version": "1.0.0",
+      "contentVersion": "SY0-701 (CompTIA Exam Objectives v5.0)",
+      "reviewedDate": "2026-12-26",
+      "provider": "container-compose",
+      "domainsCount": 5,
+      "labsCount": 7,
+      "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/security-plus/track.json",
+      "trackSha256": "b48699c86b1a945c62a4870300979bfdaea321746abb7c93a2df6420533ba03f",
+      "stackFiles": [
+        {
+          "path": "compose.yaml",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/security-plus/stack/compose.yaml",
+          "sha256": "23a01763fbf5c53d94555728c3b2f8035560d943bf2b38ca882b3744085be212"
+        },
+        {
+          "path": "secops-ui/Containerfile",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/security-plus/stack/secops-ui/Containerfile",
+          "sha256": "5694446d8245b21ca484edba5abd9d960d4c772d7b99f85d1a1aecb395b336d3"
+        },
+        {
+          "path": "secops-ui/server.mjs",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/security-plus/stack/secops-ui/server.mjs",
+          "sha256": "c2b0acb0828661d6d0be41561620e271980420ab54eba791f8786126fd839d8a"
+        },
+        {
+          "path": "workbench/Containerfile",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/security-plus/stack/workbench/Containerfile",
+          "sha256": "c4e25ca22ab9f13a530189b0a73c769c09d232f6e3ebb30aaf602fb877e886ce"
+        },
+        {
+          "path": "workbench/fixtures/configs/firewall-rules.json",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/security-plus/stack/workbench/fixtures/configs/firewall-rules.json",
+          "sha256": "e829feba5b1cbd06e3ef6d0ec5fca71c81112dbe1aeb87ce32482995dc2bbfa9"
+        },
+        {
+          "path": "workbench/fixtures/configs/sshd_config.insecure",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/security-plus/stack/workbench/fixtures/configs/sshd_config.insecure",
+          "sha256": "a313d9a260076af670b4febdc22b2883ae99459df8a360ea47d5c43a8d817f79"
+        },
+        {
+          "path": "workbench/fixtures/governance/risk-register.json",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/security-plus/stack/workbench/fixtures/governance/risk-register.json",
+          "sha256": "05654d8f002c10974ceabc257eba3e0c165193a95b6c3289b2f992ab115554b2"
+        },
+        {
+          "path": "workbench/fixtures/logs/auth.log",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/security-plus/stack/workbench/fixtures/logs/auth.log",
+          "sha256": "85d1b9edc680b202d03264e44b18c79506fd3ba20ac10db5b1050793d3904e8c"
+        },
+        {
+          "path": "workbench/fixtures/logs/ioc-feed.json",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/security-plus/stack/workbench/fixtures/logs/ioc-feed.json",
+          "sha256": "92bcd23d70a0833366916f4877848be349cfacee23c01e3938d4e7cb5b5d76e0"
+        },
+        {
+          "path": "workbench/fixtures/logs/web-access.jsonl",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/security-plus/stack/workbench/fixtures/logs/web-access.jsonl",
+          "sha256": "d99c239b1e060bf08fd01fe95ddf0320a532181470f66ce2986a2071c60a23a6"
+        },
+        {
+          "path": "workbench/fixtures/sbom/app-sbom.json",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/security-plus/stack/workbench/fixtures/sbom/app-sbom.json",
+          "sha256": "e4259fab205037b7e4b3afb687904c56683b17341989cfe3c2a983a7e92993fd"
+        },
+        {
+          "path": "workbench/fixtures/sbom/vuln-advisories.json",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/security-plus/stack/workbench/fixtures/sbom/vuln-advisories.json",
+          "sha256": "2c8fc2af13c20ebb2dce57e2ff142cc3216e0373a2cc8352d81fe27772f167f1"
+        }
+      ]
+    },
+    {
+      "id": "terraform-004",
+      "code": "Terraform 004",
+      "title": "HashiCorp Terraform Associate (004) Workbench",
+      "examName": "HashiCorp Certified: Terraform Associate (004)",
+      "shortBadge": "Terraform 004 • Local HTTP Backend",
+      "version": "1.0.0",
+      "contentVersion": "Terraform Associate (004) (2026 Blueprint)",
+      "reviewedDate": "2026-12-26",
+      "provider": "container-compose",
+      "domainsCount": 5,
+      "labsCount": 6,
+      "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/terraform-004/track.json",
+      "trackSha256": "858417cdeb50b9cd939fc50d0419408013059063dbb2e0c0cab60f324baa4994",
+      "stackFiles": [
+        {
+          "path": "compose.yaml",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/terraform-004/stack/compose.yaml",
+          "sha256": "1e0ece474b6b8e20f991cc3a16b179191d0fc678b80a338df5895753c1598136"
+        },
+        {
+          "path": "state-backend/Containerfile",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/terraform-004/stack/state-backend/Containerfile",
+          "sha256": "7349836accf7cb09b460e46768e5b354c402bc50892ae82e430606349508fa02"
+        },
+        {
+          "path": "state-backend/server.mjs",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/terraform-004/stack/state-backend/server.mjs",
+          "sha256": "c3029f908ed5b60d56baa3f926bf4fda83e32b1d1483410db4b442b40fb2317b"
+        },
+        {
+          "path": "workbench/Containerfile",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/terraform-004/stack/workbench/Containerfile",
+          "sha256": "37c030b44e2e42e552df9815bcb7908b31e4208d234817052c6a973901899c31"
+        }
+      ]
     }
   ]
 }

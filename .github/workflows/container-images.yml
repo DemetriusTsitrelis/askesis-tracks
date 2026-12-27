@@ -37,6 +37,45 @@ jobs:
           - image_name: ccar-f-mock-claude
             context: tracks/ccar-f/stack/mock-claude
             file: tracks/ccar-f/stack/mock-claude/Containerfile
+          - image_name: ccar-p-workbench
+            context: tracks/ccar-p/stack/workbench
+            file: tracks/ccar-p/stack/workbench/Containerfile
+          - image_name: ccar-p-mock-gateway
+            context: tracks/ccar-p/stack/mock-gateway
+            file: tracks/ccar-p/stack/mock-gateway/Containerfile
+          - image_name: lcae-workbench
+            context: tracks/lcae/stack/workbench
+            file: tracks/lcae/stack/workbench/Containerfile
+          - image_name: lcae-agent-server
+            context: tracks/lcae/stack/agent-server
+            file: tracks/lcae/stack/agent-server/Containerfile
+          - image_name: secai-plus-workbench
+            context: tracks/secai-plus/stack/workbench
+            file: tracks/secai-plus/stack/workbench/Containerfile
+          - image_name: secai-plus-ai-gateway
+            context: tracks/secai-plus/stack/ai-gateway
+            file: tracks/secai-plus/stack/ai-gateway/Containerfile
+          - image_name: security-plus-workbench
+            context: tracks/security-plus/stack/workbench
+            file: tracks/security-plus/stack/workbench/Containerfile
+          - image_name: security-plus-secops-ui
+            context: tracks/security-plus/stack/secops-ui
+            file: tracks/security-plus/stack/secops-ui/Containerfile
+          - image_name: gitlab-cicd-workbench
+            context: tracks/gitlab-cicd/stack/workbench
+            file: tracks/gitlab-cicd/stack/workbench/Containerfile
+          - image_name: gitlab-cicd-simulator
+            context: tracks/gitlab-cicd/stack/simulator
+            file: tracks/gitlab-cicd/stack/simulator/Containerfile
+          - image_name: helm-k8s-workbench
+            context: tracks/helm-k8s/stack/workbench
+            file: tracks/helm-k8s/stack/workbench/Containerfile
+          - image_name: terraform-004-workbench
+            context: tracks/terraform-004/stack/workbench
+            file: tracks/terraform-004/stack/workbench/Containerfile
+          - image_name: terraform-004-state-backend
+            context: tracks/terraform-004/stack/state-backend
+            file: tracks/terraform-004/stack/state-backend/Containerfile
     steps:
       - name: Checkout repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2

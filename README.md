@@ -12,6 +12,13 @@ Versioned certification track packs (curriculum, labs, decision practice, exam d
 | **CKS** | Certified Kubernetes Security Specialist | 6 domains (`15/15/10/20/20/20%`) | Local Compose (`k3s` + Trivy + cosign + Audit Log) | `$0` (100% local containers) |
 | **ICA** | Istio Certified Associate | 5 domains (`7/40/20/20/13%`) | Local Compose (`k3s` + `istioctl` + Local Mesh UI) | `$0` (100% local containers) |
 | **CCAR-F** | Claude Certified Architect – Foundations | 5 domains (`27/18/20/20/15%`) | Local Compose (Node.js 22 + Python 3 + Mock Messages API `:8090`) | `$0` (100% local containers) |
+| **CCAR-P** | Claude Certified Architect – Professional | 7 domains (`100%`) | Local Compose (Node.js 22 + Python 3 + Mock Enterprise Gateway `:8091`) | `$0` (100% local containers) |
+| **LCAE** | LangChain Certified Agent Engineer | 4 domains (`25/25/25/25%`) | Local Compose (Python 3.11 + `lcae_kit` + Agent Server & Trace UI `:8092`) | `$0` (100% local containers) |
+| **SecAI+** | CompTIA SecAI+ (`CY0-001`) | 4 domains (`100%`) | Local Compose (Defensive AI Security Gateway, RAG ACL & MCP Policy UI `:8093`) | `$0` (100% local containers) |
+| **SY0-701** | CompTIA Security+ (`SY0-701`) | 5 domains (`12/22/18/28/20%`) | Local Compose (PKI/TLS/SSH Hardening, Log Triage & SecOps UI `:8094`) | `$0` (100% local containers) |
+| **GitLab CI/CD** | GitLab Certified CI/CD & DevSecOps | 6 domains (`100%`) | Local Compose (`.gitlab-ci.yml` DAG Runner, SAST/SBOM & Simulator UI `:8095`) | `$0` (100% local containers) |
+| **Helm** | Helm & Kubernetes Packaging | 6 domains (`100%`) | Local Compose (`k3s` + `helm` v3 + Local OCI Registry & Status UI `:8096`) | `$0` (100% local containers) |
+| **Terraform 004** | HashiCorp Certified: Terraform Associate (`004`) | 5 domains (`100%`) | Local Compose (Terraform 1.17 + Pre-Mirrored Providers + HTTP State Backend `:8097`) | `$0` (100% local containers) |
 
 See **[ROADMAP_TRACKS.md](./ROADMAP_TRACKS.md)** for the backlog of candidate future certification tracks (AI Engineering, AI Security, Blue Team, CI/CD & DevSecOps, CNCF/Linux, and Multi-Cloud).
 
