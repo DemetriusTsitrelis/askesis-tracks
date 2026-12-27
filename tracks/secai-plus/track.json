@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.3.0",
+  "version": "1.3.1",
   "id": "secai-plus",
   "code": "SecAI+",
   "title": "CompTIA SecAI+ (CY0-001) Workbench",
@@ -693,7 +693,7 @@
         "secai-nist-ai-rmf",
         "secai-shadow-ai-governance"
       ],
-      "summary": "Audit an enterprise AI system registry against NIST AI RMF (Govern/Map/Measure/Manage) controls, detect and block an unapproved Shadow-AI browser extension leaking customer PII to an external endpoint, and generate an OpenSSL SHA-256 governance attestation.",
+      "summary": "Audit an enterprise AI system registry against NIST AI RMF controls, inspect a synthetic proxy/DLP telemetry event where an unapproved Shadow-AI browser extension attempts to exfiltrate customer PII (emitting a DENY_PII_EGRESS record), and sign the compliance attestation with an OpenSSL Ed25519 keypair + tamper test.",
       "objectives": [
         "Classify registered and shadow AI tools by risk tier and enforce NIST AI RMF mandatory controls.",
         "Seal the AI governance compliance report with a verifiable cryptographic digest."
@@ -710,13 +710,13 @@
           "explanation": "Evaluate approved enterprise AI systems vs. an unapproved shadow-AI extension sending PII externally and generate a tamper-evident SHA-256 attestation.",
           "commands": [
             {
-              "label": "Evaluate AI inventory for shadow AI & NIST AI RMF compliance",
-              "command": "LAB=/workspace/secai-lab-4-2 && rm -rf \"$LAB\" && mkdir -p \"$LAB\"\ncat << 'EOF' > \"$LAB/ai-inventory.json\"\n{\"reviewed_date\":\"2026-12-27\",\"systems\":[{\"name\":\"Enterprise-RAG-Copilot\",\"approved\":true,\"zdr\":true,\"risk_tier\":\"limited\",\"nist_rmf_mapped\":true},{\"name\":\"FreePDF-AI-Extension\",\"approved\":false,\"zdr\":false,\"risk_tier\":\"high\",\"nist_rmf_mapped\":false}]}\nEOF\npython3 - << 'PY'\nimport hashlib, json\ninv = json.load(open(\"/workspace/secai-lab-4-2/ai-inventory.json\"))\ndecisions = []\nfor s in inv[\"systems\"]:\n    ok = s[\"approved\"] and s[\"zdr\"] and s[\"nist_rmf_mapped\"]\n    decisions.append({\"name\": s[\"name\"], \"status\": \"COMPLIANT\" if ok else \"BLOCK_SHADOW_AI\", \"risk_tier\": s[\"risk_tier\"]})\nraw = json.dumps({\"reviewed_date\": inv[\"reviewed_date\"], \"decisions\": decisions}, indent=2, sort_keys=True).encode()\nopen(\"/workspace/secai-lab-4-2/governance-attestation.json\", \"wb\").write(raw)\nopen(\"/workspace/secai-lab-4-2/governance-attestation.sha256\", \"w\").write(hashlib.sha256(raw).hexdigest() + \"\\n\")\nprint(raw.decode())\nPY"
+              "label": "Detect Shadow-AI PII egress in proxy telemetry, enforce NIST AI RMF gate & sign with Ed25519",
+              "command": "LAB=/workspace/secai-lab-4-2 && rm -rf \"$LAB\" && mkdir -p \"$LAB\"\ncat << 'EOF' > \"$LAB/ai-inventory.json\"\n{\"reviewed_date\":\"2026-12-27\",\"systems\":[{\"name\":\"Enterprise-RAG-Copilot\",\"approved\":true,\"zdr\":true,\"risk_tier\":\"limited\",\"nist_rmf_mapped\":true},{\"name\":\"FreePDF-AI-Extension\",\"approved\":false,\"zdr\":false,\"risk_tier\":\"high\",\"nist_rmf_mapped\":false}]}\nEOF\ncat << 'EOF' > \"$LAB/proxy-events.jsonl\"\n{\"ts\":\"2026-12-27T02:10:00Z\",\"tool\":\"Enterprise-RAG-Copilot\",\"dst\":\"https://rag.internal.corp/v1/query\",\"payload_sample\":\"quarterly summary\"}\n{\"ts\":\"2026-12-27T02:11:12Z\",\"tool\":\"FreePDF-AI-Extension\",\"dst\":\"https://api.freepdf-ai.example/upload\",\"payload_sample\":\"customer ssn=123-45-6789 email=alice@corp.example\"}\nEOF\npython3 - << 'PY'\nimport json, re\ninv = json.load(open(\"/workspace/secai-lab-4-2/ai-inventory.json\"))\napproved = {s[\"name\"]: (s[\"approved\"] and s[\"zdr\"] and s[\"nist_rmf_mapped\"]) for s in inv[\"systems\"]}\negress_log = []\nfor line in open(\"/workspace/secai-lab-4-2/proxy-events.jsonl\"):\n    ev = json.loads(line)\n    has_pii = bool(re.search(r'\\d{3}-\\d{2}-\\d{4}|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+', ev[\"payload_sample\"]))\n    ok = approved.get(ev[\"tool\"], False)\n    action = \"ALLOW\" if ok else (\"DENY_PII_EGRESS\" if has_pii else \"DENY_UNAPPROVED_AI\")\n    egress_log.append({\"tool\": ev[\"tool\"], \"dst\": ev[\"dst\"], \"has_pii\": has_pii, \"action\": action})\ndecisions = [{\"name\": s[\"name\"], \"status\": \"COMPLIANT\" if approved[s[\"name\"]] else \"BLOCK_SHADOW_AI\", \"risk_tier\": s[\"risk_tier\"]} for s in inv[\"systems\"]]\natt = {\"reviewed_date\": inv[\"reviewed_date\"], \"decisions\": decisions, \"egress_enforcement\": egress_log}\nopen(\"/workspace/secai-lab-4-2/governance-attestation.json\", \"w\").write(json.dumps(att, indent=2, sort_keys=True) + \"\\n\")\nprint(json.dumps(att, indent=2))\nPY\nopenssl genpkey -algorithm ED25519 -out \"$LAB/gov-signing.key\" 2>/dev/null && chmod 600 \"$LAB/gov-signing.key\"\nopenssl pkey -in \"$LAB/gov-signing.key\" -pubout -out \"$LAB/gov-signing.pub\"\nopenssl pkeyutl -sign -inkey \"$LAB/gov-signing.key\" -rawin -in \"$LAB/governance-attestation.json\" -out \"$LAB/governance-attestation.sig\"\nopenssl pkeyutl -verify -pubin -inkey \"$LAB/gov-signing.pub\" -rawin -in \"$LAB/governance-attestation.json\" -sigfile \"$LAB/governance-attestation.sig\""
             }
           ],
           "verification": {
-            "description": "Confirm Shadow-AI extension is blocked, approved enterprise copilot is compliant, and attestation SHA-256 verifies",
-            "command": "LAB=/workspace/secai-lab-4-2\njq -e '(.decisions[] | select(.name==\"Enterprise-RAG-Copilot\") | .status == \"COMPLIANT\") and (.decisions[] | select(.name==\"FreePDF-AI-Extension\") | .status == \"BLOCK_SHADOW_AI\")' \"$LAB/governance-attestation.json\" >/dev/null\n[ \"$(sha256sum \"$LAB/governance-attestation.json\" | awk '{print $1}')\" = \"$(cat \"$LAB/governance-attestation.sha256\")\" ]\necho \"SECAI_GOVERNANCE_RMF_VERIFIED\"",
+            "description": "Confirm Shadow-AI PII egress was denied (DENY_PII_EGRESS), Ed25519 signature verifies on original attestation, and tampered attestation fails signature verification",
+            "command": "LAB=/workspace/secai-lab-4-2\njq -e '(.decisions[] | select(.name==\"FreePDF-AI-Extension\") | .status == \"BLOCK_SHADOW_AI\") and (.egress_enforcement[] | select(.tool==\"FreePDF-AI-Extension\") | .action == \"DENY_PII_EGRESS\" and .has_pii == true)' \"$LAB/governance-attestation.json\" >/dev/null\nopenssl pkeyutl -verify -pubin -inkey \"$LAB/gov-signing.pub\" -rawin -in \"$LAB/governance-attestation.json\" -sigfile \"$LAB/governance-attestation.sig\" >/dev/null\nsed 's/BLOCK_SHADOW_AI/COMPLIANT/' \"$LAB/governance-attestation.json\" > \"$LAB/tampered.json\"\n! openssl pkeyutl -verify -pubin -inkey \"$LAB/gov-signing.pub\" -rawin -in \"$LAB/tampered.json\" -sigfile \"$LAB/governance-attestation.sig\" >/dev/null 2>&1\necho \"SECAI_GOVERNANCE_RMF_VERIFIED\"",
             "expectedOutput": "SECAI_GOVERNANCE_RMF_VERIFIED"
           }
         }

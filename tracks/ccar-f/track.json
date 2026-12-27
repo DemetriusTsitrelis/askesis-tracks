@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.0",
+  "version": "1.1.1",
   "id": "ccar-f",
   "code": "CCAR-F",
   "title": "Claude Architect (CCAR-F) Workbench",
@@ -567,12 +567,12 @@
           "commands": [
             {
               "label": "Run context-budget compactor & deterministic eval gate",
-              "command": "LAB=/workspace/ccar-lab-5-2 && rm -rf \"$LAB\" && mkdir -p \"$LAB\"\npython3 - << 'PY'\nimport json\nraw_log = \"\\n\".join([f\"INFO line {i} ok\" for i in range(600)] + [\"ERROR db_timeout fatal=true code=504\"])\nerrors = [l for l in raw_log.splitlines() if \"ERROR\" in l]\ncompacted = {\"total_lines\": len(raw_log.splitlines()), \"error_count\": len(errors), \"errors\": errors[:5]}\ncompacted_str = json.dumps(compacted)\nassert len(compacted_str) < 512 and len(raw_log) > 8000\ncases = [{\"status\":\"ok\",\"escalate\":False},{\"status\":\"fatal\",\"escalate\":True},{\"status\":\"ok\",\"escalate\":False}]\npassed = sum(1 for c in cases if \"status\" in c and (c[\"status\"] != \"fatal\" or c[\"escalate\"] is True))\nreport = {\"raw_bytes\": len(raw_log), \"compacted_bytes\": len(compacted_str), \"pass_rate\": int(passed * 100 / len(cases))}\njson.dump(report, open(\"/workspace/ccar-lab-5-2/eval-report.json\", \"w\"), indent=2)\nprint(json.dumps(report))\nPY"
+              "command": "LAB=/workspace/ccar-lab-5-2 && rm -rf \"$LAB\" && mkdir -p \"$LAB\"\npython3 - << 'PY'\nimport json\nraw_log = \"\\n\".join([f\"INFO line {i} ok\" for i in range(600)] + [\"ERROR db_timeout fatal=true code=504\"])\nerrors = [l for l in raw_log.splitlines() if \"ERROR\" in l]\ncompacted = {\"total_lines\": len(raw_log.splitlines()), \"error_count\": len(errors), \"errors\": errors[:5]}\ncompacted_str = json.dumps(compacted)\nassert len(compacted_str) < 512 and len(raw_log) > 8000\ndef validate_schema(obj):\n    required = {\"status\", \"escalate\", \"confidence\"}\n    if not isinstance(obj, dict) or not required.issubset(obj.keys()): return False\n    if obj[\"status\"] not in (\"ok\", \"fatal\"): return False\n    if not isinstance(obj[\"escalate\"], bool): return False\n    if not isinstance(obj[\"confidence\"], (int, float)) or isinstance(obj[\"confidence\"], bool) or not (0.0 <= obj[\"confidence\"] <= 1.0): return False\n    return obj[\"status\"] != \"fatal\" or obj[\"escalate\"] is True\ncases = [{\"status\":\"ok\",\"escalate\":False,\"confidence\":0.96},{\"status\":\"fatal\",\"escalate\":True,\"confidence\":0.99},{\"status\":\"ok\",\"escalate\":False,\"confidence\":0.91}]\nbad_case = {\"status\":\"fatal\",\"escalate\":\"yes\",\"confidence\":1.5}\nassert validate_schema(bad_case) is False\npassed = sum(1 for c in cases if validate_schema(c))\nreport = {\"raw_bytes\": len(raw_log), \"compacted_bytes\": len(compacted_str), \"pass_rate\": int(passed * 100 / len(cases)), \"negative_schema_rejected\": True}\njson.dump(report, open(\"/workspace/ccar-lab-5-2/eval-report.json\", \"w\"), indent=2)\nprint(json.dumps(report))\nPY"
             }
           ],
           "verification": {
             "description": "Confirm verbose output was compacted below 512 bytes and eval pass rate reached 100%",
-            "command": "jq -e '.raw_bytes > 8000 and .compacted_bytes < 512 and .pass_rate == 100' /workspace/ccar-lab-5-2/eval-report.json >/dev/null && echo \"CCAR_F_EVAL_BUDGET_VERIFIED\"",
+            "command": "jq -e '.raw_bytes > 8000 and .compacted_bytes < 512 and .pass_rate == 100 and .negative_schema_rejected == true' /workspace/ccar-lab-5-2/eval-report.json >/dev/null && echo \"CCAR_F_EVAL_BUDGET_VERIFIED\"",
             "expectedOutput": "CCAR_F_EVAL_BUDGET_VERIFIED"
           }
         }

@@ -30,7 +30,7 @@
       "title": "Claude Architect (CCAR-F) Workbench",
       "examName": "Claude Certified Architect – Foundations",
       "shortBadge": "CCAR-F • Local Mock API",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "contentVersion": "CCAR-F (v1.2 Dec 2026 Blueprint)",
       "reviewedDate": "2026-12-27",
       "alignment": {
@@ -45,7 +45,7 @@
       "domainsCount": 6,
       "labsCount": 8,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ccar-f/track.json",
-      "trackSha256": "33e8d34da41bfbbf7b6c56ff29b65e58e35b8c7c31d2a2ad34d8032488ada4e4",
+      "trackSha256": "4c78f033218cdfb201e12f4d029d7d0e653ff46ba8606680bc8e7d53a68d889f",
       "stackFiles": [
         {
           "path": "compose.yaml",
@@ -386,7 +386,7 @@
       "title": "CompTIA SecAI+ (CY0-001) Workbench",
       "examName": "CompTIA SecAI+ (CY0-001)",
       "shortBadge": "SecAI+ • Defensive AI Gateway",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "contentVersion": "CompTIA SecAI+ (CY0-001 Official 17/40/24/19)",
       "reviewedDate": "2026-12-27",
       "alignment": {
@@ -401,7 +401,7 @@
       "domainsCount": 4,
       "labsCount": 9,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/secai-plus/track.json",
-      "trackSha256": "5dfccf771804f51fc81131c5155af992424bf11a41e5bbb3db4da523459f45bd",
+      "trackSha256": "62a141ff457955fae726154ab918a9c27ea7bf940536ad5f86008fb11fb29391",
       "stackFiles": [
         {
           "path": "ai-gateway/Containerfile",
@@ -431,7 +431,7 @@
       "title": "CompTIA Security+ (SY0-801) Workbench",
       "examName": "CompTIA Security+ (SY0-801 / V8)",
       "shortBadge": "SY0-801 • Local",
-      "version": "2.2.2",
+      "version": "2.2.3",
       "contentVersion": "SY0-801 (CompTIA Security+ V8 Exam Objectives)",
       "reviewedDate": "2026-12-26",
       "alignment": {
@@ -445,7 +445,7 @@
       "domainsCount": 5,
       "labsCount": 11,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/security-plus/track.json",
-      "trackSha256": "bc84d475314616a3ce4fcd8770b707996bdfabef0e8481500b47c9a444cfdc32",
+      "trackSha256": "f757b7d6a6fd1fd7fd6b308bfd8d461646b092cc5fbb6d680bc9b187c4c364a7",
       "stackFiles": [
         {
           "path": "compose.yaml",

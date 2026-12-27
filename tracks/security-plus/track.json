@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "2.2.2",
+  "version": "2.2.3",
   "id": "security-plus",
   "code": "SY0-801",
   "title": "CompTIA Security+ (SY0-801) Workbench",
@@ -245,7 +245,7 @@
       "domainId": "secplus-d1",
       "number": "1.1",
       "title": "PKI Hierarchy, X.509 Certificate Chain Verification & CRL Revocation",
-      "summary": "Verify the local Security+ workbench and SecOps UI (:8094), build a two-tier X.509 Certificate Authority (Root CA -> Intermediate CA), issue server and X.509 client/server certificate client certificates with Subject Alternative Names (SANs), and enforce revocation using a Certificate Revocation List (CRL).",
+      "summary": "Verify the local Security+ workbench and SecOps UI (:8094), build a two-tier X.509 Certificate Authority (Root CA -> Intermediate CA), issue SAN-equipped server and client X.509 certificates with Subject Alternative Names (SANs), and enforce revocation using a Certificate Revocation List (CRL).",
       "estimatedMinutes": 20,
       "estimatedCost": "$0 (100% local containers)",
       "taskIds": [
@@ -257,7 +257,7 @@
       "architectureDiagram": "  ┌───────────────────────────────────────────────────────────────┐\n  │  Security+ Defensive PKI Workspace (/workspace/lab-1-1)       │\n  │                                                               │\n  │   [Root CA] ──signs──▶ [Intermediate CA] ──signs──▶ [Server]  │\n  │                              │         └──signs──▶ [Client]   │\n  │                              ▼                                │\n  │                      [CRL: ca.crl.pem]                        │\n  │                   (revokes compromised client)                │\n  └──────────────────────────────┬────────────────────────────────┘\n                                 │ POST /api/reports\n                                 ▼\n                  SecOps & Compliance UI (127.0.0.1:8094)",
       "objectives": [
         "Confirm openssl, ssh-keygen, jq, python3, and the SecOps Compliance UI (:8094) are healthy.",
-        "Create a Root CA and Intermediate CA with proper X.509 v3 Basic Constraints (CA:TRUE) and issue SAN-equipped server and client X.509 client/server certificate certificates.",
+        "Create a Root CA and Intermediate CA with proper X.509 v3 Basic Constraints (CA:TRUE) and issue SAN-equipped server and client X.509 certificate certificates.",
         "Verify full chain trust with openssl verify, then revoke a compromised client certificate into a CRL and prove openssl verify -crl_check rejects it."
       ],
       "examSignals": [
@@ -293,7 +293,7 @@
         },
         {
           "id": "secplus-1-1-s2",
-          "title": "Build a Root CA, Intermediate CA, and issue SAN server + X.509 client/server certificate client certs",
+          "title": "Build a Root CA, Intermediate CA, and issue SAN server + client X.509 certs",
           "explanation": "In a production PKI, the Root CA stays offline and signs an Intermediate CA, which signs leaf server and client certificates. Build this two-tier hierarchy under /workspace/lab-1-1/pki and validate the chain.",
           "commands": [
             {
@@ -301,7 +301,7 @@
               "command": "mkdir -p /workspace/lab-1-1/pki/{root,intermediate/{certs,newcerts,private,crl}}\ncd /workspace/lab-1-1/pki\ntouch intermediate/index.txt\necho 1000 > intermediate/serial\necho 1000 > intermediate/crlnumber\ncat <<'EOF' > ca.cnf\n[ ca ]\ndefault_ca = CA_intermediate\n[ CA_intermediate ]\ndir = /workspace/lab-1-1/pki/intermediate\ndatabase = $dir/index.txt\nnew_certs_dir = $dir/newcerts\ncertificate = $dir/intermediate.crt.pem\nserial = $dir/serial\ncrlnumber = $dir/crlnumber\nprivate_key = $dir/private/intermediate.key.pem\ndefault_md = sha256\ndefault_days = 365\ndefault_crl_days = 30\npolicy = policy_loose\n[ policy_loose ]\ncommonName = supplied\norganizationName = optional\n[ v3_root ]\nbasicConstraints = critical, CA:TRUE\nkeyUsage = critical, keyCertSign, cRLSign\nsubjectKeyIdentifier = hash\n[ v3_intermediate ]\nbasicConstraints = critical, CA:TRUE, pathlen:0\nkeyUsage = critical, keyCertSign, cRLSign\nsubjectKeyIdentifier = hash\nauthorityKeyIdentifier = keyid:always\n[ v3_server ]\nbasicConstraints = CA:FALSE\nkeyUsage = critical, digitalSignature, keyEncipherment\nextendedKeyUsage = serverAuth\nsubjectAltName = DNS:app.internal.example, DNS:api.internal.example\n[ v3_client ]\nbasicConstraints = CA:FALSE\nkeyUsage = critical, digitalSignature\nextendedKeyUsage = clientAuth\nEOF\nopenssl genrsa -out root/root.key.pem 2048\nopenssl req -x509 -new -key root/root.key.pem -sha256 -days 3650 \\\n  -subj \"/O=SecPlus Lab/CN=SecPlus Root CA\" \\\n  -config ca.cnf -extensions v3_root -out root/root.crt.pem\nopenssl genrsa -out intermediate/private/intermediate.key.pem 2048\nopenssl req -new -key intermediate/private/intermediate.key.pem \\\n  -subj \"/O=SecPlus Lab/CN=SecPlus Intermediate CA\" \\\n  -out intermediate/intermediate.csr.pem\nopenssl x509 -req -in intermediate/intermediate.csr.pem \\\n  -CA root/root.crt.pem -CAkey root/root.key.pem -CAcreateserial \\\n  -days 1825 -sha256 -extfile ca.cnf -extensions v3_intermediate \\\n  -out intermediate/intermediate.crt.pem\ncat intermediate/intermediate.crt.pem root/root.crt.pem > chain.pem"
             },
             {
-              "label": "Issue server leaf cert (with SAN) and X.509 client/server certificate client cert, then verify chains",
+              "label": "Issue server leaf cert (with SAN) and client X.509 cert, then verify chains",
               "command": "cd /workspace/lab-1-1/pki\nopenssl genrsa -out server.key.pem 2048\nopenssl req -new -key server.key.pem -subj \"/O=SecPlus Lab/CN=app.internal.example\" -out server.csr.pem\nopenssl ca -batch -config ca.cnf -extensions v3_server -in server.csr.pem -out server.crt.pem\nopenssl genrsa -out client.key.pem 2048\nopenssl req -new -key client.key.pem -subj \"/O=SecPlus Lab/CN=svc-client-01\" -out client.csr.pem\nopenssl ca -batch -config ca.cnf -extensions v3_client -in client.csr.pem -out client.crt.pem\nopenssl verify -CAfile root/root.crt.pem -untrusted intermediate/intermediate.crt.pem server.crt.pem\nopenssl verify -CAfile root/root.crt.pem -untrusted intermediate/intermediate.crt.pem client.crt.pem\nopenssl x509 -in server.crt.pem -noout -ext subjectAltName"
             }
           ],
@@ -314,11 +314,11 @@
         {
           "id": "secplus-1-1-s3",
           "title": "Revoke compromised client cert via CRL and verify negative enforcement",
-          "explanation": "Simulate a leaked X.509 client/server certificate client private key by revoking client.crt.pem, generating a fresh CRL, verifying that openssl rejects the revoked client cert while still trusting the unrevoked server cert, and reporting the audit to SecOps UI.",
+          "explanation": "Simulate a leaked client X.509 private key by revoking client.crt.pem, generating a fresh CRL, verifying that openssl rejects the revoked client cert while still trusting the unrevoked server cert, and reporting the audit to SecOps UI.",
           "commands": [
             {
               "label": "Revoke client certificate, generate CRL, and test positive + negative verification",
-              "command": "cd /workspace/lab-1-1/pki\nopenssl ca -config ca.cnf -revoke client.crt.pem -crl_reason keyCompromise\nopenssl ca -config ca.cnf -gencrl -out intermediate/crl/ca.crl.pem\nopenssl verify -crl_check -CAfile root/root.crt.pem -untrusted intermediate/intermediate.crt.pem -CRLfile intermediate/crl/ca.crl.pem server.crt.pem\nopenssl verify -crl_check -CAfile root/root.crt.pem -untrusted intermediate/intermediate.crt.pem -CRLfile intermediate/crl/ca.crl.pem client.crt.pem || echo \"EXPECTED_REVOKED_REJECT\"\ncurl -fsS -X POST \"$SECOPS_UI_URL/api/reports\" -H 'content-type: application/json' \\\n  -d '{\"labId\":\"secplus-lab-1-1\",\"category\":\"pki\",\"status\":\"pass\",\"title\":\"Two-Tier PKI & CRL Enforcement\",\"summary\":\"Verified Root->Intermediate->Server chain and confirmed revoked X.509 client/server client cert rejected by CRL.\"}' | jq ."
+              "command": "cd /workspace/lab-1-1/pki\nopenssl ca -config ca.cnf -revoke client.crt.pem -crl_reason keyCompromise\nopenssl ca -config ca.cnf -gencrl -out intermediate/crl/ca.crl.pem\nopenssl verify -crl_check -CAfile root/root.crt.pem -untrusted intermediate/intermediate.crt.pem -CRLfile intermediate/crl/ca.crl.pem server.crt.pem\nopenssl verify -crl_check -CAfile root/root.crt.pem -untrusted intermediate/intermediate.crt.pem -CRLfile intermediate/crl/ca.crl.pem client.crt.pem || echo \"EXPECTED_REVOKED_REJECT\"\ncurl -fsS -X POST \"$SECOPS_UI_URL/api/reports\" -H 'content-type: application/json' \\\n  -d '{\"labId\":\"secplus-lab-1-1\",\"category\":\"pki\",\"status\":\"pass\",\"title\":\"Two-Tier PKI & CRL Enforcement\",\"summary\":\"Verified Root->Intermediate->Server chain and confirmed revoked client X.509 cert rejected by CRL.\"}' | jq ."
             }
           ],
           "verification": {
