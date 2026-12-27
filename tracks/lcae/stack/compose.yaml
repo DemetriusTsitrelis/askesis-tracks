@@ -1,0 +1,49 @@
+name: cert-workbench-lcae
+
+services:
+  agent-server:
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/lcae-agent-server:latest
+    build:
+      context: ./agent-server
+      dockerfile: Containerfile
+    container_name: cert-workbench-lcae-agent-server
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8092:8092"
+    networks:
+      - lcae-net
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8092/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  workbench:
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/lcae-workbench:latest
+    build:
+      context: ./workbench
+      dockerfile: Containerfile
+    container_name: cert-workbench-lcae-workbench
+    depends_on:
+      agent-server:
+        condition: service_healthy
+    restart: unless-stopped
+    environment:
+      - OPENAI_BASE_URL=http://agent-server:8092/v1
+      - OPENAI_API_KEY=lcae-local-mock-key
+      - LANGGRAPH_API_URL=http://agent-server:8092
+      - LANGSMITH_ENDPOINT=http://agent-server:8092
+      - LANGSMITH_API_KEY=lcae-local-langsmith-key
+      - LANGSMITH_PROJECT=lcae-default
+      - LANGCHAIN_TRACING_V2=true
+    volumes:
+      - lcae-workspace:/workspace
+    networks:
+      - lcae-net
+
+networks:
+  lcae-net:
+    driver: bridge
+
+volumes:
+  lcae-workspace:
