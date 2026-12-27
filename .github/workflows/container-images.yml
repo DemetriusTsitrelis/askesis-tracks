@@ -6,6 +6,7 @@ on:
     branches:
       - main
     paths:
+      - 'images/**'
       - 'tracks/*/stack/**'
       - '.github/workflows/container-images.yml'
 
@@ -21,6 +22,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - image_name: aws-workbench
+            context: images/aws-workbench
+            file: images/aws-workbench/Containerfile
           - image_name: cks-workbench
             context: tracks/cks/stack/workbench
             file: tracks/cks/stack/workbench/Containerfile

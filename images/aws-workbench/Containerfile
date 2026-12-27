@@ -1,0 +1,42 @@
+FROM debian:bookworm-slim
+
+ARG TARGETARCH
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    bash \
+    ca-certificates \
+    curl \
+    git \
+    groff-base \
+    jq \
+    less \
+    python3 \
+    unzip \
+    zip \
+  && rm -rf /var/lib/apt/lists/*
+
+# Install AWS CLI v2 for amd64 or arm64
+RUN set -eux; \
+  case "${TARGETARCH:-$(dpkg --print-architecture)}" in \
+    amd64) AWS_ARCH="x86_64" ;; \
+    arm64) AWS_ARCH="aarch64" ;; \
+    *) echo "Unsupported architecture: ${TARGETARCH}" >&2; exit 1 ;; \
+  esac; \
+  curl -fsSL "https://awscli.amazonaws.com/awscli-exe-linux-${AWS_ARCH}.zip" -o /tmp/awscliv2.zip; \
+  unzip -q /tmp/awscliv2.zip -d /tmp; \
+  /tmp/aws/install; \
+  rm -rf /tmp/aws /tmp/awscliv2.zip; \
+  aws --version
+
+RUN useradd -m -s /bin/bash learner \
+  && mkdir -p /workspace /home/learner/.aws \
+  && chown -R learner:learner /workspace /home/learner/.aws
+
+USER learner
+WORKDIR /workspace
+
+ENV AWS_PAGER="" \
+    TERM=xterm-256color \
+    HOME=/home/learner
+
+CMD ["sleep", "infinity"]
