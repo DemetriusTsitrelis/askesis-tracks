@@ -1,0 +1,45 @@
+name: cert-workbench-security-plus
+
+services:
+  secops-ui:
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/security-plus-secops-ui:latest
+    build:
+      context: ./secops-ui
+      dockerfile: Containerfile
+    container_name: cert-workbench-security-plus-secops-ui
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8094:8094"
+    networks:
+      - security-plus-net
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8094/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  workbench:
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/security-plus-workbench:latest
+    build:
+      context: ./workbench
+      dockerfile: Containerfile
+    container_name: cert-workbench-security-plus-workbench
+    depends_on:
+      secops-ui:
+        condition: service_healthy
+    restart: unless-stopped
+    environment:
+      - SECOPS_UI_URL=http://secops-ui:8094
+      - SECOPS_API_TOKEN=secplus-local-readonly-token
+      - SECPLUS_FIXTURES=/opt/secplus/fixtures
+    volumes:
+      - security-plus-workspace:/workspace
+    networks:
+      - security-plus-net
+
+networks:
+  security-plus-net:
+    driver: bridge
+
+volumes:
+  security-plus-workspace:

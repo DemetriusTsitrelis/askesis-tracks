@@ -1,0 +1,37 @@
+{
+  "organization": "Acme Health Systems (Training Fixture)",
+  "riskAppetiteUsd": 15000,
+  "scenarios": [
+    {
+      "id": "RISK-01",
+      "title": "Ransomware encryption of primary billing database",
+      "assetValueUsd": 500000,
+      "exposureFactor": 0.6,
+      "aroBefore": 0.25,
+      "proposedControl": "Immutable offline backups + EDR + MFA enforcement",
+      "aroAfter": 0.05,
+      "annualControlCostUsd": 22000
+    },
+    {
+      "id": "RISK-02",
+      "title": "Public marketing static brochure site minor defacement",
+      "assetValueUsd": 20000,
+      "exposureFactor": 0.25,
+      "aroBefore": 0.5,
+      "proposedControl": "Dedicated 24/7 custom WAF engineering team",
+      "aroAfter": 0.05,
+      "annualControlCostUsd": 45000
+    },
+    {
+      "id": "RISK-03",
+      "title": "Catastrophic regional data center flood outage",
+      "assetValueUsd": 1200000,
+      "exposureFactor": 0.5,
+      "aroBefore": 0.05,
+      "proposedControl": "Cyber & business-interruption insurance policy (transfer)",
+      "aroAfter": 0.05,
+      "annualControlCostUsd": 12000,
+      "recommendedTransfer": true
+    }
+  ]
+}

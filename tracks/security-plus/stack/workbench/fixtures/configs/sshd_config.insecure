@@ -1,0 +1,12 @@
+# Baseline insecure sshd_config fixture for Security+ SY0-701 hardening lab
+Port 22
+Protocol 1
+PermitRootLogin yes
+PasswordAuthentication yes
+PermitEmptyPasswords yes
+PubkeyAuthentication yes
+ChallengeResponseAuthentication no
+X11Forwarding yes
+MaxAuthTries 10
+ClientAliveInterval 0
+Ciphers aes128-cbc,3des-cbc

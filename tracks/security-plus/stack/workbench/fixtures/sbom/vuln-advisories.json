@@ -1,0 +1,44 @@
+{
+  "advisories": [
+    {
+      "cve": "CVE-2026-1001",
+      "component": "edge-gateway",
+      "affectedVersion": "1.14.2",
+      "fixedVersion": "1.14.5",
+      "cvss": 9.8,
+      "kev": true,
+      "epss": 0.94,
+      "summary": "Unauthenticated remote code execution in HTTP/2 header parsing"
+    },
+    {
+      "cve": "CVE-2026-2044",
+      "component": "tls-crypto-core",
+      "affectedVersion": "3.0.7",
+      "fixedVersion": "3.0.12",
+      "cvss": 7.5,
+      "kev": false,
+      "epss": 0.18,
+      "summary": "Denial of service via malformed X.509 certificate extension"
+    },
+    {
+      "cve": "CVE-2026-3110",
+      "component": "xml-parser-lib",
+      "affectedVersion": "3.2.0",
+      "fixedVersion": "3.2.4",
+      "cvss": 8.1,
+      "kev": false,
+      "epss": 0.12,
+      "summary": "XML External Entity (XXE) injection on untrusted internal uploads"
+    },
+    {
+      "cve": "CVE-2026-4099",
+      "component": "legacy-report-pdf",
+      "affectedVersion": "0.9.4",
+      "fixedVersion": "0.9.6",
+      "cvss": 4.3,
+      "kev": false,
+      "epss": 0.02,
+      "summary": "Minor metadata disclosure in generated PDF footers"
+    }
+  ]
+}

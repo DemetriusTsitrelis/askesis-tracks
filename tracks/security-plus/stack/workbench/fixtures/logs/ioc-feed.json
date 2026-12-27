@@ -1,0 +1,22 @@
+{
+  "feed": "secplus-local-threat-intel",
+  "updated": "2026-12-26T08:00:00Z",
+  "malicious_ips": [
+    {
+      "ip": "198.51.100.77",
+      "category": "credential-stuffing",
+      "confidence": "high",
+      "source": "ISAC-Feed-Example"
+    },
+    {
+      "ip": "203.0.113.42",
+      "category": "data-exfiltration-c2",
+      "confidence": "high",
+      "source": "ThreatIntel-Example"
+    }
+  ],
+  "malicious_domains": [
+    "c2-dropper.invalid.example",
+    "exfil-relay.invalid.example"
+  ]
+}
