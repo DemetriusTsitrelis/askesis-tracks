@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.1",
+  "version": "1.1.2",
   "id": "scs-c03",
   "code": "SCS-C03",
   "title": "AWS SCS-C03 Workbench",
@@ -844,8 +844,8 @@
       "id": "scs-lab-4.2-iam-roles-anywhere-pki",
       "domainId": "scs-domain-4",
       "number": "4.2",
-      "title": "IAM Roles Anywhere: X.509 Trust Anchor, Scoped Profile & Subject CN Guardrails",
-      "summary": "Replace static on-premises IAM user access keys with short-lived X.509 certificate credentials: generate a local Root CA, register an IAM Roles Anywhere Trust Anchor, bind a least-privilege IAM Role constrained by aws:SourceArn and aws:PrincipalTag/x509Subject/CN, and create a 900-second Profile.",
+      "title": "IAM Roles Anywhere: Configure & Verify X.509 Trust Anchor, Profile & Guardrails",
+      "summary": "Configure and verify IAM Roles Anywhere trust infrastructure: generate a local Root CA, register an X.509 Trust Anchor, bind a least-privilege IAM Role constrained by aws:SourceArn and aws:PrincipalTag/x509Subject/CN, and create an enabled 900-second Profile (client credential exchange via aws_signing_helper is outside the base AWS CLI image).",
       "estimatedMinutes": 25,
       "estimatedCost": "$0.00 (IAM Roles Anywhere Trust Anchors & Profiles have no charge)",
       "taskIds": [

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.1",
+  "version": "1.1.2",
   "id": "aip-c01",
   "code": "AIP-C01",
   "title": "AWS AIP-C01 Workbench",
@@ -700,8 +700,8 @@
       "id": "aip-lab-2.2-prompt-versions-canary-routing",
       "domainId": "aip-domain-2",
       "number": "2.2",
-      "title": "Bedrock Prompt Management Immutable Versioning & Model-Tier Routing",
-      "summary": "Create a managed Amazon Bedrock Prompt, publish immutable versions v1 and v2 (switching from free-form text to strict JSON schema output), verify immutability of versioned snapshots, and compare latency/output across model tiers.",
+      "title": "Bedrock Prompt Management Immutable Versioning & Model-Tier Benchmarking",
+      "summary": "Create a managed Amazon Bedrock Prompt, publish immutable versions v1 and v2 (switching from free-form text to strict JSON schema output), verify immutability of versioned snapshots, and benchmark latency and output quality across Nova Micro and Nova Lite via Converse.",
       "estimatedMinutes": 25,
       "estimatedCost": "< $0.05 (Amazon Nova Micro/Lite on-demand tokens; Prompt Management storage is free)",
       "taskIds": [
@@ -720,7 +720,7 @@
       ],
       "examSignals": [
         "Decouple prompt iteration from application code deploys with immutable rollback snapshots -> Amazon Bedrock Prompt Management versions.",
-        "Optimize cost and latency dynamically by routing simple queries to smaller models and complex queries to larger models -> Bedrock Intelligent Prompt Routing."
+        "Balance latency, cost, and accuracy across model tiers -> Benchmark smaller models (Nova Micro) vs. larger models (Nova Lite/Pro) on pinned prompt versions before selecting a routing strategy."
       ],
       "steps": [
         {
@@ -839,7 +839,7 @@
           "commands": [
             {
               "label": "Upload eval dataset, run real Bedrock Converse grader & publish computed pass rate + alarm",
-              "command": "ACCT=$(aws sts get-caller-identity --query Account --output text)\nBKT=\"aip-c01-eval-$ACCT\"\naws s3 mb \"s3://$BKT\" || true\ncat << 'EOF' > ./aip-c01-eval.jsonl\n{\"prompt\":\"Return ONLY valid JSON with key status set to ok: {\\\"status\\\":\\\"ok\\\"}. No markdown.\",\"expectedKey\":\"status\"}\n{\"prompt\":\"Return ONLY valid JSON with key severity set to P1: {\\\"severity\\\":\\\"P1\\\"}. No markdown.\",\"expectedKey\":\"severity\"}\nEOF\naws s3 cp ./aip-c01-eval.jsonl \"s3://$BKT/datasets/eval-v1.jsonl\"\nTOTAL=0; PASSED=0\nwhile IFS= read -r LINE; do\n  [ -z \"$LINE\" ] && continue\n  TOTAL=$((TOTAL+1))\n  P=$(echo \"$LINE\" | jq -r '.prompt')\n  KEY=$(echo \"$LINE\" | jq -r '.expectedKey')\n  RAW=$(aws bedrock-runtime converse --model-id amazon.nova-micro-v1:0 --messages \"$(jq -n --arg t \"$P\" '[{role:\"user\",content:[{text:$t}]}]')\" --query \"output.message.content[0].text\" --output text)\n  CLEAN=$(echo \"$RAW\" | sed 's/^```json//; s/^```//; s/```$//' | tr -d '\\r')\n  if echo \"$CLEAN\" | jq -e --arg k \"$KEY\" 'type==\"object\" and has($k)' >/dev/null 2>&1; then PASSED=$((PASSED+1)); fi\ndone < ./aip-c01-eval.jsonl\nPASS_RATE=$(( PASSED * 100 / TOTAL ))\necho \"EVAL_RESULT PASSED=$PASSED TOTAL=$TOTAL PASS_RATE=$PASS_RATE%\"\naws cloudwatch put-metric-data --namespace Askesis/GenAI --metric-name SchemaPassRate --value \"$PASS_RATE\" --unit Percent --dimensions Track=aip-c01,PromptVersion=v2\naws cloudwatch put-metric-alarm --alarm-name aip-c01-eval-regression-alarm --namespace Askesis/GenAI --metric-name SchemaPassRate --dimensions Name=Track,Value=aip-c01 Name=PromptVersion,Value=v2 --statistic Minimum --period 300 --evaluation-periods 1 --threshold 100 --comparison-operator LessThanThreshold --treat-missing-data notBreaching\necho \"EVAL_PIPELINE_CONFIGURED BKT=$BKT PASS_RATE=$PASS_RATE\""
+              "command": "ACCT=$(aws sts get-caller-identity --query Account --output text)\nBKT=\"aip-c01-eval-$ACCT\"\naws s3 mb \"s3://$BKT\" || true\naws s3api put-bucket-versioning --bucket \"$BKT\" --versioning-configuration Status=Enabled\ncat << 'EOF' > ./aip-c01-eval.jsonl\n{\"prompt\":\"Return ONLY valid JSON with key status set to ok: {\\\"status\\\":\\\"ok\\\"}. No markdown.\",\"expectedKey\":\"status\"}\n{\"prompt\":\"Return ONLY valid JSON with key severity set to P1: {\\\"severity\\\":\\\"P1\\\"}. No markdown.\",\"expectedKey\":\"severity\"}\nEOF\naws s3 cp ./aip-c01-eval.jsonl \"s3://$BKT/datasets/eval-v1.jsonl\"\nTOTAL=0; PASSED=0; LAT_SUM=0\nwhile IFS= read -r LINE; do\n  [ -z \"$LINE\" ] && continue\n  TOTAL=$((TOTAL+1))\n  P=$(echo \"$LINE\" | jq -r '.prompt')\n  KEY=$(echo \"$LINE\" | jq -r '.expectedKey')\n  RES=$(aws bedrock-runtime converse --model-id amazon.nova-micro-v1:0 --messages \"$(jq -n --arg t \"$P\" '[{role:\"user\",content:[{text:$t}]}]')\" --output json)\n  LAT=$(echo \"$RES\" | jq -r '.metrics.latencyMs // 0')\n  LAT_SUM=$((LAT_SUM + LAT))\n  RAW=$(echo \"$RES\" | jq -r '.output.message.content[0].text')\n  CLEAN=$(echo \"$RAW\" | sed 's/^```json//; s/^```//; s/```$//' | tr -d '\\r')\n  if echo \"$CLEAN\" | jq -e --arg k \"$KEY\" 'type==\"object\" and has($k)' >/dev/null 2>&1; then PASSED=$((PASSED+1)); fi\ndone < ./aip-c01-eval.jsonl\nPASS_RATE=$(( PASSED * 100 / TOTAL ))\nAVG_LAT=$(( LAT_SUM / TOTAL ))\necho \"EVAL_RESULT PASSED=$PASSED TOTAL=$TOTAL PASS_RATE=$PASS_RATE% AVG_LATENCY_MS=$AVG_LAT\"\naws cloudwatch put-metric-data --namespace Askesis/GenAI --metric-name SchemaPassRate --value \"$PASS_RATE\" --unit Percent --dimensions Track=aip-c01,PromptVersion=v2\naws cloudwatch put-metric-data --namespace Askesis/GenAI --metric-name EvaluationLatencyMs --value \"$AVG_LAT\" --unit Milliseconds --dimensions Track=aip-c01,PromptVersion=v2\naws cloudwatch put-metric-alarm --alarm-name aip-c01-eval-regression-alarm --namespace Askesis/GenAI --metric-name SchemaPassRate --dimensions Name=Track,Value=aip-c01 Name=PromptVersion,Value=v2 --statistic Minimum --period 300 --evaluation-periods 1 --threshold 100 --comparison-operator LessThanThreshold --treat-missing-data notBreaching\necho \"EVAL_PIPELINE_CONFIGURED BKT=$BKT PASS_RATE=$PASS_RATE AVG_LATENCY_MS=$AVG_LAT\""
             }
           ],
           "verification": {

@@ -8,7 +8,7 @@
       "title": "AWS AIP-C01 Workbench",
       "examName": "AWS Certified Generative AI Developer – Professional",
       "shortBadge": "AIP-C01 • Dec 2026",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "contentVersion": "AIP-C01 (2026 Exam Guide)",
       "reviewedDate": "2026-12-26",
       "alignment": {
@@ -22,7 +22,7 @@
       "domainsCount": 6,
       "labsCount": 11,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/aip-c01/track.json",
-      "trackSha256": "2ff16d6340ed98aa6220560d62cdb425960732f5373dc1575089ba9ad89f62fd"
+      "trackSha256": "79884303978b4acf5283549a7460ef93b1a4310b0e01a48279a675bf4643e4f4"
     },
     {
       "id": "ccar-f",
@@ -341,7 +341,7 @@
       "title": "AWS SAP-C03 Workbench",
       "examName": "AWS Certified Solutions Architect – Professional",
       "shortBadge": "SAP-C03 • Dec 2026",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "contentVersion": "SAP-C03 (2026 Exam Guide)",
       "reviewedDate": "2026-12-26",
       "alignment": {
@@ -355,7 +355,7 @@
       "domainsCount": 6,
       "labsCount": 41,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/sap-c03/track.json",
-      "trackSha256": "39a538f58d96d43ae0c93c6f44b5a3fd66201323f305d77e1c947d7c515c86de"
+      "trackSha256": "1374926043b6d636a42d92f65cb868a94179e011f8808a812b2a483e1fea35e9"
     },
     {
       "id": "scs-c03",
@@ -363,7 +363,7 @@
       "title": "AWS SCS-C03 Workbench",
       "examName": "AWS Certified Security – Specialty",
       "shortBadge": "SCS-C03 • Dec 2026",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "contentVersion": "SCS-C03 (2026 Exam Guide)",
       "reviewedDate": "2026-12-26",
       "alignment": {
@@ -377,7 +377,7 @@
       "domainsCount": 7,
       "labsCount": 12,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/scs-c03/track.json",
-      "trackSha256": "307c96ab9dbd9bed8ef7348f5977567ec0c56979a43c17d604aae48570aba88c"
+      "trackSha256": "4abc9baa6f57a9ee879b13587eeed9e2b15dfdc0e75756dfaed7382d18678cfc"
     },
     {
       "id": "secai-plus",
