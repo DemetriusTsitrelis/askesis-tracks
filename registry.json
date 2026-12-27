@@ -165,7 +165,7 @@
       "title": "GitLab Certified CI/CD & DevSecOps Workbench",
       "examName": "GitLab Certified CI/CD & DevSecOps",
       "shortBadge": "GitLab CI/CD • Local Stack",
-      "version": "1.3.0",
+      "version": "1.3.1",
       "contentVersion": "GitLab CI/CD & DevSecOps (2026 Blueprint)",
       "reviewedDate": "2026-12-27",
       "alignment": {
@@ -179,12 +179,12 @@
       "domainsCount": 6,
       "labsCount": 9,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/gitlab-cicd/track.json",
-      "trackSha256": "5320dfff9a9dea8c8c7d6539b6975baf8fd381040af3d5ee56dc41e19413ac42",
+      "trackSha256": "dbb81ee5a2fffb4bafcad1909d3c74d811415ec3026cf379ac7a594c3f23858e",
       "stackFiles": [
         {
           "path": "compose.yaml",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/gitlab-cicd/stack/compose.yaml",
-          "sha256": "a14f18f49e2b4319f2f3c183412e87cd722691bbf329c8efc4a5d6f0cb7543d0"
+          "sha256": "0c622bee2b657fc4a5eee57e1787942edd575e09652625cddcf491c1abdcd414"
         },
         {
           "path": "workbench/Containerfile",
@@ -432,7 +432,7 @@
       "title": "CompTIA Security+ (SY0-801) Workbench",
       "examName": "CompTIA Security+ (SY0-801 / V8)",
       "shortBadge": "SY0-801 • Local",
-      "version": "2.2.3",
+      "version": "2.2.4",
       "contentVersion": "SY0-801 (CompTIA Security+ V8 Exam Objectives)",
       "reviewedDate": "2026-12-26",
       "alignment": {
@@ -446,7 +446,7 @@
       "domainsCount": 5,
       "labsCount": 11,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/security-plus/track.json",
-      "trackSha256": "f757b7d6a6fd1fd7fd6b308bfd8d461646b092cc5fbb6d680bc9b187c4c364a7",
+      "trackSha256": "aaf437cf7e6b7e855c4bbd08583c7efec402c52b78dbabf17a63b117cae9f9d9",
       "stackFiles": [
         {
           "path": "compose.yaml",

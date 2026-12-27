@@ -48,8 +48,43 @@ services:
     image: gitlab/gitlab-runner:latest@sha256:38e4920459df37a1ead36c8d02116c876e584134ce99bfe7dea2e50e7d81afdf
     container_name: cert-workbench-gitlab-cicd-runner
     restart: unless-stopped
+    depends_on:
+      gitlab:
+        condition: service_healthy
     environment:
       - CI_SERVER_URL=http://gitlab:8095
+      - GITLAB_ROOT_USER=root
+      - GITLAB_ROOT_PASSWORD=${GITLAB_ROOT_PASSWORD:-AskesisGitLab2026!}
+    entrypoint: ["/bin/bash", "-c"]
+    command:
+      - |
+        set -euo pipefail
+        until curl -fsS "$$CI_SERVER_URL/-/readiness" | grep -q '"status":"ok"'; do
+          echo "Waiting for GitLab CE before registering runner..."
+          sleep 5
+        done
+        if ! grep -q 'token = "' /etc/gitlab-runner/config.toml 2>/dev/null; then
+          OAUTH_JSON=$$(curl -fsS -X POST "$$CI_SERVER_URL/oauth/token" \
+            -H "Content-Type: application/x-www-form-urlencoded" \
+            --data-urlencode "grant_type=password" \
+            --data-urlencode "username=$$GITLAB_ROOT_USER" \
+            --data-urlencode "password=$$GITLAB_ROOT_PASSWORD")
+          OAUTH_TOKEN=$$(printf '%s' "$$OAUTH_JSON" | sed -n 's/.*"access_token":"\([^"]*\)".*/\1/p')
+          RUNNER_JSON=$$(curl -fsS -X POST "$$CI_SERVER_URL/api/v4/user/runners" \
+            -H "Authorization: Bearer $$OAUTH_TOKEN" \
+            --data-urlencode "runner_type=instance_type" \
+            --data-urlencode "description=askesis-local-shell-runner" \
+            --data-urlencode "run_untagged=true" \
+            --data-urlencode "tag_list=local-shell,docker,linux")
+          RUNNER_TOKEN=$$(printf '%s' "$$RUNNER_JSON" | sed -n 's/.*"token":"\([^"]*\)".*/\1/p')
+          gitlab-runner register --non-interactive \
+            --url "$$CI_SERVER_URL" \
+            --clone-url "$$CI_SERVER_URL" \
+            --token "$$RUNNER_TOKEN" \
+            --executor shell \
+            --description "askesis-local-shell-runner"
+        fi
+        exec gitlab-runner run --user=gitlab-runner --working-directory=/home/gitlab-runner
     volumes:
       - gitlab-runner-config:/etc/gitlab-runner
     networks:

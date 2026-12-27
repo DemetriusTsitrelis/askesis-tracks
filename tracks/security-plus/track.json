@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "2.2.3",
+  "version": "2.2.4",
   "id": "security-plus",
   "code": "SY0-801",
   "title": "CompTIA Security+ (SY0-801) Workbench",
@@ -257,7 +257,7 @@
       "architectureDiagram": "  ┌───────────────────────────────────────────────────────────────┐\n  │  Security+ Defensive PKI Workspace (/workspace/lab-1-1)       │\n  │                                                               │\n  │   [Root CA] ──signs──▶ [Intermediate CA] ──signs──▶ [Server]  │\n  │                              │         └──signs──▶ [Client]   │\n  │                              ▼                                │\n  │                      [CRL: ca.crl.pem]                        │\n  │                   (revokes compromised client)                │\n  └──────────────────────────────┬────────────────────────────────┘\n                                 │ POST /api/reports\n                                 ▼\n                  SecOps & Compliance UI (127.0.0.1:8094)",
       "objectives": [
         "Confirm openssl, ssh-keygen, jq, python3, and the SecOps Compliance UI (:8094) are healthy.",
-        "Create a Root CA and Intermediate CA with proper X.509 v3 Basic Constraints (CA:TRUE) and issue SAN-equipped server and client X.509 certificate certificates.",
+        "Create a Root CA and Intermediate CA with proper X.509 v3 Basic Constraints (CA:TRUE) and issue SAN-equipped server and client X.509 certificates.",
         "Verify full chain trust with openssl verify, then revoke a compromised client certificate into a CRL and prove openssl verify -crl_check rejects it."
       ],
       "examSignals": [
