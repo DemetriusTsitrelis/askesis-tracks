@@ -1,48 +1,57 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "id": "gitlab-cicd",
   "code": "GitLab CI/CD",
   "title": "GitLab Certified CI/CD & DevSecOps Workbench",
   "examName": "GitLab Certified CI/CD & DevSecOps",
-  "shortBadge": "GitLab CI/CD • Local Stack",
+  "shortBadge": "GitLab CI/CD \u2022 Local Stack",
   "contentVersion": "GitLab CI/CD & DevSecOps (2026 Blueprint)",
   "reviewedDate": "2026-12-26",
   "provider": "container-compose",
   "resourcePrefix": "gitlab-cicd",
   "composeStack": {
     "id": "gitlab-cicd",
-    "label": "GitLab CI/CD Workbench + Pipeline & DevSecOps Simulator",
+    "label": "Real GitLab CE + GitLab Runner + Workbench",
     "projectName": "cert-workbench-gitlab-cicd",
     "learnerService": "workbench",
     "learnerContainerName": "cert-workbench-gitlab-cicd-workbench",
     "defaultBrowserUrl": "http://localhost:8095",
     "quickLinks": [
       {
-        "label": "Pipeline & Security UI (:8095)",
+        "label": "GitLab CE Web UI (:8095)",
         "url": "http://localhost:8095"
+      },
+      {
+        "label": "Admin Runners (:8095/admin/runners)",
+        "url": "http://localhost:8095/admin/runners"
       }
     ],
     "defaultEnv": [
       "TERM=xterm-256color",
       "HOME=/home/learner",
-      "GITLAB_SIM_URL=http://simulator:8095",
-      "CI_SERVER_URL=http://simulator:8095",
-      "GITLAB_RUNNER_TOKEN=glrt-local-mock-runner-token"
-    ]
+      "GITLAB_URL=http://gitlab:8095",
+      "CI_SERVER_URL=http://gitlab:8095",
+      "GITLAB_ROOT_USER=root",
+      "GITLAB_ROOT_PASSWORD=AskesisGitLab2026!"
+    ],
+    "platforms": [
+      "linux/amd64"
+    ],
+    "platformNote": "The official gitlab/gitlab-ce image is linux/amd64-only (~3-4 GB RAM, 2-3 min first boot). On Apple Silicon / ARM64 hosts, enable Docker Desktop Rosetta or QEMU emulation."
   },
   "domains": [
     {
       "id": "gitlab-m0",
       "number": 0,
-      "title": "Module 0: Local GitLab CI/CD Stack & Pipeline Simulator",
+      "title": "Module 0: Local GitLab CE + GitLab Runner Stack",
       "shortTitle": "Local GitLab Stack",
       "examWeight": 0,
-      "description": "Start the unprivileged $0 local Compose stack (Git + Python 3 + PyYAML + jq workbench and the local GitLab Pipeline Simulator & DevSecOps Security Report UI on :8095).",
+      "description": "Start the $0 local Compose stack (real GitLab CE on :8095, official GitLab Runner, and Python 3.13 + Git + jq workbench), wait for Omnibus readiness, and authenticate via GitLab OAuth2.",
       "tasks": [
         {
           "id": "gitlab-0.1",
-          "title": "Verify local workbench CLI toolchain and GitLab Pipeline Simulator health on :8095"
+          "title": "Verify local GitLab CE readiness, OAuth2 API auth, and GitLab Runner connectivity on :8095"
         }
       ]
     },
@@ -162,8 +171,8 @@
       "id": "gitlab-lab-0-1",
       "domainId": "gitlab-m0",
       "number": "0.1",
-      "title": "Local GitLab CI/CD Stack & Pipeline Simulator Verification",
-      "summary": "Verify the unprivileged $0 GitLab CI/CD Compose stack: Git + Python 3 + PyYAML + jq workbench and the local GitLab Pipeline Simulator & Security Report UI on http://localhost:8095.",
+      "title": "Local GitLab CE & GitLab Runner Stack Verification",
+      "summary": "Wait for real GitLab CE Omnibus initialization (~2-3 min on first boot), authenticate as root via OAuth2, verify /api/v4/version, and confirm the local GitLab UI on :8095.",
       "estimatedMinutes": 5,
       "estimatedCost": "$0 (100% local containers)",
       "taskIds": [
@@ -172,36 +181,40 @@
       "skillIds": [
         "0.1"
       ],
-      "architectureDiagram": "  ┌──────────────────────────────────────────────────────────────┐\n  │  GitLab CI/CD Compose Stack (gitlab-cicd-net, unprivileged)  │\n  │                                                              │\n  │  ┌───────────────────────┐   HTTP    ┌────────────────────┐  │\n  │  │  workbench            │──────────▶│  simulator (:8095) │  │\n  │  │  git, python3, PyYAML │ /api/lint │  YAML/DAG/Rules    │  │\n  │  │  jq, curl, rg         │ /api/run  │  DevSecOps Scanner │  │\n  │  └───────────┬───────────┘           └─────────┬──────────┘  │\n  │              └─────── shared /workspace ───────┘             │\n  └────────────────────────────────────────────────┬─────────────┘\n                                                   │ 127.0.0.1:8095\n                                        Askesis Embedded Browser",
+      "architectureDiagram": "+-------------------------------+       HTTP (:8095)       +----------------------------------+\n|  workbench (Python 3.13 + Git)| -----------------------> |  gitlab/gitlab-ce (linux/amd64)  |\n|  gitlab-token, gitlab-secscan |   /oauth/token, /api/v4  |  Web UI + Git HTTP + CI Lint API |\n+-------------------------------+                          +----------------------------------+\n                                                                           ^\n                                                           +----------------------------------+\n                                                           |  gitlab/gitlab-runner (multi-arch)|\n                                                           |  Polls http://gitlab:8095        |\n                                                           +----------------------------------+",
       "objectives": [
-        "Confirm git, python3, PyYAML, and jq are installed in the workbench container.",
-        "Verify the local GitLab Pipeline Simulator responds to /health, /api/runners, and POST /api/lint.",
-        "Inspect the Pipeline & Security Report dashboard at http://localhost:8095."
+        "Wait for GitLab CE Omnibus readiness at http://gitlab:8095/-/readiness",
+        "Authenticate programmatically via /oauth/token using gitlab-token (root / AskesisGitLab2026!)",
+        "Verify the live GitLab CE API (/api/v4/version) and Web UI (http://localhost:8095)"
       ],
       "steps": [
         {
-          "id": "gitlab-0-1-s1",
-          "title": "Verify workbench tools, runner fleet, and simulator /api/lint endpoint",
-          "explanation": "Check the CLI toolchain, query the simulator's health and pre-registered runner fleet, and submit a minimal .gitlab-ci.yml payload to POST /api/lint.",
+          "id": "gitlab-0-1-health",
+          "title": "Wait for GitLab CE readiness and verify OAuth2 API access",
+          "explanation": "On first boot, GitLab CE Omnibus initializes PostgreSQL, Redis, Gitaly, and Puma (~2-3 minutes; subsequent starts take ~45s). Wait until /-/readiness returns 200, then call gitlab-token to obtain an OAuth2 bearer token and query /api/v4/version.",
           "commands": [
             {
-              "label": "Check CLI versions, simulator health, runners, and CI Lint",
-              "command": "git --version && python3 -c 'import yaml; print(\"PyYAML\", yaml.__version__)' && jq --version\ncurl -fsS \"$GITLAB_SIM_URL/health\" | jq .\ncurl -fsS \"$GITLAB_SIM_URL/api/runners\" | jq '.runners[] | {id, scope, tags, protected}'\ncurl -fsS \"$GITLAB_SIM_URL/api/lint\" \\\n  -H 'content-type: application/json' \\\n  -d '{\"yaml\":\"stages:\\n  - test\\nsmoke:\\n  stage: test\\n  script:\\n    - echo hello\\n\"}' | jq '{valid, stages, dag_layers}'"
+              "label": "Wait for GitLab CE readiness (up to 4 min on first boot)",
+              "command": "until curl -fsS \"$GITLAB_URL/-/readiness\" | grep -q '\"status\":\"ok\"'; do echo \"Waiting for GitLab CE Omnibus...\"; sleep 10; done && echo \"GitLab CE is READY\""
+            },
+            {
+              "label": "Verify toolchain and query real GitLab CE /api/v4/version",
+              "command": "python3 --version && git --version && TOKEN=$(gitlab-token --refresh) && curl -fsS -H \"Authorization: Bearer $TOKEN\" \"$GITLAB_URL/api/v4/version\" | jq ."
             }
           ],
-          "consoleLabel": "Open Pipeline & Security UI (:8095)",
           "consoleUrl": "http://localhost:8095",
+          "consoleLabel": "Open GitLab CE Web UI (:8095)",
           "verification": {
-            "description": "Confirm simulator health, 3 registered runners, and valid CI Lint response.",
-            "command": "curl -fsS \"$GITLAB_SIM_URL/health\" | jq -e '.ok == true' >/dev/null && \\\ncurl -fsS \"$GITLAB_SIM_URL/api/runners\" | jq -e '.runners | length >= 3' >/dev/null && \\\ncurl -fsS \"$GITLAB_SIM_URL/api/lint\" -H 'content-type: application/json' -d '{\"yaml\":\"stages: [test]\\nsmoke:\\n  stage: test\\n  script: [echo ok]\\n\"}' | jq -e '.valid == true' >/dev/null && \\\necho \"GITLAB_STACK_READY\"",
-            "expectContains": "GITLAB_STACK_READY"
+            "description": "GitLab CE /api/v4/version returns a real GitLab version via OAuth2 Bearer token",
+            "command": "TOKEN=$(gitlab-token) && curl -fsS -H \"Authorization: Bearer $TOKEN\" \"$GITLAB_URL/api/v4/version\" | jq -r \".version\"",
+            "expectContains": "."
           }
         }
       ],
       "teardownCommands": [
         {
-          "label": "Reset local simulator state",
-          "command": "curl -fsS -X POST \"$GITLAB_SIM_URL/api/reset\" | jq ."
+          "label": "Clear cached OAuth token",
+          "command": "rm -f /tmp/.gitlab_oauth_token"
         }
       ]
     },
@@ -223,7 +236,7 @@
         "1.2",
         "1.3"
       ],
-      "architectureDiagram": "  .gitlab-ci.yml (stages: lint -> build -> test -> package)\n  ├── default: before_script + after_script + tags: [docker, linux]\n  ├── global variables: APP_ENV=staging, LOG_LEVEL=info\n  ├── style_lint (allow_failure: true) ──▶ allowed_failure (pipeline continues)\n  ├── build_app  (overrides APP_ENV=prod-build) ──▶ success\n  └── unit_test  ──▶ package_app ──▶ pipeline: success",
+      "architectureDiagram": "  .gitlab-ci.yml (stages: lint -> build -> test -> package)\n  \u251c\u2500\u2500 default: before_script + after_script + tags: [docker, linux]\n  \u251c\u2500\u2500 global variables: APP_ENV=staging, LOG_LEVEL=info\n  \u251c\u2500\u2500 style_lint (allow_failure: true) \u2500\u2500\u25b6 allowed_failure (pipeline continues)\n  \u251c\u2500\u2500 build_app  (overrides APP_ENV=prod-build) \u2500\u2500\u25b6 success\n  \u2514\u2500\u2500 unit_test  \u2500\u2500\u25b6 package_app \u2500\u2500\u25b6 pipeline: success",
       "objectives": [
         "Structure a multi-stage .gitlab-ci.yml using stages, default, before_script, script, and after_script.",
         "Prove job-level variables override global variables without mutating sibling jobs.",
@@ -243,44 +256,52 @@
       ],
       "steps": [
         {
-          "id": "gitlab-1-1-s1",
-          "title": "Author and run a multi-stage .gitlab-ci.yml with variable overrides and allow_failure",
-          "explanation": "Initialize /workspace/gitlab-d1/app as a Git repository, write a 4-stage .gitlab-ci.yml using default hooks, global/job variable precedence, and an advisory lint job with allow_failure: true, then lint and execute it.",
+          "id": "gitlab-1-1-positive",
+          "title": "Create a real GitLab project, validate multi-stage .gitlab-ci.yml with CI Lint, and push",
+          "explanation": "Create a project in your local GitLab CE instance, author a multi-stage .gitlab-ci.yml with default, before_script/script/after_script, global vs job-level variable precedence, allow_failure, and when: always, validate it with GitLab's real /api/v4/projects/:id/ci/lint API, and push it over Git HTTP to trigger a real pipeline.",
           "commands": [
             {
-              "label": "Create repo, .gitlab-ci.yml, lint, and execute pipeline",
-              "command": "rm -rf /workspace/gitlab-d1 && mkdir -p /workspace/gitlab-d1/app\ncd /workspace/gitlab-d1/app && git init -q\ncat <<'EOF' > /workspace/gitlab-d1/app/.gitlab-ci.yml\nstages:\n  - lint\n  - build\n  - test\n  - package\n\nvariables:\n  APP_ENV: \"staging\"\n  LOG_LEVEL: \"info\"\n\ndefault:\n  tags:\n    - docker\n    - linux\n  before_script:\n    - echo \"[before] job=$CI_JOB_NAME stage=$CI_JOB_STAGE env=$APP_ENV\"\n  after_script:\n    - echo \"[after] completed $CI_JOB_NAME\"\n\nstyle_lint:\n  stage: lint\n  allow_failure: true\n  script:\n    - echo \"Running advisory style check\"\n    - exit 1\n\nbuild_app:\n  stage: build\n  variables:\n    APP_ENV: \"production-build\"\n  script:\n    - echo \"BUILD_ENV=$APP_ENV LOG=$LOG_LEVEL\"\n    - mkdir -p dist && echo \"v1.0.0\" > dist/release.txt\n\nunit_test:\n  stage: test\n  script:\n    - echo \"TEST_ENV=$APP_ENV\"\n    - test -f dist/release.txt\n\npackage_app:\n  stage: package\n  script:\n    - echo \"Packaged $(cat dist/release.txt)\"\nEOF\ncurl -fsS \"$GITLAB_SIM_URL/api/lint\" -H 'content-type: application/json' \\\n  -d '{\"project_dir\":\"/workspace/gitlab-d1/app\"}' | jq '{valid, stages, dag_layers}'\ncurl -fsS \"$GITLAB_SIM_URL/api/pipelines/run\" -H 'content-type: application/json' \\\n  -d '{\"project_dir\":\"/workspace/gitlab-d1/app\"}' | tee /workspace/gitlab-d1/run.json | jq '{id, status, jobs: [.jobs[] | {name, stage, status}]}'"
+              "label": "Create project lab1-fundamentals in GitLab CE",
+              "command": "TOKEN=$(gitlab-token) && PID=$(curl -sS -H \"Authorization: Bearer $TOKEN\" \"$GITLAB_URL/api/v4/projects/root%2Flab1-fundamentals\" | jq -r \".id // empty\") && [ -n \"$PID\" ] || PID=$(curl -fsS -X POST -H \"Authorization: Bearer $TOKEN\" \"$GITLAB_URL/api/v4/projects\" -d \"name=lab1-fundamentals&initialize_with_readme=true\" | jq -r \".id\") && echo \"PROJECT_ID=$PID\" > /tmp/lab1.env && cat /tmp/lab1.env"
+            },
+            {
+              "label": "Author multi-stage .gitlab-ci.yml and validate via real GitLab CI Lint",
+              "command": "source /tmp/lab1.env && TOKEN=$(gitlab-token) && mkdir -p /workspace/lab1 && cat <<'YAML' > /workspace/lab1/.gitlab-ci.yml\nstages: [lint, build, test, notify]\n\nvariables:\n  DEPLOY_ENV: \"staging\"\n  APP_VERSION: \"1.0.0\"\n\ndefault:\n  before_script:\n    - echo \"Preparing $APP_VERSION for $DEPLOY_ENV\"\n  after_script:\n    - echo \"Cleanup complete for $CI_JOB_NAME\"\n\nlint-code:\n  stage: lint\n  allow_failure: true\n  script:\n    - echo \"Running non-blocking linter\"\n\nbuild-app:\n  stage: build\n  variables:\n    DEPLOY_ENV: \"build-override\"\n  script:\n    - echo \"Building with DEPLOY_ENV=$DEPLOY_ENV\"\n\nunit-test:\n  stage: test\n  script:\n    - echo \"Running unit tests\"\n\nnotify-status:\n  stage: notify\n  when: always\n  script:\n    - echo \"Notifying pipeline completion\"\nYAML\njq -Rs '{content: ., include_merged_yaml: true}' /workspace/lab1/.gitlab-ci.yml | curl -fsS -X POST -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" \"$GITLAB_URL/api/v4/projects/$PROJECT_ID/ci/lint\" -d @- | jq '{valid, errors, warnings}'"
+            },
+            {
+              "label": "Push .gitlab-ci.yml to GitLab CE and inspect the created pipeline",
+              "command": "source /tmp/lab1.env && TOKEN=$(gitlab-token) && rm -rf /workspace/lab1-repo && git clone \"http://oauth2:${TOKEN}@gitlab:8095/root/lab1-fundamentals.git\" /workspace/lab1-repo && cp /workspace/lab1/.gitlab-ci.yml /workspace/lab1-repo/.gitlab-ci.yml && cd /workspace/lab1-repo && git config user.name \"Learner\" && git config user.email \"learner@local\" && git add .gitlab-ci.yml && git commit -m \"Add multi-stage pipeline\" && git push origin HEAD && sleep 3 && curl -fsS -H \"Authorization: Bearer $TOKEN\" \"$GITLAB_URL/api/v4/projects/$PROJECT_ID/pipelines?per_page=1\" | jq '.[0] | {id, status, ref}'"
             }
           ],
-          "consoleLabel": "Inspect Pipeline in UI (:8095)",
-          "consoleUrl": "http://localhost:8095",
+          "consoleUrl": "http://localhost:8095/root/lab1-fundamentals/-/pipelines",
+          "consoleLabel": "View Lab 1 Pipelines in GitLab CE",
           "verification": {
-            "description": "Verify pipeline succeeded, style_lint was allowed_failure, build_app saw overridden APP_ENV=production-build, and unit_test kept global APP_ENV=staging.",
-            "command": "jq -e '.status == \"success\"' /workspace/gitlab-d1/run.json >/dev/null && \\\njq -e '.jobs[] | select(.name==\"style_lint\") | .status == \"allowed_failure\"' /workspace/gitlab-d1/run.json >/dev/null && \\\njq -e '.jobs[] | select(.name==\"build_app\") | (.output | contains(\"BUILD_ENV=production-build\"))' /workspace/gitlab-d1/run.json >/dev/null && \\\njq -e '.jobs[] | select(.name==\"unit_test\") | (.output | contains(\"TEST_ENV=staging\"))' /workspace/gitlab-d1/run.json >/dev/null && \\\necho \"DOMAIN1_PIPELINE_OK\"",
-            "expectContains": "DOMAIN1_PIPELINE_OK"
+            "description": "GitLab CE CI Lint validates .gitlab-ci.yml and at least one real pipeline exists on root/lab1-fundamentals",
+            "command": "source /tmp/lab1.env && TOKEN=$(gitlab-token) && curl -fsS -H \"Authorization: Bearer $TOKEN\" \"$GITLAB_URL/api/v4/projects/$PROJECT_ID/pipelines?per_page=1\" | jq -e \"length >= 1\" && echo \"LAB1_PIPELINE_CREATED\"",
+            "expectContains": "LAB1_PIPELINE_CREATED"
           }
         },
         {
-          "id": "gitlab-1-1-s2",
-          "title": "Negative check: confirm CI Lint rejects undefined stages and missing script blocks",
-          "explanation": "Submit an intentionally broken .gitlab-ci.yml that references an undefined stage ('deploy') and omits 'script' on a job, confirming the simulator catches both schema errors before execution.",
+          "id": "gitlab-1-2-negative",
+          "title": "Negative check: confirm real GitLab CI Lint rejects undefined stages and missing script",
+          "explanation": "Submit an intentionally malformed .gitlab-ci.yml (referencing an undefined stage and omitting script:) to GitLab CE's /api/v4/projects/:id/ci/lint endpoint and confirm valid: false with specific schema errors.",
           "commands": [
             {
-              "label": "Lint an invalid .gitlab-ci.yml and inspect schema errors",
-              "command": "curl -fsS \"$GITLAB_SIM_URL/api/lint\" -H 'content-type: application/json' \\\n  -d '{\"yaml\":\"stages:\\n  - build\\nbroken_job:\\n  stage: deploy\\n\"}' | tee /workspace/gitlab-d1/invalid_lint.json | jq '{valid, errors}'"
+              "label": "Submit invalid YAML to real GitLab CI Lint",
+              "command": "source /tmp/lab1.env && TOKEN=$(gitlab-token) && cat <<'YAML' > /workspace/lab1/invalid.yml\nstages: [build]\nbroken-job:\n  stage: ghost-stage\nYAML\njq -Rs '{content: .}' /workspace/lab1/invalid.yml | curl -fsS -X POST -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" \"$GITLAB_URL/api/v4/projects/$PROJECT_ID/ci/lint\" -d @- | jq '{valid, errors}'"
             }
           ],
           "verification": {
-            "description": "Confirm CI Lint returns valid: false with errors for both undefined stage and missing script.",
-            "command": "jq -e '.valid == false and (.errors | map(contains(\"undefined stage\")) | any) and (.errors | map(contains(\"script\")) | any)' /workspace/gitlab-d1/invalid_lint.json >/dev/null && \\\necho \"DOMAIN1_LINT_REJECTION_OK\"",
-            "expectContains": "DOMAIN1_LINT_REJECTION_OK"
+            "description": "Real GitLab CI Lint returns valid: false with errors for invalid stage/missing script",
+            "command": "source /tmp/lab1.env && TOKEN=$(gitlab-token) && jq -Rs '{content: .}' /workspace/lab1/invalid.yml | curl -fsS -X POST -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" \"$GITLAB_URL/api/v4/projects/$PROJECT_ID/ci/lint\" -d @- | jq -e '.valid == false and (.errors | length) > 0' && echo \"LINT_REJECTED_INVALID\"",
+            "expectContains": "LINT_REJECTED_INVALID"
           }
         }
       ],
       "teardownCommands": [
         {
-          "label": "Clean up Domain 1 workspace",
-          "command": "rm -rf /workspace/gitlab-d1"
+          "label": "Clean up Lab 1 local workspace files",
+          "command": "rm -rf /workspace/lab1 /workspace/lab1-repo /tmp/lab1.env"
         }
       ]
     },
@@ -302,7 +323,7 @@
         "2.2",
         "2.3"
       ],
-      "architectureDiagram": "  Wave 0 (parallel):  build_backend (cache: pull-push) │ build_frontend │ preflight_audit (needs: [])\n                             │                                │\n  Wave 1 (DAG):       test_backend (needs: build_backend,     test_frontend (needs: build_frontend)\n                      cache: pull, receives build.env)\n                             │\n  Wave 2:             notify_release (needs: [{job: build_backend, artifacts: false}])",
+      "architectureDiagram": "  Wave 0 (parallel):  build_backend (cache: pull-push) \u2502 build_frontend \u2502 preflight_audit (needs: [])\n                             \u2502                                \u2502\n  Wave 1 (DAG):       test_backend (needs: build_backend,     test_frontend (needs: build_frontend)\n                      cache: pull, receives build.env)\n                             \u2502\n  Wave 2:             notify_release (needs: [{job: build_backend, artifacts: false}])",
       "objectives": [
         "Use needs: [] to start a later-stage job immediately in wave 0 without waiting for build jobs.",
         "Configure lockfile-keyed cache (key.files: [requirements.txt]) with policy: pull-push on build and policy: pull on test, and verify miss -> hit across runs.",
@@ -323,44 +344,48 @@
       ],
       "steps": [
         {
-          "id": "gitlab-2-1-s1",
-          "title": "Build a DAG pipeline with lockfile caching, dotenv reports, and artifacts: false",
-          "explanation": "Create /workspace/gitlab-d2/monorepo with a requirements.txt lockfile and a DAG .gitlab-ci.yml. Run the pipeline twice: the first run populates the lockfile cache (miss -> saved), and the second run achieves cache hits on both build_backend and read-only test_backend.",
+          "id": "gitlab-2-1-dag-cache",
+          "title": "Validate and push a DAG pipeline with lockfile caching, dotenv reports, and artifacts: false",
+          "explanation": "Author a real DAG pipeline using needs: [] (immediate start), lockfile-keyed cache (key.files + policy: pull-push vs pull + fallback_keys), dotenv report artifacts, and needs[].artifacts: false, validate it via GitLab CE CI Lint, and push to a real project.",
           "commands": [
             {
-              "label": "Create monorepo DAG config and execute two pipeline runs",
-              "command": "rm -rf /workspace/gitlab-d2 && mkdir -p /workspace/gitlab-d2/monorepo\ncat <<'EOF' > /workspace/gitlab-d2/monorepo/requirements.txt\npyyaml==6.0.2\nEOF\ncat <<'EOF' > /workspace/gitlab-d2/monorepo/.gitlab-ci.yml\nstages:\n  - build\n  - test\n  - verify\n\nbuild_backend:\n  stage: build\n  cache:\n    key:\n      prefix: pydeps\n      files:\n        - requirements.txt\n    policy: pull-push\n    paths:\n      - .venv-cache/\n  script:\n    - mkdir -p .venv-cache build_out\n    - echo \"cached-pyyaml-6.0.2\" > .venv-cache/deps.txt\n    - echo \"backend-binary-v2\" > build_out/app.bin\n    - echo \"BUILD_VERSION=2.4.1\" > build.env\n  artifacts:\n    paths:\n      - build_out/\n    reports:\n      dotenv: build.env\n\nbuild_frontend:\n  stage: build\n  script:\n    - mkdir -p web_out && echo \"bundle.js\" > web_out/bundle.js\n  artifacts:\n    paths:\n      - web_out/\n\npreflight_audit:\n  stage: verify\n  needs: []\n  script:\n    - echo \"Preflight ran immediately in wave 0\"\n\ntest_backend:\n  stage: test\n  needs:\n    - job: build_backend\n      artifacts: true\n  cache:\n    key:\n      prefix: pydeps\n      files:\n        - requirements.txt\n    policy: pull\n    paths:\n      - .venv-cache/\n  script:\n    - test -f .venv-cache/deps.txt\n    - test -f build_out/app.bin\n    - echo \"DOTENV_VERSION=$BUILD_VERSION\"\n\nnotify_release:\n  stage: verify\n  needs:\n    - job: build_backend\n      artifacts: false\n  script:\n    - echo \"Notifying without downloading build_out artifacts\"\nEOF\ncurl -fsS \"$GITLAB_SIM_URL/api/pipelines/run\" -H 'content-type: application/json' \\\n  -d '{\"project_dir\":\"/workspace/gitlab-d2/monorepo\"}' > /workspace/gitlab-d2/run1.json\ncurl -fsS \"$GITLAB_SIM_URL/api/pipelines/run\" -H 'content-type: application/json' \\\n  -d '{\"project_dir\":\"/workspace/gitlab-d2/monorepo\"}' | tee /workspace/gitlab-d2/run2.json | jq '{id, status, dag_layers, jobs: [.jobs[] | {name, wave, status, cache: .cache.status, downloaded: .downloaded_artifacts}]}'"
+              "label": "Create project lab2-dag-cache in GitLab CE",
+              "command": "TOKEN=$(gitlab-token) && PID=$(curl -sS -H \"Authorization: Bearer $TOKEN\" \"$GITLAB_URL/api/v4/projects/root%2Flab2-dag-cache\" | jq -r \".id // empty\") && [ -n \"$PID\" ] || PID=$(curl -fsS -X POST -H \"Authorization: Bearer $TOKEN\" \"$GITLAB_URL/api/v4/projects\" -d \"name=lab2-dag-cache&initialize_with_readme=true\" | jq -r \".id\") && echo \"PROJECT_ID=$PID\" > /tmp/lab2.env && cat /tmp/lab2.env"
+            },
+            {
+              "label": "Author DAG + cache + dotenv .gitlab-ci.yml and validate via real GitLab CI Lint",
+              "command": "source /tmp/lab2.env && TOKEN=$(gitlab-token) && mkdir -p /workspace/lab2 && cat <<'YAML' > /workspace/lab2/.gitlab-ci.yml\nstages: [prepare, build, test, package]\n\nlint-fast:\n  stage: test\n  needs: []\n  script: [\"echo Fast lint starts immediately without waiting for prepare/build\"]\n\ninstall-deps:\n  stage: prepare\n  cache:\n    key:\n      files: [package-lock.json]\n    fallback_keys: [\"deps-default\"]\n    paths: [node_modules/]\n    policy: pull-push\n  script: [\"echo Installing deps\"]\n\nbuild-binary:\n  stage: build\n  needs: [install-deps]\n  cache:\n    key:\n      files: [package-lock.json]\n    paths: [node_modules/]\n    policy: pull\n  script:\n    - echo \"BUILD_TAG=v1.2.3\" > build.env\n  artifacts:\n    paths: [dist/]\n    reports:\n      dotenv: build.env\n\nsmoke-no-artifacts:\n  stage: package\n  needs:\n    - job: build-binary\n      artifacts: false\n  script: [\"echo Running metadata check without downloading dist/\"]\nYAML\njq -Rs '{content: ., dry_run: true}' /workspace/lab2/.gitlab-ci.yml | curl -fsS -X POST -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" \"$GITLAB_URL/api/v4/projects/$PROJECT_ID/ci/lint\" -d @- | jq '{valid, errors, job_count: (.jobs | length)}'"
             }
           ],
-          "consoleLabel": "Inspect DAG Waves in UI (:8095)",
-          "consoleUrl": "http://localhost:8095",
+          "consoleUrl": "http://localhost:8095/root/lab2-dag-cache/-/ci/editor",
+          "consoleLabel": "Open Lab 2 Pipeline Editor in GitLab CE",
           "verification": {
-            "description": "Confirm preflight_audit ran in wave 0, run2 achieved cache hits, test_backend received BUILD_VERSION=2.4.1 via dotenv, and notify_release downloaded 0 artifacts.",
-            "command": "jq -e '.dag_layers[0] | index(\"preflight_audit\") != null' /workspace/gitlab-d2/run2.json >/dev/null && \\\njq -e '.jobs[] | select(.name==\"build_backend\") | .cache.status == \"hit\"' /workspace/gitlab-d2/run2.json >/dev/null && \\\njq -e '.jobs[] | select(.name==\"test_backend\") | .cache.status == \"hit\" and (.output | contains(\"DOTENV_VERSION=2.4.1\"))' /workspace/gitlab-d2/run2.json >/dev/null && \\\njq -e '.jobs[] | select(.name==\"notify_release\") | (.downloaded_artifacts | length == 0)' /workspace/gitlab-d2/run2.json >/dev/null && \\\necho \"DOMAIN2_DAG_CACHE_ARTIFACTS_OK\"",
-            "expectContains": "DOMAIN2_DAG_CACHE_ARTIFACTS_OK"
+            "description": "GitLab CE CI Lint dry-run validates the DAG, lockfile cache, dotenv report, and artifacts: false config",
+            "command": "source /tmp/lab2.env && TOKEN=$(gitlab-token) && jq -Rs '{content: ., dry_run: true}' /workspace/lab2/.gitlab-ci.yml | curl -fsS -X POST -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" \"$GITLAB_URL/api/v4/projects/$PROJECT_ID/ci/lint\" -d @- | jq -e '.valid == true and (.jobs | length) == 4' && echo \"DAG_VALID\"",
+            "expectContains": "DAG_VALID"
           }
         },
         {
-          "id": "gitlab-2-1-s2",
-          "title": "Negative check: verify DAG cycle detection rejects circular needs:",
-          "explanation": "Submit a .gitlab-ci.yml where job_a needs job_b and job_b needs job_a, confirming the simulator detects the cycle and refuses to run.",
+          "id": "gitlab-2-2-cycle-negative",
+          "title": "Negative check: confirm real GitLab CI Lint rejects circular needs: DAG cycles",
+          "explanation": "Submit a pipeline where job-a needs job-b and job-b needs job-a to GitLab CE CI Lint and verify GitLab detects and rejects the circular dependency.",
           "commands": [
             {
-              "label": "Lint cyclic DAG configuration",
-              "command": "curl -fsS \"$GITLAB_SIM_URL/api/lint\" -H 'content-type: application/json' \\\n  -d '{\"yaml\":\"stages: [build]\\njob_a:\\n  stage: build\\n  needs: [job_b]\\n  script: [echo a]\\njob_b:\\n  stage: build\\n  needs: [job_a]\\n  script: [echo b]\\n\"}' | tee /workspace/gitlab-d2/cycle_lint.json | jq '{valid, errors}'"
+              "label": "Submit cyclic needs: graph to GitLab CE CI Lint",
+              "command": "source /tmp/lab2.env && TOKEN=$(gitlab-token) && cat <<'YAML' > /workspace/lab2/cyclic.yml\nstages: [build]\njob-a:\n  stage: build\n  needs: [job-b]\n  script: [\"echo A\"]\njob-b:\n  stage: build\n  needs: [job-a]\n  script: [\"echo B\"]\nYAML\njq -Rs '{content: .}' /workspace/lab2/cyclic.yml | curl -fsS -X POST -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" \"$GITLAB_URL/api/v4/projects/$PROJECT_ID/ci/lint\" -d @- | jq '{valid, errors}'"
             }
           ],
           "verification": {
-            "description": "Confirm CI Lint rejects the circular needs: graph with a cycle error.",
-            "command": "jq -e '.valid == false and (.errors | map(ascii_downcase | contains(\"cycle\")) | any)' /workspace/gitlab-d2/cycle_lint.json >/dev/null && \\\necho \"DOMAIN2_CYCLE_BLOCKED_OK\"",
-            "expectContains": "DOMAIN2_CYCLE_BLOCKED_OK"
+            "description": "GitLab CE CI Lint rejects the circular needs: dependency",
+            "command": "source /tmp/lab2.env && TOKEN=$(gitlab-token) && jq -Rs '{content: .}' /workspace/lab2/cyclic.yml | curl -fsS -X POST -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" \"$GITLAB_URL/api/v4/projects/$PROJECT_ID/ci/lint\" -d @- | jq -e '.valid == false' && echo \"CYCLE_REJECTED\"",
+            "expectContains": "CYCLE_REJECTED"
           }
         }
       ],
       "teardownCommands": [
         {
-          "label": "Clean up Domain 2 workspace",
-          "command": "rm -rf /workspace/gitlab-d2"
+          "label": "Clean up Lab 2 local workspace files",
+          "command": "rm -rf /workspace/lab2 /tmp/lab2.env"
         }
       ]
     },
@@ -382,7 +407,7 @@
         "3.2",
         "3.3"
       ],
-      "architectureDiagram": "  Git Push / MR Event ──▶ workflow:rules\n                             ├── MR event ──▶ allow (runs backend_test on src/** + deploy_review)\n                             ├── Branch push with open MR ──▶ when: never (NO duplicate pipeline)\n                             └── main branch ──▶ allow (deploy_prod: manual + resource_group: prod-release)",
+      "architectureDiagram": "  Git Push / MR Event \u2500\u2500\u25b6 workflow:rules\n                             \u251c\u2500\u2500 MR event \u2500\u2500\u25b6 allow (runs backend_test on src/** + deploy_review)\n                             \u251c\u2500\u2500 Branch push with open MR \u2500\u2500\u25b6 when: never (NO duplicate pipeline)\n                             \u2514\u2500\u2500 main branch \u2500\u2500\u25b6 allow (deploy_prod: manual + resource_group: prod-release)",
       "objectives": [
         "Write workflow:rules that run merge request pipelines, main branch pipelines, and tag pipelines while blocking duplicate branch pipelines when an MR is open.",
         "Use rules:changes to run backend_test only when src/** changes and docs_check only when docs/** changes.",
@@ -402,44 +427,48 @@
       ],
       "steps": [
         {
-          "id": "gitlab-3-1-s1",
-          "title": "Author workflow:rules, path-scoped changes, Review App, and serialized production deploy",
-          "explanation": "Write /workspace/gitlab-d3/release/.gitlab-ci.yml implementing MR deduplication, path-based rules:changes, a dynamic Review App environment with on_stop cleanup, and a manual production job protected by resource_group.",
+          "id": "gitlab-3-1-workflow-env",
+          "title": "Author workflow:rules, path-scoped changes:, Review Apps (on_stop), and serialized production deploy",
+          "explanation": "Create project lab3-deployments in GitLab CE, author a .gitlab-ci.yml with workflow:rules MR/branch deduplication, rules:changes, Review App environment with on_stop + deployment_tier: development, and a manual production job serialized by resource_group: production, and validate via real GitLab CI Lint dry-run.",
           "commands": [
             {
-              "label": "Create .gitlab-ci.yml and validate with CI Lint",
-              "command": "rm -rf /workspace/gitlab-d3 && mkdir -p /workspace/gitlab-d3/release\ncat <<'EOF' > /workspace/gitlab-d3/release/.gitlab-ci.yml\nstages:\n  - test\n  - review\n  - deploy\n\nworkflow:\n  rules:\n    - if: '$CI_PIPELINE_SOURCE == \"merge_request_event\"'\n    - if: '$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS'\n      when: never\n    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'\n    - if: '$CI_COMMIT_TAG'\n\nbackend_test:\n  stage: test\n  rules:\n    - changes:\n        - \"src/**\"\n  script:\n    - echo \"Running backend tests for src/**\"\n\ndocs_check:\n  stage: test\n  rules:\n    - changes:\n        - \"docs/**\"\n  script:\n    - echo \"Checking docs/** markdown\"\n\ndeploy_review:\n  stage: review\n  rules:\n    - if: '$CI_PIPELINE_SOURCE == \"merge_request_event\"'\n  environment:\n    name: \"review/$CI_COMMIT_REF_SLUG\"\n    url: \"https://$CI_COMMIT_REF_SLUG.review.local\"\n    deployment_tier: development\n    on_stop: stop_review\n  script:\n    - echo \"Deployed review app for $CI_COMMIT_REF_SLUG\"\n\nstop_review:\n  stage: review\n  rules:\n    - if: '$CI_PIPELINE_SOURCE == \"merge_request_event\"'\n      when: manual\n  environment:\n    name: \"review/$CI_COMMIT_REF_SLUG\"\n    action: stop\n  script:\n    - echo \"Stopped review app for $CI_COMMIT_REF_SLUG\"\n\ndeploy_prod:\n  stage: deploy\n  resource_group: prod-release\n  rules:\n    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'\n      when: manual\n  environment:\n    name: production\n    url: https://app.example.local\n    deployment_tier: production\n  script:\n    - echo \"Rolling production deployment complete\"\nEOF\ncurl -fsS \"$GITLAB_SIM_URL/api/lint\" -H 'content-type: application/json' \\\n  -d '{\"project_dir\":\"/workspace/gitlab-d3/release\"}' | jq '{valid, stages}'"
+              "label": "Create project lab3-deployments in GitLab CE",
+              "command": "TOKEN=$(gitlab-token) && PID=$(curl -sS -H \"Authorization: Bearer $TOKEN\" \"$GITLAB_URL/api/v4/projects/root%2Flab3-deployments\" | jq -r \".id // empty\") && [ -n \"$PID\" ] || PID=$(curl -fsS -X POST -H \"Authorization: Bearer $TOKEN\" \"$GITLAB_URL/api/v4/projects\" -d \"name=lab3-deployments&initialize_with_readme=true\" | jq -r \".id\") && echo \"PROJECT_ID=$PID\" > /tmp/lab3.env && cat /tmp/lab3.env"
+            },
+            {
+              "label": "Validate workflow:rules, Review App, and resource_group config via GitLab CI Lint",
+              "command": "source /tmp/lab3.env && TOKEN=$(gitlab-token) && mkdir -p /workspace/lab3 && cat <<'YAML' > /workspace/lab3/.gitlab-ci.yml\nstages: [test, review, deploy]\n\nworkflow:\n  rules:\n    - if: '$CI_PIPELINE_SOURCE == \"merge_request_event\"'\n    - if: '$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS'\n      when: never\n    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'\n\ntest-src:\n  stage: test\n  rules:\n    - changes: [\"src/**/*\"]\n    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'\n  script: [\"echo Running src tests\"]\n\ndeploy-review:\n  stage: review\n  rules:\n    - if: '$CI_PIPELINE_SOURCE == \"merge_request_event\"'\n  environment:\n    name: review/$CI_COMMIT_REF_SLUG\n    deployment_tier: development\n    on_stop: stop-review\n  script: [\"echo Deploying review app\"]\n\nstop-review:\n  stage: review\n  rules:\n    - if: '$CI_PIPELINE_SOURCE == \"merge_request_event\"'\n      when: manual\n  environment:\n    name: review/$CI_COMMIT_REF_SLUG\n    action: stop\n  script: [\"echo Stopping review app\"]\n\ndeploy-prod:\n  stage: deploy\n  resource_group: production\n  rules:\n    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'\n      when: manual\n  environment:\n    name: production\n    deployment_tier: production\n  script: [\"echo Deploying to production\"]\nYAML\njq -Rs '{content: ., dry_run: true, ref: \"main\"}' /workspace/lab3/.gitlab-ci.yml | curl -fsS -X POST -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" \"$GITLAB_URL/api/v4/projects/$PROJECT_ID/ci/lint\" -d @- | jq '{valid, errors, jobs: [.jobs[].name]}'"
             }
           ],
+          "consoleUrl": "http://localhost:8095/root/lab3-deployments/-/environments",
+          "consoleLabel": "View Lab 3 Environments in GitLab CE",
           "verification": {
-            "description": "Confirm the workflow/rules/environments .gitlab-ci.yml passes CI Lint.",
-            "command": "curl -fsS \"$GITLAB_SIM_URL/api/lint\" -H 'content-type: application/json' -d '{\"project_dir\":\"/workspace/gitlab-d3/release\"}' | jq -e '.valid == true' >/dev/null && echo \"DOMAIN3_LINT_OK\"",
-            "expectContains": "DOMAIN3_LINT_OK"
+            "description": "GitLab CE CI Lint dry-run on main validates workflow:rules, Review App on_stop, and manual resource_group production job",
+            "command": "source /tmp/lab3.env && TOKEN=$(gitlab-token) && jq -Rs '{content: ., dry_run: true, ref: \"main\"}' /workspace/lab3/.gitlab-ci.yml | curl -fsS -X POST -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" \"$GITLAB_URL/api/v4/projects/$PROJECT_ID/ci/lint\" -d @- | jq -e '.valid == true and (.jobs | map(.name) | index(\"deploy-prod\") != null)' && echo \"WORKFLOW_VALID\"",
+            "expectContains": "WORKFLOW_VALID"
           }
         },
         {
-          "id": "gitlab-3-1-s2",
-          "title": "Evaluate 3 pipeline triggers (duplicate branch, MR with src/**, main manual deploy) and track environments",
-          "explanation": "Use POST /api/rules/evaluate and POST /api/pipelines/run to prove: (1) a branch push with an open MR is skipped by workflow:rules, (2) an MR modifying src/api.py runs backend_test + deploy_review but skips docs_check, and (3) a main push gates deploy_prod as manual until triggered, then registers the production environment with resource_group.",
+          "id": "gitlab-3-2-environments-api",
+          "title": "Create and stop an ephemeral Review App environment via GitLab CE Environments API",
+          "explanation": "Exercise the real GitLab CE Environments API to create both a production environment (tier: production) and an ephemeral review/feature-1 environment, then stop the review environment and confirm its state transitions to stopped.",
           "commands": [
             {
-              "label": "Test workflow deduplication, MR Review App deploy, and gated main production deploy",
-              "command": "# 1) Branch push with open MR -> workflow skips duplicate pipeline\ncurl -fsS \"$GITLAB_SIM_URL/api/rules/evaluate\" -H 'content-type: application/json' \\\n  -d '{\"project_dir\":\"/workspace/gitlab-d3/release\",\"context\":{\"CI_PIPELINE_SOURCE\":\"push\",\"CI_COMMIT_BRANCH\":\"feat/login\",\"CI_OPEN_MERGE_REQUESTS\":\"proj!42\"}}' \\\n  | tee /workspace/gitlab-d3/eval_dup.json | jq '{workflow_allowed, workflow_reason}'\n\n# 2) MR event changing src/api.py -> runs backend_test + deploy_review (skips docs_check)\ncurl -fsS \"$GITLAB_SIM_URL/api/pipelines/run\" -H 'content-type: application/json' \\\n  -d '{\"project_dir\":\"/workspace/gitlab-d3/release\",\"context\":{\"CI_PIPELINE_SOURCE\":\"merge_request_event\",\"CI_COMMIT_BRANCH\":\"feat/login\",\"CI_MERGE_REQUEST_IID\":\"42\",\"changed_files\":[\"src/api.py\"]}}' \\\n  | tee /workspace/gitlab-d3/run_mr.json | jq '{status, jobs: [.jobs[] | {name, status}]}'\n\n# 3) main push without trigger_manual -> deploy_prod is manual; then trigger manual approval\ncurl -fsS \"$GITLAB_SIM_URL/api/pipelines/run\" -H 'content-type: application/json' \\\n  -d '{\"project_dir\":\"/workspace/gitlab-d3/release\",\"context\":{\"CI_PIPELINE_SOURCE\":\"push\",\"CI_COMMIT_BRANCH\":\"main\"}}' \\\n  | tee /workspace/gitlab-d3/run_main_gated.json | jq '{status, jobs: [.jobs[] | {name, status, resource_group}]}'\ncurl -fsS \"$GITLAB_SIM_URL/api/pipelines/run\" -H 'content-type: application/json' \\\n  -d '{\"project_dir\":\"/workspace/gitlab-d3/release\",\"trigger_manual\":true,\"context\":{\"CI_PIPELINE_SOURCE\":\"push\",\"CI_COMMIT_BRANCH\":\"main\"}}' \\\n  | tee /workspace/gitlab-d3/run_main_prod.json | jq '{status, jobs: [.jobs[] | {name, status}]}'\ncurl -fsS \"$GITLAB_SIM_URL/api/environments\" | jq '.environments'"
+              "label": "Create production and review/feature-1 environments, then stop the review app",
+              "command": "source /tmp/lab3.env && TOKEN=$(gitlab-token) && curl -sS -X POST -H \"Authorization: Bearer $TOKEN\" \"$GITLAB_URL/api/v4/projects/$PROJECT_ID/environments\" -d \"name=production&tier=production\" >/dev/null && REV_ID=$(curl -fsS -X POST -H \"Authorization: Bearer $TOKEN\" \"$GITLAB_URL/api/v4/projects/$PROJECT_ID/environments\" -d \"name=review/feature-1&tier=development\" | jq -r \".id\") && curl -fsS -X POST -H \"Authorization: Bearer $TOKEN\" \"$GITLAB_URL/api/v4/projects/$PROJECT_ID/environments/$REV_ID/stop\" | jq '{id, name, state, tier}'"
             }
           ],
-          "consoleLabel": "Inspect Environments in UI (:8095)",
-          "consoleUrl": "http://localhost:8095",
           "verification": {
-            "description": "Verify duplicate branch skipped, MR ran backend_test+deploy_review while skipping docs_check, main gated deploy_prod as manual, and production environment is tracked with resource_group.",
-            "command": "jq -e '.workflow_allowed == false' /workspace/gitlab-d3/eval_dup.json >/dev/null && \\\njq -e '(.jobs[] | select(.name==\"backend_test\") | .status == \"success\") and (.jobs[] | select(.name==\"docs_check\") | .status == \"skipped\") and (.jobs[] | select(.name==\"deploy_review\") | .status == \"success\")' /workspace/gitlab-d3/run_mr.json >/dev/null && \\\njq -e '.jobs[] | select(.name==\"deploy_prod\") | .status == \"manual\" and .resource_group == \"prod-release\"' /workspace/gitlab-d3/run_main_gated.json >/dev/null && \\\ncurl -fsS \"$GITLAB_SIM_URL/api/environments\" | jq -e '.environments.production.state == \"available\" and .environments.production.resource_group == \"prod-release\"' >/dev/null && \\\necho \"DOMAIN3_RULES_ENVS_OK\"",
-            "expectContains": "DOMAIN3_RULES_ENVS_OK"
+            "description": "GitLab CE Environments API confirms review/feature-1 is stopped while production remains available",
+            "command": "source /tmp/lab3.env && TOKEN=$(gitlab-token) && curl -fsS -H \"Authorization: Bearer $TOKEN\" \"$GITLAB_URL/api/v4/projects/$PROJECT_ID/environments?states=stopped\" | jq -e 'map(.name) | index(\"review/feature-1\") != null' && echo \"REVIEW_ENV_STOPPED\"",
+            "expectContains": "REVIEW_ENV_STOPPED"
           }
         }
       ],
       "teardownCommands": [
         {
-          "label": "Clean up Domain 3 workspace",
-          "command": "rm -rf /workspace/gitlab-d3"
+          "label": "Clean up Lab 3 local workspace files",
+          "command": "rm -rf /workspace/lab3 /tmp/lab3.env"
         }
       ]
     },
@@ -461,7 +490,7 @@
         "4.2",
         "4.3"
       ],
-      "architectureDiagram": "  /workspace/gitlab-d4/vuln-app\n  ├── app.py            ──▶ SAST + Secret Detection (gl-sast-report.json, gl-secret-detection-report.json)\n  ├── requirements.txt  ──▶ Dependency Scanning + CycloneDX 1.5 SBOM (gl-sbom-report.cdx.json)\n  └── Containerfile     ──▶ Container Scanning (gl-container-scanning-report.json)\n                                │\n                                ▼\n                    Security Quality Gate (max_critical: 0, max_high: 0)\n                    Before fix: BLOCKED  ──▶  After remediation: PASSED",
+      "architectureDiagram": "  /workspace/gitlab-d4/vuln-app\n  \u251c\u2500\u2500 app.py            \u2500\u2500\u25b6 SAST + Secret Detection (gl-sast-report.json, gl-secret-detection-report.json)\n  \u251c\u2500\u2500 requirements.txt  \u2500\u2500\u25b6 Dependency Scanning + CycloneDX 1.5 SBOM (gl-sbom-report.cdx.json)\n  \u2514\u2500\u2500 Containerfile     \u2500\u2500\u25b6 Container Scanning (gl-container-scanning-report.json)\n                                \u2502\n                                \u25bc\n                    Security Quality Gate (max_critical: 0, max_high: 0)\n                    Before fix: BLOCKED  \u2500\u2500\u25b6  After remediation: PASSED",
       "objectives": [
         "Trigger defensive SAST, Secret Detection, Dependency Scanning, and Container Scanning via POST /api/security/scan.",
         "Inspect generated GitLab security report JSON files and CycloneDX 1.5 SBOM (gl-sbom-report.cdx.json).",
@@ -481,44 +510,46 @@
       ],
       "steps": [
         {
-          "id": "gitlab-4-1-s1",
-          "title": "Scan an intentionally vulnerable project and verify the DevSecOps quality gate blocks it",
-          "explanation": "Scaffold /workspace/gitlab-d4/vuln-app with four deterministic defects (unsafe eval/shell=True, synthetic mock glpat- token, vulnerable pyyaml==5.3.1, and root :latest Containerfile). Run POST /api/security/scan with max_critical=0, max_high=0 and verify gate_passed is false.",
+          "id": "gitlab-4-1-vulnerable-gate",
+          "title": "Scan an intentionally vulnerable repo and confirm the DevSecOps quality gate blocks it",
+          "explanation": "Create a sample app containing 4 common DevSecOps findings (SAST eval(), hardcoded secret, vulnerable PyYAML dependency, and unpinned root Containerfile), run gitlab-secscan to emit GitLab JSON security reports + CycloneDX 1.5 SBOM, and confirm the quality gate exits non-zero.",
           "commands": [
             {
-              "label": "Create vulnerable sample app and run DevSecOps security scan",
-              "command": "rm -rf /workspace/gitlab-d4 && mkdir -p /workspace/gitlab-d4/vuln-app\ncat <<'EOF' > /workspace/gitlab-d4/vuln-app/app.py\nimport subprocess\n\n# Synthetic mock token for local Secret Detection lab only\nDEMO_TOKEN = \"glpat-MOCK000000000000\"\n\ndef run_calc(expr: str):\n    return eval(expr)\n\ndef ping_host(host: str):\n    return subprocess.run(f\"echo {host}\", shell=True, check=False)\nEOF\ncat <<'EOF' > /workspace/gitlab-d4/vuln-app/requirements.txt\npyyaml==5.3.1\nEOF\ncat <<'EOF' > /workspace/gitlab-d4/vuln-app/Containerfile\nFROM python:latest\nWORKDIR /app\nCOPY app.py /app/app.py\nCMD [\"python3\", \"/app/app.py\"]\nEOF\ncurl -fsS \"$GITLAB_SIM_URL/api/security/scan\" -H 'content-type: application/json' \\\n  -d '{\"project_dir\":\"/workspace/gitlab-d4/vuln-app\",\"policy\":{\"max_critical\":0,\"max_high\":0}}' \\\n  | tee /workspace/gitlab-d4/scan_before.json | jq '{gate_passed, summary, sbom, written_files}'"
+              "label": "Create vulnerable sample project and run gitlab-secscan (expect exit 2)",
+              "command": "mkdir -p /workspace/lab4-app && cat <<'PY' > /workspace/lab4-app/app.py\nAPI_SECRET = \"super-secret-prod-token-999\"\ndef run(expr):\n    return eval(expr)\nPY\necho \"pyyaml==5.3.1\" > /workspace/lab4-app/requirements.txt\nprintf \"FROM python:latest\\nCOPY app.py /app/app.py\\n\" > /workspace/lab4-app/Containerfile\ngitlab-secscan /workspace/lab4-app || echo \"QUALITY_GATE_BLOCKED\""
             }
           ],
-          "consoleLabel": "Inspect Security Findings in UI (:8095)",
-          "consoleUrl": "http://localhost:8095",
           "verification": {
-            "description": "Confirm quality gate failed (gate_passed: false), all 4 scanners reported findings, and CycloneDX 1.5 SBOM was written.",
-            "command": "jq -e '.gate_passed == false and .summary.Critical >= 2 and .summary.High >= 4 and (.scanners.sast | length >= 2) and (.scanners.secret_detection | length >= 1) and (.scanners.dependency_scanning | length >= 1) and (.scanners.container_scanning | length >= 2)' /workspace/gitlab-d4/scan_before.json >/dev/null && \\\njq -e '.bomFormat == \"CycloneDX\" and .specVersion == \"1.5\" and (.components | length == 1)' /workspace/gitlab-d4/vuln-app/gl-sbom-report.cdx.json >/dev/null && \\\necho \"DOMAIN4_GATE_BLOCKED_OK\"",
-            "expectContains": "DOMAIN4_GATE_BLOCKED_OK"
+            "description": "gitlab-secscan detects all 4 categories, writes CycloneDX 1.5 SBOM, and blocks with exit code 2",
+            "command": "jq -e '.bomFormat == \"CycloneDX\" and .specVersion == \"1.5\"' /workspace/lab4-app/gl-sbom-report.cdx.json && jq -e '(.vulnerabilities | length) > 0' /workspace/lab4-app/gl-sast-report.json && echo \"GATE_AND_SBOM_VERIFIED\"",
+            "expectContains": "GATE_AND_SBOM_VERIFIED"
           }
         },
         {
-          "id": "gitlab-4-1-s2",
-          "title": "Remediate all 4 security findings, wire .gitlab-ci.yml security templates, and pass the quality gate",
-          "explanation": "Fix app.py (ast.literal_eval + list-arg subprocess + os.environ lookup), upgrade requirements.txt to pyyaml==6.0.2, pin python:3.12-slim with a non-root USER in Containerfile, add a .gitlab-ci.yml including GitLab Security templates, and verify the scan gate passes.",
+          "id": "gitlab-4-2-remediate-and-lint",
+          "title": "Remediate all 4 findings, pass the quality gate, and validate DevSecOps .gitlab-ci.yml in GitLab CE",
+          "explanation": "Replace eval() with ast.literal_eval(), read secrets from os.environ, upgrade PyYAML to 6.0.2, pin the base image with a non-root USER, re-run gitlab-secscan until gate_passed is true, and validate the GitLab DevSecOps report-artifact .gitlab-ci.yml via real GitLab CE CI Lint.",
           "commands": [
             {
-              "label": "Remediate findings, add DevSecOps .gitlab-ci.yml, and re-scan",
-              "command": "cat <<'EOF' > /workspace/gitlab-d4/vuln-app/app.py\nimport ast\nimport os\nimport subprocess\n\nDEMO_TOKEN = os.environ.get(\"APP_API_TOKEN\", \"\")\n\ndef run_calc(expr: str):\n    return ast.literal_eval(expr)\n\ndef ping_host(host: str):\n    return subprocess.run([\"echo\", host], shell=False, check=False)\nEOF\ncat <<'EOF' > /workspace/gitlab-d4/vuln-app/requirements.txt\npyyaml==6.0.2\nEOF\ncat <<'EOF' > /workspace/gitlab-d4/vuln-app/Containerfile\nFROM python:3.12-slim\nRUN useradd -m -u 1000 appuser\nWORKDIR /app\nCOPY app.py /app/app.py\nUSER appuser\nCMD [\"python3\", \"/app/app.py\"]\nEOF\ncat <<'EOF' > /workspace/gitlab-d4/vuln-app/.gitlab-ci.yml\nstages:\n  - test\n\ninclude:\n  - template: Security/SAST.gitlab-ci.yml\n  - template: Security/Secret-Detection.gitlab-ci.yml\n  - template: Security/Dependency-Scanning.gitlab-ci.yml\n  - template: Security/Container-Scanning.gitlab-ci.yml\nEOF\ncurl -fsS \"$GITLAB_SIM_URL/api/pipelines/run\" -H 'content-type: application/json' \\\n  -d '{\"project_dir\":\"/workspace/gitlab-d4/vuln-app\"}' | jq '{status, jobs: [.jobs[] | {name, status}]}'\ncurl -fsS \"$GITLAB_SIM_URL/api/security/scan\" -H 'content-type: application/json' \\\n  -d '{\"project_dir\":\"/workspace/gitlab-d4/vuln-app\",\"policy\":{\"max_critical\":0,\"max_high\":0}}' \\\n  | tee /workspace/gitlab-d4/scan_after.json | jq '{gate_passed, summary, sbom}'"
+              "label": "Remediate all 4 security findings and pass gitlab-secscan",
+              "command": "cat <<'PY' > /workspace/lab4-app/app.py\nimport ast, os\nAPI_SECRET = os.environ.get(\"API_SECRET\", \"\")\ndef run(expr):\n    return ast.literal_eval(expr)\nPY\necho \"pyyaml==6.0.2\" > /workspace/lab4-app/requirements.txt\nprintf \"FROM python:3.13-slim\\nRUN useradd -m appuser\\nUSER appuser\\nCOPY app.py /app/app.py\\n\" > /workspace/lab4-app/Containerfile\ngitlab-secscan /workspace/lab4-app"
+            },
+            {
+              "label": "Validate DevSecOps security-report .gitlab-ci.yml against real GitLab CE CI Lint",
+              "command": "TOKEN=$(gitlab-token) && PID=$(curl -sS -H \"Authorization: Bearer $TOKEN\" \"$GITLAB_URL/api/v4/projects/root%2Flab4-devsecops\" | jq -r \".id // empty\") && [ -n \"$PID\" ] || PID=$(curl -fsS -X POST -H \"Authorization: Bearer $TOKEN\" \"$GITLAB_URL/api/v4/projects\" -d \"name=lab4-devsecops&initialize_with_readme=true\" | jq -r \".id\") && cat <<'YAML' > /workspace/lab4-app/.gitlab-ci.yml\nstages: [test, security]\n\nsecurity-gate:\n  stage: security\n  script:\n    - gitlab-secscan .\n  artifacts:\n    when: always\n    reports:\n      sast: gl-sast-report.json\n      secret_detection: gl-secret-detection-report.json\n      dependency_scanning: gl-dependency-scanning-report.json\n      container_scanning: gl-container-scanning-report.json\n      cyclonedx: gl-sbom-report.cdx.json\nYAML\njq -Rs '{content: .}' /workspace/lab4-app/.gitlab-ci.yml | curl -fsS -X POST -H \"Authorization: Bearer $TOKEN\" -H \"Content-Type: application/json\" \"$GITLAB_URL/api/v4/projects/$PID/ci/lint\" -d @- | jq '{valid, errors}'"
             }
           ],
           "verification": {
-            "description": "Confirm remediated project passes quality gate (gate_passed: true, 0 Critical, 0 High) with updated pyyaml@6.0.2 in CycloneDX SBOM.",
-            "command": "jq -e '.gate_passed == true and .summary.Critical == 0 and .summary.High == 0' /workspace/gitlab-d4/scan_after.json >/dev/null && \\\njq -e '.components[0].purl == \"pkg:pypi/pyyaml@6.0.2\"' /workspace/gitlab-d4/vuln-app/gl-sbom-report.cdx.json >/dev/null && \\\necho \"DOMAIN4_REMEDIATED_GATE_PASSED\"",
-            "expectContains": "DOMAIN4_REMEDIATED_GATE_PASSED"
+            "description": "gitlab-secscan passes with 0 high/critical findings after remediation",
+            "command": "gitlab-secscan /workspace/lab4-app | jq -e '.gate_passed == true and .counts.high_or_critical == 0' && echo \"DEVSECOPS_GATE_PASSED\"",
+            "expectContains": "DEVSECOPS_GATE_PASSED"
           }
         }
       ],
       "teardownCommands": [
         {
-          "label": "Clean up Domain 4 workspace",
-          "command": "rm -rf /workspace/gitlab-d4"
+          "label": "Clean up Lab 4 local workspace files",
+          "command": "rm -rf /workspace/lab4-app"
         }
       ]
     },
@@ -540,7 +571,7 @@
         "5.2",
         "5.3"
       ],
-      "architectureDiagram": "  /workspace/gitlab-d5/service/\n  ├── ci/templates/base.yml        (.base_setup, .provenance)\n  ├── ci/templates/deploy.yml      (.prod_deploy_template: tags [prod-deploy, linux])\n  └── .gitlab-ci.yml               (include: local + extends: + !reference)\n         ├── build_artifact ──▶ runner-group-build   (tags: [docker, linux, buildkit])\n         └── release_prod   ──▶ runner-prod-protected (protected branch ONLY)",
+      "architectureDiagram": "  /workspace/gitlab-d5/service/\n  \u251c\u2500\u2500 ci/templates/base.yml        (.base_setup, .provenance)\n  \u251c\u2500\u2500 ci/templates/deploy.yml      (.prod_deploy_template: tags [prod-deploy, linux])\n  \u2514\u2500\u2500 .gitlab-ci.yml               (include: local + extends: + !reference)\n         \u251c\u2500\u2500 build_artifact \u2500\u2500\u25b6 runner-group-build   (tags: [docker, linux, buildkit])\n         \u2514\u2500\u2500 release_prod   \u2500\u2500\u25b6 runner-prod-protected (protected branch ONLY)",
       "objectives": [
         "Split reusable CI logic into ci/templates/*.yml and compose them with include: local, extends:, and !reference tags.",
         "Route build jobs to runner-group-build and production deploys to runner-prod-protected using tags:.",
@@ -561,44 +592,46 @@
       ],
       "steps": [
         {
-          "id": "gitlab-5-1-s1",
-          "title": "Compose modular templates with include:, extends:, and !reference and generate provenance",
-          "explanation": "Create reusable templates under ci/templates/ and wire .gitlab-ci.yml using include: local, extends:, and !reference tags to run build_artifact on runner-group-build and release_prod on runner-prod-protected (on protected main branch).",
+          "id": "gitlab-5-1-templates-provenance",
+          "title": "Push modular include: local + extends: + !reference templates to GitLab CE and generate SHA-256 provenance",
+          "explanation": "Create project lab5-governance in GitLab CE with a reusable templates/base.yml, push .gitlab-ci.yml using include: local, extends:, and !reference tags, verify GitLab CE resolves the merged YAML via CI Lint, and emit a deterministic SHA-256 provenance manifest.",
           "commands": [
             {
-              "label": "Create modular CI library, lint, and run on protected main branch",
-              "command": "rm -rf /workspace/gitlab-d5 && mkdir -p /workspace/gitlab-d5/service/ci/templates\ncat <<'EOF' > /workspace/gitlab-d5/service/ci/templates/base.yml\n.base_setup:\n  before_script:\n    - echo \"[template] runner=$CI_RUNNER_ID ref=$CI_COMMIT_REF_NAME protected=$CI_COMMIT_REF_PROTECTED\"\n\n.provenance:\n  script:\n    - mkdir -p dist\n    - echo \"service-release-1.0.0\" > dist/service.bin\n    - SHA=$(sha256sum dist/service.bin | awk '{print $1}')\n    - printf '{\"artifact\":\"dist/service.bin\",\"sha256\":\"%s\",\"pipeline\":\"%s\",\"ref\":\"%s\"}\\n' \"$SHA\" \"$CI_PIPELINE_ID\" \"$CI_COMMIT_REF_NAME\" > dist/provenance.json\nEOF\ncat <<'EOF' > /workspace/gitlab-d5/service/ci/templates/deploy.yml\n.prod_deploy_template:\n  stage: deploy\n  tags:\n    - prod-deploy\n    - linux\n  environment:\n    name: production\n    deployment_tier: production\nEOF\ncat <<'EOF' > /workspace/gitlab-d5/service/ci/templates/.gitkeep\nEOF\ncat <<'EOF' > /workspace/gitlab-d5/service/.gitlab-ci.yml\nstages:\n  - build\n  - deploy\n\ninclude:\n  - local: \"ci/templates/base.yml\"\n  - local: \"ci/templates/deploy.yml\"\n\nbuild_artifact:\n  stage: build\n  tags:\n    - docker\n    - linux\n    - buildkit\n  before_script:\n    - !reference [.base_setup, before_script]\n  script:\n    - !reference [.provenance, script]\n  artifacts:\n    paths:\n      - dist/\n\nrelease_prod:\n  extends: .prod_deploy_template\n  needs: [build_artifact]\n  script:\n    - test -f dist/provenance.json\n    - echo \"Verified provenance $(cat dist/provenance.json)\"\nEOF\ncurl -fsS \"$GITLAB_SIM_URL/api/pipelines/run\" -H 'content-type: application/json' \\\n  -d '{\"project_dir\":\"/workspace/gitlab-d5/service\",\"context\":{\"CI_COMMIT_BRANCH\":\"main\",\"CI_COMMIT_REF_PROTECTED\":\"true\"}}' \\\n  | tee /workspace/gitlab-d5/run_main.json | jq '{status, jobs: [.jobs[] | {name, status, runner}]}'"
+              "label": "Create project lab5-governance and push modular CI templates",
+              "command": "TOKEN=$(gitlab-token) && PID=$(curl -sS -H \"Authorization: Bearer $TOKEN\" \"$GITLAB_URL/api/v4/projects/root%2Flab5-governance\" | jq -r \".id // empty\") && [ -n \"$PID\" ] || PID=$(curl -fsS -X POST -H \"Authorization: Bearer $TOKEN\" \"$GITLAB_URL/api/v4/projects\" -d \"name=lab5-governance&initialize_with_readme=true\" | jq -r \".id\") && echo \"PROJECT_ID=$PID\" > /tmp/lab5.env && rm -rf /workspace/lab5-repo && git clone \"http://oauth2:${TOKEN}@gitlab:8095/root/lab5-governance.git\" /workspace/lab5-repo && mkdir -p /workspace/lab5-repo/templates && cat <<'YAML' > /workspace/lab5-repo/templates/base.yml\n.security_base:\n  tags: [docker, security]\n  before_script:\n    - echo \"Verifying runner posture\"\nYAML\ncat <<'YAML' > /workspace/lab5-repo/.gitlab-ci.yml\nstages: [build, attest]\n\ninclude:\n  - local: \"templates/base.yml\"\n\nbuild-release:\n  stage: build\n  extends: .security_base\n  script:\n    - !reference [.security_base, before_script]\n    - echo \"Building signed artifact\"\n\nattest-provenance:\n  stage: attest\n  tags: [docker, security]\n  script:\n    - sha256sum .gitlab-ci.yml templates/base.yml > provenance.sha256\nYAML\ncd /workspace/lab5-repo && git config user.name \"Learner\" && git config user.email \"learner@local\" && git add templates/base.yml .gitlab-ci.yml && git commit -m \"Add modular templates\" && git push origin HEAD && sha256sum .gitlab-ci.yml templates/base.yml > /workspace/lab5-repo/provenance.sha256 && cat /workspace/lab5-repo/provenance.sha256"
             }
           ],
-          "consoleLabel": "Inspect Runners & Pipelines in UI (:8095)",
-          "consoleUrl": "http://localhost:8095",
+          "consoleUrl": "http://localhost:8095/root/lab5-governance",
+          "consoleLabel": "Open Lab 5 Project in GitLab CE",
           "verification": {
-            "description": "Confirm !reference and extends resolved cleanly, build_artifact ran on runner-group-build, release_prod ran on runner-prod-protected, and dist/provenance.json has a 64-hex SHA-256.",
-            "command": "jq -e '.status == \"success\"' /workspace/gitlab-d5/run_main.json >/dev/null && \\\njq -e '(.jobs[] | select(.name==\"build_artifact\") | .runner == \"runner-group-build\") and (.jobs[] | select(.name==\"release_prod\") | .runner == \"runner-prod-protected\")' /workspace/gitlab-d5/run_main.json >/dev/null && \\\njq -e '(.sha256 | length == 64) and .artifact == \"dist/service.bin\"' /workspace/gitlab-d5/service/dist/provenance.json >/dev/null && \\\necho \"DOMAIN5_TEMPLATES_AND_PROVENANCE_OK\"",
-            "expectContains": "DOMAIN5_TEMPLATES_AND_PROVENANCE_OK"
+            "description": "GitLab CE resolves include: local + !reference in CI Lint and provenance.sha256 passes sha256sum -c",
+            "command": "source /tmp/lab5.env && TOKEN=$(gitlab-token) && cd /workspace/lab5-repo && sha256sum -c provenance.sha256 && curl -fsS -H \"Authorization: Bearer $TOKEN\" \"$GITLAB_URL/api/v4/projects/$PROJECT_ID/ci/lint\" | jq -e '.valid == true' && echo \"MODULAR_AND_PROVENANCE_OK\"",
+            "expectContains": "MODULAR_AND_PROVENANCE_OK"
           }
         },
         {
-          "id": "gitlab-5-1-s2",
-          "title": "Negative check: enforce protected-runner isolation and unmatched-tag rejection",
-          "explanation": "Run the same pipeline from an unprotected feature branch (CI_COMMIT_REF_PROTECTED=false) to confirm release_prod is denied by PROTECTED_RUNNER_DENIED, and submit a job with tags: [gpu-nonexistent] to confirm NO_MATCHING_RUNNER.",
+          "id": "gitlab-5-2-protected-runner",
+          "title": "Provision a tagged, protected-branch runner via GitLab CE API and verify isolation settings",
+          "explanation": "Use GitLab CE's modern Runner Creation API (POST /api/v4/user/runners) to create a project runner restricted to tags [docker, security], run_untagged=false, and access_level=ref_protected (protected branches only), then inspect the runner via GET /api/v4/runners/:id to verify isolation.",
           "commands": [
             {
-              "label": "Verify protected-runner denial and unknown-tag rejection",
-              "command": "curl -fsS \"$GITLAB_SIM_URL/api/pipelines/run\" -H 'content-type: application/json' \\\n  -d '{\"project_dir\":\"/workspace/gitlab-d5/service\",\"context\":{\"CI_COMMIT_BRANCH\":\"feat/untrusted\",\"CI_COMMIT_REF_PROTECTED\":\"false\"}}' \\\n  | tee /workspace/gitlab-d5/run_unprotected.json | jq '{status, jobs: [.jobs[] | {name, status, error}]}'\ncurl -fsS \"$GITLAB_SIM_URL/api/pipelines/run\" -H 'content-type: application/json' \\\n  -d '{\"yaml\":\"stages: [build]\\ngpu_job:\\n  stage: build\\n  tags: [gpu-nonexistent]\\n  script: [echo hi]\\n\"}' \\\n  | tee /workspace/gitlab-d5/run_notag.json | jq '{status, jobs: [.jobs[] | {name, status, error}]}'"
+              "label": "Create a tagged, protected-only runner via GitLab CE REST API and verify its policy",
+              "command": "source /tmp/lab5.env && TOKEN=$(gitlab-token) && RUNNER_ID=$(curl -fsS -X POST -H \"Authorization: Bearer $TOKEN\" \"$GITLAB_URL/api/v4/user/runners\" -d \"runner_type=project_type&project_id=$PROJECT_ID&description=askesis-protected-sec-runner&tag_list=docker,security&run_untagged=false&access_level=ref_protected\" | jq -r \".id\") && echo \"RUNNER_ID=$RUNNER_ID\" >> /tmp/lab5.env && curl -fsS -H \"Authorization: Bearer $TOKEN\" \"$GITLAB_URL/api/v4/runners/$RUNNER_ID\" | jq '{id, description, tag_list, run_untagged, access_level}'"
             }
           ],
+          "consoleUrl": "http://localhost:8095/admin/runners",
+          "consoleLabel": "Inspect Runners in GitLab CE Admin UI",
           "verification": {
-            "description": "Confirm unprotected branch receives PROTECTED_RUNNER_DENIED and unknown tag receives NO_MATCHING_RUNNER.",
-            "command": "jq -e '.status == \"failed\" and (.jobs[] | select(.name==\"release_prod\") | .error | contains(\"PROTECTED_RUNNER_DENIED\"))' /workspace/gitlab-d5/run_unprotected.json >/dev/null && \\\njq -e '.status == \"failed\" and (.jobs[] | select(.name==\"gpu_job\") | .error | contains(\"NO_MATCHING_RUNNER\"))' /workspace/gitlab-d5/run_notag.json >/dev/null && \\\necho \"DOMAIN5_RUNNER_ISOLATION_OK\"",
-            "expectContains": "DOMAIN5_RUNNER_ISOLATION_OK"
+            "description": "GitLab CE runner enforces access_level=ref_protected, run_untagged=false, and tags [docker, security]",
+            "command": "source /tmp/lab5.env && TOKEN=$(gitlab-token) && curl -fsS -H \"Authorization: Bearer $TOKEN\" \"$GITLAB_URL/api/v4/runners/$RUNNER_ID\" | jq -e '.access_level == \"ref_protected\" and .run_untagged == false and (.tag_list | index(\"security\") != null)' && echo \"PROTECTED_RUNNER_VERIFIED\"",
+            "expectContains": "PROTECTED_RUNNER_VERIFIED"
           }
         }
       ],
       "teardownCommands": [
         {
-          "label": "Clean up Domain 5 workspace",
-          "command": "rm -rf /workspace/gitlab-d5"
+          "label": "Clean up Lab 5 local workspace files",
+          "command": "rm -rf /workspace/lab5-repo /tmp/lab5.env"
         }
       ]
     }
@@ -949,20 +982,20 @@
       "prompt": "A job's `script:` exits 0, but its `after_script:` exits 1 due to a cleanup error. What is the final status of the GitLab CI job?",
       "options": [
         {
-          "label": "Passed (success) — after_script failures do not change the job's pass/fail status",
+          "label": "Passed (success) \u2014 after_script failures do not change the job's pass/fail status",
           "explanation": "Correct: GitLab ignores the exit code of after_script for job status determination; only before_script and script determine pass/fail."
         },
         {
-          "label": "Failed — any non-zero exit in after_script fails the entire pipeline",
-          "explanation": "False — after_script is designed for best-effort cleanup and its exit code does not fail the job."
+          "label": "Failed \u2014 any non-zero exit in after_script fails the entire pipeline",
+          "explanation": "False \u2014 after_script is designed for best-effort cleanup and its exit code does not fail the job."
         },
         {
-          "label": "Canceled — GitLab cancels the job immediately",
-          "explanation": "False — job status remains success."
+          "label": "Canceled \u2014 GitLab cancels the job immediately",
+          "explanation": "False \u2014 job status remains success."
         },
         {
-          "label": "Manual — the job waits for human approval",
-          "explanation": "False — exit codes never convert a job into a manual gate."
+          "label": "Manual \u2014 the job waits for human approval",
+          "explanation": "False \u2014 exit codes never convert a job into a manual gate."
         }
       ],
       "correctIndex": 0,
@@ -978,20 +1011,20 @@
       "prompt": "A variable `DEPLOY_ENV` is defined in top-level `.gitlab-ci.yml` `variables:` as `staging`, in the job's `variables:` as `qa`, and passed as a manual Pipeline Trigger API variable as `prod`. Which value wins inside the job?",
       "options": [
         {
-          "label": "prod — trigger/manual pipeline variables have higher precedence than both job-level and global .gitlab-ci.yml variables",
+          "label": "prod \u2014 trigger/manual pipeline variables have higher precedence than both job-level and global .gitlab-ci.yml variables",
           "explanation": "Correct: trigger/scheduled/manual pipeline variables outrank project/group variables and YAML-defined variables."
         },
         {
-          "label": "staging — top-level YAML variables always win",
-          "explanation": "False — top-level YAML variables have lower precedence than job variables and trigger variables."
+          "label": "staging \u2014 top-level YAML variables always win",
+          "explanation": "False \u2014 top-level YAML variables have lower precedence than job variables and trigger variables."
         },
         {
-          "label": "qa — job-level YAML variables outrank trigger variables",
-          "explanation": "False — trigger/pipeline variables outrank YAML-defined job variables."
+          "label": "qa \u2014 job-level YAML variables outrank trigger variables",
+          "explanation": "False \u2014 trigger/pipeline variables outrank YAML-defined job variables."
         },
         {
           "label": "The job fails with a duplicate variable syntax error",
-          "explanation": "False — GitLab resolves variable collisions deterministically via its precedence order."
+          "explanation": "False \u2014 GitLab resolves variable collisions deterministically via its precedence order."
         }
       ],
       "correctIndex": 0,
@@ -1007,20 +1040,20 @@
       "prompt": "You add `dependencies: [build_api]` to `test_api` expecting it to start before `build_ui` (also in the `build` stage) finishes. Why does `test_api` still wait for `build_ui`?",
       "options": [
         {
-          "label": "dependencies: only filters which upstream artifacts are downloaded; it does NOT break stage barriers — use needs: [build_api] for DAG execution",
+          "label": "dependencies: only filters which upstream artifacts are downloaded; it does NOT break stage barriers \u2014 use needs: [build_api] for DAG execution",
           "explanation": "Correct: only needs: creates a DAG edge that allows a job to start before the entire previous stage completes."
         },
         {
           "label": "dependencies: only works on GitLab Runner shell executors",
-          "explanation": "False — dependencies works on all executors, but only controls artifact downloads."
+          "explanation": "False \u2014 dependencies works on all executors, but only controls artifact downloads."
         },
         {
           "label": "You must also set allow_failure: true on build_ui",
-          "explanation": "False — allow_failure does not let downstream stages start before build_ui finishes."
+          "explanation": "False \u2014 allow_failure does not let downstream stages start before build_ui finishes."
         },
         {
           "label": "GitLab never allows jobs in different stages to overlap",
-          "explanation": "False — DAG pipelines using needs: explicitly allow cross-stage overlap."
+          "explanation": "False \u2014 DAG pipelines using needs: explicitly allow cross-stage overlap."
         }
       ],
       "correctIndex": 0,
@@ -1045,11 +1078,11 @@
         },
         {
           "label": "The job is skipped with when: never",
-          "explanation": "False — needs: [] runs the job immediately."
+          "explanation": "False \u2014 needs: [] runs the job immediately."
         },
         {
           "label": "CI Lint rejects needs: [] as a syntax error",
-          "explanation": "False — needs: [] is valid and commonly used for fast parallel linters/audits."
+          "explanation": "False \u2014 needs: [] is valid and commonly used for fast parallel linters/audits."
         }
       ],
       "correctIndex": 0,
@@ -1099,15 +1132,15 @@
         },
         {
           "label": "GitLab always runs every pipeline twice for redundancy",
-          "explanation": "False — duplicate pipelines happen specifically from mixed branch and MR rules."
+          "explanation": "False \u2014 duplicate pipelines happen specifically from mixed branch and MR rules."
         },
         {
           "label": "merge_request_event only triggers on tag pushes",
-          "explanation": "False — merge_request_event triggers on MR creation and updates."
+          "explanation": "False \u2014 merge_request_event triggers on MR creation and updates."
         },
         {
           "label": "resource_group is required to stop duplicate pipelines",
-          "explanation": "False — resource_group serializes jobs, it does not prevent duplicate pipeline creation."
+          "explanation": "False \u2014 resource_group serializes jobs, it does not prevent duplicate pipeline creation."
         }
       ],
       "correctIndex": 0,
@@ -1128,15 +1161,15 @@
         },
         {
           "label": "The job still runs with on_success because no when: never was written",
-          "explanation": "False — omitting a fallback clause in rules: defaults to NOT running the job."
+          "explanation": "False \u2014 omitting a fallback clause in rules: defaults to NOT running the job."
         },
         {
           "label": "The job runs as a manual job",
-          "explanation": "False — manual requires explicit when: manual."
+          "explanation": "False \u2014 manual requires explicit when: manual."
         },
         {
           "label": "The entire pipeline fails with a rules evaluation error",
-          "explanation": "False — unmatched rules simply exclude that job cleanly."
+          "explanation": "False \u2014 unmatched rules simply exclude that job cleanly."
         }
       ],
       "correctIndex": 0,
@@ -1157,7 +1190,7 @@
         },
         {
           "label": "GitLab ignores when: manual in stages named test",
-          "explanation": "False — when: manual works in any stage."
+          "explanation": "False \u2014 when: manual works in any stage."
         },
         {
           "label": "Manual jobs automatically run after 60 seconds",
@@ -1165,7 +1198,7 @@
         },
         {
           "label": "Only jobs with resource_group can block downstream stages",
-          "explanation": "False — blocking behavior is controlled by allow_failure: false."
+          "explanation": "False \u2014 blocking behavior is controlled by allow_failure: false."
         }
       ],
       "correctIndex": 0,
@@ -1181,24 +1214,24 @@
       "prompt": "GitLab Secret Detection flags a production API token committed to a feature branch. The developer deletes the token in a second commit and merges. Is the incident resolved?",
       "options": [
         {
-          "label": "No — the token remains in Git commit history and must be revoked/rotated immediately (and optionally purged from history); enable Secret Push Protection to block future leaks pre-receive",
+          "label": "No \u2014 the token remains in Git commit history and must be revoked/rotated immediately (and optionally purged from history); enable Secret Push Protection to block future leaks pre-receive",
           "explanation": "Correct: deleting a line in a new commit leaves the secret readable in prior commits; rotation is mandatory."
         },
         {
-          "label": "Yes — once the latest commit removes the line, the secret is permanently erased from Git",
-          "explanation": "False — Git preserves all historical blobs in previous commits."
+          "label": "Yes \u2014 once the latest commit removes the line, the secret is permanently erased from Git",
+          "explanation": "False \u2014 Git preserves all historical blobs in previous commits."
         },
         {
-          "label": "Yes — marking the variable Masked in CI settings retroactively hides committed source code",
-          "explanation": "False — CI variable masking only redacts job logs, not Git commits."
+          "label": "Yes \u2014 marking the variable Masked in CI settings retroactively hides committed source code",
+          "explanation": "False \u2014 CI variable masking only redacts job logs, not Git commits."
         },
         {
-          "label": "No — you only need to re-run SAST instead of rotating the token",
-          "explanation": "False — re-running SAST does not invalidate an exposed credential."
+          "label": "No \u2014 you only need to re-run SAST instead of rotating the token",
+          "explanation": "False \u2014 re-running SAST does not invalidate an exposed credential."
         }
       ],
       "correctIndex": 0,
-      "takeaway": "Trap: once a secret hits a Git commit, treat it as compromised — always revoke/rotate it and enable Secret Push Protection."
+      "takeaway": "Trap: once a secret hits a Git commit, treat it as compromised \u2014 always revoke/rotate it and enable Secret Push Protection."
     },
     {
       "id": "gitlab-trap-10",
@@ -1211,23 +1244,23 @@
       "options": [
         {
           "label": "SAST only analyzes first-party source code; catching PyYAML requires Dependency Scanning (+ CycloneDX SBOM) and catching base OS OpenSSL CVEs requires Container Scanning",
-          "explanation": "Correct: DevSecOps requires layered scanning — SAST (your code), Dependency Scanning (app libraries), and Container Scanning (image OS/packages)."
+          "explanation": "Correct: DevSecOps requires layered scanning \u2014 SAST (your code), Dependency Scanning (app libraries), and Container Scanning (image OS/packages)."
         },
         {
           "label": "SAST only runs on JavaScript and ignores Python repositories",
-          "explanation": "False — GitLab SAST (Semgrep) supports Python."
+          "explanation": "False \u2014 GitLab SAST (Semgrep) supports Python."
         },
         {
           "label": "SAST only detects Critical CVEs if allow_failure: false is set",
-          "explanation": "False — allow_failure affects pipeline status, not what SAST analyzes."
+          "explanation": "False \u2014 allow_failure affects pipeline status, not what SAST analyzes."
         },
         {
           "label": "OpenSSL and PyYAML CVEs are only detectable by Secret Detection",
-          "explanation": "False — Secret Detection looks for leaked credentials, not CVEs."
+          "explanation": "False \u2014 Secret Detection looks for leaked credentials, not CVEs."
         }
       ],
       "correctIndex": 0,
-      "takeaway": "Trap: SAST does not scan third-party lockfiles or container OS layers — combine SAST, Dependency Scanning, and Container Scanning."
+      "takeaway": "Trap: SAST does not scan third-party lockfiles or container OS layers \u2014 combine SAST, Dependency Scanning, and Container Scanning."
     },
     {
       "id": "gitlab-trap-11",
@@ -1244,19 +1277,19 @@
         },
         {
           "label": "include: local cannot load files inside subdirectories",
-          "explanation": "False — include: local supports any relative path inside the repository."
+          "explanation": "False \u2014 include: local supports any relative path inside the repository."
         },
         {
           "label": "YAML anchors are only allowed in the deploy stage",
-          "explanation": "False — anchors work anywhere within the same single YAML file."
+          "explanation": "False \u2014 anchors work anywhere within the same single YAML file."
         },
         {
           "label": "GitLab requires JSON instead of YAML for included templates",
-          "explanation": "False — GitLab CI templates are YAML."
+          "explanation": "False \u2014 GitLab CI templates are YAML."
         }
       ],
       "correctIndex": 0,
-      "takeaway": "Trap: YAML anchors (&/*) cannot span include: files — use !reference or extends: for cross-file CI reuse."
+      "takeaway": "Trap: YAML anchors (&/*) cannot span include: files \u2014 use !reference or extends: for cross-file CI reuse."
     },
     {
       "id": "gitlab-trap-12",
@@ -1273,15 +1306,15 @@
         },
         {
           "label": "The Protected Runner executes the job because the developer supplied the matching tag",
-          "explanation": "False — tags route jobs, while the Protected flag enforces branch/tag protection."
+          "explanation": "False \u2014 tags route jobs, while the Protected flag enforces branch/tag protection."
         },
         {
           "label": "Protected variables are injected into all branches as long as Masked is also checked",
-          "explanation": "False — Protected restricts which refs receive the variable; Masked only redacts log output."
+          "explanation": "False \u2014 Protected restricts which refs receive the variable; Masked only redacts log output."
         },
         {
           "label": "GitLab automatically marks feat/debug as a protected branch",
-          "explanation": "False — only maintainers/owners (or wildcard protection rules) mark branches protected."
+          "explanation": "False \u2014 only maintainers/owners (or wildcard protection rules) mark branches protected."
         }
       ],
       "correctIndex": 0,

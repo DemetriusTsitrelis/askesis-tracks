@@ -52,7 +52,16 @@
               "url": { "type": "string" }
             }
           }
-        }
+        },
+        "defaultEnv": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "platforms": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "platformNote": { "type": "string" }
       }
     },
     "domains": {

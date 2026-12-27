@@ -1,0 +1,99 @@
+#!/usr/bin/env python3
+"""Local defensive DevSecOps scanner emitting GitLab-compatible JSON security & CycloneDX 1.5 SBOM reports."""
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+SECRET_PATTERNS = [
+    ("aws-access-key", "Critical", re.compile(r"AKIA[0-9A-Z]{16}")),
+    ("gitlab-pat", "Critical", re.compile(r"glpat-[A-Za-z0-9_\-]{12,}")),
+    ("hardcoded-api-secret", "High", re.compile(r"""(?i)(api_secret|password|secret_key)\s*=\s*['"][^'"]{8,}['"]""")),
+]
+
+SAST_PATTERNS = [
+    ("python-eval", "High", re.compile(r"\beval\s*\("), "Use of eval() enables arbitrary code execution"),
+    ("python-shell-true", "High", re.compile(r"subprocess\.[A-Za-z_]+\([^)]*shell\s*=\s*True"), "subprocess with shell=True enables command injection"),
+    ("python-yaml-unsafe", "High", re.compile(r"yaml\.load\s*\([^)]*\)"), "Use yaml.safe_load() instead of yaml.load()"),
+]
+
+VULN_DEPS = {
+    "pyyaml==5.3.1": ("CVE-2020-14343", "Critical", "Upgrade PyYAML to >= 6.0.1"),
+    "requests==2.19.1": ("CVE-2018-18074", "High", "Upgrade requests to >= 2.32.3"),
+}
+
+
+def scan_dir(target: Path):
+    sast, secrets, deps, container = [], [], [], []
+    sbom_components = []
+
+    for p in sorted(target.rglob("*")):
+        if not p.is_file() or ".git" in p.parts:
+            continue
+        rel = str(p.relative_to(target))
+        text = p.read_text(errors="ignore")
+
+        if p.suffix == ".py":
+            for lineno, line in enumerate(text.splitlines(), 1):
+                for rule_id, sev, rx, msg in SAST_PATTERNS:
+                    if rx.search(line) and "safe_load" not in line:
+                        sast.append({"id": rule_id, "severity": sev, "file": rel, "line": lineno, "message": msg})
+                for rule_id, sev, rx in SECRET_PATTERNS:
+                    if rx.search(line):
+                        secrets.append({"id": rule_id, "severity": sev, "file": rel, "line": lineno, "message": f"Hardcoded secret ({rule_id})"})
+
+        if p.name == "requirements.txt":
+            for line in text.splitlines():
+                pkg = line.strip()
+                if not pkg or pkg.startswith("#"):
+                    continue
+                name, _, ver = pkg.partition("==")
+                sbom_components.append({"type": "library", "name": name, "version": ver or "latest", "purl": f"pkg:pypi/{name.lower()}@{ver or 'latest'}"})
+                if pkg.lower() in VULN_DEPS:
+                    cve, sev, fix = VULN_DEPS[pkg.lower()]
+                    deps.append({"id": cve, "severity": sev, "package": pkg, "file": rel, "message": fix})
+
+        if p.name in ("Containerfile", "Dockerfile"):
+            has_user = False
+            for lineno, line in enumerate(text.splitlines(), 1):
+                stripped = line.strip()
+                if stripped.upper().startswith("FROM ") and ":latest" in stripped:
+                    container.append({"id": "unpinned-base-image", "severity": "High", "file": rel, "line": lineno, "message": "Pin base image tag instead of :latest"})
+                if stripped.upper().startswith("USER ") and not stripped.upper().endswith("ROOT"):
+                    has_user = True
+            if not has_user:
+                container.append({"id": "container-runs-as-root", "severity": "High", "file": rel, "line": 1, "message": "Add non-root USER instruction"})
+
+    all_findings = sast + secrets + deps + container
+    high_or_crit = [f for f in all_findings if f["severity"] in ("Critical", "High")]
+
+    (target / "gl-sast-report.json").write_text(json.dumps({"version": "15.0.7", "vulnerabilities": sast}, indent=2))
+    (target / "gl-secret-detection-report.json").write_text(json.dumps({"version": "15.0.7", "vulnerabilities": secrets}, indent=2))
+    (target / "gl-dependency-scanning-report.json").write_text(json.dumps({"version": "15.0.7", "vulnerabilities": deps}, indent=2))
+    (target / "gl-container-scanning-report.json").write_text(json.dumps({"version": "15.0.7", "vulnerabilities": container}, indent=2))
+    (target / "gl-sbom-report.cdx.json").write_text(json.dumps({
+        "bomFormat": "CycloneDX",
+        "specVersion": "1.5",
+        "version": 1,
+        "components": sbom_components,
+    }, indent=2))
+
+    summary = {
+        "target": str(target),
+        "counts": {
+            "sast": len(sast),
+            "secrets": len(secrets),
+            "dependency": len(deps),
+            "container": len(container),
+            "high_or_critical": len(high_or_crit),
+        },
+        "gate_passed": len(high_or_crit) == 0,
+    }
+    print(json.dumps(summary, indent=2))
+    return 0 if summary["gate_passed"] else 2
+
+
+if __name__ == "__main__":
+    target_dir = Path(sys.argv[1] if len(sys.argv) > 1 else ".").resolve()
+    sys.exit(scan_dir(target_dir))

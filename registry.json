@@ -134,34 +134,34 @@
       "title": "GitLab Certified CI/CD & DevSecOps Workbench",
       "examName": "GitLab Certified CI/CD & DevSecOps",
       "shortBadge": "GitLab CI/CD • Local Stack",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "contentVersion": "GitLab CI/CD & DevSecOps (2026 Blueprint)",
       "reviewedDate": "2026-12-26",
       "provider": "container-compose",
       "domainsCount": 6,
       "labsCount": 6,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/gitlab-cicd/track.json",
-      "trackSha256": "e0aea410cb67ac0ab225d774150c524195c307c0450502269bca009e3ae65a08",
+      "trackSha256": "48ad63ceaf57b7f0dd11711e12251221a98b7e9aa0600677f7679282ffe51d38",
       "stackFiles": [
         {
           "path": "compose.yaml",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/gitlab-cicd/stack/compose.yaml",
-          "sha256": "c1ec49f72797012f03f79f3943ba22a838625c3423c51c5fcf24aaa6f6c78575"
-        },
-        {
-          "path": "simulator/Containerfile",
-          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/gitlab-cicd/stack/simulator/Containerfile",
-          "sha256": "5a8f761f5165796ef08fab39d6f6a3568615d0e8235e8191f96e858ab83c13b7"
-        },
-        {
-          "path": "simulator/server.py",
-          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/gitlab-cicd/stack/simulator/server.py",
-          "sha256": "f98b2d82af46197f000d49acaa21726cd8ec44ba3aa017eff6c1e4ca394d1ee7"
+          "sha256": "e0f832efc39f1a4fe2f7c73f53ab5087ffe72f8714c8ccbaa71b50f25524ab47"
         },
         {
           "path": "workbench/Containerfile",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/gitlab-cicd/stack/workbench/Containerfile",
-          "sha256": "87d825975b254823911276479b5d9f06363ceca498a51509acf14e59c956b790"
+          "sha256": "df738113eed5e44f2a5058966503fdad7d9efce5366fdee939019b5a39cc1782"
+        },
+        {
+          "path": "workbench/gitlab-secscan",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/gitlab-cicd/stack/workbench/gitlab-secscan",
+          "sha256": "3f674f71f793adb7ec9f9506a0547a28a52cf4474f99b2c1d394aba081c63aae"
+        },
+        {
+          "path": "workbench/gitlab-token",
+          "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/gitlab-cicd/stack/workbench/gitlab-token",
+          "sha256": "27dd2a3765ba3c4703c038f94099d40bd7f0cc8351216a0f348d1524527ab3b6"
         }
       ]
     },

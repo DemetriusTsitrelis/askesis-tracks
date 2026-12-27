@@ -1,27 +1,59 @@
 name: cert-workbench-gitlab-cicd
 
 services:
-  simulator:
-    image: ghcr.io/demetriustsitrelis/askesis-tracks/gitlab-cicd-simulator:latest
-    build:
-      context: ./simulator
-      dockerfile: Containerfile
-    container_name: cert-workbench-gitlab-cicd-simulator
+  gitlab:
+    image: gitlab/gitlab-ce:latest
+    platform: linux/amd64
+    container_name: cert-workbench-gitlab-cicd-gitlab
+    hostname: gitlab
     restart: unless-stopped
+    shm_size: '256m'
     ports:
       - "127.0.0.1:8095:8095"
     environment:
-      - PORT=8095
-      - WORKSPACE_DIR=/workspace
+      GITLAB_ROOT_PASSWORD: ${GITLAB_ROOT_PASSWORD:-AskesisGitLab2026!}
+      GITLAB_OMNIBUS_CONFIG: |
+        external_url 'http://localhost:8095'
+        nginx['listen_port'] = 8095
+        nginx['listen_https'] = false
+        gitlab_rails['gitlab_shell_ssh_port'] = 2222
+        gitlab_rails['initial_root_password'] = 'AskesisGitLab2026!'
+        gitlab_rails['monitoring_whitelist'] = ['127.0.0.1/8', '172.16.0.0/12', '10.0.0.0/8']
+        puma['worker_processes'] = 2
+        sidekiq['concurrency'] = 5
+        postgresql['shared_buffers'] = '256MB'
+        prometheus_monitoring['enable'] = false
+        alertmanager['enable'] = false
+        node_exporter['enable'] = false
+        redis_exporter['enable'] = false
+        postgres_exporter['enable'] = false
+        gitlab_exporter['enable'] = false
+        grafana['enable'] = false
+        gitlab_kas['enable'] = false
+        registry['enable'] = false
     volumes:
-      - gitlab-cicd-workspace:/workspace
+      - gitlab-config:/etc/gitlab
+      - gitlab-logs:/var/log/gitlab
+      - gitlab-data:/var/opt/gitlab
     networks:
       - gitlab-cicd-net
     healthcheck:
-      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8095/health', timeout=2)"]
-      interval: 5s
-      timeout: 3s
-      retries: 12
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8095/-/readiness"]
+      interval: 15s
+      timeout: 5s
+      retries: 40
+      start_period: 120s
+
+  gitlab-runner:
+    image: gitlab/gitlab-runner:latest
+    container_name: cert-workbench-gitlab-cicd-runner
+    restart: unless-stopped
+    environment:
+      - CI_SERVER_URL=http://gitlab:8095
+    volumes:
+      - gitlab-runner-config:/etc/gitlab-runner
+    networks:
+      - gitlab-cicd-net
 
   workbench:
     image: ghcr.io/demetriustsitrelis/askesis-tracks/gitlab-cicd-workbench:latest
@@ -29,14 +61,12 @@ services:
       context: ./workbench
       dockerfile: Containerfile
     container_name: cert-workbench-gitlab-cicd-workbench
-    depends_on:
-      simulator:
-        condition: service_healthy
     restart: unless-stopped
     environment:
-      - GITLAB_SIM_URL=http://simulator:8095
-      - CI_SERVER_URL=http://simulator:8095
-      - GITLAB_RUNNER_TOKEN=glrt-local-mock-runner-token
+      - GITLAB_URL=http://gitlab:8095
+      - CI_SERVER_URL=http://gitlab:8095
+      - GITLAB_ROOT_USER=root
+      - GITLAB_ROOT_PASSWORD=AskesisGitLab2026!
     volumes:
       - gitlab-cicd-workspace:/workspace
     networks:
@@ -47,4 +77,8 @@ networks:
     driver: bridge
 
 volumes:
+  gitlab-config:
+  gitlab-logs:
+  gitlab-data:
+  gitlab-runner-config:
   gitlab-cicd-workspace:

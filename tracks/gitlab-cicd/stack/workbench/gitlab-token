@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+GITLAB_URL="${GITLAB_URL:-http://gitlab:8095}"
+GITLAB_ROOT_USER="${GITLAB_ROOT_USER:-root}"
+GITLAB_ROOT_PASSWORD="${GITLAB_ROOT_PASSWORD:-AskesisGitLab2026!}"
+CACHE_FILE="/tmp/.gitlab_oauth_token"
+
+if [[ "${1:-}" == "--refresh" ]]; then
+  rm -f "$CACHE_FILE"
+fi
+
+if [[ -s "$CACHE_FILE" ]]; then
+  cat "$CACHE_FILE"
+  exit 0
+fi
+
+RESP=$(curl -fsS -X POST "${GITLAB_URL}/oauth/token" \
+  -H "Content-Type: application/x-www-form-urlencoded" \
+  --data-urlencode "grant_type=password" \
+  --data-urlencode "username=${GITLAB_ROOT_USER}" \
+  --data-urlencode "password=${GITLAB_ROOT_PASSWORD}")
+
+TOKEN=$(printf '%s' "$RESP" | jq -r '.access_token // empty')
+if [[ -z "$TOKEN" ]]; then
+  echo "Failed to obtain GitLab OAuth token from ${GITLAB_URL}/oauth/token (is GitLab CE ready?)" >&2
+  exit 1
+fi
+
+printf '%s' "$TOKEN" > "$CACHE_FILE"
+chmod 600 "$CACHE_FILE"
+printf '%s\n' "$TOKEN"
