@@ -49,6 +49,16 @@ function validateTrack(dirName, track, trackDir) {
     ['aws-host', 'container', 'container-compose'].includes(track.provider),
     `${dirName}: invalid provider ${track.provider}`
   );
+  if (track.alignment !== undefined) {
+    assert(track.alignment && typeof track.alignment === 'object', `${dirName}: alignment must be an object`);
+    assert(
+      ['official-aligned', 'official-partial', 'legacy', 'custom', 'unverified'].includes(track.alignment.status),
+      `${dirName}: invalid alignment.status ${track.alignment.status}`
+    );
+    assert(typeof track.alignment.provider === 'string' && track.alignment.provider.length >= 1, `${dirName}: alignment.provider required`);
+    assert(typeof track.alignment.blueprintVersion === 'string' && track.alignment.blueprintVersion.length >= 1, `${dirName}: alignment.blueprintVersion required`);
+    assert(typeof track.alignment.reviewedDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(track.alignment.reviewedDate), `${dirName}: alignment.reviewedDate must be YYYY-MM-DD`);
+  }
   assert(Array.isArray(track.domains) && track.domains.length > 0, `${dirName}: domains required`);
   assert(Array.isArray(track.labs) && track.labs.length > 0, `${dirName}: labs required`);
 
@@ -109,6 +119,7 @@ for (const dirName of dirs) {
     version: track.version,
     contentVersion: track.contentVersion,
     reviewedDate: track.reviewedDate,
+    ...(track.alignment ? { alignment: track.alignment } : {}),
     provider: track.provider,
     domainsCount: track.domains.length,
     labsCount: track.labs.length,

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "id": "ccar-p",
   "code": "CCAR-P",
   "title": "Claude Certified Architect – Professional Workbench",
@@ -37,19 +37,27 @@
       "title": "Domain 1: Solution Design and Architecture",
       "shortTitle": "Solution Design",
       "examWeight": 18,
-      "description": "Selecting and routing across Anthropic API, Amazon Bedrock, and Google Vertex AI with data residency enforcement, cross-surface failover, and private network egress.",
+      "description": "Design resilient multi-surface Claude topologies (Anthropic API, Bedrock, Vertex AI), regional data residency routing, provider failover, and durable checkpointed multi-agent workflows with hard token budgets and human-in-the-loop (HITL) approval gates.",
       "tasks": [
         {
           "id": "ccar-p-1.1",
-          "title": "Route requests across Anthropic API, Bedrock, and Vertex AI while enforcing regional data residency constraints"
+          "title": "Enforce regional data residency and cross-region egress controls across Claude deployment surfaces",
+          "summary": "Route EU/US workloads to compliant endpoints and fail closed on unauthorized egress."
         },
         {
           "id": "ccar-p-1.2",
-          "title": "Implement multi-surface failover, circuit breaking, and provider-specific model ID translation"
+          "title": "Design automatic multi-surface failover with provider-specific model ID translation",
+          "summary": "Fail over cleanly from Anthropic API to Amazon Bedrock or Vertex AI."
         },
         {
           "id": "ccar-p-1.3",
-          "title": "Design private network egress boundaries (PrivateLink / PSC), tenant isolation, and environment-scoped gateways"
+          "title": "Architect durable checkpointed agent workflows with hard token budgets",
+          "summary": "Persist workflow checkpoints and terminate runaway loops deterministically."
+        },
+        {
+          "id": "ccar-p-1.4",
+          "title": "Enforce cryptographic human-in-the-loop (HITL) approval gates on high-impact actions",
+          "summary": "Require signed approval tokens before executing irreversible enterprise writes."
         }
       ]
     },
@@ -59,19 +67,22 @@
       "title": "Domain 2: Claude Models, Prompting & Context Engineering",
       "shortTitle": "Models & Context",
       "examWeight": 13,
-      "description": "Architecting hybrid lexical + vector retrieval with Reciprocal Rank Fusion, pre-retrieval document-level ACL security trimming, staleness filtering, and verifiable citation grounding.",
+      "description": "Engineer high-precision enterprise context pipelines using hybrid retrieval (RRF), pre-retrieval tenant/group ACL trimming, document staleness filtering, grounded citations, and deterministic abstention when authorized evidence is absent.",
       "tasks": [
         {
           "id": "ccar-p-2.1",
-          "title": "Build hybrid retrieval (lexical + dense vector + RRF) with metadata and staleness filtering"
+          "title": "Enforce pre-retrieval tenant and group ACL trimming in hybrid RAG",
+          "summary": "Filter candidate chunks by caller entitlements before context injection."
         },
         {
           "id": "ccar-p-2.2",
-          "title": "Enforce document-level ACLs and tenant security trimming before context injection"
+          "title": "Filter superseded or stale policy documents from Claude context windows",
+          "summary": "Prevent outdated enterprise policies from polluting grounded responses."
         },
         {
           "id": "ccar-p-2.3",
-          "title": "Ground responses with verifiable chunk citations and enforce abstention when authorized evidence is absent"
+          "title": "Verify grounded citations and deterministic abstention on missing evidence",
+          "summary": "Require inline source grounding and explicit abstention when evidence is missing."
         }
       ]
     },
@@ -81,19 +92,22 @@
       "title": "Domain 3: Integration",
       "shortTitle": "Integration",
       "examWeight": 21,
-      "description": "Designing authenticated, least-privilege enterprise MCP gateways with OAuth/OIDC scope checks, idempotent write operations, correlation IDs, and resilient ERP/CRM integration.",
+      "description": "Integrate Claude securely into enterprise systems via authenticated MCP gateways, OAuth least-privilege scopes, idempotent write keys, and resilient retry handling across transient upstream failures.",
       "tasks": [
         {
           "id": "ccar-p-3.1",
-          "title": "Enforce OAuth/OIDC least-privilege scopes on enterprise MCP tool gateways"
+          "title": "Enforce OAuth least-privilege scopes on enterprise MCP gateway tools",
+          "summary": "Reject read-only agents attempting privileged writes with HTTP 403."
         },
         {
           "id": "ccar-p-3.2",
-          "title": "Guarantee idempotent enterprise write actions using idempotency keys and correlation IDs"
+          "title": "Implement idempotent enterprise write operations across transient 503 retries",
+          "summary": "Use deterministic idempotency keys to guarantee zero duplicate records."
         },
         {
           "id": "ccar-p-3.3",
-          "title": "Handle downstream ERP/CRM transient 503 failures with safe idempotent retries and compensating rollbacks"
+          "title": "Validate structured tool contracts and error boundaries across MCP servers",
+          "summary": "Return actionable, non-leaking structured error payloads to agents."
         }
       ]
     },
@@ -103,19 +117,22 @@
       "title": "Domain 4: Evaluation, Testing & Optimization",
       "shortTitle": "Eval & Optimization",
       "examWeight": 17,
-      "description": "Operating automated multi-dimensional eval harnesses combining deterministic schema graders, citation groundedness checks, LLM-as-judge rubrics, and CI release gates.",
+      "description": "Build automated multi-dimensional CI evaluation harnesses (schema compliance + groundedness grading) and optimize enterprise latency and token economics via model tiering (Haiku/Sonnet/Opus), multi-tenant prompt caching, and async Message Batches.",
       "tasks": [
         {
           "id": "ccar-p-4.1",
-          "title": "Combine deterministic schema validators, code graders, and rubric scoring in automated eval suites"
+          "title": "Build multi-dimensional CI evaluation harnesses with independent schema and groundedness graders",
+          "summary": "Block regressed candidate prompts automatically before release."
         },
         {
           "id": "ccar-p-4.2",
-          "title": "Enforce CI release gates with statistical pass-rate thresholds to block prompt/model regressions"
+          "title": "Implement complexity-based model tiering across Haiku, Sonnet, and Opus",
+          "summary": "Route simple classification to Haiku and complex reasoning to Sonnet/Opus."
         },
         {
           "id": "ccar-p-4.3",
-          "title": "Evaluate retrieval groundedness and hallucinated citations independently of generation fluency"
+          "title": "Optimize multi-tenant prompt caching and offload bulk workloads to Message Batches",
+          "summary": "Maximize cache hit ratios with stable prefixes and use 50%-discounted async batches."
         }
       ]
     },
@@ -125,19 +142,22 @@
       "title": "Domain 5: Governance, Safety & Risk",
       "shortTitle": "Governance & Risk",
       "examWeight": 16,
-      "description": "Running durable, checkpointed multi-agent workflows with hard token/step budgets, signed human-in-the-loop (HITL) approval gates, and isolated parallel worker subagents.",
+      "description": "Enforce enterprise AI safety and compliance controls: pre-model PII/secret redaction, prompt-injection defense gates, Zero Data Retention (ZDR) handling, and cryptographically verifiable SHA-256 hash-chained audit logs.",
       "tasks": [
         {
           "id": "ccar-p-5.1",
-          "title": "Persist durable workflow checkpoints to resume on failure while enforcing hard token budgets"
+          "title": "Block unredacted PII/secrets and prompt-injection payloads at the enterprise gateway",
+          "summary": "Reject sensitive leaks and injection probes fail-closed with HTTP 403."
         },
         {
           "id": "ccar-p-5.2",
-          "title": "Gate high-impact agent actions behind cryptographic human-in-the-loop (HITL) approval tokens"
+          "title": "Enforce Zero Data Retention (ZDR) policies for regulated enterprise traffic",
+          "summary": "Verify redacted ZDR requests execute without persisting raw prompts."
         },
         {
           "id": "ccar-p-5.3",
-          "title": "Isolate parallel subagent workers with scoped tool permissions, dead-letter queues, and loop-detection guards"
+          "title": "Maintain and verify tamper-evident SHA-256 hash-chained audit trails",
+          "summary": "Detect any single-record tampering across compliance audit logs."
         }
       ]
     },
@@ -147,19 +167,17 @@
       "title": "Domain 6: Stakeholder Communication & Lifecycle Management",
       "shortTitle": "Lifecycle & Comms",
       "examWeight": 7,
-      "description": "Optimizing enterprise AI economics and latency via dynamic Haiku/Sonnet/Opus model tiering, multi-tenant prompt caching, and asynchronous Message Batches partitioning.",
+      "description": "Communicate architecture trade-offs, TCO/ROI models, model-version migration plans, and phased rollout governance to executive, legal, and product stakeholders (exam drill domain).",
       "tasks": [
         {
           "id": "ccar-p-6.1",
-          "title": "Implement complexity-based model tiering across Haiku, Sonnet, and Opus with per-tier cost telemetry"
+          "title": "Frame AI architecture trade-offs, TCO, and risk acceptance for executive stakeholders",
+          "summary": "Align latency, cost, residency, and accuracy SLAs with business goals."
         },
         {
           "id": "ccar-p-6.2",
-          "title": "Design stable tenant-scoped prompt prefixes with ephemeral cache_control breakpoints to maximize cache hit ratio"
-        },
-        {
-          "id": "ccar-p-6.3",
-          "title": "Offload non-interactive bulk workloads to the asynchronous Message Batches API for 50% cost reduction"
+          "title": "Manage Claude model version lifecycles, deprecation windows, and regression sign-off",
+          "summary": "Plan shadow deployments and eval gates before cutting over model versions."
         }
       ]
     },
@@ -169,19 +187,17 @@
       "title": "Domain 7: Developer Productivity & Operational Enablement",
       "shortTitle": "Dev Productivity",
       "examWeight": 8,
-      "description": "Enforcing pre-request PII/secret redaction, prompt-injection defense, Zero Data Retention (ZDR) controls, and tamper-evident SHA-256 chained audit logs.",
+      "description": "Enable engineering teams with standardized Claude Code conventions (CLAUDE.md, hooks, MCP toolchains), incident runbooks, and telemetry dashboards for sustainable enterprise operations (exam drill domain).",
       "tasks": [
         {
           "id": "ccar-p-7.1",
-          "title": "Enforce pre-request PII/secret redaction and prompt-injection policy gates at the enterprise gateway"
+          "title": "Standardize team Claude Code enablement with shared CLAUDE.md rules and safety hooks",
+          "summary": "Establish repeatable repo conventions and automated pre-tool guardrails."
         },
         {
           "id": "ccar-p-7.2",
-          "title": "Emit and verify tamper-evident SHA-256 chained audit logs without storing raw secrets"
-        },
-        {
-          "id": "ccar-p-7.3",
-          "title": "Enforce Zero Data Retention (ZDR) headers and deny-by-default compliance controls"
+          "title": "Establish operational runbooks, SLO alerting, and cost-anomaly response for Claude workloads",
+          "summary": "Monitor rate limits, cache hit ratios, and failover events in production."
         }
       ]
     }
@@ -427,9 +443,7 @@
       "estimatedMinutes": 20,
       "estimatedCost": "$0 (100% local containers)",
       "taskIds": [
-        "ccar-p-4.1",
-        "ccar-p-4.2",
-        "ccar-p-4.3"
+        "ccar-p-4.1"
       ],
       "skillIds": [
         "4.1",
@@ -478,15 +492,15 @@
     },
     {
       "id": "ccar-p-lab-5-1",
-      "domainId": "ccar-p-d5",
-      "number": "5.1",
+      "domainId": "ccar-p-d1",
+      "number": "1.2",
       "title": "Durable Checkpointed Workflows, Token Budgets & Signed HITL Gates",
       "summary": "Build a durable multi-step enterprise agent workflow that persists checkpoints, enforces hard token budgets (blocking runaway loops with HTTP 422), and requires a cryptographic HMAC human approval token before executing a high-impact wire transfer.",
       "estimatedMinutes": 25,
       "estimatedCost": "$0 (100% local containers)",
       "taskIds": [
-        "ccar-p-5.1",
-        "ccar-p-5.2"
+        "ccar-p-1.3",
+        "ccar-p-1.4"
       ],
       "skillIds": [
         "5.1",
@@ -553,16 +567,15 @@
     },
     {
       "id": "ccar-p-lab-6-1",
-      "domainId": "ccar-p-d6",
-      "number": "6.1",
+      "domainId": "ccar-p-d4",
+      "number": "4.2",
       "title": "Model Tiering, Multi-Tenant Prompt Caching & Async Message Batches",
       "summary": "Implement complexity-based model tiering (Haiku vs Sonnet vs Opus), optimize tenant-scoped prompt cache hit ratios with stable prefixes, and offload bulk classification to the 50%-discounted Message Batches API.",
       "estimatedMinutes": 20,
       "estimatedCost": "$0 (100% local containers)",
       "taskIds": [
-        "ccar-p-6.1",
-        "ccar-p-6.2",
-        "ccar-p-6.3"
+        "ccar-p-4.2",
+        "ccar-p-4.3"
       ],
       "skillIds": [
         "6.1",
@@ -609,16 +622,16 @@
     },
     {
       "id": "ccar-p-lab-7-1",
-      "domainId": "ccar-p-d7",
-      "number": "7.1",
+      "domainId": "ccar-p-d5",
+      "number": "5.1",
       "title": "PII/Secret Redaction, Prompt-Injection Gates, ZDR & Audit Chain Verification",
       "summary": "Verify the enterprise governance gateway blocks unredacted SSNs/API keys and prompt-injection payloads with HTTP 403, permits properly redacted ZDR requests without storing prompts, and maintains a cryptographically verifiable SHA-256 audit log chain.",
       "estimatedMinutes": 20,
       "estimatedCost": "$0 (100% local containers)",
       "taskIds": [
-        "ccar-p-7.1",
-        "ccar-p-7.2",
-        "ccar-p-7.3"
+        "ccar-p-5.1",
+        "ccar-p-5.2",
+        "ccar-p-5.3"
       ],
       "skillIds": [
         "7.1",
@@ -1311,7 +1324,7 @@
     },
     {
       "id": "ccar-p-trap-9",
-      "domainId": "ccar-p-d5",
+      "domainId": "ccar-p-d1",
       "labId": "ccar-p-lab-5-1",
       "labNumber": "5.1",
       "topic": "Orchestrator-Enforced Token Budgets",
@@ -1340,7 +1353,7 @@
     },
     {
       "id": "ccar-p-trap-10",
-      "domainId": "ccar-p-d5",
+      "domainId": "ccar-p-d1",
       "labId": "ccar-p-lab-5-1",
       "labNumber": "5.1",
       "topic": "Cryptographic HITL Approval Tokens",
@@ -1369,7 +1382,7 @@
     },
     {
       "id": "ccar-p-trap-11",
-      "domainId": "ccar-p-d6",
+      "domainId": "ccar-p-d4",
       "labId": "ccar-p-lab-6-1",
       "labNumber": "6.1",
       "topic": "Prompt Cache Prefix Invalidation",
@@ -1398,7 +1411,7 @@
     },
     {
       "id": "ccar-p-trap-12",
-      "domainId": "ccar-p-d6",
+      "domainId": "ccar-p-d4",
       "labId": "ccar-p-lab-6-1",
       "labNumber": "6.1",
       "topic": "Model Tiering vs Uniform Opus Deployment",
@@ -1427,7 +1440,7 @@
     },
     {
       "id": "ccar-p-trap-13",
-      "domainId": "ccar-p-d7",
+      "domainId": "ccar-p-d5",
       "labId": "ccar-p-lab-7-1",
       "labNumber": "7.1",
       "topic": "Pre-Request DLP Redaction vs Model-Side Masking",
@@ -1456,7 +1469,7 @@
     },
     {
       "id": "ccar-p-trap-14",
-      "domainId": "ccar-p-d7",
+      "domainId": "ccar-p-d5",
       "labId": "ccar-p-lab-7-1",
       "labNumber": "7.1",
       "topic": "Audit Logging Under Zero Data Retention (ZDR)",
@@ -1482,6 +1495,34 @@
       ],
       "correctIndex": 0,
       "takeaway": "Trap: ZDR and auditability are compatible — log hash-chained governance metadata without storing raw prompt content."
+    },
+    {
+      "id": "ccar-p-diag-d6-lifecycle",
+      "domainId": "ccar-p-d6",
+      "question": "A regulated financial enterprise plans to migrate a production Claude workflow to a newly released minor model version before an upcoming deprecation deadline. Which rollout strategy best manages stakeholder risk?",
+      "options": [
+        "Cut over 100% of production traffic immediately on release day to minimize dual-billing.",
+        "Run the candidate model in shadow mode against the pinned CI evaluation dataset, review regression deltas and cost impact with product/risk stakeholders, then phase traffic via canary.",
+        "Freeze on the deprecated model indefinitely until the API returns HTTP 410.",
+        "Ask engineers to manually spot-check five prompts in a staging chat window and approve cutover."
+      ],
+      "correctIndex": 1,
+      "trapExplanation": "Skipping automated regression evals or waiting for hard deprecation creates unmeasured accuracy and compliance risk; shadow evaluation plus phased canary sign-off aligns technical verification with stakeholder governance.",
+      "officialTask": "ccar-p-6.2"
+    },
+    {
+      "id": "ccar-p-diag-d7-enablement",
+      "domainId": "ccar-p-d7",
+      "question": "An organization rolling out Claude Code across 40 microservices wants every repository to enforce consistent test commands, architectural rules, and a hard block against editing production migration files. What is the most maintainable approach?",
+      "options": [
+        "Send a quarterly email reminding developers to paste rules into every prompt manually.",
+        "Commit versioned CLAUDE.md guidance alongside deterministic PreToolUse hooks that block forbidden paths and run automated verification.",
+        "Disable all tool permissions so developers copy-paste code manually from the web UI.",
+        "Rely solely on system prompt politeness without tool-level enforcement."
+      ],
+      "correctIndex": 1,
+      "trapExplanation": "Prompt instructions alone are advisory; combining version-controlled CLAUDE.md conventions with deterministic tool hooks delivers repeatable team productivity and hard operational guardrails.",
+      "officialTask": "ccar-p-7.1"
     }
   ],
   "alignment": {

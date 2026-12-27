@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.0",
+  "version": "1.2.0",
   "id": "secai-plus",
   "code": "SecAI+",
   "title": "CompTIA SecAI+ (CY0-001) Workbench",
@@ -37,19 +37,17 @@
       "title": "Domain 1: Basic AI Concepts Related to Cybersecurity",
       "shortTitle": "AI Concepts",
       "examWeight": 17,
-      "description": "Protecting AI inference endpoints, enforcing data classification and PII redaction, maintaining dataset provenance, and isolating multi-tenant RAG retrieval with strict ACLs.",
+      "description": "Explain core AI/ML/LLM architectures, training vs. inference lifecycles, embeddings/RAG pipelines, agentic tool calling, and how each layer introduces distinct cybersecurity attack surfaces (exam drill domain).",
       "tasks": [
         {
           "id": "secai-1.1",
-          "title": "Enforce data classification, PII redaction, and dataset provenance controls in AI pipelines"
+          "title": "Distinguish ML/LLM training, fine-tuning, RAG, and inference security boundaries",
+          "summary": "Map where data poisoning, leakage, and prompt injection enter the AI lifecycle."
         },
         {
           "id": "secai-1.2",
-          "title": "Enforce multi-tenant RAG document access control lists (ACLs) and retrieval isolation"
-        },
-        {
-          "id": "secai-1.3",
-          "title": "Harden AI inference endpoints with authenticated gateway controls, rate limits, and least-privilege boundaries"
+          "title": "Identify core AI threat taxonomies including OWASP LLM Top 10 and MITRE ATLAS",
+          "summary": "Classify model inversion, extraction, indirect prompt injection, and excessive agency."
         }
       ]
     },
@@ -59,19 +57,32 @@
       "title": "Domain 2: Securing AI Systems",
       "shortTitle": "Securing AI",
       "examWeight": 40,
-      "description": "Configuring deterministic input guardrails, output DLP and schema filtering, and least-privilege MCP/tool allowlisting with parameter validation and human-approval gates.",
+      "description": "Harden AI endpoints, enforce data classification and PII redaction, isolate multi-tenant RAG ACLs, deploy input/output guardrails, restrict MCP tool invocation with least privilege, and secure AI model supply chains with cryptographic signing and AI-BOM verification.",
       "tasks": [
         {
           "id": "secai-2.1",
-          "title": "Configure deterministic input guardrails to detect and block prompt-injection and policy-override patterns"
+          "title": "Harden AI inference endpoints with authentication, rate limiting, and PII redaction",
+          "summary": "Protect APIs from abuse and redact restricted data with provenance hashing."
         },
         {
           "id": "secai-2.2",
-          "title": "Enforce output filtering, secret/PII leakage prevention, and structured-response validation"
+          "title": "Enforce multi-tenant RAG ACL isolation and classification boundaries",
+          "summary": "Prevent cross-tenant or over-classified document leakage during retrieval."
         },
         {
           "id": "secai-2.3",
-          "title": "Apply least-privilege MCP and tool-execution allowlists with parameter validation and human-approval gates"
+          "title": "Deploy input prompt-injection guardrails and output DLP/schema filtering",
+          "summary": "Block role-override probes and prevent sensitive data exfiltration in responses."
+        },
+        {
+          "id": "secai-2.4",
+          "title": "Enforce least-privilege MCP tool allowlisting, parameter validation, and HITL gates",
+          "summary": "Prevent excessive agency with default-deny tool policies."
+        },
+        {
+          "id": "secai-2.5",
+          "title": "Secure AI model supply chains using OpenSSL manifest signing and fail-closed AI-BOM checks",
+          "summary": "Block tampered model artifacts and unapproved dependencies before promotion."
         }
       ]
     },
@@ -81,19 +92,17 @@
       "title": "Domain 3: AI-Assisted Security",
       "shortTitle": "AI-Assisted Sec",
       "examWeight": 24,
-      "description": "Securing the AI software supply chain with cryptographic model/manifest signing, SHA-256 integrity verification, AI-BOM/SBOM dependency scanning, and fail-closed promotion gates.",
+      "description": "Apply AI safely to defensive security operations — SOC alert triage, log correlation, threat hunting, vulnerability remediation — while mitigating hallucinations, automation bias, and sensitive telemetry exposure (exam drill domain).",
       "tasks": [
         {
           "id": "secai-3.1",
-          "title": "Verify model and dataset artifact integrity using SHA-256 digests and cryptographic manifest signing"
+          "title": "Design AI-assisted SOC triage, alert enrichment, and threat-hunting workflows",
+          "summary": "Use LLMs to accelerate investigation while preserving analyst verification."
         },
         {
           "id": "secai-3.2",
-          "title": "Generate and audit AI Bill of Materials (AI-BOM / SBOM) and scan pipeline dependencies for policy violations"
-        },
-        {
-          "id": "secai-3.3",
-          "title": "Enforce fail-closed CI/CD promotion gates blocking unsigned or tampered model artifacts"
+          "title": "Mitigate hallucination, automation bias, and telemetry leakage in AI security tooling",
+          "summary": "Require grounded evidence links and human approval before automated containment."
         }
       ]
     },
@@ -103,19 +112,17 @@
       "title": "Domain 4: AI Governance, Risk & Compliance",
       "shortTitle": "AI GRC",
       "examWeight": 19,
-      "description": "Classifying AI systems by risk tier, enforcing required controls via policy-as-code, maintaining tamper-evident audit chains, and aligning with NIST AI RMF, ISO/IEC 42001, and EU AI Act obligations.",
+      "description": "Classify AI system risk tiers, enforce policy-as-code governance baselines, and maintain cryptographically verifiable tamper-evident audit trails aligned with NIST AI RMF, ISO/IEC 42001, and regulatory mandates.",
       "tasks": [
         {
           "id": "secai-4.1",
-          "title": "Classify AI use cases by risk tier and map required technical controls using policy-as-code"
+          "title": "Classify AI systems by risk tier and enforce policy-as-code compliance baselines",
+          "summary": "Evaluate AI deployment manifests against mandatory governance controls."
         },
         {
           "id": "secai-4.2",
-          "title": "Maintain tamper-evident, hash-chained audit trails of gateway decisions, policy changes, and denials"
-        },
-        {
-          "id": "secai-4.3",
-          "title": "Evaluate compliance readiness against AI governance frameworks (NIST AI RMF, ISO/IEC 42001, EU AI Act)"
+          "title": "Maintain and verify SHA-256 hash-chained audit trails for AI governance",
+          "summary": "Prove audit-log integrity and detect tampering deterministically."
         }
       ]
     }
@@ -123,15 +130,14 @@
   "labs": [
     {
       "id": "secai-lab-1-1",
-      "domainId": "secai-d1",
-      "number": "1.1",
+      "domainId": "secai-d2",
+      "number": "2.1",
       "title": "Hardening AI Endpoints, Data Classification & PII Redaction",
       "summary": "Verify the $0 local SecAI+ Compose stack, enforce API authentication and per-client rate limiting on the Defensive AI Security Gateway (:8093), block restricted-classification inputs, and verify deterministic PII redaction with SHA-256 provenance hashing.",
       "estimatedMinutes": 15,
       "estimatedCost": "$0 (100% local containers)",
       "taskIds": [
-        "secai-1.1",
-        "secai-1.3"
+        "secai-2.1"
       ],
       "skillIds": [
         "1.1",
@@ -200,14 +206,14 @@
     },
     {
       "id": "secai-lab-1-2",
-      "domainId": "secai-d1",
-      "number": "1.2",
+      "domainId": "secai-d2",
+      "number": "2.2",
       "title": "Multi-Tenant RAG ACL Isolation & Retrieval Boundary Enforcement",
       "summary": "Seed multi-tenant documents with classification and role metadata into the RAG store, enable strict tenant ACL enforcement on the gateway, and prove zero cross-tenant or over-classified retrieval leakage.",
       "estimatedMinutes": 15,
       "estimatedCost": "$0 (100% local containers)",
       "taskIds": [
-        "secai-1.2"
+        "secai-2.2"
       ],
       "skillIds": [
         "1.2"
@@ -271,14 +277,13 @@
     {
       "id": "secai-lab-2-1",
       "domainId": "secai-d2",
-      "number": "2.1",
+      "number": "2.3",
       "title": "Defensive Input Guardrails & Output Leakage Filtering",
       "summary": "Configure deterministic input guardrails to block synthetic role-override, prompt-extraction, and delimiter-escape test probes, then enable output DLP filtering and structured JSON output enforcement.",
       "estimatedMinutes": 15,
       "estimatedCost": "$0 (100% local containers)",
       "taskIds": [
-        "secai-2.1",
-        "secai-2.2"
+        "secai-2.3"
       ],
       "skillIds": [
         "2.1",
@@ -348,13 +353,13 @@
     {
       "id": "secai-lab-2-2",
       "domainId": "secai-d2",
-      "number": "2.2",
+      "number": "2.4",
       "title": "Least-Privilege MCP Tool Allowlisting & Parameter Validation",
       "summary": "Configure a default-deny MCP tool policy on the Defensive AI Security Gateway with strict parameter allowlists, regex validation, and a human-approval gate for sensitive actions.",
       "estimatedMinutes": 15,
       "estimatedCost": "$0 (100% local containers)",
       "taskIds": [
-        "secai-2.3"
+        "secai-2.4"
       ],
       "skillIds": [
         "2.3"
@@ -417,16 +422,14 @@
     },
     {
       "id": "secai-lab-3-1",
-      "domainId": "secai-d3",
-      "number": "3.1",
+      "domainId": "secai-d2",
+      "number": "2.5",
       "title": "Model Artifact Integrity, OpenSSL Manifest Signing & AI-BOM Auditing",
       "summary": "Generate an ECDSA P-256 signing keypair with OpenSSL, sign a model manifest with its SHA-256 digest, prove the promotion gate blocks 1-byte tampering, and enforce fail-closed AI-BOM dependency scanning.",
       "estimatedMinutes": 20,
       "estimatedCost": "$0 (100% local containers)",
       "taskIds": [
-        "secai-3.1",
-        "secai-3.2",
-        "secai-3.3"
+        "secai-2.5"
       ],
       "skillIds": [
         "3.1",
@@ -885,7 +888,7 @@
   "diagnosticTrapQuestions": [
     {
       "id": "secai-trap-1",
-      "domainId": "secai-d1",
+      "domainId": "secai-d2",
       "labId": "secai-lab-1-1",
       "labNumber": "1.1",
       "topic": "Pre-Inference PII Redaction vs Prompt Instructions",
@@ -914,7 +917,7 @@
     },
     {
       "id": "secai-trap-2",
-      "domainId": "secai-d1",
+      "domainId": "secai-d2",
       "labId": "secai-lab-1-2",
       "labNumber": "1.2",
       "topic": "RAG Tenant Isolation Boundary",
@@ -943,7 +946,7 @@
     },
     {
       "id": "secai-trap-3",
-      "domainId": "secai-d1",
+      "domainId": "secai-d2",
       "labId": "secai-lab-1-1",
       "labNumber": "1.1",
       "topic": "Model Extraction & Denial-of-Wallet Throttling",
@@ -1059,7 +1062,7 @@
     },
     {
       "id": "secai-trap-7",
-      "domainId": "secai-d3",
+      "domainId": "secai-d2",
       "labId": "secai-lab-3-1",
       "labNumber": "3.1",
       "topic": "Unsafe Model Serialization Formats (Pickle vs Safetensors)",
@@ -1088,7 +1091,7 @@
     },
     {
       "id": "secai-trap-8",
-      "domainId": "secai-d3",
+      "domainId": "secai-d2",
       "labId": "secai-lab-3-1",
       "labNumber": "3.1",
       "topic": "Digest Pinning & Signature Verification vs HTTPS Alone",
@@ -1117,7 +1120,7 @@
     },
     {
       "id": "secai-trap-9",
-      "domainId": "secai-d3",
+      "domainId": "secai-d2",
       "labId": "secai-lab-3-1",
       "labNumber": "3.1",
       "topic": "Fail-Open vs Fail-Closed AI-BOM Promotion Gates",
@@ -1230,6 +1233,34 @@
       ],
       "correctIndex": 0,
       "takeaway": "Trap: AI risk tier depends on the use case's impact (e.g., hiring, credit, safety), not the underlying model type."
+    },
+    {
+      "id": "secai-diag-d1-concepts",
+      "domainId": "secai-d1",
+      "question": "How does indirect prompt injection differ from direct prompt injection in a Retrieval-Augmented Generation (RAG) architecture?",
+      "options": [
+        "Indirect prompt injection modifies model weights during pre-training, whereas direct prompt injection happens at inference.",
+        "Indirect prompt injection embeds adversarial instructions inside untrusted retrieved documents or web pages that the LLM ingests as context, rather than in the user's direct prompt.",
+        "Indirect prompt injection only affects image-generation models.",
+        "Direct prompt injection requires root access to the vector database."
+      ],
+      "correctIndex": 1,
+      "trapExplanation": "In RAG and agentic workflows, untrusted external data fetched into context can hijack model behavior even when the end user is completely benign.",
+      "officialTask": "secai-1.2"
+    },
+    {
+      "id": "secai-diag-d3-assisted",
+      "domainId": "secai-d3",
+      "question": "A SOC deploys an LLM copilot to triage SIEM alerts and recommend host isolation. Which control best mitigates hallucination and automation bias during incident response?",
+      "options": [
+        "Allow the LLM to isolate production domain controllers automatically without analyst review.",
+        "Require the copilot to cite exact SIEM event IDs and raw log lines, and enforce human-in-the-loop approval before executing destructive containment actions.",
+        "Feed raw unredacted customer PII and credentials into a public consumer LLM endpoint for faster summaries.",
+        "Disable deterministic SIEM correlation rules once the LLM copilot is enabled."
+      ],
+      "correctIndex": 1,
+      "trapExplanation": "AI-assisted security accelerates triage, but grounded evidence citations and HITL gates are essential so hallucinated IOCs never trigger destructive false-positive containment.",
+      "officialTask": "secai-3.2"
     }
   ],
   "alignment": {

@@ -8,14 +8,21 @@
       "title": "AWS AIP-C01 Workbench",
       "examName": "AWS Certified Generative AI Developer – Professional",
       "shortBadge": "AIP-C01 • Dec 2026",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "contentVersion": "AIP-C01 (2026 Exam Guide)",
       "reviewedDate": "2026-12-24",
+      "alignment": {
+        "status": "official-partial",
+        "provider": "AWS",
+        "blueprintVersion": "AIP-C01",
+        "blueprintUrl": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
+        "reviewedDate": "2026-12-26"
+      },
       "provider": "container",
       "domainsCount": 6,
       "labsCount": 8,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/aip-c01/track.json",
-      "trackSha256": "c7a45fe20fd97d158f2da9fa158acea86f7de9bd215f1bd70948126d19f9403c"
+      "trackSha256": "a52775263c39246784ae13240bd1a5f031365240e7016e6c6940a93955be27e4"
     },
     {
       "id": "ccar-f",
@@ -26,6 +33,14 @@
       "version": "1.0.1",
       "contentVersion": "CCAR-F (v1.2 Dec 2026 Blueprint)",
       "reviewedDate": "2026-12-26",
+      "alignment": {
+        "status": "official-aligned",
+        "provider": "Anthropic",
+        "blueprintVersion": "CCAR-F (27/18/20/20/15)",
+        "blueprintUrl": "https://anthropic-partners.skilljar.com/claude-certified-architect-foundations-certification",
+        "reviewedDate": "2026-12-26",
+        "emulatorNote": "Labs validate implementation patterns against a local mock Claude API emulator."
+      },
       "provider": "container-compose",
       "domainsCount": 6,
       "labsCount": 6,
@@ -60,14 +75,22 @@
       "title": "Claude Certified Architect – Professional Workbench",
       "examName": "Claude Certified Architect – Professional",
       "shortBadge": "CCAR-P • Enterprise Stack",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "contentVersion": "CCAR-P (Dec 2026 Official Exam Guide)",
       "reviewedDate": "2026-12-26",
+      "alignment": {
+        "status": "official-partial",
+        "provider": "Anthropic",
+        "blueprintVersion": "CCAR-P Dec 2026",
+        "blueprintUrl": "https://anthropic-partners.skilljar.com/claude-certified-architect-professional-certification",
+        "reviewedDate": "2026-12-26",
+        "emulatorNote": "Labs validate architectural patterns against a local mock gateway emulator rather than Anthropic's production API."
+      },
       "provider": "container-compose",
       "domainsCount": 7,
       "labsCount": 7,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ccar-p/track.json",
-      "trackSha256": "5f70037bc46b86836483e11ea48f32581a2bd6a3f4cd2b60fad9abf2be6970db",
+      "trackSha256": "a58b01fd8f0dbff96825219247e0b9ef992823bbc74405815198ca8fd087439a",
       "stackFiles": [
         {
           "path": "compose.yaml",
@@ -100,6 +123,13 @@
       "version": "1.0.1",
       "contentVersion": "CKS (2025/2026 Blueprint)",
       "reviewedDate": "2026-12-24",
+      "alignment": {
+        "status": "official-aligned",
+        "provider": "CNCF / Linux Foundation",
+        "blueprintVersion": "CKS (2025/2026 Curriculum)",
+        "blueprintUrl": "https://github.com/cncf/curriculum/blob/master/cks/README.md",
+        "reviewedDate": "2026-12-26"
+      },
       "provider": "container-compose",
       "domainsCount": 7,
       "labsCount": 10,
@@ -137,6 +167,13 @@
       "version": "1.2.1",
       "contentVersion": "GitLab CI/CD & DevSecOps (2026 Blueprint)",
       "reviewedDate": "2026-12-26",
+      "alignment": {
+        "status": "custom",
+        "provider": "GitLab / Askesis",
+        "blueprintVersion": "GitLab CI/CD Associate + Hands-On DevSecOps",
+        "blueprintUrl": "https://university.gitlab.com/pages/certifications",
+        "reviewedDate": "2026-12-26"
+      },
       "provider": "container-compose",
       "domainsCount": 6,
       "labsCount": 6,
@@ -174,6 +211,13 @@
       "version": "1.0.1",
       "contentVersion": "Helm v3 (SC104 SkillCred + Askesis Packaging Curriculum)",
       "reviewedDate": "2026-12-26",
+      "alignment": {
+        "status": "custom",
+        "provider": "Linux Foundation / Askesis",
+        "blueprintVersion": "SC104 + Custom Packaging",
+        "blueprintUrl": "https://training.linuxfoundation.org/skillcred/helm/",
+        "reviewedDate": "2026-12-26"
+      },
       "provider": "container-compose",
       "domainsCount": 6,
       "labsCount": 6,
@@ -211,6 +255,13 @@
       "version": "1.1.0",
       "contentVersion": "ICA (CNCF 4-Domain Curriculum 20/35/25/20)",
       "reviewedDate": "2026-12-26",
+      "alignment": {
+        "status": "official-aligned",
+        "provider": "CNCF / Linux Foundation",
+        "blueprintVersion": "ICA 2025/2026",
+        "blueprintUrl": "https://github.com/cncf/curriculum/blob/master/ica/README.md",
+        "reviewedDate": "2026-12-26"
+      },
       "provider": "container-compose",
       "domainsCount": 5,
       "labsCount": 7,
@@ -243,6 +294,14 @@
       "version": "1.0.2",
       "contentVersion": "LCAE (2026 Blueprint)",
       "reviewedDate": "2026-12-26",
+      "alignment": {
+        "status": "official-aligned",
+        "provider": "LangChain",
+        "blueprintVersion": "LCAE",
+        "blueprintUrl": "https://academy.langchain.com/pages/certifications-lcae",
+        "reviewedDate": "2026-12-26",
+        "emulatorNote": "Labs run against a local deterministic agent-server emulator."
+      },
       "provider": "container-compose",
       "domainsCount": 4,
       "labsCount": 6,
@@ -282,14 +341,21 @@
       "title": "AWS SAP-C03 Workbench",
       "examName": "AWS Certified Solutions Architect – Professional",
       "shortBadge": "SAP-C03 • Dec 2026",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "contentVersion": "SAP-C03 (2026 Exam Guide)",
       "reviewedDate": "2026-12-23",
+      "alignment": {
+        "status": "official-partial",
+        "provider": "AWS",
+        "blueprintVersion": "SAP-C03",
+        "blueprintUrl": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03.html",
+        "reviewedDate": "2026-12-26"
+      },
       "provider": "container",
       "domainsCount": 6,
       "labsCount": 38,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/sap-c03/track.json",
-      "trackSha256": "64f61f2e7a05886c0f2cb90c328c0f09e3ecb1aa9a6e318c94b4dbdcf52f0778"
+      "trackSha256": "52fa95f2c4bcc0cd4700365edbfae6de201abaa247ed1190d6cc035800db8749"
     },
     {
       "id": "scs-c03",
@@ -297,14 +363,21 @@
       "title": "AWS SCS-C03 Workbench",
       "examName": "AWS Certified Security – Specialty",
       "shortBadge": "SCS-C03 • Dec 2026",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "contentVersion": "SCS-C03 (2026 Exam Guide)",
       "reviewedDate": "2026-12-24",
+      "alignment": {
+        "status": "official-partial",
+        "provider": "AWS",
+        "blueprintVersion": "SCS-C03",
+        "blueprintUrl": "https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html",
+        "reviewedDate": "2026-12-26"
+      },
       "provider": "container",
       "domainsCount": 7,
       "labsCount": 8,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/scs-c03/track.json",
-      "trackSha256": "f8a5adb64acbf04e6560cca4797303f6587b27dbb859a1e3c27b3c87226c0780"
+      "trackSha256": "d59a8d2b640ecda64c87f1d985db20d8ed7b1f6453a0437574a8daa91f6f2985"
     },
     {
       "id": "secai-plus",
@@ -312,14 +385,22 @@
       "title": "CompTIA SecAI+ (CY0-001) Workbench",
       "examName": "CompTIA SecAI+ (CY0-001)",
       "shortBadge": "SecAI+ • Defensive AI Gateway",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "contentVersion": "CompTIA SecAI+ (CY0-001 Official 17/40/24/19)",
       "reviewedDate": "2026-12-26",
+      "alignment": {
+        "status": "official-partial",
+        "provider": "CompTIA",
+        "blueprintVersion": "CY0-001",
+        "blueprintUrl": "https://www.comptia.org/en-us/certifications/secai/",
+        "reviewedDate": "2026-12-26",
+        "emulatorNote": "Labs validate defensive controls against a local AI gateway emulator rather than production LLM endpoints."
+      },
       "provider": "container-compose",
       "domainsCount": 4,
       "labsCount": 6,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/secai-plus/track.json",
-      "trackSha256": "a9f06bcade68fc1568d2308d604a76f1b83dbbebb4585d90711faf2f1245556b",
+      "trackSha256": "1311a4510f3fa9ea84c9cc46e1625b338d6957b1f57109b05a7746598ef73547",
       "stackFiles": [
         {
           "path": "ai-gateway/Containerfile",
@@ -345,18 +426,25 @@
     },
     {
       "id": "security-plus",
-      "code": "SY0-701",
+      "code": "SY0-801",
       "title": "CompTIA Security+ (SY0-801) Workbench",
       "examName": "CompTIA Security+ (SY0-801 / V8)",
       "shortBadge": "SY0-801 • Local",
-      "version": "2.0.0",
+      "version": "2.1.0",
       "contentVersion": "SY0-801 (CompTIA Security+ V8 Exam Objectives)",
       "reviewedDate": "2026-12-26",
+      "alignment": {
+        "status": "official-partial",
+        "provider": "CompTIA",
+        "blueprintVersion": "SY0-801 (V8)",
+        "blueprintUrl": "https://www.comptia.org/en-us/certifications/security/v8/",
+        "reviewedDate": "2026-12-26"
+      },
       "provider": "container-compose",
       "domainsCount": 5,
       "labsCount": 7,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/security-plus/track.json",
-      "trackSha256": "3f50583852a2ba89b164cbfcc79ec86ef8d93086952b51408046d40d36814a93",
+      "trackSha256": "0474dc65ab9967126e9958b4dd504cc07431a0c04b15e38017835f422ce5f57b",
       "stackFiles": [
         {
           "path": "compose.yaml",
@@ -429,6 +517,14 @@
       "version": "1.1.1",
       "contentVersion": "Terraform Associate (004) — Askesis Weighted Curriculum",
       "reviewedDate": "2026-12-26",
+      "alignment": {
+        "status": "official-partial",
+        "provider": "HashiCorp",
+        "blueprintVersion": "Terraform Associate 004 (Custom Domain Weights)",
+        "blueprintUrl": "https://developer.hashicorp.com/terraform/tutorials/certification-004/associate-review-004",
+        "reviewedDate": "2026-12-26",
+        "emulatorNote": "Lab 7 runs against local Floci AWS emulation; HCP Terraform cloud features are conceptual."
+      },
       "provider": "container-compose",
       "domainsCount": 5,
       "labsCount": 7,

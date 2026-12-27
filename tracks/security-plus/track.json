@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "version": "2.0.0",
+  "version": "2.1.0",
   "id": "security-plus",
-  "code": "SY0-701",
+  "code": "SY0-801",
   "title": "CompTIA Security+ (SY0-801) Workbench",
   "examName": "CompTIA Security+ (SY0-801 / V8)",
   "shortBadge": "SY0-801 • Local",
@@ -36,25 +36,24 @@
       "id": "secplus-d1",
       "number": 1,
       "title": "Domain 1: General Security Concepts",
-      "shortTitle": "General Security",
+      "shortTitle": "General Concepts",
       "examWeight": 16,
-      "description": "Security control categories and types, fundamental security concepts (CIA triad, AAA, Zero Trust, non-repudiation), change management processes, and cryptographic solutions (PKI, X.509, hashing, HMAC, digital signatures).",
+      "description": "Compare layered security controls, demonstrate the security impact of change management processes, and apply cryptographic solutions including PKI, certificates, hashing, HMAC, digital signatures, and key management.",
       "tasks": [
         {
           "id": "1.1",
-          "title": "Compare and contrast various types of security controls"
+          "title": "Compare and contrast various types of security controls",
+          "summary": "Understand how technical, managerial, operational, and physical controls layer together."
         },
         {
           "id": "1.2",
-          "title": "Summarize fundamental security concepts"
+          "title": "Demonstrate the impact of change management processes on security",
+          "summary": "Apply planning, testing, approvals, and documentation to maintain secure environments."
         },
         {
           "id": "1.3",
-          "title": "Explain the importance of change management processes and the impact to security"
-        },
-        {
-          "id": "1.4",
-          "title": "Explain the importance of using appropriate cryptographic solutions"
+          "title": "Explain the importance of using appropriate cryptographic solutions",
+          "summary": "Apply encryption, X.509 certificates, CRLs, hashing, HMAC, digital signatures, and key management."
         }
       ]
     },
@@ -62,29 +61,34 @@
       "id": "secplus-d2",
       "number": 2,
       "title": "Domain 2: Threats, Vulnerabilities, and Attacks",
-      "shortTitle": "Threats & Mitigations",
+      "shortTitle": "Threats & Attacks",
       "examWeight": 24,
-      "description": "Threat actors and motivations, threat vectors and attack surfaces, vulnerability types, analyzing indicators of malicious activity in logs and threat intelligence feeds, and enterprise mitigation techniques.",
+      "description": "Compare threat actors and motivations, explain threat vectors and attack surfaces, analyze indicators of malicious activity, examine vulnerabilities and risks, and explain security risks associated with artificial intelligence (AI).",
       "tasks": [
         {
           "id": "2.1",
-          "title": "Compare and contrast common threat actors and motivations"
+          "title": "Compare and contrast common threat actors and motivations",
+          "summary": "Identify nation-state, cybercriminal, insider, and hacktivist motivations."
         },
         {
           "id": "2.2",
-          "title": "Explain common threat vectors and attack surfaces"
+          "title": "Explain common threat vectors and attack surfaces",
+          "summary": "Identify attacks targeting users, applications, networks, cloud resources, and supply chains."
         },
         {
           "id": "2.3",
-          "title": "Explain various types of vulnerabilities"
+          "title": "Analyze indicators of malicious activity",
+          "summary": "Detect brute-force, privilege escalation, malware, and data exfiltration indicators in logs."
         },
         {
           "id": "2.4",
-          "title": "Given a scenario, analyze indicators of malicious activity"
+          "title": "Examine common vulnerabilities and associated risks",
+          "summary": "Evaluate software, configuration, and architectural vulnerabilities to prioritize remediation."
         },
         {
           "id": "2.5",
-          "title": "Explain the purpose of mitigation techniques used to secure the enterprise"
+          "title": "Explain the security risks associated with artificial intelligence (AI)",
+          "summary": "Identify risks related to AI systems, models, prompts, privacy, and data exposure."
         }
       ]
     },
@@ -92,25 +96,29 @@
       "id": "secplus-d3",
       "number": 3,
       "title": "Domain 3: Security Architecture",
-      "shortTitle": "Security Architecture",
+      "shortTitle": "Architecture",
       "examWeight": 19,
-      "description": "Security implications of architecture models (on-premises, cloud, hybrid, microservices, IaC), securing enterprise infrastructure with network segmentation and firewall policies, data protection strategies, and resilience/recovery.",
+      "description": "Compare cloud, hybrid, on-premises, and OT architecture models, apply enterprise segmentation and least-privilege network design, protect sensitive data across its lifecycle, and engineer resilience and recovery.",
       "tasks": [
         {
           "id": "3.1",
-          "title": "Compare and contrast security implications of different architecture models"
+          "title": "Compare and contrast security implications of different architecture models",
+          "summary": "Assess cloud, hybrid, serverless, container, on-premises, and OT security models."
         },
         {
           "id": "3.2",
-          "title": "Given a scenario, apply security principles to secure enterprise infrastructure"
+          "title": "Apply security principles to secure enterprise infrastructure",
+          "summary": "Enforce network segmentation, least-privilege firewall zones, and secure connectivity."
         },
         {
           "id": "3.3",
-          "title": "Compare and contrast concepts and strategies to protect data"
+          "title": "Understand concepts related to data protection",
+          "summary": "Protect data at rest, in transit, and in use through classification and DLP."
         },
         {
           "id": "3.4",
-          "title": "Explain the importance of resilience and recovery in security architecture"
+          "title": "Explain the importance of resilience and recovery in security architectures",
+          "summary": "Support continuity through backups, redundancy, failover, and recovery testing."
         }
       ]
     },
@@ -118,41 +126,49 @@
       "id": "secplus-d4",
       "number": 4,
       "title": "Domain 4: Security Operations",
-      "shortTitle": "Security Operations",
+      "shortTitle": "Security Ops",
       "examWeight": 27,
-      "description": "Hardening computing resources (SSH/OS baselines), asset and SBOM inventory management, vulnerability identification and KEV/CVSS prioritization, alerting and monitoring, IAM/key-based authentication, security automation, and incident response.",
+      "description": "Harden computing resources, manage software/hardware assets, triage and remediate vulnerabilities, monitor alerts, manage IAM, leverage automation and AI-assisted security orchestration, and execute incident response and investigations.",
       "tasks": [
         {
           "id": "4.1",
-          "title": "Given a scenario, apply common security techniques to computing resources"
+          "title": "Apply common security techniques to computing resources",
+          "summary": "Harden SSH, endpoints, networks, applications, and baseline configurations."
         },
         {
           "id": "4.2",
-          "title": "Explain the security implications of proper hardware, software, and data asset management"
+          "title": "Explain asset management concepts and practices",
+          "summary": "Track hardware, software, and SBOM inventories throughout their lifecycle."
         },
         {
           "id": "4.3",
-          "title": "Given a scenario, implement various activities associated with vulnerability management"
+          "title": "Analyze indicators of vulnerabilities and implement appropriate mitigation strategies",
+          "summary": "Prioritize CVEs using CVSS, KEV, and exposure context and validate remediation."
         },
         {
           "id": "4.4",
-          "title": "Explain security alerting and monitoring concepts and tools"
+          "title": "Describe security monitoring and alerting concepts",
+          "summary": "Use SIEM logs, alerts, and dashboards to detect threats."
         },
         {
           "id": "4.5",
-          "title": "Given a scenario, modify enterprise capabilities to enhance security"
+          "title": "Manage identity and access controls",
+          "summary": "Enforce key-based authentication, MFA, least privilege, federation, and PAM."
         },
         {
           "id": "4.6",
-          "title": "Given a scenario, implement and maintain identity and access management"
+          "title": "Explain the importance of automation and orchestration in security operations",
+          "summary": "Automate vulnerability triage, SOAR playbooks, and AI-assisted workflows."
         },
         {
           "id": "4.7",
-          "title": "Explain the importance of automation and orchestration related to secure operations"
+          "title": "Implement incident response activities",
+          "summary": "Execute preparation, detection, containment, eradication, recovery, and lessons learned."
         },
         {
           "id": "4.8",
-          "title": "Explain appropriate incident response activities"
+          "title": "Use data sources to support investigations",
+          "summary": "Analyze forensic logs, packet captures, and telemetry during investigations."
         }
       ]
     },
@@ -162,31 +178,37 @@
       "title": "Domain 5: Security Program Management and Oversight",
       "shortTitle": "Governance & Risk",
       "examWeight": 14,
-      "description": "Security governance structures, quantitative (SLE/ALE) and qualitative risk management, third-party vendor risk and agreements, regulatory compliance reporting, audits and assessments, and security awareness practices.",
+      "description": "Define security governance policies, manage quantitative and qualitative risk processes (SLE/ALE), evaluate third-party vendor risk, support compliance and privacy, conduct audits and assessments, and promote security awareness.",
       "tasks": [
         {
           "id": "5.1",
-          "title": "Summarize elements of effective security governance"
+          "title": "Define elements of an effective security governance program",
+          "summary": "Establish policies, standards, procedures, and security oversight."
         },
         {
           "id": "5.2",
-          "title": "Explain elements of the risk management process"
+          "title": "Manage security risk management processes and concepts",
+          "summary": "Quantify SLE/ALE, compute safeguard ROI, and select risk responses."
         },
         {
           "id": "5.3",
-          "title": "Explain the processes associated with third-party risk assessment and management"
+          "title": "Explain third-party risk management concepts",
+          "summary": "Evaluate vendor security posture, SLAs, and supply-chain risks."
         },
         {
           "id": "5.4",
-          "title": "Summarize elements of effective security compliance"
+          "title": "Support security compliance and privacy considerations",
+          "summary": "Meet regulatory, legal, contractual, and privacy attestation requirements."
         },
         {
           "id": "5.5",
-          "title": "Explain types and purposes of audits and assessments"
+          "title": "Compare and contrast audits and assessments",
+          "summary": "Execute internal/external audits, control attestations, and penetration tests."
         },
         {
           "id": "5.6",
-          "title": "Implement security awareness practices"
+          "title": "Promote security awareness practices",
+          "summary": "Strengthen organizational resilience through phishing simulations and training."
         }
       ]
     }
@@ -201,7 +223,7 @@
       "estimatedMinutes": 20,
       "estimatedCost": "$0 (100% local containers)",
       "taskIds": [
-        "1.4"
+        "1.3"
       ],
       "skillIds": [
         "1.4"
@@ -296,8 +318,7 @@
       "estimatedMinutes": 15,
       "estimatedCost": "$0 (100% local containers)",
       "taskIds": [
-        "1.2",
-        "1.4"
+        "1.3"
       ],
       "skillIds": [
         "1.2",
@@ -371,7 +392,7 @@
       "estimatedMinutes": 20,
       "estimatedCost": "$0 (100% local containers)",
       "taskIds": [
-        "2.4"
+        "2.3"
       ],
       "skillIds": [
         "2.4"
@@ -518,15 +539,14 @@
       "estimatedCost": "$0 (100% local containers)",
       "taskIds": [
         "4.1",
-        "4.5",
-        "4.6"
+        "4.5"
       ],
       "skillIds": [
         "4.1",
         "4.5",
         "4.6"
       ],
-      "architectureDiagram": "  ops-admin (Ed25519 Key, chmod 600)\n         │\n         ▼\n  sshd_config.hardened\n    • PermitRootLogin no\n    • PasswordAuthentication no\n    • PubkeyAuthentication yes\n    • MaxAuthTries 3 / AllowUsers ops-admin\n         │\n         ▼\n  CIS/SY0-701 Baseline Auditor ──▶ SecOps UI (:8094)",
+      "architectureDiagram": "  ops-admin (Ed25519 Key, chmod 600)\n         │\n         ▼\n  sshd_config.hardened\n    • PermitRootLogin no\n    • PasswordAuthentication no\n    • PubkeyAuthentication yes\n    • MaxAuthTries 3 / AllowUsers ops-admin\n         │\n         ▼\n  CIS/SY0-801 Baseline Auditor ──▶ SecOps UI (:8094)",
       "objectives": [
         "Generate an Ed25519 SSH keypair with strict 0600 private key permissions.",
         "Audit sshd_config.insecure to detect root login, password authentication, empty passwords, legacy Protocol 1, and weak CBC ciphers.",
@@ -568,7 +588,7 @@
           "commands": [
             {
               "label": "Create hardened sshd_config, run auditor, and publish compliance report",
-              "command": "cat <<'EOF' > /workspace/lab-4-1/sshd_config.hardened\nPort 22\nPermitRootLogin no\nPasswordAuthentication no\nPubkeyAuthentication yes\nPermitEmptyPasswords no\nChallengeResponseAuthentication no\nX11Forwarding no\nMaxAuthTries 3\nClientAliveInterval 300\nClientAliveCountMax 2\nAllowUsers ops-admin sec-auditor\nCiphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com\nEOF\npython3 /workspace/lab-4-1/audit_sshd.py /workspace/lab-4-1/sshd_config.hardened\ncurl -fsS -X POST \"$SECOPS_UI_URL/api/reports\" -H 'content-type: application/json' \\\n  -d '{\"labId\":\"secplus-lab-4-1\",\"category\":\"hardening\",\"status\":\"pass\",\"title\":\"SSH Baseline Hardening & Ed25519 Auth\",\"summary\":\"Hardened sshd_config passed all CIS/SY0-701 baseline checks with Ed25519 key auth.\"}' | jq ."
+              "command": "cat <<'EOF' > /workspace/lab-4-1/sshd_config.hardened\nPort 22\nPermitRootLogin no\nPasswordAuthentication no\nPubkeyAuthentication yes\nPermitEmptyPasswords no\nChallengeResponseAuthentication no\nX11Forwarding no\nMaxAuthTries 3\nClientAliveInterval 300\nClientAliveCountMax 2\nAllowUsers ops-admin sec-auditor\nCiphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com\nEOF\npython3 /workspace/lab-4-1/audit_sshd.py /workspace/lab-4-1/sshd_config.hardened\ncurl -fsS -X POST \"$SECOPS_UI_URL/api/reports\" -H 'content-type: application/json' \\\n  -d '{\"labId\":\"secplus-lab-4-1\",\"category\":\"hardening\",\"status\":\"pass\",\"title\":\"SSH Baseline Hardening & Ed25519 Auth\",\"summary\":\"Hardened sshd_config passed all CIS/SY0-801 baseline checks with Ed25519 key auth.\"}' | jq ."
             }
           ],
           "verification": {
@@ -596,7 +616,7 @@
       "taskIds": [
         "4.2",
         "4.3",
-        "4.7"
+        "4.6"
       ],
       "skillIds": [
         "4.2",
@@ -887,7 +907,7 @@
           "options": [
             {
               "label": "Firewall ACL = Technical/Preventive; IDS Alert = Technical/Detective; Security Policy = Managerial/Directive",
-              "explanation": "Correct: SY0-701 Domain 1.1 maps controls across categories (Technical, Managerial, Operational, Physical) and functional types (Preventive, Detective, Corrective, Deterrent, Compensating, Directive)."
+              "explanation": "Correct: SY0-801 Domain 1.1 maps controls across categories (Technical, Managerial, Operational, Physical) and functional types (Preventive, Detective, Corrective, Deterrent, Compensating, Directive)."
             },
             {
               "label": "Firewall ACL = Physical/Deterrent; IDS Alert = Managerial/Preventive",
@@ -903,7 +923,7 @@
             }
           ],
           "correctIndex": 0,
-          "takeaway": "Know both axes of SY0-701 security controls: category (technical/managerial/operational/physical) and type (preventive/detective/corrective/deterrent/compensating/directive)."
+          "takeaway": "Know both axes of SY0-801 security controls: category (technical/managerial/operational/physical) and type (preventive/detective/corrective/deterrent/compensating/directive)."
         }
       ]
     },
@@ -1211,7 +1231,7 @@
         },
         {
           "id": "secplus-sc-4-2b",
-          "prompt": "A legacy medical device has a critical OS vulnerability, but the vendor cannot release a patch for 60 days. What is the best SY0-701 risk-reduction action?",
+          "prompt": "A legacy medical device has a critical OS vulnerability, but the vendor cannot release a patch for 60 days. What is the best SY0-801 risk-reduction action?",
           "options": [
             {
               "label": "Apply compensating controls (strict VLAN segmentation, firewall ACLs, IPS/virtual patching, heightened monitoring) and document a time-bound risk exception",
@@ -1645,7 +1665,7 @@
       "labNumber": "5.1",
       "topic": "Change Management & Backout Plan",
       "isDiagnosticTrap": true,
-      "prompt": "An engineer pushes an unapproved firewall rule change directly to production on Friday evening, causing a 3-hour outage with no rollback procedure. Which SY0-701 process failed?",
+      "prompt": "An engineer pushes an unapproved firewall rule change directly to production on Friday evening, causing a 3-hour outage with no rollback procedure. Which SY0-801 process failed?",
       "options": [
         {
           "label": "Change management — specifically CAB approval, impact analysis, maintenance window scheduling, and a documented backout/rollback plan",
@@ -1666,6 +1686,34 @@
       ],
       "correctIndex": 0,
       "takeaway": "Trap: production security/network changes require formal change management (approval, testing, maintenance window, and a tested backout plan)."
+    },
+    {
+      "id": "secplus-diag-v8-ai-risks",
+      "domainId": "secplus-d2",
+      "question": "Employees paste confidential customer source code and PII into an unapproved public generative AI web chat to summarize tickets. Which Security+ (SY0-801) risk category does this primarily represent?",
+      "options": [
+        "Hardware TPM attestation failure.",
+        "Shadow AI data exposure and privacy leakage into an untrusted third-party AI service.",
+        "BGP route hijacking at the ISP edge.",
+        "Physical tailgating in a server room."
+      ],
+      "correctIndex": 1,
+      "trapExplanation": "SY0-801 Objective 2.5 explicitly covers AI security risks including shadow AI usage, prompt data exposure, privacy leakage, and model/prompt manipulation.",
+      "officialTask": "2.5"
+    },
+    {
+      "id": "secplus-diag-v8-soar-ai",
+      "domainId": "secplus-d4",
+      "question": "A security operations team introduces AI-assisted SOAR playbooks to enrich alerts and propose firewall blocks. Which safeguard best prevents automated false-positive outages?",
+      "options": [
+        "Grant the playbook unrestricted permission to modify core border routers automatically.",
+        "Require scoped guardrails, deterministic validation checks, and human-in-the-loop approval before high-impact production changes.",
+        "Disable all audit logging on automated playbooks to reduce SIEM storage costs.",
+        "Replace change management entirely with autonomous AI execution."
+      ],
+      "correctIndex": 1,
+      "trapExplanation": "SY0-801 Objective 4.6 emphasizes safe automation and AI-assisted security orchestration with validation guardrails and human approval for high-impact actions.",
+      "officialTask": "4.6"
     }
   ],
   "alignment": {

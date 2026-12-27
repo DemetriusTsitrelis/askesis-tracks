@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.2",
+  "version": "1.0.3",
   "id": "aip-c01",
   "code": "AIP-C01",
   "title": "AWS AIP-C01 Workbench",
@@ -125,7 +125,9 @@
       "summary": "Set up your AWS sandbox environment following AIP-C01 best practices: Organizations, a dedicated Sandbox OU/account, region + root-user SCPs, IAM Identity Center (SSO), and a monthly AWS Budget email alert.",
       "estimatedMinutes": 30,
       "estimatedCost": "$0.00 (Organizations, IAM Identity Center, and Budgets alerts are free)",
-      "taskIds": [],
+      "taskIds": [
+        "0.1"
+      ],
       "skillIds": [
         "Skill 2.1.1",
         "Skill 2.3.1",
