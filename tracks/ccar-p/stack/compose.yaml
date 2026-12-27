@@ -1,0 +1,44 @@
+name: cert-workbench-ccar-p
+
+services:
+  mock-gateway:
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/ccar-p-mock-gateway:latest
+    build:
+      context: ./mock-gateway
+      dockerfile: Containerfile
+    container_name: cert-workbench-ccar-p-mock-gateway
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8091:8091"
+    networks:
+      - ccar-p-net
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8091/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+
+  workbench:
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/ccar-p-workbench:latest
+    build:
+      context: ./workbench
+      dockerfile: Containerfile
+    container_name: cert-workbench-ccar-p-workbench
+    depends_on:
+      mock-gateway:
+        condition: service_healthy
+    restart: unless-stopped
+    environment:
+      - ANTHROPIC_BASE_URL=http://mock-gateway:8091
+      - ANTHROPIC_API_KEY=ccar-p-local-mock-key
+    volumes:
+      - ccar-p-workspace:/workspace
+    networks:
+      - ccar-p-net
+
+networks:
+  ccar-p-net:
+    driver: bridge
+
+volumes:
+  ccar-p-workspace:
