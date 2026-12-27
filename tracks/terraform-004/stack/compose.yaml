@@ -1,6 +1,20 @@
 name: cert-workbench-terraform-004
 
 services:
+  floci:
+    image: hectorvent/floci:latest
+    container_name: cert-workbench-terraform-004-floci
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:4566:4566"
+    networks:
+      - terraform-004-net
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:4566/_floci/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
   state-backend:
     image: ghcr.io/demetriustsitrelis/askesis-tracks/terraform-004-state-backend:latest
     build:
@@ -27,9 +41,16 @@ services:
     depends_on:
       state-backend:
         condition: service_healthy
+      floci:
+        condition: service_healthy
     restart: unless-stopped
     environment:
       - TF_BACKEND_URL=http://state-backend:8097
+      - FLOCI_ENDPOINT=http://floci:4566
+      - AWS_ENDPOINT_URL=http://floci:4566
+      - AWS_ACCESS_KEY_ID=test
+      - AWS_SECRET_ACCESS_KEY=test
+      - AWS_DEFAULT_REGION=us-east-1
       - TF_CLI_CONFIG_FILE=/etc/terraform.rc
       - TF_IN_AUTOMATION=false
     volumes:
