@@ -463,6 +463,11 @@
                 "prompt",
                 "options"
               ],
+              "anyOf": [
+                { "required": ["correctIndex"] },
+                { "required": ["correctIndices"] },
+                { "required": ["correctOptionId"] }
+              ],
               "properties": {
                 "id": {
                   "type": "string",
@@ -520,6 +525,11 @@
           "domainId",
           "prompt",
           "options"
+        ],
+        "anyOf": [
+          { "required": ["correctIndex"] },
+          { "required": ["correctIndices"] },
+          { "required": ["correctOptionId"] }
         ],
         "properties": {
           "id": {
