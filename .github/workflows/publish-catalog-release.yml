@@ -1,12 +1,6 @@
 name: Publish Immutable Track Catalog Release
 
 on:
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: 'Release tag (e.g. catalog-v1.0.1)'
-        required: true
-        type: string
   push:
     tags:
       - 'catalog-*'
@@ -36,7 +30,7 @@ jobs:
       - name: Publish GitHub Release with commit-pinned registry.json
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ inputs.tag || github.ref_name }}
+          TAG: ${{ github.ref_name }}
         run: |
           gh release create "$TAG" registry.json registry.json.sha256 \
             --title "Askesis Track Catalog ${TAG}" \
