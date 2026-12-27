@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.0",
+  "version": "1.1.1",
   "id": "scs-c03",
   "code": "SCS-C03",
   "title": "AWS SCS-C03 Workbench",
@@ -169,7 +169,7 @@
         "A personal AWS account with root MFA enabled",
         "AWS CLI v2 installed (`aws --version`)"
       ],
-      "architectureDiagram": "┌──────────────────────────────────────────────────────────┐\n│                 AWS Organization (Root)                  │\n│   Management Account (Billing, IAM Identity Center,      │\n│   AWS Budgets $15 Alert, CloudTrail Org Trail)           │\n└───────────────────────────┬──────────────────────────────┘\n                            │\n                            v\n                  ┌───────────────────┐\n                  │   OU: Sandbox     │ <-- SCP: Allow only us-east-1, us-west-2\n                  └─────────┬─────────┘          & Deny Root User actions\n                            │\n                            v\n                  ┌───────────────────┐\n                  │  scs-c03-sandbox  │ <-- Short-lived SSO credentials\n                  │  (Lab Account)    │     (aws sso login --profile scs-lab)\n                  └───────────────────┘",
+      "architectureDiagram": "┌──────────────────────────────────────────────────────────┐\n│                 AWS Organization (Root)                  │\n│   Management Account (Billing, IAM Identity Center,      │\n│   AWS Budgets $15-$50 Cap, CloudTrail Org Trail)           │\n└───────────────────────────┬──────────────────────────────┘\n                            │\n                            v\n                  ┌───────────────────┐\n                  │   OU: Sandbox     │ <-- SCP: Allow only us-east-1, us-west-2\n                  └─────────┬─────────┘          & Deny Root User actions\n                            │\n                            v\n                  ┌───────────────────┐\n                  │  scs-c03-sandbox  │ <-- Short-lived SSO credentials\n                  │  (Lab Account)    │     (aws sso login --profile scs-lab)\n                  └───────────────────┘",
       "objectives": [
         "Create an AWS Organization and isolate all lab work inside a dedicated Sandbox OU and member account.",
         "Apply a guardrail Service Control Policy (SCP) restricting regions and blocking root user activity in member accounts.",
@@ -770,7 +770,7 @@
           "commands": [
             {
               "label": "Create log group, metric filter, alarm & emit OCSF event",
-              "command": "LG=\"/aws/security/scs-c03-ocsf\"\naws logs create-log-group --log-group-name \"$LG\" 2>/dev/null || true\naws logs put-retention-policy --log-group-name \"$LG\" --retention-in-days 14\naws logs create-log-stream --log-group-name \"$LG\" --log-stream-name findings-stream 2>/dev/null || true\naws logs put-metric-filter --log-group-name \"$LG\" --filter-name scs-c03-ocsf-high-crit --filter-pattern '{ $.severity_id >= 4 }' --metric-transformations metricName=OcsfHighCritFindings,metricNamespace=Askesis/SCS,metricValue=1\naws cloudwatch put-metric-alarm --alarm-name scs-c03-ocsf-high-crit-alarm --namespace Askesis/SCS --metric-name OcsfHighCritFindings --statistic Sum --period 300 --evaluation-periods 1 --threshold 1 --comparison-operator GreaterThanOrEqualToThreshold --treat-missing-data notBreaching\nTS=$(($(date +%s)*1000))\nMSG='{\"class_uid\":2001,\"activity_id\":1,\"severity_id\":5,\"severity\":\"Critical\",\"actor\":{\"user\":{\"name\":\"compromised-ci-role\"}},\"resources\":[{\"uid\":\"arn:aws:s3:::prod-ledger\"}],\"finding_info\":{\"title\":\"Unauthorized S3 Policy Change\"}}'\naws logs put-log-events --log-group-name \"$LG\" --log-stream-name findings-stream --log-events \"timestamp=$TS,message=$MSG\" >/dev/null\necho \"OCSF_INGESTED\""
+              "command": "LG=\"/aws/security/scs-c03-ocsf\"\naws logs create-log-group --log-group-name \"$LG\" 2>/dev/null || true\naws logs put-retention-policy --log-group-name \"$LG\" --retention-in-days 14\naws logs create-log-stream --log-group-name \"$LG\" --log-stream-name findings-stream 2>/dev/null || true\naws logs put-metric-filter --log-group-name \"$LG\" --filter-name scs-c03-ocsf-high-crit --filter-pattern '{ $.severity_id >= 4 }' --metric-transformations metricName=OcsfHighCritFindings,metricNamespace=Askesis/SCS,metricValue=1\naws cloudwatch put-metric-alarm --alarm-name scs-c03-ocsf-high-crit-alarm --namespace Askesis/SCS --metric-name OcsfHighCritFindings --statistic Sum --period 300 --evaluation-periods 1 --threshold 1 --comparison-operator GreaterThanOrEqualToThreshold --treat-missing-data notBreaching\nTS=$(($(date +%s)*1000))\nMSG='{\"class_uid\":2001,\"activity_id\":1,\"severity_id\":5,\"severity\":\"Critical\",\"actor\":{\"user\":{\"name\":\"compromised-ci-role\"}},\"resources\":[{\"uid\":\"arn:aws:s3:::prod-ledger\"}],\"finding_info\":{\"title\":\"Unauthorized S3 Policy Change\"}}'\njq -n --argjson ts \"$TS\" --arg msg \"$MSG\" '[{timestamp:$ts,message:$msg}]' > ./scs-c03-ocsf-events.json\naws logs put-log-events --log-group-name \"$LG\" --log-stream-name findings-stream --log-events file://./scs-c03-ocsf-events.json >/dev/null\necho \"OCSF_INGESTED\""
             }
           ],
           "verification": {
@@ -783,7 +783,7 @@
       "teardownCommands": [
         {
           "label": "Delete CloudWatch Alarm, Metric Filter & OCSF Log Group",
-          "command": "aws cloudwatch delete-alarms --alarm-names scs-c03-ocsf-high-crit-alarm || true\naws logs delete-metric-filter --log-group-name /aws/security/scs-c03-ocsf --filter-name scs-c03-ocsf-high-crit || true\naws logs delete-log-group --log-group-name /aws/security/scs-c03-ocsf || true"
+          "command": "aws cloudwatch delete-alarms --alarm-names scs-c03-ocsf-high-crit-alarm || true\naws logs delete-metric-filter --log-group-name /aws/security/scs-c03-ocsf --filter-name scs-c03-ocsf-high-crit || true\naws logs delete-log-group --log-group-name /aws/security/scs-c03-ocsf || true\nrm -f ./scs-c03-ocsf-events.json"
         }
       ]
     },
@@ -881,7 +881,7 @@
           ],
           "verification": {
             "description": "Verify Trust Anchor and 900s Profile are enabled and IAM Role trust policy enforces aws:SourceArn + x509Subject/CN=edge-backup-01",
-            "command": "TA_OK=$(aws rolesanywhere list-trust-anchors --output json | jq -r '.trustAnchors[] | select(.name==\"scs-c03-onprem-ca\" and .enabled==true) | .trustAnchorArn' | head -n1)\nPROF_OK=$(aws rolesanywhere list-profiles --output json | jq -r '.profiles[] | select(.name==\"scs-c03-edge-profile\" and .enabled==true and .durationSeconds==900) | .profileArn' | head -n1)\nTRUST=$(aws iam get-role --role-name scs-c03-rolesanywhere-role --query Role.AssumeRolePolicyDocument --output json)\n[ -n \"$TA_OK\" ] && [ -n \"$PROF_OK\" ] && echo \"$TRUST\" | grep -q \"edge-backup-01\" && echo \"ROLES_ANYWHERE_VERIFIED\"",
+            "command": "TA_ARN=$(aws rolesanywhere list-trust-anchors --output json | jq -r '.trustAnchors[] | select(.name==\"scs-c03-onprem-ca\" and .enabled==true) | .trustAnchorArn' | head -n1)\nPROF_OK=$(aws rolesanywhere list-profiles --output json | jq -r '.profiles[] | select(.name==\"scs-c03-edge-profile\" and .enabled==true and .durationSeconds==900) | .profileArn' | head -n1)\nTRUST=$(aws iam get-role --role-name scs-c03-rolesanywhere-role --query Role.AssumeRolePolicyDocument --output json)\n[ -n \"$TA_ARN\" ] && [ -n \"$PROF_OK\" ] && \\\necho \"$TRUST\" | jq -e --arg ta \"$TA_ARN\" '.Statement[] | select(.Condition.ArnEquals[\"aws:SourceArn\"]==$ta and .Condition.StringEquals[\"aws:PrincipalTag/x509Subject/CN\"]==\"edge-backup-01\")' >/dev/null && \\\necho \"ROLES_ANYWHERE_VERIFIED\"",
             "expectContains": "ROLES_ANYWHERE_VERIFIED"
           }
         }
