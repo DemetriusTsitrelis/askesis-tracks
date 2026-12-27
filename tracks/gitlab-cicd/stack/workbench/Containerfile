@@ -1,5 +1,8 @@
 FROM python:3.13-slim
 
+ARG TARGETARCH
+ARG GLAB_VERSION=1.141.0
+
 RUN apt-get update && apt-get install -y --no-install-recommends \
       bash \
       ca-certificates \
@@ -8,13 +11,21 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       jq \
       less \
       ripgrep \
+      tar \
       vim-tiny \
     && rm -rf /var/lib/apt/lists/* \
-    && pip install --no-cache-dir pyyaml
+    && pip install --no-cache-dir pyyaml \
+    && curl -fsSL "https://gitlab.com/gitlab-org/cli/-/releases/v${GLAB_VERSION}/downloads/glab_${GLAB_VERSION}_linux_${TARGETARCH}.tar.gz" \
+      | tar -xz -C /usr/local/bin --strip-components=1 bin/glab \
+    && chmod +x /usr/local/bin/glab \
+    && glab --version
 
 COPY gitlab-token /usr/local/bin/gitlab-token
 COPY gitlab-secscan /usr/local/bin/gitlab-secscan
 RUN chmod +x /usr/local/bin/gitlab-token /usr/local/bin/gitlab-secscan
+
+ENV GITLAB_HOST=http://gitlab:8095
+ENV GLAB_CHECK_UPDATE=false
 
 RUN useradd -m -u 1000 -s /bin/bash learner \
     && mkdir -p /workspace \

@@ -2,31 +2,89 @@
 set -euo pipefail
 
 GITLAB_URL="${GITLAB_URL:-http://gitlab:8095}"
+GITLAB_HOST_PORT="${GITLAB_URL#http://}"
+GITLAB_HOST_PORT="${GITLAB_HOST_PORT#https://}"
+GITLAB_HOST_PORT="${GITLAB_HOST_PORT%%/*}"
 GITLAB_ROOT_USER="${GITLAB_ROOT_USER:-root}"
 GITLAB_ROOT_PASSWORD="${GITLAB_ROOT_PASSWORD:-AskesisGitLab2026!}"
-CACHE_FILE="/tmp/.gitlab_oauth_token"
+OAUTH_CACHE="/tmp/.gitlab_oauth_token"
+PAT_CACHE="/tmp/.gitlab_pat_token"
 
+MODE="oauth"
 if [[ "${1:-}" == "--refresh" ]]; then
-  rm -f "$CACHE_FILE"
+  rm -f "$OAUTH_CACHE" "$PAT_CACHE"
+elif [[ "${1:-}" == "--pat" || "${1:-}" == "--glab" ]]; then
+  MODE="glab"
+  if [[ "${2:-}" == "--refresh" ]]; then
+    rm -f "$OAUTH_CACHE" "$PAT_CACHE"
+  fi
 fi
 
-if [[ -s "$CACHE_FILE" ]]; then
-  cat "$CACHE_FILE"
-  exit 0
+get_oauth() {
+  if [[ -s "$OAUTH_CACHE" ]]; then
+    cat "$OAUTH_CACHE"
+    return 0
+  fi
+  local resp token
+  resp=$(curl -fsS -X POST "${GITLAB_URL}/oauth/token" \
+    -H "Content-Type: application/x-www-form-urlencoded" \
+    --data-urlencode "grant_type=password" \
+    --data-urlencode "username=${GITLAB_ROOT_USER}" \
+    --data-urlencode "password=${GITLAB_ROOT_PASSWORD}")
+  token=$(printf '%s' "$resp" | jq -r '.access_token // empty')
+  if [[ -z "$token" ]]; then
+    echo "Failed to obtain GitLab OAuth token from ${GITLAB_URL}/oauth/token (is GitLab CE ready?)" >&2
+    return 1
+  fi
+  printf '%s' "$token" > "$OAUTH_CACHE"
+  chmod 600 "$OAUTH_CACHE"
+  printf '%s' "$token"
+}
+
+get_pat() {
+  if [[ -s "$PAT_CACHE" ]]; then
+    cat "$PAT_CACHE"
+    return 0
+  fi
+  local oauth expires resp pat
+  oauth=$(get_oauth)
+  expires=$(python3 -c "import datetime; print((datetime.date.today() + datetime.timedelta(days=30)).isoformat())")
+  resp=$(curl -fsS -X POST "${GITLAB_URL}/api/v4/users/1/personal_access_tokens" \
+    -H "Authorization: Bearer ${oauth}" \
+    -H "Content-Type: application/json" \
+    -d "{\"name\":\"askesis-glab-$(date +%s)\",\"scopes\":[\"api\",\"read_repository\",\"write_repository\"],\"expires_at\":\"${expires}\"}")
+  pat=$(printf '%s' "$resp" | jq -r '.token // empty')
+  if [[ -z "$pat" ]]; then
+    echo "Failed to mint GitLab Personal Access Token via ${GITLAB_URL}/api/v4/users/1/personal_access_tokens" >&2
+    return 1
+  fi
+  printf '%s' "$pat" > "$PAT_CACHE"
+  chmod 600 "$PAT_CACHE"
+  printf '%s' "$pat"
+}
+
+configure_glab() {
+  local pat
+  pat=$(get_pat)
+  mkdir -p "${HOME}/.config/glab-cli"
+  cat > "${HOME}/.config/glab-cli/config.yml" <<EOF
+git_protocol: http
+check_update: false
+hosts:
+  ${GITLAB_HOST_PORT}:
+    token: ${pat}
+    api_protocol: http
+    git_protocol: http
+    api_host: ${GITLAB_HOST_PORT}
+EOF
+  chmod 600 "${HOME}/.config/glab-cli/config.yml"
+  printf '%s\n' "$pat"
+}
+
+if [[ "$MODE" == "glab" ]]; then
+  configure_glab >/dev/null
+  echo "Configured glab CLI for ${GITLAB_HOST_PORT} (user: ${GITLAB_ROOT_USER})"
+else
+  get_oauth
+  printf '\n'
 fi
-
-RESP=$(curl -fsS -X POST "${GITLAB_URL}/oauth/token" \
-  -H "Content-Type: application/x-www-form-urlencoded" \
-  --data-urlencode "grant_type=password" \
-  --data-urlencode "username=${GITLAB_ROOT_USER}" \
-  --data-urlencode "password=${GITLAB_ROOT_PASSWORD}")
-
-TOKEN=$(printf '%s' "$RESP" | jq -r '.access_token // empty')
-if [[ -z "$TOKEN" ]]; then
-  echo "Failed to obtain GitLab OAuth token from ${GITLAB_URL}/oauth/token (is GitLab CE ready?)" >&2
-  exit 1
-fi
-
-printf '%s' "$TOKEN" > "$CACHE_FILE"
-chmod 600 "$CACHE_FILE"
-printf '%s\n' "$TOKEN"

@@ -134,14 +134,14 @@
       "title": "GitLab Certified CI/CD & DevSecOps Workbench",
       "examName": "GitLab Certified CI/CD & DevSecOps",
       "shortBadge": "GitLab CI/CD • Local Stack",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "contentVersion": "GitLab CI/CD & DevSecOps (2026 Blueprint)",
       "reviewedDate": "2026-12-26",
       "provider": "container-compose",
       "domainsCount": 6,
       "labsCount": 6,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/gitlab-cicd/track.json",
-      "trackSha256": "beedce48a69a6a6ac65e9cd776f8460f7014ce616e820c141881ee1d7be88609",
+      "trackSha256": "8f2453c45e9dc2b2b6206efb20241e0a1f8c45d5dad587a5adc45f5858e17811",
       "stackFiles": [
         {
           "path": "compose.yaml",
@@ -151,7 +151,7 @@
         {
           "path": "workbench/Containerfile",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/gitlab-cicd/stack/workbench/Containerfile",
-          "sha256": "df738113eed5e44f2a5058966503fdad7d9efce5366fdee939019b5a39cc1782"
+          "sha256": "3f40c04d9766752f3762d730a34b06284a669b7193bdfe3d7df719149fc4f88d"
         },
         {
           "path": "workbench/gitlab-secscan",
@@ -161,7 +161,7 @@
         {
           "path": "workbench/gitlab-token",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/gitlab-cicd/stack/workbench/gitlab-token",
-          "sha256": "27dd2a3765ba3c4703c038f94099d40bd7f0cc8351216a0f348d1524527ab3b6"
+          "sha256": "eaf96bdd133a11386e41df22681eb88318bdef6229eefe4897fe284987b40959"
         }
       ]
     },
