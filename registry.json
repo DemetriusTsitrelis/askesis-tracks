@@ -30,7 +30,7 @@
       "domainsCount": 6,
       "labsCount": 6,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ccar-f/track.json",
-      "trackSha256": "1cdea706b81dce82b94d2d2221579904e6fa6befa458ead5ee389735782dc920",
+      "trackSha256": "056d3621d3fe3550fcb50aa60990941ef5c75491804ee7ade03a4bd6367a5a26",
       "stackFiles": [
         {
           "path": "compose.yaml",
@@ -67,7 +67,7 @@
       "domainsCount": 7,
       "labsCount": 10,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/cks/track.json",
-      "trackSha256": "44ebb0c05e95f15db77ccbf7cc17f913cdc741cb41b8b234f061841cd7065023",
+      "trackSha256": "74f850cf1ca75086f577a622d616059a231c272be7a647ee397c0c5bd7a9949c",
       "stackFiles": [
         {
           "path": "audit-policy.yaml",
@@ -104,7 +104,7 @@
       "domainsCount": 6,
       "labsCount": 7,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ica/track.json",
-      "trackSha256": "50675dfee72932d65a067369e3e671fb5de771b659f5e7fa5eeb3cd500e7bc22",
+      "trackSha256": "f6fbaeaf5fbcab84641ee76b95dcf8c42cf940c54b97acbc2d9acfc778f66659",
       "stackFiles": [
         {
           "path": "compose.yaml",

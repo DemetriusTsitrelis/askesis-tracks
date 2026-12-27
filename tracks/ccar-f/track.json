@@ -22,6 +22,12 @@
         "label": "Messages API Trace UI (:8090)",
         "url": "http://localhost:8090"
       }
+    ],
+    "defaultEnv": [
+      "TERM=xterm-256color",
+      "HOME=/home/learner",
+      "ANTHROPIC_BASE_URL=http://mock-claude:8090",
+      "ANTHROPIC_API_KEY=ccar-f-local-mock-key"
     ]
   },
   "domains": [

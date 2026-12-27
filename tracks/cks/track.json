@@ -22,6 +22,11 @@
         "label": "Local Lab Status UI (:8088)",
         "url": "http://localhost:8088"
       }
+    ],
+    "defaultEnv": [
+      "TERM=xterm-256color",
+      "HOME=/home/learner",
+      "KUBECONFIG=/home/learner/.kube/config"
     ]
   },
   "domains": [

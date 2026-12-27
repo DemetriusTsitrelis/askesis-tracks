@@ -22,6 +22,11 @@
         "label": "Local Mesh Status UI (:8089)",
         "url": "http://localhost:8089"
       }
+    ],
+    "defaultEnv": [
+      "TERM=xterm-256color",
+      "HOME=/home/learner",
+      "KUBECONFIG=/home/learner/.kube/config"
     ]
   },
   "domains": [
