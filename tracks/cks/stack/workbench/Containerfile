@@ -63,4 +63,6 @@ RUN useradd -m -s /bin/bash learner \
 USER learner
 WORKDIR /workspace
 
+
+RUN kubectl version --client && trivy --version && cosign version && jq --version
 CMD ["/bin/bash", "-c", "sync-kubeconfig || true; exec sleep infinity"]

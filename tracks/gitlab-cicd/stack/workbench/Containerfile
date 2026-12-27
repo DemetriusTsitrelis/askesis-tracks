@@ -34,4 +34,6 @@ RUN useradd -m -u 1000 -s /bin/bash learner \
 USER learner
 WORKDIR /workspace
 
+
+RUN glab --version && git --version && python3 --version && test -x /usr/local/bin/gitlab-token && test -x /usr/local/bin/gitlab-secscan
 CMD ["/bin/bash", "-c", "exec sleep infinity"]

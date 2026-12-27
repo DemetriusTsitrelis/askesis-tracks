@@ -19,4 +19,6 @@ RUN useradd -m -s /bin/bash learner \
 USER learner
 WORKDIR /workspace
 
+
+RUN node --version && python3 --version && jq --version && rg --version
 CMD ["/bin/bash", "-c", "exec sleep infinity"]

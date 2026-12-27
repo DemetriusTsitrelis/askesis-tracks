@@ -85,4 +85,6 @@ RUN useradd -m -s /bin/bash learner \
 USER learner
 WORKDIR /workspace
 
+
+RUN terraform version && jq --version && python3 --version
 CMD ["/bin/bash", "-c", "exec sleep infinity"]

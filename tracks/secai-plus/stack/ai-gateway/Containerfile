@@ -13,4 +13,6 @@ RUN chown -R gateway:gateway /app
 USER gateway
 EXPOSE 8093
 
+
+RUN python3 -m py_compile /app/server.py
 CMD ["python3", "/app/server.py"]

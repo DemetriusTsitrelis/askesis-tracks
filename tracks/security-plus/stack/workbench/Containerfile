@@ -25,4 +25,6 @@ RUN chmod -R a+rX /opt/secplus/fixtures \
 USER learner
 WORKDIR /workspace
 
+
+RUN openssl version && python3 --version && jq --version && test -d /opt/secplus/fixtures
 CMD ["/bin/bash", "-c", "exec sleep infinity"]

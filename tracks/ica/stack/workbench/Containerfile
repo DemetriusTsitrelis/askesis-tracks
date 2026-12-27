@@ -52,4 +52,6 @@ RUN useradd -m -s /bin/bash learner \
 USER learner
 WORKDIR /workspace
 
+
+RUN istioctl version --remote=false && kubectl version --client && jq --version
 CMD ["/bin/bash", "-c", "sync-kubeconfig || true; exec sleep infinity"]

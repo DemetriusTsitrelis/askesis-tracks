@@ -6,4 +6,6 @@ COPY server.mjs /app/server.mjs
 USER node
 EXPOSE 8092
 
+
+RUN node --check /app/server.mjs
 CMD ["node", "/app/server.mjs"]

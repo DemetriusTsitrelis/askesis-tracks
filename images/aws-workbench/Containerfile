@@ -39,4 +39,6 @@ ENV AWS_PAGER="" \
     TERM=xterm-256color \
     HOME=/home/learner
 
+
+RUN aws --version && jq --version && git --version && python3 --version
 CMD ["sleep", "infinity"]

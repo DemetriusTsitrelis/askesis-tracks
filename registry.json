@@ -40,7 +40,7 @@
         {
           "path": "mock-claude/Containerfile",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ccar-f/stack/mock-claude/Containerfile",
-          "sha256": "dc924ffb0abee740cb7e4f206ff8ed974e2b4e9a284def610283f48fdb349536"
+          "sha256": "f06b89acf83c88358463316cb0ce3c75c6591bd9c4fd386d04b8f0a1d4bbc745"
         },
         {
           "path": "mock-claude/server.mjs",
@@ -50,7 +50,7 @@
         {
           "path": "workbench/Containerfile",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ccar-f/stack/workbench/Containerfile",
-          "sha256": "92b68fcc6b2244ecf85d3f665ad0918c830b2bd7482a77d02a70445393f75b93"
+          "sha256": "7094f6ffbc55f04f466543b486bcad85887f3a9adc34053bff2855d57bda3543"
         }
       ]
     },
@@ -77,7 +77,7 @@
         {
           "path": "mock-gateway/Containerfile",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ccar-p/stack/mock-gateway/Containerfile",
-          "sha256": "4235e1042012a33b2080d3bcc8a26029ab30b565af9ba9faca59345d56ba6693"
+          "sha256": "45d76625779317ba79101a08bab5e1599189055dc8acb2f0745b4aaf904a4ff4"
         },
         {
           "path": "mock-gateway/server.mjs",
@@ -87,7 +87,7 @@
         {
           "path": "workbench/Containerfile",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ccar-p/stack/workbench/Containerfile",
-          "sha256": "92b68fcc6b2244ecf85d3f665ad0918c830b2bd7482a77d02a70445393f75b93"
+          "sha256": "7094f6ffbc55f04f466543b486bcad85887f3a9adc34053bff2855d57bda3543"
         }
       ]
     },
@@ -124,7 +124,7 @@
         {
           "path": "workbench/Containerfile",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/cks/stack/workbench/Containerfile",
-          "sha256": "01eb7a539f3a2c9a595f632134725ffb37e2aa5ab6778818e4c5f60e0dd7f764"
+          "sha256": "2e311b09df0a715eeccf42c4dd4b638f785d4134a0856570336672777d00c92c"
         }
       ]
     },
@@ -151,7 +151,7 @@
         {
           "path": "workbench/Containerfile",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/gitlab-cicd/stack/workbench/Containerfile",
-          "sha256": "3f40c04d9766752f3762d730a34b06284a669b7193bdfe3d7df719149fc4f88d"
+          "sha256": "e2b3e64566ea2c85e01f9dcdd16bc25cb91a211bd14b092d6f34d546a67f11f7"
         },
         {
           "path": "workbench/gitlab-secscan",
@@ -198,7 +198,7 @@
         {
           "path": "workbench/Containerfile",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/helm-k8s/stack/workbench/Containerfile",
-          "sha256": "2311b7dc48c426533d6de0c817e801bd531f164dd6d533f8f9309cd63875f93f"
+          "sha256": "def76ec5c280ff6c19a9372cd3be971994a113be1e640ffab66d5b00e1591951"
         }
       ]
     },
@@ -230,7 +230,7 @@
         {
           "path": "workbench/Containerfile",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ica/stack/workbench/Containerfile",
-          "sha256": "d6497bdfe16f63c859695abc0b212a0b7c2e3aca29399573d0c3059090e0a585"
+          "sha256": "dc3c3638f312b281e7dbd605ba699bd6a8021d3bbf49e8cdd4e9e21f6b7a466d"
         }
       ]
     },
@@ -252,7 +252,7 @@
         {
           "path": "agent-server/Containerfile",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/lcae/stack/agent-server/Containerfile",
-          "sha256": "238888c8ef3984f7cb7c78b8c9a90bafefd7e2663eda32ffc832f141989a4973"
+          "sha256": "9dfb41a7e1ba76f71b7c87e6ee9a33a4100d11a83714f511636f0923658c9063"
         },
         {
           "path": "agent-server/server.mjs",
@@ -324,7 +324,7 @@
         {
           "path": "ai-gateway/Containerfile",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/secai-plus/stack/ai-gateway/Containerfile",
-          "sha256": "c5fe85e21bb99e2bdf5a0e3ed0764526ae816581c2c02b31a2f0f616547f44b2"
+          "sha256": "22d0afe6b8a0552357f7bafc01b592a387777960afc6965f1139b8fa573f0b70"
         },
         {
           "path": "ai-gateway/server.py",
@@ -339,7 +339,7 @@
         {
           "path": "workbench/Containerfile",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/secai-plus/stack/workbench/Containerfile",
-          "sha256": "0eea92086be9f177d355dd2b751a1cf7a03feb0112c3f4032d6f46368f10ad4b"
+          "sha256": "174af78f24de5381e4561dc163ecafd69904ec7195ca0c1f6ca5c0b7f27adc17"
         }
       ]
     },
@@ -366,7 +366,7 @@
         {
           "path": "secops-ui/Containerfile",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/security-plus/stack/secops-ui/Containerfile",
-          "sha256": "8150e84404a63d735e1c3f34fb85ba17d54cb8d6c9330e5f25c61551a36f1468"
+          "sha256": "d501e051914080ced4c1b9d0fcd14a8662874466541cc8ca064aaafb7009473a"
         },
         {
           "path": "secops-ui/server.mjs",
@@ -376,7 +376,7 @@
         {
           "path": "workbench/Containerfile",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/security-plus/stack/workbench/Containerfile",
-          "sha256": "ea7024085b32ee020d228fb754830e7b309ecd18dae4e14d10e50d2d88545be3"
+          "sha256": "bef99fed4c2918d9bf75e13db62454761bd5d1de240269d4859cb475c0ff6504"
         },
         {
           "path": "workbench/fixtures/configs/firewall-rules.json",
@@ -443,7 +443,7 @@
         {
           "path": "state-backend/Containerfile",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/terraform-004/stack/state-backend/Containerfile",
-          "sha256": "590bb2c78fd14311c179f310593481f5a938d543bbc2855f2b3b71c14d34ed95"
+          "sha256": "df362815ddf3c341362055513a324724a96f9ed800906ad897196594c59925a5"
         },
         {
           "path": "state-backend/server.mjs",
@@ -453,7 +453,7 @@
         {
           "path": "workbench/Containerfile",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/terraform-004/stack/workbench/Containerfile",
-          "sha256": "c93c1b668d9aa10882e5f8151ce52d314fb2b9367aa6a7f04b3fd6fc44d99d46"
+          "sha256": "1ea291d9a2c187e97ff7d439ec895be3cac9637b56169b39166b850591825151"
         }
       ]
     }
