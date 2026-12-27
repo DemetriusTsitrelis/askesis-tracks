@@ -62,7 +62,7 @@ services:
       - cks-net
 
   workbench:
-    image: ghcr.io/demetriustsitrelis/askesis-cks-workbench:latest
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/cks-workbench:latest
     build:
       context: ./workbench
       dockerfile: Containerfile

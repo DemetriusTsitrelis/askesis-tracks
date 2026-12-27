@@ -21,16 +21,16 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - image_name: askesis-cks-workbench
+          - image_name: cks-workbench
             context: tracks/cks/stack/workbench
             file: tracks/cks/stack/workbench/Containerfile
-          - image_name: askesis-ica-workbench
+          - image_name: ica-workbench
             context: tracks/ica/stack/workbench
             file: tracks/ica/stack/workbench/Containerfile
-          - image_name: askesis-ccar-f-workbench
+          - image_name: ccar-f-workbench
             context: tracks/ccar-f/stack/workbench
             file: tracks/ccar-f/stack/workbench/Containerfile
-          - image_name: askesis-ccar-f-mock-claude
+          - image_name: ccar-f-mock-claude
             context: tracks/ccar-f/stack/mock-claude
             file: tracks/ccar-f/stack/mock-claude/Containerfile
     steps:
@@ -54,7 +54,7 @@ jobs:
         id: meta
         run: |
           OWNER_LOWER=$(printf '%s' "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
-          echo "image=ghcr.io/${OWNER_LOWER}/${{ matrix.image_name }}:latest" >> "$GITHUB_OUTPUT"
+          echo "image=ghcr.io/${OWNER_LOWER}/askesis-tracks/${{ matrix.image_name }}:latest" >> "$GITHUB_OUTPUT"
 
       - name: Build and push Containerfile
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0

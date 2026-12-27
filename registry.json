@@ -35,7 +35,7 @@
         {
           "path": "compose.yaml",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ccar-f/stack/compose.yaml",
-          "sha256": "882078739d45ef28143cf730f473a8d78437ee56230c15c4134c3c8de1c506c6"
+          "sha256": "15ee8c34cb9ea4c46832fa6ff8e7ed8245bc981b41c1917eab786f6eeef86b18"
         },
         {
           "path": "mock-claude/Containerfile",
@@ -77,7 +77,7 @@
         {
           "path": "compose.yaml",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/cks/stack/compose.yaml",
-          "sha256": "a35996d22b7b8a13572e77c05928e68315ee3b94df6f0fd754d34a036eacffb3"
+          "sha256": "c3d45dd10d5256a6f2a2ac42f6450dcd3ce4951deceee8ee0c79fa7810fd011c"
         },
         {
           "path": "demo-index.html",
@@ -109,7 +109,7 @@
         {
           "path": "compose.yaml",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ica/stack/compose.yaml",
-          "sha256": "97be493724b5fa50f84d9e9e18a0620e413fe924521a30f58ee02062d2ea3ffe"
+          "sha256": "fb4d5226b9c7d3cd390b4f55dbf363a7d7e0e466e2f424f4b04197abd27e858f"
         },
         {
           "path": "demo-index.html",
