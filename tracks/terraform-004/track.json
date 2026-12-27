@@ -727,7 +727,6 @@
       "number": "1.2",
       "domainId": "tf004-d1",
       "title": "Provider Version Constraints, Dependency Graph (terraform graph) & Lockfile Upgrades",
-      "duration": "25 min",
       "difficulty": "Intermediate",
       "taskIds": [
         "tf004-1.2",
@@ -743,7 +742,6 @@
         {
           "id": "tf004-lab-1-2-step-1",
           "title": "Verify provider version constraints, inspect terraform graph, and run init -upgrade",
-          "objective": "Confirm implicit and explicit dependency edges in terraform graph and validate .terraform.lock.hcl hashes across init -upgrade.",
           "commands": [
             {
               "label": "Create multi-resource config, init, export dependency graph & test init -upgrade",
@@ -754,7 +752,8 @@
             "description": "Confirm graph.dot encodes both implicit (primary -> seed) and explicit (audit -> primary) edges and .terraform.lock.hcl records both providers",
             "command": "cd /workspace/tf004-lab-1-2\ngrep -q 'local_file.primary.*random_id.seed' graph.dot\ngrep -q 'local_file.audit.*local_file.primary' graph.dot\ngrep -q 'provider \"registry.terraform.io/hashicorp/local\"' .terraform.lock.hcl\ngrep -q 'provider \"registry.terraform.io/hashicorp/random\"' .terraform.lock.hcl\necho \"TF004_GRAPH_LOCKFILE_VERIFIED\"",
             "expectedOutput": "TF004_GRAPH_LOCKFILE_VERIFIED"
-          }
+          },
+          "explanation": "Confirm implicit and explicit dependency edges in terraform graph and validate .terraform.lock.hcl hashes across init -upgrade."
         }
       ],
       "teardownCommands": [
@@ -762,6 +761,12 @@
           "label": "Destroy resources & remove workspace",
           "command": "cd /workspace/tf004-lab-1-2 && terraform destroy -auto-approve -no-color && cd /workspace && rm -rf /workspace/tf004-lab-1-2"
         }
+      ],
+      "estimatedMinutes": 25,
+      "estimatedCost": "$0 (local workbench)",
+      "skillIds": [],
+      "objectives": [
+        "Configure pessimistic (~>) provider version constraints, inspect implicit vs. explicit resource edges using terraform graph, verify .terraform.lock.hcl checksum pinning, and test terraform init -upgrade behavior against the offline provider mirror."
       ]
     },
     {
@@ -769,7 +774,6 @@
       "number": "2.2",
       "domainId": "tf004-d2",
       "title": "Resource Lifecycle Rules (replace_triggered_by, ignore_changes) & Sensitive State Security",
-      "duration": "30 min",
       "difficulty": "Intermediate",
       "taskIds": [
         "tf004-2.1",
@@ -785,7 +789,6 @@
         {
           "id": "tf004-lab-2-2-step-1",
           "title": "Test replace_triggered_by rotation and inspect sensitive values in terraform.tfstate",
-          "objective": "Trigger deterministic replacement via terraform_data + replace_triggered_by and verify CLI masking vs. plaintext state exposure.",
           "commands": [
             {
               "label": "Apply config with replace_triggered_by & audit sensitive state handling",
@@ -796,7 +799,8 @@
             "description": "Confirm CLI output masks sensitive output, state holds the rotated 20-char password, and db.secret has 0600 permissions",
             "command": "cd /workspace/tf004-lab-2-2\nOUT_LINE=$(terraform output -no-color)\necho \"$OUT_LINE\" | grep -q \"(sensitive value)\"\nSTATE_VAL=$(jq -r '.resources[] | select(.type==\"random_password\") | .instances[0].attributes.result' terraform.tfstate)\nFILE_VAL=$(cat db.secret)\nMODE=$(stat -c \"%a\" db.secret)\n[ \"${#STATE_VAL}\" -eq 20 ] && [ \"$STATE_VAL\" = \"$FILE_VAL\" ] && [ \"$MODE\" = \"600\" ] && echo \"TF004_LIFECYCLE_STATE_SECURITY_VERIFIED\"",
             "expectedOutput": "TF004_LIFECYCLE_STATE_SECURITY_VERIFIED"
-          }
+          },
+          "explanation": "Trigger deterministic replacement via terraform_data + replace_triggered_by and verify CLI masking vs. plaintext state exposure."
         }
       ],
       "teardownCommands": [
@@ -804,6 +808,12 @@
           "label": "Destroy resources & remove workspace",
           "command": "cd /workspace/tf004-lab-2-2 && terraform destroy -auto-approve -no-color && cd /workspace && rm -rf /workspace/tf004-lab-2-2"
         }
+      ],
+      "estimatedMinutes": 30,
+      "estimatedCost": "$0 (local workbench)",
+      "skillIds": [],
+      "objectives": [
+        "Practice lifecycle meta-arguments (replace_triggered_by with terraform_data, create_before_destroy, ignore_changes) and audit terraform.tfstate directly to observe why sensitive=true redacts CLI output while still storing secrets in plaintext state."
       ]
     },
     {
@@ -811,7 +821,6 @@
       "number": "3.3",
       "domainId": "tf004-d3",
       "title": "Plan JSON Interpretation (terraform show -json) & Modern -replace Remediation",
-      "duration": "25 min",
       "difficulty": "Intermediate",
       "taskIds": [
         "tf004-3.1",
@@ -828,7 +837,6 @@
         {
           "id": "tf004-lab-3-3-step-1",
           "title": "Inspect saved plan JSON for -replace actions and verify zero-drift post-apply",
-          "objective": "Verify that -replace produces a [delete, create] action in terraform show -json and leaves exit code 0 after apply.",
           "commands": [
             {
               "label": "Apply baseline, plan -replace to binary file, inspect JSON actions & apply",
@@ -839,7 +847,8 @@
             "description": "Confirm saved plan recorded delete+create on random_id.node and subsequent plan -detailed-exitcode returns 0 (zero drift)",
             "command": "cd /workspace/tf004-lab-3-3\njq -e '.resource_changes[] | select(.address==\"random_id.node\") | .change.actions == [\"delete\",\"create\"]' replace.plan.json >/dev/null\nterraform plan -detailed-exitcode -no-color >/dev/null\necho \"TF004_PLAN_REPLACE_VERIFIED\"",
             "expectedOutput": "TF004_PLAN_REPLACE_VERIFIED"
-          }
+          },
+          "explanation": "Verify that -replace produces a [delete, create] action in terraform show -json and leaves exit code 0 after apply."
         }
       ],
       "teardownCommands": [
@@ -847,6 +856,12 @@
           "label": "Destroy resources & remove workspace",
           "command": "cd /workspace/tf004-lab-3-3 && terraform destroy -auto-approve -no-color && cd /workspace && rm -rf /workspace/tf004-lab-3-3"
         }
+      ],
+      "estimatedMinutes": 25,
+      "estimatedCost": "$0 (local workbench)",
+      "skillIds": [],
+      "objectives": [
+        "Save binary execution plans, parse resource_changes[].change.actions via terraform show -json to distinguish create, update, and delete/create (replace), force deterministic resource replacement with terraform apply -replace= (instead of deprecated taint), and verify zero-drift with -detailed-exitcode."
       ]
     }
   ],
