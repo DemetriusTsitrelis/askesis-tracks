@@ -35,7 +35,7 @@
         {
           "path": "compose.yaml",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ccar-f/stack/compose.yaml",
-          "sha256": "0f13dcd74555400338ce4ab2f9feeda5c5ca7125b6bacb516fcad05796c2736a"
+          "sha256": "e4f38fbf70d315892ebb25bdaf3a68d8e17b54500a87726cc3e1eb0b6d57517f"
         },
         {
           "path": "mock-claude/Containerfile",
@@ -72,7 +72,7 @@
         {
           "path": "compose.yaml",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ccar-p/stack/compose.yaml",
-          "sha256": "0fb304e7fbcbdeaecb4d69e19f9b61ed746960a93c6fd0e5f7d27628594c4f96"
+          "sha256": "83c7c72392deac1b55f84e10930f7ae5f03cbd81ab0abc39aefff7440f425735"
         },
         {
           "path": "mock-gateway/Containerfile",
@@ -114,7 +114,7 @@
         {
           "path": "compose.yaml",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/cks/stack/compose.yaml",
-          "sha256": "189ccfd536e4e3bc082ecae5f27377fb407412c22186398bfc4488aaa94b62a2"
+          "sha256": "3398382b641661afd8016c08ba235aae92330e463026cb4c1bc4bb2c1c5fde17"
         },
         {
           "path": "demo-index.html",
@@ -146,7 +146,7 @@
         {
           "path": "compose.yaml",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/gitlab-cicd/stack/compose.yaml",
-          "sha256": "cdf9d8df6aee867ada1acda33b6127f99ca39189834ae7151b3409e51d7cb551"
+          "sha256": "a14f18f49e2b4319f2f3c183412e87cd722691bbf329c8efc4a5d6f0cb7543d0"
         },
         {
           "path": "workbench/Containerfile",
@@ -183,7 +183,7 @@
         {
           "path": "compose.yaml",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/helm-k8s/stack/compose.yaml",
-          "sha256": "cd7162eac983bd693f669baf9f6ba67aa635637d2951ebf531b5df8afe0f2408"
+          "sha256": "5f254a27344613e6491711bfa95f123e31692b058ec52d55c11340b6552730bc"
         },
         {
           "path": "demo-index.html",
@@ -220,7 +220,7 @@
         {
           "path": "compose.yaml",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ica/stack/compose.yaml",
-          "sha256": "4299e2aa35eb48227db1f5ace13ec2385fd691b4cdf30e36754a1cf849a710e2"
+          "sha256": "917512deacdba27840bf25f838c4f9c8fca69d646ea76bd307a3de0bb2e6ee74"
         },
         {
           "path": "demo-index.html",
@@ -262,7 +262,7 @@
         {
           "path": "compose.yaml",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/lcae/stack/compose.yaml",
-          "sha256": "6afa5ebd78e685ecb10ba81dee5c4bf0e4c8de5afff4c545d7559e3df7554378"
+          "sha256": "1533aeb355abf822132ebc31e4a85747d4080b386db62fef50dda6ea1f77d286"
         },
         {
           "path": "workbench/Containerfile",
@@ -334,7 +334,7 @@
         {
           "path": "compose.yaml",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/secai-plus/stack/compose.yaml",
-          "sha256": "e7d7477950f451951f1afeb5ab9087790f1492efb34a4d5407770339fcaaecd0"
+          "sha256": "9467ef2ef27ac25b037eef1e91cf9c2c1a07469291aee620ba4fb119397339a9"
         },
         {
           "path": "workbench/Containerfile",
@@ -361,7 +361,7 @@
         {
           "path": "compose.yaml",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/security-plus/stack/compose.yaml",
-          "sha256": "0aa34ae58072829fbc97387e861e181c3d1e44502e17d76c06a159277188b123"
+          "sha256": "57f213eb2014ffda05ce723aef10ad2009270df2ee699bbd5b5a9d7e123257d9"
         },
         {
           "path": "secops-ui/Containerfile",
@@ -438,7 +438,7 @@
         {
           "path": "compose.yaml",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/terraform-004/stack/compose.yaml",
-          "sha256": "3039f1a733c6814831d2dfb400b6f205ae2db11b66b228e1b2566d8818610bf4"
+          "sha256": "b4898bad6326f02914cba913b3f0f1a874e196045f2f412b1cc0d018d5803948"
         },
         {
           "path": "state-backend/Containerfile",

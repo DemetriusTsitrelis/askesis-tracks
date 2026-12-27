@@ -41,4 +41,4 @@ jobs:
           gh release create "$TAG" registry.json registry.json.sha256 \
             --title "Askesis Track Catalog ${TAG}" \
             --notes "Immutable commit-pinned track catalog built from commit \`${{ github.sha }}\`." \
-            --verify-tag || gh release upload "$TAG" registry.json registry.json.sha256 --clobber
+            --verify-tag

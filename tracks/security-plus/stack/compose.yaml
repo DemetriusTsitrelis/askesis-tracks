@@ -2,7 +2,7 @@ name: cert-workbench-security-plus
 
 services:
   secops-ui:
-    image: ghcr.io/demetriustsitrelis/askesis-tracks/security-plus-secops-ui:sha-67b88e2b1cbb
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/security-plus-secops-ui@sha256:bdcd97bb83e20b416ed16680b374c5c3cefcf5e9bf1f756286f5589eb4bc8e5e # sha-67b88e2b1cbb
     build:
       context: ./secops-ui
       dockerfile: Containerfile
@@ -19,7 +19,7 @@ services:
       retries: 12
 
   workbench:
-    image: ghcr.io/demetriustsitrelis/askesis-tracks/security-plus-workbench:sha-67b88e2b1cbb
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/security-plus-workbench@sha256:eb90fdbe731c56785085ccc9314cce07b3b40cf1efd2b3208d354298404e52a7 # sha-67b88e2b1cbb
     build:
       context: ./workbench
       dockerfile: Containerfile

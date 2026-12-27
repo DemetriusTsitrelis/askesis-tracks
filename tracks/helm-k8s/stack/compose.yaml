@@ -61,7 +61,7 @@ services:
       - helm-k8s-net
 
   workbench:
-    image: ghcr.io/demetriustsitrelis/askesis-tracks/helm-k8s-workbench:sha-67b88e2b1cbb
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/helm-k8s-workbench@sha256:e30bf090c62449df78d20831d684a14cc4fc87c20ad6766ae16cd0c48ceddda2 # sha-67b88e2b1cbb
     build:
       context: ./workbench
       dockerfile: Containerfile
