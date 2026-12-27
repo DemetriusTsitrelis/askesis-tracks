@@ -1,0 +1,60 @@
+FROM debian:bookworm-slim
+
+ARG TARGETARCH
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      bash \
+      bash-completion \
+      ca-certificates \
+      curl \
+      git \
+      gnupg \
+      jq \
+      less \
+      openssl \
+      python3 \
+      vim-tiny \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install kubectl (pinned to Kubernetes v1.31.4 matching the local k3s cluster)
+RUN ARCH="${TARGETARCH:-$(dpkg --print-architecture)}" \
+    && case "${ARCH}" in \
+         amd64|arm64) ;; \
+         *) echo "Unsupported arch: ${ARCH}" && exit 1 ;; \
+       esac \
+    && curl -fsSL "https://dl.k8s.io/release/v1.31.4/bin/linux/${ARCH}/kubectl" -o /usr/local/bin/kubectl \
+    && chmod +x /usr/local/bin/kubectl
+
+# Install Helm v3 (multi-arch amd64/arm64)
+RUN ARCH="${TARGETARCH:-$(dpkg --print-architecture)}" \
+    && case "${ARCH}" in \
+         amd64|arm64) ;; \
+         *) echo "Unsupported arch: ${ARCH}" && exit 1 ;; \
+       esac \
+    && curl -fsSL "https://get.helm.sh/helm-v3.16.4-linux-${ARCH}.tar.gz" \
+       | tar -xz --strip-components=1 -C /usr/local/bin "linux-${ARCH}/helm" \
+    && chmod +x /usr/local/bin/helm
+
+# Sync kubeconfig from shared k3s volume pointing API server to https://k3s:6443
+RUN cat <<'EOF' > /usr/local/bin/sync-kubeconfig
+#!/usr/bin/env bash
+set -euo pipefail
+mkdir -p "${HOME}/.kube"
+if [ -f /kubeconfig/kubeconfig.yaml ]; then
+  sed 's|https://127\.0\.0\.1:6443|https://k3s:6443|g' /kubeconfig/kubeconfig.yaml > "${HOME}/.kube/config"
+  chmod 600 "${HOME}/.kube/config"
+fi
+EOF
+RUN chmod +x /usr/local/bin/sync-kubeconfig
+
+RUN useradd -m -s /bin/bash learner \
+    && mkdir -p /workspace /home/learner/.kube \
+    && chown -R learner:learner /workspace /home/learner/.kube \
+    && echo 'sync-kubeconfig 2>/dev/null || true' >> /home/learner/.bashrc \
+    && echo 'alias k=kubectl' >> /home/learner/.bashrc \
+    && echo 'alias h=helm' >> /home/learner/.bashrc
+
+USER learner
+WORKDIR /workspace
+
+CMD ["/bin/bash", "-c", "sync-kubeconfig || true; exec sleep infinity"]
