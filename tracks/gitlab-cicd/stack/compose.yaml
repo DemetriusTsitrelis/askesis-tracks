@@ -45,7 +45,7 @@ services:
       start_period: 120s
 
   gitlab-runner:
-    image: ghcr.io/demetriustsitrelis/askesis-tracks/gitlab-cicd-runner:latest
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/gitlab-cicd-runner@sha256:3d2fd8cd08d593b038f62b361ed64b4fed1ebddf4726e5da19387d0fe547bc87 # sha-0b9c9df
     build:
       context: .
       dockerfile: ./runner/Containerfile
