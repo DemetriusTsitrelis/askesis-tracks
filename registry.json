@@ -240,14 +240,14 @@
       "title": "LangChain Certified Agent Engineer Workbench",
       "examName": "LangChain Certified Agent Engineer",
       "shortBadge": "LCAE • Local Agent Server & LangSmith",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "contentVersion": "LCAE (2026 Blueprint)",
       "reviewedDate": "2026-12-26",
       "provider": "container-compose",
       "domainsCount": 4,
       "labsCount": 6,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/lcae/track.json",
-      "trackSha256": "5960a9d7c210698b9cc786d2e1351ae47da9c2c6195a92032acc51c6efc499b0",
+      "trackSha256": "9234355e366e436294f02f085fdb8f7deb637773e4ccd8bd46c768cce64487cc",
       "stackFiles": [
         {
           "path": "agent-server/Containerfile",
@@ -267,7 +267,7 @@
         {
           "path": "workbench/Containerfile",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/lcae/stack/workbench/Containerfile",
-          "sha256": "7444f27225a90f1d8bd36376d64e734ea0cf3809c49a6e758b8198df5d7b226d"
+          "sha256": "30dfc8122e7fd48e6bb6cf9618b4cfa95e12717360e3e7217521de4d9b5d01a3"
         },
         {
           "path": "workbench/lcae_kit/__init__.py",

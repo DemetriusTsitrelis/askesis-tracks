@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "id": "lcae",
   "code": "LCAE",
   "title": "LangChain Certified Agent Engineer Workbench",
@@ -131,7 +131,7 @@
       "domainId": "lcae-d1",
       "number": "1.1",
       "title": "Local LCAE Stack, Stateful Tool-Calling Graph & Typed Reducers",
-      "summary": "Verify the $0 local LCAE Compose stack (Python 3.11 + Node.js + SQLite workbench and local Agent Server / LangSmith Trace UI on :8092), then build a LangGraph-style StateGraph with an Annotated append reducer, conditional tool routing, and deterministic loop termination.",
+      "summary": "Verify the $0 local LCAE Compose stack (Python 3.13 + Node.js + SQLite workbench and local Agent Server / LangSmith Trace UI on :8092), then build a LangGraph-style StateGraph with an Annotated append reducer, conditional tool routing, and deterministic loop termination.",
       "estimatedMinutes": 15,
       "estimatedCost": "$0 (100% local containers)",
       "taskIds": [
@@ -140,9 +140,9 @@
       "skillIds": [
         "1.1"
       ],
-      "architectureDiagram": "  ┌──────────────────────────────────────────────────────────────────┐\n  │  LCAE Compose Stack (lcae-net, unprivileged)                     │\n  │                                                                  │\n  │  workbench (Python 3.11 + lcae_kit)      agent-server (:8092)    │\n  │  START ─▶ agent_node ──(tool_calls?)──▶  /v1/chat/completions    │\n  │             ▲              │ yes         /runs + /datasets       │\n  │             └── tool_node ◀┘             /assistants + /threads  │\n  │                  │ no                                            │\n  │                  ▼                                               │\n  │                 END                      127.0.0.1:8092 Trace UI │\n  └──────────────────────────────────────────────────────────────────┘",
+      "architectureDiagram": "  ┌──────────────────────────────────────────────────────────────────┐\n  │  LCAE Compose Stack (lcae-net, unprivileged)                     │\n  │                                                                  │\n  │  workbench (Python 3.13 + lcae_kit)      agent-server (:8092)    │\n  │  START ─▶ agent_node ──(tool_calls?)──▶  /v1/chat/completions    │\n  │             ▲              │ yes         /runs + /datasets       │\n  │             └── tool_node ◀┘             /assistants + /threads  │\n  │                  │ no                                            │\n  │                  ▼                                               │\n  │                 END                      127.0.0.1:8092 Trace UI │\n  └──────────────────────────────────────────────────────────────────┘",
       "objectives": [
-        "Confirm Python 3.11, Node.js, jq, SQLite, and lcae_kit are ready and agent-server responds on :8092.",
+        "Confirm Python 3.13, Node.js, jq, SQLite, and lcae_kit are ready and agent-server responds on :8092.",
         "Define a TypedDict graph state using Annotated[list[dict], operator.add] so node updates append messages instead of overwriting history.",
         "Route dynamically via add_conditional_edges between the LLM node and tool execution node until no tool_calls remain."
       ],
@@ -162,7 +162,7 @@
         {
           "id": "lcae-1-1-s1",
           "title": "Verify LCAE workbench runtime and local Agent Server / Trace UI (:8092)",
-          "explanation": "Confirm Python 3.11, Node.js, jq, and the preinstalled lcae_kit module, then verify the local Agent Server & LangSmith Trace Inspector on http://agent-server:8092 responds to /health and /v1/chat/completions.",
+          "explanation": "Confirm Python 3.13, Node.js, jq, and the preinstalled lcae_kit module, then verify the local Agent Server & LangSmith Trace Inspector on http://agent-server:8092 responds to /health and /v1/chat/completions.",
           "commands": [
             {
               "label": "Check toolchain and send a smoke test to /v1/chat/completions",

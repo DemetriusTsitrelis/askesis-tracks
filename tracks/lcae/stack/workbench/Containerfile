@@ -13,7 +13,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       vim-tiny \
     && rm -rf /var/lib/apt/lists/*
 
-COPY lcae_kit /usr/local/lib/python3.11/site-packages/lcae_kit
+COPY lcae_kit /opt/lcae_kit
+ENV PYTHONPATH=/opt
+
+RUN python3 -c "import lcae_kit; print('lcae_kit import OK')"
 
 RUN useradd -m -s /bin/bash learner \
     && mkdir -p /workspace \
