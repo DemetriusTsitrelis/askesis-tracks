@@ -1,6 +1,6 @@
 services:
   k3s:
-    image: rancher/k3s:v1.31.4-k3s1
+    image: rancher/k3s:v1.31.4-k3s1@sha256:627fc392e5e7992fb8aa738fb04bc0c9ae9a068999cb4cfbea5858661cd79d04
     container_name: cert-workbench-cks-k3s
     command:
       - server
@@ -39,7 +39,7 @@ services:
       retries: 24
 
   audit-permissions:
-    image: busybox:1.36
+    image: busybox:1.36@sha256:73aaf090f3d85aa34ee199857f03fa3a95c8ede2ffd4cc2cdb5b94e566b11662
     container_name: cert-workbench-cks-audit-perms
     depends_on:
       - k3s
@@ -51,7 +51,7 @@ services:
       - cks-net
 
   demo-app:
-    image: nginx:1.27-alpine
+    image: nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
     container_name: cert-workbench-cks-demo-app
     restart: unless-stopped
     volumes:

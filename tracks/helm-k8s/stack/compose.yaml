@@ -2,7 +2,7 @@ name: cert-workbench-helm-k8s
 
 services:
   k3s:
-    image: rancher/k3s:v1.31.4-k3s1
+    image: rancher/k3s:v1.31.4-k3s1@sha256:627fc392e5e7992fb8aa738fb04bc0c9ae9a068999cb4cfbea5858661cd79d04
     container_name: cert-workbench-helm-k8s-k3s
     command:
       - server
@@ -33,7 +33,7 @@ services:
       retries: 24
 
   oci-registry:
-    image: registry:2
+    image: registry:2@sha256:a3d8aaa63ed8681a604f1dea0aa03f100d5895b6a58ace528858a7b332415373
     container_name: cert-workbench-helm-k8s-oci-registry
     restart: unless-stopped
     environment:
@@ -49,7 +49,7 @@ services:
       retries: 12
 
   status-ui:
-    image: nginx:1.27-alpine
+    image: nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
     container_name: cert-workbench-helm-k8s-status-ui
     restart: unless-stopped
     volumes:

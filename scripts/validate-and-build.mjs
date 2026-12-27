@@ -8,7 +8,12 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
 const TRACKS_DIR = path.join(REPO_ROOT, 'tracks');
 const REGISTRY_PATH = path.join(REPO_ROOT, 'registry.json');
-const RAW_BASE = 'https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main';
+const CATALOG_REF = process.env.CATALOG_REF || 'main';
+assert(
+  CATALOG_REF === 'main' || /^[0-9a-f]{40}$/.test(CATALOG_REF),
+  `CATALOG_REF must be "main" or a 40-char git commit SHA (got "${CATALOG_REF}")`
+);
+const RAW_BASE = `https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/${CATALOG_REF}`;
 const CHECK_ONLY = process.argv.includes('--check');
 
 function sha256File(filePath) {
@@ -58,11 +63,9 @@ function validateTrack(dirName, track, trackDir) {
   for (const lab of track.labs) {
     assert(!labIds.has(lab.id), `${dirName}: duplicate lab id ${lab.id}`);
     labIds.add(lab.id);
-    if (!/(?:^|-)domain-0$/.test(lab.domainId)) {
-      assert(domainIds.has(lab.domainId), `${dirName}: lab ${lab.id} unknown domainId ${lab.domainId}`);
-      for (const tid of lab.taskIds || []) {
-        assert(taskIds.has(tid), `${dirName}: lab ${lab.id} unknown taskId ${tid}`);
-      }
+    assert(domainIds.has(lab.domainId), `${dirName}: lab ${lab.id} unknown domainId ${lab.domainId}`);
+    for (const tid of lab.taskIds || []) {
+      assert(taskIds.has(tid), `${dirName}: lab ${lab.id} unknown taskId ${tid}`);
     }
     assert(Array.isArray(lab.steps) && lab.steps.length > 0, `${dirName}: lab ${lab.id} has no steps`);
     for (const step of lab.steps) {

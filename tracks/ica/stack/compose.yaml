@@ -2,7 +2,7 @@ name: cert-workbench-ica
 
 services:
   k3s:
-    image: rancher/k3s:v1.34.13-k3s1
+    image: rancher/k3s:v1.34.13-k3s1@sha256:fb940fd33b04fe6894e5c09ca1d976e25a5eb378e2ee49144401d660dd1d306f
     container_name: cert-workbench-ica-k3s
     restart: unless-stopped
     privileged: true
@@ -33,7 +33,7 @@ services:
       retries: 24
 
   demo-app:
-    image: nginx:1.27-alpine
+    image: nginx:1.27-alpine@sha256:65645c7bb6a0661892a8b03b89d0743208a18dd2f3f17a54ef4b76fb8e2f2a10
     container_name: cert-workbench-ica-demo-app
     restart: unless-stopped
     volumes:

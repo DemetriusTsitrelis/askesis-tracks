@@ -8,14 +8,14 @@
       "title": "AWS AIP-C01 Workbench",
       "examName": "AWS Certified Generative AI Developer – Professional",
       "shortBadge": "AIP-C01 • Dec 2026",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "contentVersion": "AIP-C01 (2026 Exam Guide)",
       "reviewedDate": "2026-12-24",
       "provider": "container",
       "domainsCount": 6,
       "labsCount": 8,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/aip-c01/track.json",
-      "trackSha256": "b78cfc02dc226888cbfecee5499b7a623a27b8ca102cb79dfd858bfcdbaa093c"
+      "trackSha256": "f5838eec9da47acc79f36269f9686f1f744d96bb741b43981015ad058d7b00e6"
     },
     {
       "id": "ccar-f",
@@ -114,7 +114,7 @@
         {
           "path": "compose.yaml",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/cks/stack/compose.yaml",
-          "sha256": "c3d45dd10d5256a6f2a2ac42f6450dcd3ce4951deceee8ee0c79fa7810fd011c"
+          "sha256": "b6c6b1161b9b0ab6de15a504e40b5e5caee13eb91ba656fde9a23a624e5992ee"
         },
         {
           "path": "demo-index.html",
@@ -146,7 +146,7 @@
         {
           "path": "compose.yaml",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/gitlab-cicd/stack/compose.yaml",
-          "sha256": "e0f832efc39f1a4fe2f7c73f53ab5087ffe72f8714c8ccbaa71b50f25524ab47"
+          "sha256": "d5ca95f5015e922248c10cbf3b175043ff1e84cd9f3a4b2662dbcfbdba3523e7"
         },
         {
           "path": "workbench/Containerfile",
@@ -183,7 +183,7 @@
         {
           "path": "compose.yaml",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/helm-k8s/stack/compose.yaml",
-          "sha256": "001d5b3df7aa804591a21c89bd74cb2383ec03b4babbfc28521582a37f8f1201"
+          "sha256": "c4e7a99b5a502a24add1071730843f06f08178cf14c907a934dc71b9b92e793b"
         },
         {
           "path": "demo-index.html",
@@ -220,7 +220,7 @@
         {
           "path": "compose.yaml",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/ica/stack/compose.yaml",
-          "sha256": "fb4d5226b9c7d3cd390b4f55dbf363a7d7e0e466e2f424f4b04197abd27e858f"
+          "sha256": "af49824db5f080e24eb13f7b4682e95e7730195d368fe6c436e63ac4a9700816"
         },
         {
           "path": "demo-index.html",
@@ -297,14 +297,14 @@
       "title": "AWS SCS-C03 Workbench",
       "examName": "AWS Certified Security – Specialty",
       "shortBadge": "SCS-C03 • Dec 2026",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "contentVersion": "SCS-C03 (2026 Exam Guide)",
       "reviewedDate": "2026-12-24",
       "provider": "container",
       "domainsCount": 7,
       "labsCount": 8,
       "trackUrl": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/scs-c03/track.json",
-      "trackSha256": "c928684aa458d6123550f976779e61c8baae15884d703e405b834f498b67a177"
+      "trackSha256": "fdecbb446d0d62a85d5d8f275d07a24f56d713c08aba2ac2fe23068d2b52a5dd"
     },
     {
       "id": "secai-plus",
@@ -438,7 +438,7 @@
         {
           "path": "compose.yaml",
           "url": "https://raw.githubusercontent.com/DemetriusTsitrelis/askesis-tracks/main/tracks/terraform-004/stack/compose.yaml",
-          "sha256": "02e9e80879eb13f16675385a14ec1c2dbfe52793cd021cb3a5191e9e3cab3ebd"
+          "sha256": "61852587fe9f323f54de21030901f758eb0b33a9398a2eea7fd6454883760e26"
         },
         {
           "path": "state-backend/Containerfile",

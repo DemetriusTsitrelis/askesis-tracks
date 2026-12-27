@@ -94,7 +94,10 @@ jobs:
         id: meta
         run: |
           OWNER_LOWER=$(printf '%s' "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
-          echo "image=ghcr.io/${OWNER_LOWER}/askesis-tracks/${{ matrix.image_name }}:latest" >> "$GITHUB_OUTPUT"
+          SHORT_SHA=$(printf '%s' "${{ github.sha }}" | cut -c1-12)
+          BASE="ghcr.io/${OWNER_LOWER}/askesis-tracks/${{ matrix.image_name }}"
+          echo "image_latest=${BASE}:latest" >> "$GITHUB_OUTPUT"
+          echo "image_sha=${BASE}:sha-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
 
       - name: Build and push Containerfile
         uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
@@ -103,7 +106,11 @@ jobs:
           file: ${{ matrix.file }}
           platforms: linux/amd64,linux/arm64
           push: true
+          provenance: mode=min
+          sbom: true
           labels: |
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
           tags: |
-            ${{ steps.meta.outputs.image }}
+            ${{ steps.meta.outputs.image_latest }}
+            ${{ steps.meta.outputs.image_sha }}
