@@ -45,7 +45,10 @@ services:
       start_period: 120s
 
   gitlab-runner:
-    image: gitlab/gitlab-runner:latest@sha256:38e4920459df37a1ead36c8d02116c876e584134ce99bfe7dea2e50e7d81afdf
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/gitlab-cicd-runner:latest
+    build:
+      context: .
+      dockerfile: ./runner/Containerfile
     container_name: cert-workbench-gitlab-cicd-runner
     restart: unless-stopped
     depends_on:
@@ -59,9 +62,6 @@ services:
     command:
       - |
         set -euo pipefail
-        if ! command -v python3 >/dev/null 2>&1; then
-          apt-get update -qq && apt-get install -y -qq --no-install-recommends python3 >/dev/null 2>&1 || true
-        fi
         until curl -fsS "$$CI_SERVER_URL/-/readiness" | grep -q '"status":"ok"'; do
           echo "Waiting for GitLab CE before registering runner..."
           sleep 5
@@ -90,7 +90,6 @@ services:
         exec gitlab-runner run --user=gitlab-runner --working-directory=/home/gitlab-runner
     volumes:
       - gitlab-runner-config:/etc/gitlab-runner
-      - ./workbench/gitlab-secscan:/usr/local/bin/gitlab-secscan:ro
     networks:
       - gitlab-cicd-net
 

@@ -2,8 +2,10 @@ FROM node:24-alpine
 
 WORKDIR /app
 COPY server.mjs /app/server.mjs
+RUN mkdir -p /data && chown -R node:node /data
 
 USER node
+VOLUME /data
 EXPOSE 8097
 
 

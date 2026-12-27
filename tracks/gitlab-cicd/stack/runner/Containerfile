@@ -1,0 +1,9 @@
+FROM gitlab/gitlab-runner:latest@sha256:38e4920459df37a1ead36c8d02116c876e584134ce99bfe7dea2e50e7d81afdf
+
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends python3 && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY workbench/gitlab-secscan /usr/local/bin/gitlab-secscan
+RUN chmod 0755 /usr/local/bin/gitlab-secscan && \
+    python3 -m py_compile /usr/local/bin/gitlab-secscan

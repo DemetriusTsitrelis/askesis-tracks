@@ -64,6 +64,9 @@ jobs:
           - image_name: gitlab-cicd-workbench
             context: tracks/gitlab-cicd/stack/workbench
             file: tracks/gitlab-cicd/stack/workbench/Containerfile
+          - image_name: gitlab-cicd-runner
+            context: tracks/gitlab-cicd/stack
+            file: tracks/gitlab-cicd/stack/runner/Containerfile
           - image_name: helm-k8s-workbench
             context: tracks/helm-k8s/stack/workbench
             file: tracks/helm-k8s/stack/workbench/Containerfile

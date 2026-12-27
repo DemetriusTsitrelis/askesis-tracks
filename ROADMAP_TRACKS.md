@@ -1,6 +1,6 @@
 # Askesis — Candidate Future Certification Tracks
 
-Tracks currently shipped in Askesis: **SAP-C03**, **SCS-C03**, **AIP-C01**, **CKS**, **ICA**, **CCAR-F**, **CCAR-P**, **LCAE**, **SecAI+ (`CY0-001`)**, **Security+ (`SY0-701`)**, **GitLab CI/CD**, **Helm**, and **Terraform Associate (`004`)**.
+Tracks currently shipped in Askesis: **SAP-C03**, **SCS-C03**, **AIP-C01**, **CKS**, **ICA**, **CCAR-F**, **CCAR-P**, **LCAE**, **SecAI+ (`CY0-001`)**, **Security+ (`SY0-801`)**, **GitLab CI/CD**, **Helm**, and **Terraform Associate (`004`)**.
 
 Below is the prioritized backlog of current IT, cloud, DevOps, security, and AI certifications that fit Askesis's hands-on, verifiable lab architecture.
 
