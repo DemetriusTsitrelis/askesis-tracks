@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "2.2.7",
+  "version": "2.2.8",
   "id": "security-plus",
   "code": "SY0-801",
   "title": "CompTIA Security+ (SY0-801) Workbench",
@@ -2361,8 +2361,8 @@
       "prompt": "Which document defines the maximum tolerable data loss measured in time for a critical system?",
       "options": [
         {
-          "label": "Recovery point objective (RPO).",
-          "explanation": "Correct — RPO defines acceptable data loss window."
+          "label": "Service level indicator (SLI).",
+          "explanation": "An SLI is a measured metric, not a recovery target."
         },
         {
           "label": "Recovery time objective (RTO).",
@@ -2373,11 +2373,11 @@
           "explanation": "MTBF measures reliability."
         },
         {
-          "label": "Service level indicator (SLI).",
-          "explanation": "An SLI is a measured metric, not a recovery target."
+          "label": "Recovery point objective (RPO).",
+          "explanation": "Correct — RPO defines acceptable data loss window."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 3
     },
     {
       "id": "secplus-bank-d1-1",
@@ -2385,23 +2385,23 @@
       "prompt": "Which control type is a security awareness training program?",
       "options": [
         {
-          "label": "Managerial/administrative preventive control.",
-          "explanation": "Correct — training is an administrative control intended to prevent incidents."
+          "label": "Physical deterrent control.",
+          "explanation": "Training is not a physical control."
         },
         {
           "label": "Technical detective control.",
           "explanation": "Training is not a technical mechanism."
         },
         {
-          "label": "Physical deterrent control.",
-          "explanation": "Training is not a physical control."
+          "label": "Managerial/administrative preventive control.",
+          "explanation": "Correct — training is an administrative control intended to prevent incidents."
         },
         {
           "label": "Corrective technical control.",
           "explanation": "Training does not remediate after an incident."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 2
     }
   ],
   "alignment": {

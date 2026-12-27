@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.3.3",
+  "version": "1.3.4",
   "id": "ccar-p",
   "code": "CCAR-P",
   "title": "Claude Certified Architect – Professional Workbench",
@@ -1883,23 +1883,23 @@
       "prompt": "A system prompt and a long, stable reference document are sent on every request. What reduces latency and cost most?",
       "options": [
         {
-          "label": "Use prompt caching with a cache breakpoint after the stable prefix.",
-          "explanation": "Correct — caching reuses the processed stable prefix across requests."
+          "label": "Move the document after the user's question.",
+          "explanation": "Variable content before the stable prefix breaks cache reuse."
         },
         {
           "label": "Paraphrase the document differently each request.",
           "explanation": "Changing the prefix defeats caching."
         },
         {
-          "label": "Move the document after the user's question.",
-          "explanation": "Variable content before the stable prefix breaks cache reuse."
+          "label": "Use prompt caching with a cache breakpoint after the stable prefix.",
+          "explanation": "Correct — caching reuses the processed stable prefix across requests."
         },
         {
           "label": "Raise temperature.",
           "explanation": "Temperature does not affect input processing cost."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 2
     },
     {
       "id": "ccar-p-bank-d3-1",
@@ -1931,23 +1931,23 @@
       "prompt": "A client receives HTTP 429 and 529 errors during peak traffic. What is the correct client behavior?",
       "options": [
         {
-          "label": "Retry with exponential backoff and jitter, honoring `retry-after` headers.",
-          "explanation": "Correct — backoff with jitter avoids synchronized retry storms."
+          "label": "Treat errors as permanent and drop requests.",
+          "explanation": "429/529 are transient and retryable."
         },
         {
           "label": "Retry immediately in a tight loop.",
           "explanation": "Immediate retries worsen overload."
         },
         {
-          "label": "Treat errors as permanent and drop requests.",
-          "explanation": "429/529 are transient and retryable."
+          "label": "Retry with exponential backoff and jitter, honoring `retry-after` headers.",
+          "explanation": "Correct — backoff with jitter avoids synchronized retry storms."
         },
         {
           "label": "Switch to a random different API key per retry.",
           "explanation": "Key rotation to evade limits violates usage policy."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 2
     },
     {
       "id": "ccar-p-bank-d5-1",
@@ -1955,12 +1955,12 @@
       "prompt": "A customer-facing assistant reads uploaded documents that may contain injected instructions. Which control is most robust?",
       "options": [
         {
-          "label": "Treat document content as untrusted data, restrict tool permissions to least privilege, and require confirmation for high-impact actions.",
-          "explanation": "Correct — defense in depth limits impact even if an injection partly succeeds."
-        },
-        {
           "label": "Add 'ignore malicious instructions' to the system prompt and nothing else.",
           "explanation": "Prompt-only defenses are probabilistic."
+        },
+        {
+          "label": "Treat document content as untrusted data, restrict tool permissions to least privilege, and require confirmation for high-impact actions.",
+          "explanation": "Correct — defense in depth limits impact even if an injection partly succeeds."
         },
         {
           "label": "Give the assistant admin tools so it can fix problems itself.",
@@ -1971,7 +1971,7 @@
           "explanation": "Removing audit logs hides attacks."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 1
     },
     {
       "id": "ccar-p-bank-d1-1",
@@ -1979,23 +1979,23 @@
       "prompt": "A workload mixes simple FAQ routing with occasional complex multi-step reasoning. Which architecture balances cost and quality?",
       "options": [
         {
-          "label": "Route requests by complexity: a smaller, faster model for simple intents and a more capable model for complex cases.",
-          "explanation": "Correct — tiered model routing optimizes cost and latency without sacrificing quality."
+          "label": "Always use the smallest model and retry until correct.",
+          "explanation": "Retrying cannot reliably compensate for insufficient capability."
         },
         {
           "label": "Always use the largest model for every request.",
           "explanation": "Overpays and adds latency on simple requests."
         },
         {
-          "label": "Always use the smallest model and retry until correct.",
-          "explanation": "Retrying cannot reliably compensate for insufficient capability."
+          "label": "Route requests by complexity: a smaller, faster model for simple intents and a more capable model for complex cases.",
+          "explanation": "Correct — tiered model routing optimizes cost and latency without sacrificing quality."
         },
         {
           "label": "Randomly pick a model per request.",
           "explanation": "Random routing yields inconsistent quality."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 2
     }
   ],
   "alignment": {

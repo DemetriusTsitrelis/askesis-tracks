@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.3.5",
+  "version": "1.3.6",
   "id": "gitlab-cicd",
   "code": "GitLab CI/CD",
   "title": "GitLab Certified CI/CD & DevSecOps Workbench",
@@ -1629,12 +1629,12 @@
       "prompt": "In `.gitlab-ci.yml`, a job defines `variables:` locally while the same variable is also set at the project CI/CD Settings level and in the global `variables:` block. Which value wins when the job runs?",
       "options": [
         {
-          "label": "Project CI/CD Settings variables override YAML-defined variables (global and job-level), unless overridden by pipeline/trigger variables.",
-          "explanation": "Correct — GitLab variable precedence puts Project/Group UI variables above `.gitlab-ci.yml` global and job variables."
-        },
-        {
           "label": "Job-level `variables:` in `.gitlab-ci.yml` always override Project CI/CD Settings.",
           "explanation": "Common GitLab trap! UI-defined project variables take higher precedence than `.gitlab-ci.yml` variables."
+        },
+        {
+          "label": "Project CI/CD Settings variables override YAML-defined variables (global and job-level), unless overridden by pipeline/trigger variables.",
+          "explanation": "Correct — GitLab variable precedence puts Project/Group UI variables above `.gitlab-ci.yml` global and job variables."
         },
         {
           "label": "Global `variables:` in `.gitlab-ci.yml` override everything.",
@@ -1645,7 +1645,7 @@
           "explanation": "GitLab replaces values by precedence rather than concatenating them."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 1
     },
     {
       "id": "gitlab-bank-d1-2",
@@ -1653,23 +1653,23 @@
       "prompt": "What happens if a job defines `before_script:` locally when `default: before_script:` is also defined at the top of `.gitlab-ci.yml`?",
       "options": [
         {
-          "label": "The job's `before_script:` completely replaces the `default: before_script:` for that job.",
-          "explanation": "Correct — job-level `before_script` overrides (does not append to) `default: before_script` unless you use `!reference`."
+          "label": "The pipeline fails YAML linting with a duplicate key error.",
+          "explanation": "Overriding `default:` keys per job is valid and standard."
         },
         {
           "label": "GitLab automatically prepends `default: before_script:` before the job's `before_script:`.",
           "explanation": "GitLab does not auto-concatenate them; you must use `!reference` to compose scripts."
         },
         {
-          "label": "The pipeline fails YAML linting with a duplicate key error.",
-          "explanation": "Overriding `default:` keys per job is valid and standard."
+          "label": "The job's `before_script:` completely replaces the `default: before_script:` for that job.",
+          "explanation": "Correct — job-level `before_script` overrides (does not append to) `default: before_script` unless you use `!reference`."
         },
         {
           "label": "`default: before_script:` runs after `script:`.",
           "explanation": "`before_script` always runs before `script`."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 2
     },
     {
       "id": "gitlab-bank-d1-3",
@@ -1677,23 +1677,23 @@
       "prompt": "You want a cleanup command to run even when the main `script:` exits with a non-zero status code. Where should it go?",
       "options": [
         {
-          "label": "In `after_script:` (noting it runs in a separate shell context from `before_script`/`script`).",
-          "explanation": "Correct — `after_script` executes on both success and failure (unless the job is canceled or timed out), in a fresh shell."
+          "label": "In `before_script:`.",
+          "explanation": "`before_script` runs before `script:`, not after."
         },
         {
           "label": "At the end of `script:` after `set -e`.",
           "explanation": "Commands after a failing line in `script:` never execute."
         },
         {
-          "label": "In `before_script:`.",
-          "explanation": "`before_script` runs before `script:`, not after."
+          "label": "In `after_script:` (noting it runs in a separate shell context from `before_script`/`script`).",
+          "explanation": "Correct — `after_script` executes on both success and failure (unless the job is canceled or timed out), in a fresh shell."
         },
         {
           "label": "In `artifacts: when: always`.",
           "explanation": "`artifacts` controls file upload, not command execution."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 2
     },
     {
       "id": "gitlab-bank-d2-1",
@@ -1725,8 +1725,8 @@
       "prompt": "A repository has both branch pipelines and merge request pipelines configured, causing duplicate pipelines to run on every commit pushed to an open MR. Which block prevents duplicate pipelines?",
       "options": [
         {
-          "label": "A top-level `workflow: rules:` block that runs MR pipelines when `$CI_PIPELINE_SOURCE == \"merge_request_event\"` and suppresses branch pipelines when `$CI_OPEN_MERGE_REQUESTS` is set.",
-          "explanation": "Correct — `workflow: rules:` controls whole-pipeline creation and eliminates branch+MR duplicates."
+          "label": "Setting `GIT_DEPTH: 0`.",
+          "explanation": "`GIT_DEPTH` controls git clone depth, not pipeline triggers."
         },
         {
           "label": "Adding `allow_failure: true` to every job.",
@@ -1737,11 +1737,11 @@
           "explanation": "Still creates duplicate pipelines, just paused."
         },
         {
-          "label": "Setting `GIT_DEPTH: 0`.",
-          "explanation": "`GIT_DEPTH` controls git clone depth, not pipeline triggers."
+          "label": "A top-level `workflow: rules:` block that runs MR pipelines when `$CI_PIPELINE_SOURCE == \"merge_request_event\"` and suppresses branch pipelines when `$CI_OPEN_MERGE_REQUESTS` is set.",
+          "explanation": "Correct — `workflow: rules:` controls whole-pipeline creation and eliminates branch+MR duplicates."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 3
     },
     {
       "id": "gitlab-bank-d4-1",
@@ -1773,12 +1773,12 @@
       "prompt": "Why should CI/CD variables holding deployment credentials be marked both **Protected** and **Masked**?",
       "options": [
         {
-          "label": "Protected restricts exposure to protected branches/tags, and Masked redacts the secret value from job logs.",
-          "explanation": "Correct — combining Protected + Masked prevents untrusted feature branches from reading secrets and prevents accidental log leakage."
-        },
-        {
           "label": "Protected encrypts the git repository, and Masked disables runner caching.",
           "explanation": "Neither option encrypts git history or disables caching."
+        },
+        {
+          "label": "Protected restricts exposure to protected branches/tags, and Masked redacts the secret value from job logs.",
+          "explanation": "Correct — combining Protected + Masked prevents untrusted feature branches from reading secrets and prevents accidental log leakage."
         },
         {
           "label": "Masked allows feature branches to use the secret safely without approval.",
@@ -1789,7 +1789,7 @@
           "explanation": "GitLab does not auto-rotate static CI/CD variables."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 1
     },
     {
       "id": "gitlab-bank-d4-3",
@@ -1821,8 +1821,8 @@
       "prompt": "A pipeline job specifies `tags: [gpu, linux]`, and a runner is registered with `tags: [linux]`. What happens when the pipeline runs?",
       "options": [
         {
-          "label": "The job stays stuck in `pending` because a runner must have ALL tags listed by the job.",
-          "explanation": "Correct — GitLab matches a job only to runners whose tag set is a superset of the job's `tags:`."
+          "label": "The job skips itself and marks the stage passed.",
+          "explanation": "Unmatched tags leave the job pending until timeout."
         },
         {
           "label": "The `linux` runner picks up the job because at least one tag matches.",
@@ -1833,11 +1833,11 @@
           "explanation": "GitLab does not provision hardware or drivers dynamically."
         },
         {
-          "label": "The job skips itself and marks the stage passed.",
-          "explanation": "Unmatched tags leave the job pending until timeout."
+          "label": "The job stays stuck in `pending` because a runner must have ALL tags listed by the job.",
+          "explanation": "Correct — GitLab matches a job only to runners whose tag set is a superset of the job's `tags:`."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 3
     },
     {
       "id": "gitlab-bank-d5-2",
@@ -1869,12 +1869,12 @@
       "prompt": "A team wants a GitLab CI job to assume an AWS IAM role without storing long-lived `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` secrets. Which GitLab feature enables this?",
       "options": [
         {
-          "label": "`id_tokens:` issuing a short-lived OIDC JWT exchanged via `aws sts assume-role-with-web-identity`.",
-          "explanation": "Correct — GitLab `id_tokens` provides scoped OIDC JWTs for keyless cloud authentication."
-        },
-        {
           "label": "Store the IAM keys in `.gitlab-ci.yml` with base64 encoding.",
           "explanation": "Base64 is not encryption and commits static credentials to git."
+        },
+        {
+          "label": "`id_tokens:` issuing a short-lived OIDC JWT exchanged via `aws sts assume-role-with-web-identity`.",
+          "explanation": "Correct — GitLab `id_tokens` provides scoped OIDC JWTs for keyless cloud authentication."
         },
         {
           "label": "Enable `GIT_SUBMODULE_STRATEGY: recursive`.",
@@ -1885,7 +1885,7 @@
           "explanation": "Running as root weakens isolation and does not provide keyless cloud auth."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 1
     }
   ],
   "alignment": {
