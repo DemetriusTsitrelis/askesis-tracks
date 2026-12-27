@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.3.6",
+  "version": "1.3.7",
   "id": "gitlab-cicd",
   "code": "GitLab CI/CD",
   "title": "GitLab Certified CI/CD & DevSecOps Workbench",
@@ -890,23 +890,23 @@
           "prompt": "A job exports `TEMP_TOKEN=abc` inside `script:`, and `after_script:` tries to read `$TEMP_TOKEN` to clean up a resource, but `$TEMP_TOKEN` is empty. Why?",
           "options": [
             {
-              "label": "after_script runs in a separate shell context from before_script/script, so in-memory shell exports from script do not persist into after_script",
-              "explanation": "Correct: persist values to a file in the working directory or define them in CI variables if after_script needs them."
-            },
-            {
-              "label": "after_script only runs when script succeeds",
-              "explanation": "after_script runs after both successful and failed jobs (unless canceled/timed out)."
-            },
-            {
               "label": "GitLab strips all uppercase environment variables in after_script",
               "explanation": "CI/CD variables are available in after_script; only shell-local exports from script are lost."
             },
             {
               "label": "before_script cannot share shell state with script",
               "explanation": "before_script and script DO share the same shell; after_script runs in a separate shell."
+            },
+            {
+              "label": "after_script only runs when script succeeds",
+              "explanation": "after_script runs after both successful and failed jobs (unless canceled/timed out)."
+            },
+            {
+              "label": "after_script runs in a separate shell context from before_script/script, so in-memory shell exports from script do not persist into after_script",
+              "explanation": "Correct: persist values to a file in the working directory or define them in CI variables if after_script needs them."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 3,
           "takeaway": "before_script and script share one shell; after_script runs in a separate shell context."
         }
       ]
@@ -943,6 +943,10 @@
           "prompt": "A team stores compiled release binaries in `cache:` so the `deploy` job can upload them. Occasionally `deploy` fails with 'file not found' even though `build` succeeded. What is the architectural fix?",
           "options": [
             {
+              "label": "Remove key: from cache: so all branches overwrite one global cache",
+              "explanation": "Still best-effort and introduces cross-branch cache poisoning."
+            },
+            {
               "label": "Move compiled release binaries from cache: to artifacts: paths: so GitLab guarantees delivery to downstream jobs in the same pipeline",
               "explanation": "Correct: caches are best-effort performance optimizations and may be evicted or on another runner; artifacts are guaranteed job-to-job handoffs."
             },
@@ -951,15 +955,11 @@
               "explanation": "policy: pull prevents the build job from ever uploading to the cache."
             },
             {
-              "label": "Remove key: from cache: so all branches overwrite one global cache",
-              "explanation": "Still best-effort and introduces cross-branch cache poisoning."
-            },
-            {
               "label": "Add allow_failure: true to deploy",
               "explanation": "Masks broken deployments instead of fixing artifact delivery."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "takeaway": "Use cache: for best-effort dependency reuse across pipelines; use artifacts: for guaranteed build handoff within a pipeline."
         }
       ]
@@ -1001,6 +1001,10 @@
           "prompt": "Two MRs each pass CI individually against main, yet merging both back-to-back breaks main due to conflicting API changes. Which GitLab feature prevents this?",
           "options": [
             {
+              "label": "Disable CI on merge requests and only run nightly schedules",
+              "explanation": "Delays conflict detection until long after main is broken."
+            },
+            {
               "label": "Enable Merged Results Pipelines and Merge Trains so each queued MR is tested against the combined result of preceding MRs before merging",
               "explanation": "Correct: Merge Trains keep main green by speculatively running pipelines on the merged state of the queue."
             },
@@ -1011,13 +1015,9 @@
             {
               "label": "Replace rules: with legacy only: [branches]",
               "explanation": "Branch pipelines do not test the merged result with target branch changes."
-            },
-            {
-              "label": "Disable CI on merge requests and only run nightly schedules",
-              "explanation": "Delays conflict detection until long after main is broken."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "takeaway": "Use Merged Results Pipelines + Merge Trains to prevent semantic merge conflicts from breaking main."
         }
       ]
@@ -1059,10 +1059,6 @@
           "prompt": "A regulated enterprise must guarantee SAST and Secret Detection run on every project's MRs and block merges with Critical findings, even if a developer edits `.gitlab-ci.yml` to delete the security `include:`. Which GitLab mechanism enforces this?",
           "options": [
             {
-              "label": "Configure a Group-level Scan Execution Policy (to inject mandatory scanners) paired with a Merge Request Approval Policy (to require security approval on Critical findings)",
-              "explanation": "Correct: Security Policies live in a separate security policy project outside developer write access and cannot be bypassed via .gitlab-ci.yml edits."
-            },
-            {
               "label": "Ask developers in README.md not to remove the security include",
               "explanation": "Advisory documentation provides no compliance enforcement."
             },
@@ -1071,11 +1067,15 @@
               "explanation": "Still editable by project maintainers and after_script failures do not fail the job."
             },
             {
+              "label": "Configure a Group-level Scan Execution Policy (to inject mandatory scanners) paired with a Merge Request Approval Policy (to require security approval on Critical findings)",
+              "explanation": "Correct: Security Policies live in a separate security policy project outside developer write access and cannot be bypassed via .gitlab-ci.yml edits."
+            },
+            {
               "label": "Rely on Container Scanning alone",
               "explanation": "Container Scanning inspects OS/image layers, not first-party SAST or Git secret leaks."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "takeaway": "Use Scan Execution Policies + MR Approval Policies for tamper-resistant, org-wide DevSecOps enforcement."
         }
       ]
@@ -1117,8 +1117,8 @@
           "prompt": "Your CI pipeline deploys to AWS using static `AWS_ACCESS_KEY_ID` and `AWS_SECRET_ACCESS_KEY` variables. Security wants to eliminate static long-lived cloud credentials. What is the recommended GitLab CI/CD pattern?",
           "options": [
             {
-              "label": "Use GitLab OIDC `id_tokens:` to mint a short-lived signed JWT per job and exchange it via AWS STS AssumeRoleWithWebIdentity",
-              "explanation": "Correct: OIDC id_tokens provide ephemeral, auditable, branch/environment-scoped credentials with zero static secrets stored in GitLab."
+              "label": "Store the keys in a public CI cache",
+              "explanation": "Caches are unencrypted performance storage and never appropriate for secrets."
             },
             {
               "label": "Commit the AWS keys into .gitlab-ci.yml and base64-encode them",
@@ -1129,11 +1129,11 @@
               "explanation": "Violates least privilege and exposes production to any branch."
             },
             {
-              "label": "Store the keys in a public CI cache",
-              "explanation": "Caches are unencrypted performance storage and never appropriate for secrets."
+              "label": "Use GitLab OIDC `id_tokens:` to mint a short-lived signed JWT per job and exchange it via AWS STS AssumeRoleWithWebIdentity",
+              "explanation": "Correct: OIDC id_tokens provide ephemeral, auditable, branch/environment-scoped credentials with zero static secrets stored in GitLab."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 3,
           "takeaway": "Prefer GitLab OIDC id_tokens: over static cloud access keys for short-lived, branch-scoped cloud authentication."
         }
       ]
@@ -1166,19 +1166,19 @@
               "explanation": "Incorrect. Assuming `when: always` bypasses stage ordering."
             },
             {
-              "label": "Set `needs: []`",
-              "explanation": "Correct. `needs: []` tells GitLab's DAG scheduler the job has zero upstream dependencies and can run immediately when the pipeline starts."
-            },
-            {
               "label": "Set `allow_failure: true`",
               "explanation": "Incorrect. Assuming `when: always` bypasses stage ordering."
             },
             {
               "label": "Remove `stages:` completely",
               "explanation": "Incorrect. Assuming `when: always` bypasses stage ordering."
+            },
+            {
+              "label": "Set `needs: []`",
+              "explanation": "Correct. `needs: []` tells GitLab's DAG scheduler the job has zero upstream dependencies and can run immediately when the pipeline starts."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 3,
           "trapNote": "Assuming `when: always` bypasses stage ordering."
         }
       ]
@@ -1207,23 +1207,23 @@
           "prompt": "You add a `when: manual` approval job before `deploy_prod`, yet `deploy_prod` still runs automatically without waiting. Why?",
           "options": [
             {
-              "label": "GitLab ignores `when: manual` on protected branches",
+              "label": "`resource_group` overrides manual jobs",
               "explanation": "Incorrect. Forgetting `allow_failure: false` on a `when: manual` approval job."
             },
             {
-              "label": "Manual jobs default to `allow_failure: true` (non-blocking) unless you explicitly set `allow_failure: false`",
-              "explanation": "Correct. Setting `allow_failure: false` turns a manual job into a blocking deployment gate."
-            },
-            {
-              "label": "`resource_group` overrides manual jobs",
+              "label": "GitLab ignores `when: manual` on protected branches",
               "explanation": "Incorrect. Forgetting `allow_failure: false` on a `when: manual` approval job."
             },
             {
               "label": "Manual jobs only work in stage 1",
               "explanation": "Incorrect. Forgetting `allow_failure: false` on a `when: manual` approval job."
+            },
+            {
+              "label": "Manual jobs default to `allow_failure: true` (non-blocking) unless you explicitly set `allow_failure: false`",
+              "explanation": "Correct. Setting `allow_failure: false` turns a manual job into a blocking deployment gate."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 3,
           "trapNote": "Forgetting `allow_failure: false` on a `when: manual` approval job."
         }
       ]
@@ -1252,6 +1252,10 @@
           "prompt": "Why must a secret caught by Secret Detection in a pushed branch be rotated even if the next commit deletes it?",
           "options": [
             {
+              "label": "Secret Detection only scans `.env` files",
+              "explanation": "Incorrect. Assuming a follow-up commit removes exposure."
+            },
+            {
               "label": "GitLab runners cache deleted files forever",
               "explanation": "Incorrect. Assuming a follow-up commit removes exposure."
             },
@@ -1260,15 +1264,11 @@
               "explanation": "Correct. Once a credential is pushed to a remote repository, treat it as compromised and revoke/rotate it immediately."
             },
             {
-              "label": "Secret Detection only scans `.env` files",
-              "explanation": "Incorrect. Assuming a follow-up commit removes exposure."
-            },
-            {
               "label": "It breaks `gitlab-ci.yml` syntax",
               "explanation": "Incorrect. Assuming a follow-up commit removes exposure."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "trapNote": "Assuming a follow-up commit removes exposure."
         }
       ]
@@ -1285,10 +1285,6 @@
       "prompt": "A job's `script:` exits 0, but its `after_script:` exits 1 due to a cleanup error. What is the final status of the GitLab CI job?",
       "options": [
         {
-          "label": "Passed (success) — after_script failures do not change the job's pass/fail status",
-          "explanation": "Correct: GitLab ignores the exit code of after_script for job status determination; only before_script and script determine pass/fail."
-        },
-        {
           "label": "Failed — any non-zero exit in after_script fails the entire pipeline",
           "explanation": "False — after_script is designed for best-effort cleanup and its exit code does not fail the job."
         },
@@ -1299,9 +1295,13 @@
         {
           "label": "Manual — the job waits for human approval",
           "explanation": "False — exit codes never convert a job into a manual gate."
+        },
+        {
+          "label": "Passed (success) — after_script failures do not change the job's pass/fail status",
+          "explanation": "Correct: GitLab ignores the exit code of after_script for job status determination; only before_script and script determine pass/fail."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 3,
       "takeaway": "Trap: never put mandatory test or security gate assertions inside after_script because after_script failures do not fail the job."
     },
     {
@@ -1314,23 +1314,23 @@
       "prompt": "A variable `DEPLOY_ENV` is defined in top-level `.gitlab-ci.yml` `variables:` as `staging`, in the job's `variables:` as `qa`, and passed as a manual Pipeline Trigger API variable as `prod`. Which value wins inside the job?",
       "options": [
         {
-          "label": "prod — trigger/manual pipeline variables have higher precedence than both job-level and global .gitlab-ci.yml variables",
-          "explanation": "Correct: trigger/scheduled/manual pipeline variables outrank project/group variables and YAML-defined variables."
-        },
-        {
           "label": "staging — top-level YAML variables always win",
           "explanation": "False — top-level YAML variables have lower precedence than job variables and trigger variables."
         },
         {
-          "label": "qa — job-level YAML variables outrank trigger variables",
-          "explanation": "False — trigger/pipeline variables outrank YAML-defined job variables."
+          "label": "prod — trigger/manual pipeline variables have higher precedence than both job-level and global .gitlab-ci.yml variables",
+          "explanation": "Correct: trigger/scheduled/manual pipeline variables outrank project/group variables and YAML-defined variables."
         },
         {
           "label": "The job fails with a duplicate variable syntax error",
           "explanation": "False — GitLab resolves variable collisions deterministically via its precedence order."
+        },
+        {
+          "label": "qa — job-level YAML variables outrank trigger variables",
+          "explanation": "False — trigger/pipeline variables outrank YAML-defined job variables."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "takeaway": "Trap: trigger/manual pipeline variables override YAML-defined variables; job YAML variables override global YAML variables."
     },
     {
@@ -1343,6 +1343,10 @@
       "prompt": "You add `dependencies: [build_api]` to `test_api` expecting it to start before `build_ui` (also in the `build` stage) finishes. Why does `test_api` still wait for `build_ui`?",
       "options": [
         {
+          "label": "You must also set allow_failure: true on build_ui",
+          "explanation": "False — allow_failure does not let downstream stages start before build_ui finishes."
+        },
+        {
           "label": "dependencies: only filters which upstream artifacts are downloaded; it does NOT break stage barriers — use needs: [build_api] for DAG execution",
           "explanation": "Correct: only needs: creates a DAG edge that allows a job to start before the entire previous stage completes."
         },
@@ -1351,15 +1355,11 @@
           "explanation": "False — dependencies works on all executors, but only controls artifact downloads."
         },
         {
-          "label": "You must also set allow_failure: true on build_ui",
-          "explanation": "False — allow_failure does not let downstream stages start before build_ui finishes."
-        },
-        {
           "label": "GitLab never allows jobs in different stages to overlap",
           "explanation": "False — DAG pipelines using needs: explicitly allow cross-stage overlap."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "takeaway": "Trap: dependencies: filters artifacts only; use needs: to break stage barriers and run jobs as a DAG."
     },
     {
@@ -1372,23 +1372,23 @@
       "prompt": "What happens when a job in the final `verify` stage specifies `needs: []`?",
       "options": [
         {
-          "label": "The job starts immediately when the pipeline starts (wave 0), ignores earlier stages, and downloads no artifacts",
-          "explanation": "Correct: an empty needs: [] array explicitly declares zero upstream dependencies."
+          "label": "The job is skipped with when: never",
+          "explanation": "False — needs: [] runs the job immediately."
         },
         {
           "label": "The job waits for every job in all prior stages",
           "explanation": "That is the behavior when needs: is omitted entirely, not when needs: [] is set."
         },
         {
-          "label": "The job is skipped with when: never",
-          "explanation": "False — needs: [] runs the job immediately."
+          "label": "The job starts immediately when the pipeline starts (wave 0), ignores earlier stages, and downloads no artifacts",
+          "explanation": "Correct: an empty needs: [] array explicitly declares zero upstream dependencies."
         },
         {
           "label": "CI Lint rejects needs: [] as a syntax error",
           "explanation": "False — needs: [] is valid and commonly used for fast parallel linters/audits."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "takeaway": "Trap: omitting needs: waits for all prior stages, whereas needs: [] starts the job immediately at pipeline creation."
     },
     {
@@ -1401,23 +1401,23 @@
       "prompt": "Ten parallel unit-test jobs all inherit `cache: { key: { files: [package-lock.json] }, paths: [node_modules/] }` with the default policy, adding 45 seconds of redundant cache re-uploads per job. How do you fix this?",
       "options": [
         {
-          "label": "Keep policy: pull-push on the dependency-installing build job and set policy: pull on the read-only test jobs",
-          "explanation": "Correct: policy: pull downloads the cache without re-compressing and uploading unchanged node_modules/ at job end."
+          "label": "Move node_modules/ into artifacts:reports:dotenv",
+          "explanation": "dotenv reports are key=value variable files, not binary directory trees."
         },
         {
-          "label": "Set policy: push on the test jobs",
-          "explanation": "policy: push skips downloading the cache and only uploads."
+          "label": "Keep policy: pull-push on the dependency-installing build job and set policy: pull on the read-only test jobs",
+          "explanation": "Correct: policy: pull downloads the cache without re-compressing and uploading unchanged node_modules/ at job end."
         },
         {
           "label": "Disable caching completely and run npm ci in all 10 jobs from scratch",
           "explanation": "Wastes bandwidth and increases pipeline duration."
         },
         {
-          "label": "Move node_modules/ into artifacts:reports:dotenv",
-          "explanation": "dotenv reports are key=value variable files, not binary directory trees."
+          "label": "Set policy: push on the test jobs",
+          "explanation": "policy: push skips downloading the cache and only uploads."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "takeaway": "Trap: default cache policy is pull-push; always set policy: pull on read-only test jobs to avoid redundant uploads."
     },
     {
@@ -1434,16 +1434,16 @@
           "explanation": "Correct: mixing MR rules and default branch jobs causes duplicate pipelines unless workflow:rules suppresses branch pipelines when $CI_OPEN_MERGE_REQUESTS is set."
         },
         {
-          "label": "GitLab always runs every pipeline twice for redundancy",
-          "explanation": "False — duplicate pipelines happen specifically from mixed branch and MR rules."
-        },
-        {
           "label": "merge_request_event only triggers on tag pushes",
           "explanation": "False — merge_request_event triggers on MR creation and updates."
         },
         {
           "label": "resource_group is required to stop duplicate pipelines",
           "explanation": "False — resource_group serializes jobs, it does not prevent duplicate pipeline creation."
+        },
+        {
+          "label": "GitLab always runs every pipeline twice for redundancy",
+          "explanation": "False — duplicate pipelines happen specifically from mixed branch and MR rules."
         }
       ],
       "correctIndex": 0,
@@ -1459,23 +1459,23 @@
       "prompt": "A job defines `rules: [{ if: '$CI_COMMIT_BRANCH == \"main\"' }]` with no fallback rule. What happens when a developer pushes to `feat/checkout`?",
       "options": [
         {
-          "label": "The job is NOT added to the pipeline (implicit fallback when: never whenever rules: is present and no clause matches)",
-          "explanation": "Correct: rules: evaluates top-to-bottom on first match, and if no clause matches, the job is omitted from the pipeline."
+          "label": "The job runs as a manual job",
+          "explanation": "False — manual requires explicit when: manual."
         },
         {
           "label": "The job still runs with on_success because no when: never was written",
           "explanation": "False — omitting a fallback clause in rules: defaults to NOT running the job."
         },
         {
-          "label": "The job runs as a manual job",
-          "explanation": "False — manual requires explicit when: manual."
+          "label": "The job is NOT added to the pipeline (implicit fallback when: never whenever rules: is present and no clause matches)",
+          "explanation": "Correct: rules: evaluates top-to-bottom on first match, and if no clause matches, the job is omitted from the pipeline."
         },
         {
           "label": "The entire pipeline fails with a rules evaluation error",
           "explanation": "False — unmatched rules simply exclude that job cleanly."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "takeaway": "Trap: rules: uses first-match semantics and implicitly excludes the job if no rule matches."
     },
     {
@@ -1488,23 +1488,23 @@
       "prompt": "You add a `when: manual` job in the `test` stage followed by a `deploy` stage. Without setting `allow_failure`, why does `deploy` run immediately without waiting for the manual job?",
       "options": [
         {
-          "label": "Manual jobs default to allow_failure: true (non-blocking) unless you explicitly set allow_failure: false (or use rules: where manual defaults to allow_failure: false only when specified)",
-          "explanation": "Correct: explicitly set allow_failure: false on a manual approval gate when you want it to block subsequent stages."
-        },
-        {
-          "label": "GitLab ignores when: manual in stages named test",
-          "explanation": "False — when: manual works in any stage."
-        },
-        {
           "label": "Manual jobs automatically run after 60 seconds",
           "explanation": "That describes when: delayed with start_in, not when: manual."
         },
         {
+          "label": "Manual jobs default to allow_failure: true (non-blocking) unless you explicitly set allow_failure: false (or use rules: where manual defaults to allow_failure: false only when specified)",
+          "explanation": "Correct: explicitly set allow_failure: false on a manual approval gate when you want it to block subsequent stages."
+        },
+        {
           "label": "Only jobs with resource_group can block downstream stages",
           "explanation": "False — blocking behavior is controlled by allow_failure: false."
+        },
+        {
+          "label": "GitLab ignores when: manual in stages named test",
+          "explanation": "False — when: manual works in any stage."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "takeaway": "Trap: verify allow_failure: false on manual gate jobs so downstream deployment stages actually wait for approval."
     },
     {
@@ -1525,12 +1525,12 @@
           "explanation": "False — Git preserves all historical blobs in previous commits."
         },
         {
-          "label": "Yes — marking the variable Masked in CI settings retroactively hides committed source code",
-          "explanation": "False — CI variable masking only redacts job logs, not Git commits."
-        },
-        {
           "label": "No — you only need to re-run SAST instead of rotating the token",
           "explanation": "False — re-running SAST does not invalidate an exposed credential."
+        },
+        {
+          "label": "Yes — marking the variable Masked in CI settings retroactively hides committed source code",
+          "explanation": "False — CI variable masking only redacts job logs, not Git commits."
         }
       ],
       "correctIndex": 0,
@@ -1546,23 +1546,23 @@
       "prompt": "Your Python app has clean first-party code, passes SAST with 0 findings, yet ships a Critical OpenSSL CVE in its base OS image and a Critical PyYAML CVE in `requirements.txt`. Why did SAST miss both?",
       "options": [
         {
-          "label": "SAST only analyzes first-party source code; catching PyYAML requires Dependency Scanning (+ CycloneDX SBOM) and catching base OS OpenSSL CVEs requires Container Scanning",
-          "explanation": "Correct: DevSecOps requires layered scanning — SAST (your code), Dependency Scanning (app libraries), and Container Scanning (image OS/packages)."
-        },
-        {
           "label": "SAST only runs on JavaScript and ignores Python repositories",
           "explanation": "False — GitLab SAST (Semgrep) supports Python."
         },
         {
-          "label": "SAST only detects Critical CVEs if allow_failure: false is set",
-          "explanation": "False — allow_failure affects pipeline status, not what SAST analyzes."
-        },
-        {
           "label": "OpenSSL and PyYAML CVEs are only detectable by Secret Detection",
           "explanation": "False — Secret Detection looks for leaked credentials, not CVEs."
+        },
+        {
+          "label": "SAST only analyzes first-party source code; catching PyYAML requires Dependency Scanning (+ CycloneDX SBOM) and catching base OS OpenSSL CVEs requires Container Scanning",
+          "explanation": "Correct: DevSecOps requires layered scanning — SAST (your code), Dependency Scanning (app libraries), and Container Scanning (image OS/packages)."
+        },
+        {
+          "label": "SAST only detects Critical CVEs if allow_failure: false is set",
+          "explanation": "False — allow_failure affects pipeline status, not what SAST analyzes."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "takeaway": "Trap: SAST does not scan third-party lockfiles or container OS layers — combine SAST, Dependency Scanning, and Container Scanning."
     },
     {
@@ -1575,6 +1575,10 @@
       "prompt": "A team moves a shared `&setup_steps` YAML anchor into `ci/templates/base.yml` and includes it via `include: local: ci/templates/base.yml`, then references `*setup_steps` in `.gitlab-ci.yml`. CI Lint fails immediately. Why?",
       "options": [
         {
+          "label": "GitLab requires JSON instead of YAML for included templates",
+          "explanation": "False — GitLab CI templates are YAML."
+        },
+        {
           "label": "Standard YAML anchors (&/*) only resolve within a single file; use GitLab's `!reference [.template, script]` or `extends:` across included files",
           "explanation": "Correct: GitLab merges included files after YAML parsing, so cross-file reuse requires !reference or extends:."
         },
@@ -1585,13 +1589,9 @@
         {
           "label": "YAML anchors are only allowed in the deploy stage",
           "explanation": "False — anchors work anywhere within the same single YAML file."
-        },
-        {
-          "label": "GitLab requires JSON instead of YAML for included templates",
-          "explanation": "False — GitLab CI templates are YAML."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "takeaway": "Trap: YAML anchors (&/*) cannot span include: files — use !reference or extends: for cross-file CI reuse."
     },
     {
@@ -1604,23 +1604,23 @@
       "prompt": "A project stores `PROD_DEPLOY_KEY` as a Protected CI/CD variable and uses a Protected Runner tagged `prod-deploy`. A developer opens a Merge Request from an unprotected branch `feat/debug` that adds `tags: [prod-deploy]` and `echo $PROD_DEPLOY_KEY`. What happens?",
       "options": [
         {
-          "label": "The protected variable is NOT injected on unprotected branches, and the Protected Runner refuses to pick up the job",
-          "explanation": "Correct: both Protected Variables and Protected Runners only execute on protected branches and protected tags, preventing credential exfiltration from feature branches."
+          "label": "GitLab automatically marks feat/debug as a protected branch",
+          "explanation": "False — only maintainers/owners (or wildcard protection rules) mark branches protected."
         },
         {
           "label": "The Protected Runner executes the job because the developer supplied the matching tag",
           "explanation": "False — tags route jobs, while the Protected flag enforces branch/tag protection."
         },
         {
-          "label": "Protected variables are injected into all branches as long as Masked is also checked",
-          "explanation": "False — Protected restricts which refs receive the variable; Masked only redacts log output."
+          "label": "The protected variable is NOT injected on unprotected branches, and the Protected Runner refuses to pick up the job",
+          "explanation": "Correct: both Protected Variables and Protected Runners only execute on protected branches and protected tags, preventing credential exfiltration from feature branches."
         },
         {
-          "label": "GitLab automatically marks feat/debug as a protected branch",
-          "explanation": "False — only maintainers/owners (or wildcard protection rules) mark branches protected."
+          "label": "Protected variables are injected into all branches as long as Masked is also checked",
+          "explanation": "False — Protected restricts which refs receive the variable; Masked only redacts log output."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "takeaway": "Trap: Protected Variables + Protected Runners enforce ref-level isolation; Masked alone only redacts logs and does not stop exfiltration."
     },
     {
@@ -1633,19 +1633,19 @@
           "explanation": "Common GitLab trap! UI-defined project variables take higher precedence than `.gitlab-ci.yml` variables."
         },
         {
+          "label": "GitLab merges both values into a comma-separated string.",
+          "explanation": "GitLab replaces values by precedence rather than concatenating them."
+        },
+        {
           "label": "Project CI/CD Settings variables override YAML-defined variables (global and job-level), unless overridden by pipeline/trigger variables.",
           "explanation": "Correct — GitLab variable precedence puts Project/Group UI variables above `.gitlab-ci.yml` global and job variables."
         },
         {
           "label": "Global `variables:` in `.gitlab-ci.yml` override everything.",
           "explanation": "Global YAML variables have lower precedence than both job YAML and project UI variables."
-        },
-        {
-          "label": "GitLab merges both values into a comma-separated string.",
-          "explanation": "GitLab replaces values by precedence rather than concatenating them."
         }
       ],
-      "correctIndex": 1
+      "correctIndex": 2
     },
     {
       "id": "gitlab-bank-d1-2",
@@ -1685,21 +1685,25 @@
           "explanation": "Commands after a failing line in `script:` never execute."
         },
         {
-          "label": "In `after_script:` (noting it runs in a separate shell context from `before_script`/`script`).",
-          "explanation": "Correct — `after_script` executes on both success and failure (unless the job is canceled or timed out), in a fresh shell."
-        },
-        {
           "label": "In `artifacts: when: always`.",
           "explanation": "`artifacts` controls file upload, not command execution."
+        },
+        {
+          "label": "In `after_script:` (noting it runs in a separate shell context from `before_script`/`script`).",
+          "explanation": "Correct — `after_script` executes on both success and failure (unless the job is canceled or timed out), in a fresh shell."
         }
       ],
-      "correctIndex": 2
+      "correctIndex": 3
     },
     {
       "id": "gitlab-bank-d2-1",
       "domainId": "gitlab-d2",
       "prompt": "Job `package` uses `needs: [build]` to start early, but it does not need the large build artifacts produced by `build`. How do you prevent downloading them?",
       "options": [
+        {
+          "label": "Set `cache: policy: push` on `package`.",
+          "explanation": "Cache policy does not control job artifact downloads."
+        },
         {
           "label": "Set `needs: [{ job: build, artifacts: false }]`.",
           "explanation": "Correct — `artifacts: false` on a `needs:` entry keeps the DAG ordering while skipping artifact download."
@@ -1711,13 +1715,9 @@
         {
           "label": "Delete `artifacts:` from the `build` job.",
           "explanation": "Other downstream jobs may still require `build`'s artifacts."
-        },
-        {
-          "label": "Set `cache: policy: push` on `package`.",
-          "explanation": "Cache policy does not control job artifact downloads."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 1
     },
     {
       "id": "gitlab-bank-d3-1",
@@ -1729,19 +1729,19 @@
           "explanation": "`GIT_DEPTH` controls git clone depth, not pipeline triggers."
         },
         {
-          "label": "Adding `allow_failure: true` to every job.",
-          "explanation": "`allow_failure` only affects job failure severity, not pipeline creation."
-        },
-        {
           "label": "Adding `when: manual` to the first stage.",
           "explanation": "Still creates duplicate pipelines, just paused."
         },
         {
           "label": "A top-level `workflow: rules:` block that runs MR pipelines when `$CI_PIPELINE_SOURCE == \"merge_request_event\"` and suppresses branch pipelines when `$CI_OPEN_MERGE_REQUESTS` is set.",
           "explanation": "Correct — `workflow: rules:` controls whole-pipeline creation and eliminates branch+MR duplicates."
+        },
+        {
+          "label": "Adding `allow_failure: true` to every job.",
+          "explanation": "`allow_failure` only affects job failure severity, not pipeline creation."
         }
       ],
-      "correctIndex": 3
+      "correctIndex": 2
     },
     {
       "id": "gitlab-bank-d4-1",
@@ -1749,23 +1749,23 @@
       "prompt": "A team includes GitLab's SAST and Secret Detection templates and wants critical findings to block merge requests from merging. What enforces that gate?",
       "options": [
         {
-          "label": "Configure a Merge Request Approval Policy (Scan Result Policy) requiring security approval when Critical/High vulnerabilities are detected.",
-          "explanation": "Correct — security scanners default to `allow_failure: true` and report JSON artifacts; MR Approval Policies enforce merge gates."
-        },
-        {
-          "label": "Rely on the default SAST template — it automatically fails the pipeline on any finding.",
-          "explanation": "Default GitLab SAST jobs emit report artifacts and succeed even when vulnerabilities are found unless gated by policy."
-        },
-        {
           "label": "Set `artifacts: expire_in: never` on the SAST job.",
           "explanation": "Retention length does not block merges."
         },
         {
           "label": "Disable `needs:` on all security jobs.",
           "explanation": "DAG wiring does not enforce vulnerability merge approval."
+        },
+        {
+          "label": "Rely on the default SAST template — it automatically fails the pipeline on any finding.",
+          "explanation": "Default GitLab SAST jobs emit report artifacts and succeed even when vulnerabilities are found unless gated by policy."
+        },
+        {
+          "label": "Configure a Merge Request Approval Policy (Scan Result Policy) requiring security approval when Critical/High vulnerabilities are detected.",
+          "explanation": "Correct — security scanners default to `allow_failure: true` and report JSON artifacts; MR Approval Policies enforce merge gates."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 3
     },
     {
       "id": "gitlab-bank-d4-2",
@@ -1781,12 +1781,12 @@
           "explanation": "Correct — combining Protected + Masked prevents untrusted feature branches from reading secrets and prevents accidental log leakage."
         },
         {
-          "label": "Masked allows feature branches to use the secret safely without approval.",
-          "explanation": "Feature branches can still exfiltrate masked values unless the variable is also Protected."
-        },
-        {
           "label": "Protected automatically rotates the secret every 24 hours.",
           "explanation": "GitLab does not auto-rotate static CI/CD variables."
+        },
+        {
+          "label": "Masked allows feature branches to use the secret safely without approval.",
+          "explanation": "Feature branches can still exfiltrate masked values unless the variable is also Protected."
         }
       ],
       "correctIndex": 1
@@ -1805,12 +1805,12 @@
           "explanation": "JUnit reports populate the Tests tab, not the Vulnerability Report."
         },
         {
-          "label": "`artifacts: reports: dotenv: build.env`",
-          "explanation": "Dotenv passes environment variables between jobs."
-        },
-        {
           "label": "`artifacts: reports: metrics: metrics.txt`",
           "explanation": "Metrics reports display numeric deltas, not container CVEs."
+        },
+        {
+          "label": "`artifacts: reports: dotenv: build.env`",
+          "explanation": "Dotenv passes environment variables between jobs."
         }
       ],
       "correctIndex": 0
@@ -1821,23 +1821,23 @@
       "prompt": "A pipeline job specifies `tags: [gpu, linux]`, and a runner is registered with `tags: [linux]`. What happens when the pipeline runs?",
       "options": [
         {
-          "label": "The job skips itself and marks the stage passed.",
-          "explanation": "Unmatched tags leave the job pending until timeout."
+          "label": "The job stays stuck in `pending` because a runner must have ALL tags listed by the job.",
+          "explanation": "Correct — GitLab matches a job only to runners whose tag set is a superset of the job's `tags:`."
         },
         {
-          "label": "The `linux` runner picks up the job because at least one tag matches.",
-          "explanation": "Runner tag matching is AND, not OR."
+          "label": "The job skips itself and marks the stage passed.",
+          "explanation": "Unmatched tags leave the job pending until timeout."
         },
         {
           "label": "GitLab automatically installs GPU drivers on the `linux` runner.",
           "explanation": "GitLab does not provision hardware or drivers dynamically."
         },
         {
-          "label": "The job stays stuck in `pending` because a runner must have ALL tags listed by the job.",
-          "explanation": "Correct — GitLab matches a job only to runners whose tag set is a superset of the job's `tags:`."
+          "label": "The `linux` runner picks up the job because at least one tag matches.",
+          "explanation": "Runner tag matching is AND, not OR."
         }
       ],
-      "correctIndex": 3
+      "correctIndex": 0
     },
     {
       "id": "gitlab-bank-d5-2",
@@ -1845,23 +1845,23 @@
       "prompt": "How do you safely share a common `before_script` snippet across jobs in `.gitlab-ci.yml` without duplicating commands or losing local job steps?",
       "options": [
         {
-          "label": "Use `!reference [.template-job, before_script]` inside each job's `before_script:` array.",
-          "explanation": "Correct — `!reference` lets you compose selected keys from hidden templates alongside job-specific commands."
-        },
-        {
           "label": "Use `extends:` on two jobs and assume arrays automatically concatenate.",
           "explanation": "`extends:` replaces arrays rather than concatenating them."
+        },
+        {
+          "label": "Put the commands in `README.md`.",
+          "explanation": "GitLab CI does not execute README files."
         },
         {
           "label": "Copy-paste the snippet into every job manually.",
           "explanation": "Manual duplication drifts and is error-prone."
         },
         {
-          "label": "Put the commands in `README.md`.",
-          "explanation": "GitLab CI does not execute README files."
+          "label": "Use `!reference [.template-job, before_script]` inside each job's `before_script:` array.",
+          "explanation": "Correct — `!reference` lets you compose selected keys from hidden templates alongside job-specific commands."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 3
     },
     {
       "id": "gitlab-bank-d5-3",

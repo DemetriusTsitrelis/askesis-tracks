@@ -35,12 +35,11 @@ tracks/
     stack/              # Optional local container-compose stack
       compose.yaml      # References prebuilt GHCR images (with build: fallback)
       ...
-registry.json           # Generated catalog index with SHA-256 checksums
 schema/track.schema.json
 scripts/validate-and-build.mjs
 ```
 
-Askesis fetches `registry.json`, compares installed vs. available track versions, verifies SHA-256 checksums, and installs or updates tracks into the user's local `userData/tracks/<id>/` directory without requiring an Electron reinstall.
+Askesis fetches the commit-pinned `registry.json` asset published on GitHub Releases (`catalog-vX.Y.Z`), compares installed vs. available track versions, verifies SHA-256 checksums, and installs or updates tracks into the user's local `userData/tracks/<id>/` directory without requiring an Electron reinstall.
 
 ## Updating or Adding a Track
 
@@ -49,5 +48,5 @@ See **[CONTRIBUTING.md](./CONTRIBUTING.md)** for the full authoring guide, minim
 Quick commands:
 
 1. Edit or create `tracks/<id>/track.json` (and bump its semver `version`).
-2. Run `node scripts/validate-and-build.mjs` to validate all invariants (domain weights = 100%, unique IDs, valid task references) and regenerate `registry.json`.
-3. Open a PR — CI runs `node scripts/validate-and-build.mjs --check`.
+2. Run `node scripts/validate-and-build.mjs --check` to validate all invariants (domain weights = 100%, unique IDs, valid task references, answer keys).
+3. Open a PR — CI runs `node scripts/validate-and-build.mjs --check`. When ready to publish, push a `catalog-vX.Y.Z` tag and the release workflow builds and publishes the commit-pinned `registry.json` and `registry.json.sha256` release assets.

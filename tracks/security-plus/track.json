@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "2.2.8",
+  "version": "2.2.9",
   "id": "security-plus",
   "code": "SY0-801",
   "title": "CompTIA Security+ (SY0-801) Workbench",
@@ -1026,12 +1026,12 @@
           "prompt": "A web application's TLS private key is accidentally committed to a public repository. What is the correct immediate PKI response?",
           "options": [
             {
-              "label": "Revoke the compromised leaf certificate with reason keyCompromise, publish the updated CRL/OCSP status, and issue a new cert from a freshly generated keypair",
-              "explanation": "Correct: revoking the compromised cert invalidates it for clients checking CRL/OCSP, and generating a brand-new keypair prevents reuse of the leaked key."
-            },
-            {
               "label": "Re-issue a new certificate using the exact same CSR and private key",
               "explanation": "Reusing a compromised private key leaves the replacement certificate equally compromised."
+            },
+            {
+              "label": "Revoke the compromised leaf certificate with reason keyCompromise, publish the updated CRL/OCSP status, and issue a new cert from a freshly generated keypair",
+              "explanation": "Correct: revoking the compromised cert invalidates it for clients checking CRL/OCSP, and generating a brand-new keypair prevents reuse of the leaked key."
             },
             {
               "label": "Wait until the certificate naturally expires next year to avoid downtime",
@@ -1042,7 +1042,7 @@
               "explanation": "Only the leaf key was compromised; revoking the leaf cert avoids unnecessary enterprise-wide outage."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "takeaway": "Always revoke a compromised leaf certificate and generate a brand-new keypair before re-issuing."
         },
         {
@@ -1050,23 +1050,23 @@
           "prompt": "Your security team wants real-time certificate revocation checks without leaking user browsing history to external CA OCSP responders. Which mechanism solves both?",
           "options": [
             {
-              "label": "OCSP stapling",
-              "explanation": "Correct: the TLS server periodically fetches a time-stamped, CA-signed OCSP response and staples it to the TLS handshake, preserving client privacy and reducing latency."
+              "label": "Self-signed leaf certificates",
+              "explanation": "Self-signed certs lack CA trust chains and revocation infrastructure."
             },
             {
               "label": "Certificate pinning in plaintext cookies",
               "explanation": "Cookies do not perform X.509 revocation validation."
             },
             {
-              "label": "Self-signed leaf certificates",
-              "explanation": "Self-signed certs lack CA trust chains and revocation infrastructure."
-            },
-            {
               "label": "Disabling TLS certificate validation on clients",
               "explanation": "Completely defeats authentication and enables trivial MITM attacks."
+            },
+            {
+              "label": "OCSP stapling",
+              "explanation": "Correct: the TLS server periodically fetches a time-stamped, CA-signed OCSP response and staples it to the TLS handshake, preserving client privacy and reducing latency."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 3,
           "takeaway": "OCSP stapling delivers fresh revocation proof inside the TLS handshake without clients contacting the CA."
         }
       ]
@@ -1108,10 +1108,6 @@
           "prompt": "A financial regulator requires cryptographic proof that a specific officer approved a wire-transfer batch and cannot later deny signing it. Which control fulfills this?",
           "options": [
             {
-              "label": "Asymmetric digital signature created with the officer's private key and verified with their certificate's public key",
-              "explanation": "Correct: only the holder of the private key can generate the signature, providing integrity, authenticity, and non-repudiation."
-            },
-            {
               "label": "Unkeyed SHA-256 checksum stored alongside the file",
               "explanation": "Anyone can recompute an unkeyed SHA-256 hash; it provides no identity proof or non-repudiation."
             },
@@ -1122,9 +1118,13 @@
             {
               "label": "Base64 encoding the approval document",
               "explanation": "Base64 is an encoding scheme, not a cryptographic security control."
+            },
+            {
+              "label": "Asymmetric digital signature created with the officer's private key and verified with their certificate's public key",
+              "explanation": "Correct: only the holder of the private key can generate the signature, providing integrity, authenticity, and non-repudiation."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 3,
           "takeaway": "Non-repudiation requires asymmetric digital signatures bound to an individual's private key."
         },
         {
@@ -1132,23 +1132,23 @@
           "prompt": "A security architect classifies a physical badge reader, a firewall ACL, a security awareness policy, and an IDS alert. Which pairing correctly maps control categories and types?",
           "options": [
             {
-              "label": "Firewall ACL = Technical/Preventive; IDS Alert = Technical/Detective; Security Policy = Managerial/Directive",
-              "explanation": "Correct: SY0-801 Domain 1.1 maps controls across categories (Technical, Managerial, Operational, Physical) and functional types (Preventive, Detective, Corrective, Deterrent, Compensating, Directive)."
-            },
-            {
               "label": "Firewall ACL = Physical/Deterrent; IDS Alert = Managerial/Preventive",
               "explanation": "Firewalls and IDS are technical controls, and an IDS is detective rather than preventive."
+            },
+            {
+              "label": "IDS Alert = Physical/Compensating; Firewall ACL = Managerial/Directive",
+              "explanation": "Both IDS and firewalls are technical controls."
             },
             {
               "label": "Security Policy = Technical/Corrective; Badge Reader = Operational/Detective",
               "explanation": "Policies are managerial/directive controls; badge readers are physical/preventive access controls."
             },
             {
-              "label": "IDS Alert = Physical/Compensating; Firewall ACL = Managerial/Directive",
-              "explanation": "Both IDS and firewalls are technical controls."
+              "label": "Firewall ACL = Technical/Preventive; IDS Alert = Technical/Detective; Security Policy = Managerial/Directive",
+              "explanation": "Correct: SY0-801 Domain 1.1 maps controls across categories (Technical, Managerial, Operational, Physical) and functional types (Preventive, Detective, Corrective, Deterrent, Compensating, Directive)."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 3,
           "takeaway": "Know both axes of SY0-801 security controls: category (technical/managerial/operational/physical) and type (preventive/detective/corrective/deterrent/compensating/directive)."
         }
       ]
@@ -1190,23 +1190,23 @@
           "prompt": "During an incident, a SOC analyst confirms a workstation is beaconing to a known C2 IP. According to the incident response lifecycle, what should happen immediately after detection and analysis?",
           "options": [
             {
-              "label": "Containment (isolate the host on the network while preserving volatile evidence) before eradication and recovery",
-              "explanation": "Correct: containment stops lateral movement and exfiltration without destroying forensic evidence needed to eradicate root cause."
+              "label": "Hold a lessons-learned meeting before isolating the infected host",
+              "explanation": "Lessons learned is the final post-incident phase after recovery."
             },
             {
               "label": "Immediately wipe and reimage the disk before capturing any logs or memory",
               "explanation": "Premature eradication destroys evidence of the initial access vector and leaves persistence undiscovered."
             },
             {
-              "label": "Hold a lessons-learned meeting before isolating the infected host",
-              "explanation": "Lessons learned is the final post-incident phase after recovery."
+              "label": "Containment (isolate the host on the network while preserving volatile evidence) before eradication and recovery",
+              "explanation": "Correct: containment stops lateral movement and exfiltration without destroying forensic evidence needed to eradicate root cause."
             },
             {
               "label": "Notify all external customers before confirming whether any data was accessed",
               "explanation": "Premature external disclosure before scoping containment and impact violates IR communication discipline."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "takeaway": "Follow IR order: Preparation -> Detection & Analysis -> Containment -> Eradication -> Recovery -> Lessons Learned."
         },
         {
@@ -1214,23 +1214,23 @@
           "prompt": "A well-funded adversary uses zero-day exploits, living-off-the-land binaries, and stealthy persistence over 9 months to steal aerospace blueprints. Which threat actor profile best fits?",
           "options": [
             {
-              "label": "Nation-state / Advanced Persistent Threat (APT)",
-              "explanation": "Correct: APTs are well-resourced, patient, covert, and focused on espionage or strategic intellectual property theft."
-            },
-            {
-              "label": "Script kiddie",
-              "explanation": "Script kiddies use off-the-shelf tools with low sophistication and short-term opportunistic goals."
+              "label": "Shadow IT employee",
+              "explanation": "Shadow IT refers to unsanctioned business tools, not a zero-day espionage campaign."
             },
             {
               "label": "Hacktivist",
               "explanation": "Hacktivists seek public visibility and ideological disruption (e.g., DDoS, defacement) rather than 9-month silent espionage."
             },
             {
-              "label": "Shadow IT employee",
-              "explanation": "Shadow IT refers to unsanctioned business tools, not a zero-day espionage campaign."
+              "label": "Nation-state / Advanced Persistent Threat (APT)",
+              "explanation": "Correct: APTs are well-resourced, patient, covert, and focused on espionage or strategic intellectual property theft."
+            },
+            {
+              "label": "Script kiddie",
+              "explanation": "Script kiddies use off-the-shelf tools with low sophistication and short-term opportunistic goals."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "takeaway": "Match threat actor attributes (funding, sophistication, motivation) to the scenario: stealthy long-term IP theft = Nation-state/APT."
         }
       ]
@@ -1276,16 +1276,16 @@
               "explanation": "Correct: NIST SP 800-207 Zero Trust separates policy decision (Control Plane) from traffic enforcement (Data Plane) on every request."
             },
             {
-              "label": "DMZ Plane and Legacy Perimeter VPN Plane",
-              "explanation": "Castle-and-moat perimeter VPNs grant broad implicit network trust, which Zero Trust replaces."
-            },
-            {
               "label": "Cold Site Plane and Warm Site Plane",
               "explanation": "Those are disaster recovery site tiers, not Zero Trust architectural planes."
             },
             {
               "label": "MAC Filtering Plane and Port-Knocking Plane",
               "explanation": "MAC addresses are trivially spoofed and do not constitute Zero Trust."
+            },
+            {
+              "label": "DMZ Plane and Legacy Perimeter VPN Plane",
+              "explanation": "Castle-and-moat perimeter VPNs grant broad implicit network trust, which Zero Trust replaces."
             }
           ],
           "correctIndex": 0,
@@ -1300,16 +1300,16 @@
               "explanation": "Correct: hot sites keep live infrastructure and continuously replicated data ready for near-immediate failover."
             },
             {
-              "label": "Cold site with weekly offsite tape backups",
-              "explanation": "Cold sites require days to provision hardware and weekly tapes yield up to a 7-day RPO."
-            },
-            {
               "label": "Warm site with daily overnight snapshots",
               "explanation": "Daily snapshots violate a 5-minute RPO (up to 24 hours of data loss)."
             },
             {
               "label": "Local RAID-1 mirror on the same server chassis",
               "explanation": "RAID provides disk fault tolerance, not site-level disaster recovery or backup."
+            },
+            {
+              "label": "Cold site with weekly offsite tape backups",
+              "explanation": "Cold sites require days to provision hardware and weekly tapes yield up to a 7-day RPO."
             }
           ],
           "correctIndex": 0,
@@ -1354,23 +1354,23 @@
           "prompt": "A Linux bastion host shows thousands of automated SSH password guesses daily. Which combination of sshd_config changes provides the strongest defensive mitigation?",
           "options": [
             {
-              "label": "Set PermitRootLogin no, PasswordAuthentication no, PubkeyAuthentication yes, and restrict AllowUsers to named admin accounts",
-              "explanation": "Correct: eliminating password auth and root login neutralizes credential brute-forcing while enforcing individual accountability."
+              "label": "Enable X11Forwarding yes and increase MaxAuthTries to 20",
+              "explanation": "Both expand the attack surface and make brute-force attempts easier."
             },
             {
               "label": "Set PermitEmptyPasswords yes so legitimate admins never get locked out",
               "explanation": "Permitting empty passwords is a critical vulnerability."
             },
             {
-              "label": "Enable X11Forwarding yes and increase MaxAuthTries to 20",
-              "explanation": "Both expand the attack surface and make brute-force attempts easier."
+              "label": "Set PermitRootLogin no, PasswordAuthentication no, PubkeyAuthentication yes, and restrict AllowUsers to named admin accounts",
+              "explanation": "Correct: eliminating password auth and root login neutralizes credential brute-forcing while enforcing individual accountability."
             },
             {
               "label": "Switch from SSH to Telnet on port 2323",
               "explanation": "Telnet transmits credentials in cleartext."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "takeaway": "Disable root SSH and password auth; require key-based authentication and explicit AllowUsers/AllowGroups."
         },
         {
@@ -1378,23 +1378,23 @@
           "prompt": "An organization wants to prevent any single database administrator from both exporting customer PII and deleting the audit logs that record the export. Which principle enforces this?",
           "options": [
             {
-              "label": "Separation of duties (combined with immutable/centralized SIEM log forwarding)",
-              "explanation": "Correct: separation of duties splits conflicting privileges across distinct roles so no single insider can commit and conceal abuse."
+              "label": "Discretionary Access Control (DAC) owned by the DBA",
+              "explanation": "DAC allows resource owners to modify permissions on their own objects."
             },
             {
               "label": "Job rotation once every five years",
               "explanation": "Infrequent rotation does not prevent a single admin from deleting logs today."
             },
             {
-              "label": "Discretionary Access Control (DAC) owned by the DBA",
-              "explanation": "DAC allows resource owners to modify permissions on their own objects."
-            },
-            {
               "label": "Security through obscurity",
               "explanation": "Hiding log file paths does not enforce privilege boundaries."
+            },
+            {
+              "label": "Separation of duties (combined with immutable/centralized SIEM log forwarding)",
+              "explanation": "Correct: separation of duties splits conflicting privileges across distinct roles so no single insider can commit and conceal abuse."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 3,
           "takeaway": "Separation of duties prevents a single individual from both executing a sensitive action and tampering with its audit trail."
         }
       ]
@@ -1436,29 +1436,33 @@
           "prompt": "Your vulnerability scanner reports two CVEs: CVE-A (CVSS 8.8, internal-only dev server, no known exploit) and CVE-B (CVSS 8.1, internet-facing API gateway, listed on CISA KEV). Which should be patched first?",
           "options": [
             {
-              "label": "CVE-B, because active exploitation in the wild (KEV) plus internet exposure creates immediate real-world risk",
-              "explanation": "Correct: risk-based vulnerability management prioritizes active exploitation and exposure over a slightly higher raw CVSS score."
+              "label": "Defer both until the next annual penetration test",
+              "explanation": "Leaving an internet-facing KEV unpatched invites immediate compromise."
             },
             {
               "label": "CVE-A, because 8.8 is strictly greater than 8.1",
               "explanation": "Sorting solely by CVSS ignores threat intelligence (KEV) and attack-surface exposure."
             },
             {
-              "label": "Defer both until the next annual penetration test",
-              "explanation": "Leaving an internet-facing KEV unpatched invites immediate compromise."
+              "label": "CVE-B, because active exploitation in the wild (KEV) plus internet exposure creates immediate real-world risk",
+              "explanation": "Correct: risk-based vulnerability management prioritizes active exploitation and exposure over a slightly higher raw CVSS score."
             },
             {
               "label": "Mark CVE-B as a false positive to clear the dashboard",
               "explanation": "Suppressing a verified KEV finding creates severe organizational risk."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "takeaway": "Always combine Exposure + Active Exploitation (KEV/EPSS) + Asset Criticality with CVSS when prioritizing patches."
         },
         {
           "id": "secplus-sc-4-2b",
           "prompt": "A legacy medical device has a critical OS vulnerability, but the vendor cannot release a patch for 60 days. What is the best SY0-801 risk-reduction action?",
           "options": [
+            {
+              "label": "Ignore the finding until the vendor eventually sends an email",
+              "explanation": "Untracked exceptions without compensating controls leave the vulnerability unmanaged."
+            },
             {
               "label": "Apply compensating controls (strict VLAN segmentation, firewall ACLs, IPS/virtual patching, heightened monitoring) and document a time-bound risk exception",
               "explanation": "Correct: when direct patching is temporarily impossible, compensating controls reduce exposure while formal exception tracking ensures follow-through."
@@ -1470,13 +1474,9 @@
             {
               "label": "Connect the device directly to the public internet so the vendor can inspect it easily",
               "explanation": "Exposing an unpatched legacy device to the internet guarantees rapid exploitation."
-            },
-            {
-              "label": "Ignore the finding until the vendor eventually sends an email",
-              "explanation": "Untracked exceptions without compensating controls leave the vulnerability unmanaged."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "takeaway": "When a patch is unavailable, deploy compensating controls (segmentation, virtual patching) and document a time-bound exception."
         }
       ]
@@ -1518,10 +1518,6 @@
           "prompt": "An application server is valued at $200,000. A ransomware event has an Exposure Factor of 50% and occurs once every 4 years (ARO = 0.25). What are the SLE and ALE?",
           "options": [
             {
-              "label": "SLE = $100,000; ALE = $25,000",
-              "explanation": "Correct: SLE = $200,000 × 0.50 = $100,000; ALE = $100,000 × 0.25 = $25,000/year."
-            },
-            {
               "label": "SLE = $50,000; ALE = $200,000",
               "explanation": "Incorrect multiplication of AV, EF, and ARO."
             },
@@ -1532,9 +1528,13 @@
             {
               "label": "SLE = $25,000; ALE = $12,500",
               "explanation": "Confuses ALE with SLE."
+            },
+            {
+              "label": "SLE = $100,000; ALE = $25,000",
+              "explanation": "Correct: SLE = $200,000 × 0.50 = $100,000; ALE = $100,000 × 0.25 = $25,000/year."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 3,
           "takeaway": "Memorize SLE = AV × EF and ALE = SLE × ARO (once every N years means ARO = 1/N)."
         },
         {
@@ -1542,23 +1542,23 @@
           "prompt": "A healthcare provider hires a cloud analytics vendor that will process patient Electronic Protected Health Information (ePHI). Which agreement is legally required under HIPAA?",
           "options": [
             {
-              "label": "Business Associate Agreement (BAA)",
-              "explanation": "Correct: HIPAA requires a signed BAA defining how a third-party vendor safeguards ePHI and reports breaches."
-            },
-            {
-              "label": "Non-Binding Memorandum of Understanding (MOU) only",
-              "explanation": "An MOU expresses mutual intent but does not satisfy HIPAA's binding BAA requirement."
-            },
-            {
               "label": "Acceptable Use Policy (AUP)",
               "explanation": "An AUP governs internal employee use of corporate IT resources."
             },
             {
               "label": "Right-to-Audit waiver",
               "explanation": "Waiving audit rights weakens third-party oversight and does not satisfy HIPAA."
+            },
+            {
+              "label": "Non-Binding Memorandum of Understanding (MOU) only",
+              "explanation": "An MOU expresses mutual intent but does not satisfy HIPAA's binding BAA requirement."
+            },
+            {
+              "label": "Business Associate Agreement (BAA)",
+              "explanation": "Correct: HIPAA requires a signed BAA defining how a third-party vendor safeguards ePHI and reports breaches."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 3,
           "takeaway": "HIPAA ePHI third-party vendor = Business Associate Agreement (BAA); uptime metrics = SLA; confidentiality = NDA."
         }
       ]
@@ -1593,23 +1593,23 @@
           "prompt": "A vulnerability scanner flags a CVSS 9.8 RCE on an internet-facing gateway (listed in CISA KEV) and a CVSS 8.1 local privilege escalation on an air-gapped lab box. Which must be remediated first?",
           "options": [
             {
-              "label": "The air-gapped local privilege escalation because it affects root",
+              "label": "Mark both as false positives until exploited",
               "explanation": "Incorrect. Ignoring reachability/exposure and active-exploitation intelligence when prioritizing CVEs."
             },
             {
-              "label": "The internet-facing CVSS 9.8 CISA KEV vulnerability",
-              "explanation": "Correct. Exposure + active exploitation (CISA KEV) + critical severity always outranks isolated internal vulnerabilities."
+              "label": "The air-gapped local privilege escalation because it affects root",
+              "explanation": "Incorrect. Ignoring reachability/exposure and active-exploitation intelligence when prioritizing CVEs."
             },
             {
               "label": "Wait for the monthly patch window to batch both",
               "explanation": "Incorrect. Ignoring reachability/exposure and active-exploitation intelligence when prioritizing CVEs."
             },
             {
-              "label": "Mark both as false positives until exploited",
-              "explanation": "Incorrect. Ignoring reachability/exposure and active-exploitation intelligence when prioritizing CVEs."
+              "label": "The internet-facing CVSS 9.8 CISA KEV vulnerability",
+              "explanation": "Correct. Exposure + active exploitation (CISA KEV) + critical severity always outranks isolated internal vulnerabilities."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 3,
           "trapNote": "Ignoring reachability/exposure and active-exploitation intelligence when prioritizing CVEs."
         }
       ]
@@ -1644,23 +1644,23 @@
           "prompt": "An organization runs nightly backups at 02:00 UTC. A storage array fails at 14:00 UTC and restoration completes at 16:00 UTC. What were the actual data loss (RPO) and downtime (RTO)?",
           "options": [
             {
-              "label": "RPO = 2 hours, RTO = 12 hours",
+              "label": "RPO = 14 hours, RTO = 16 hours",
               "explanation": "Incorrect. Swapping RPO and RTO definitions."
             },
             {
-              "label": "RPO = 12 hours, RTO = 2 hours",
-              "explanation": "Correct. Data from 02:00 to 14:00 (12 hours) was lost (RPO), and the outage lasted from 14:00 to 16:00 (2 hours, RTO)."
-            },
-            {
-              "label": "RPO = 14 hours, RTO = 16 hours",
+              "label": "RPO = 2 hours, RTO = 12 hours",
               "explanation": "Incorrect. Swapping RPO and RTO definitions."
             },
             {
               "label": "RPO = 0 hours, RTO = 2 hours",
               "explanation": "Incorrect. Swapping RPO and RTO definitions."
+            },
+            {
+              "label": "RPO = 12 hours, RTO = 2 hours",
+              "explanation": "Correct. Data from 02:00 to 14:00 (12 hours) was lost (RPO), and the outage lasted from 14:00 to 16:00 (2 hours, RTO)."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 3,
           "trapNote": "Swapping RPO and RTO definitions."
         }
       ]
@@ -1695,10 +1695,6 @@
           "prompt": "During an active breach, which forensic artifact should be collected FIRST according to RFC 3227 order of volatility?",
           "options": [
             {
-              "label": "Archived backup tapes",
-              "explanation": "Incorrect. Imaging disk or rebooting first, destroying volatile memory."
-            },
-            {
               "label": "Disk image of the root partition",
               "explanation": "Incorrect. Imaging disk or rebooting first, destroying volatile memory."
             },
@@ -1707,11 +1703,15 @@
               "explanation": "Correct. RAM, CPU registers, and active network state are lost immediately on power-off or reboot and must be collected before disk/backups."
             },
             {
+              "label": "Archived backup tapes",
+              "explanation": "Incorrect. Imaging disk or rebooting first, destroying volatile memory."
+            },
+            {
               "label": "Firewall logs stored on the SIEM",
               "explanation": "Incorrect. Imaging disk or rebooting first, destroying volatile memory."
             }
           ],
-          "correctIndex": 2,
+          "correctIndex": 1,
           "trapNote": "Imaging disk or rebooting first, destroying volatile memory."
         }
       ]
@@ -1746,23 +1746,23 @@
           "prompt": "A vendor provides a SOC 2 Type I report. Why might security governance still require a SOC 2 Type II report before approving production PII processing?",
           "options": [
             {
-              "label": "Type I only covers physical security",
-              "explanation": "Incorrect. Treating SOC 2 Type I and Type II as interchangeable."
-            },
-            {
-              "label": "Type I evaluates control design at a single point in time, whereas Type II tests operating effectiveness over a period (e.g., 6-12 months)",
-              "explanation": "Correct. SOC 2 Type II verifies that controls actually operated effectively over an audit window, not just on one day."
-            },
-            {
               "label": "Type II is required only for government agencies",
               "explanation": "Incorrect. Treating SOC 2 Type I and Type II as interchangeable."
             },
             {
               "label": "Type I is self-signed by the vendor",
               "explanation": "Incorrect. Treating SOC 2 Type I and Type II as interchangeable."
+            },
+            {
+              "label": "Type I only covers physical security",
+              "explanation": "Incorrect. Treating SOC 2 Type I and Type II as interchangeable."
+            },
+            {
+              "label": "Type I evaluates control design at a single point in time, whereas Type II tests operating effectiveness over a period (e.g., 6-12 months)",
+              "explanation": "Correct. SOC 2 Type II verifies that controls actually operated effectively over an audit window, not just on one day."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 3,
           "trapNote": "Treating SOC 2 Type I and Type II as interchangeable."
         }
       ]
@@ -1779,23 +1779,23 @@
       "prompt": "A high-traffic public e-commerce site wants clients to verify certificate revocation status with minimal latency and without exposing visitor IP addresses to the Certificate Authority. Which option is best?",
       "options": [
         {
-          "label": "Enable OCSP stapling on the web server so it attaches a CA-signed revocation timestamp during the TLS handshake",
-          "explanation": "Correct: OCSP stapling avoids client-to-CA round trips and prevents the CA from seeing which sites users visit."
-        },
-        {
-          "label": "Require every browser to download a 50 MB full CRL on every HTTPS request",
-          "explanation": "Full CRL downloads add heavy bandwidth and latency overhead."
+          "label": "Use a symmetric AES key instead of an X.509 certificate for public identity",
+          "explanation": "Symmetric keys cannot establish public PKI trust with arbitrary browsers."
         },
         {
           "label": "Disable revocation checks completely in production",
           "explanation": "Allows attackers with stolen revoked certificates to impersonate the site."
         },
         {
-          "label": "Use a symmetric AES key instead of an X.509 certificate for public identity",
-          "explanation": "Symmetric keys cannot establish public PKI trust with arbitrary browsers."
+          "label": "Require every browser to download a 50 MB full CRL on every HTTPS request",
+          "explanation": "Full CRL downloads add heavy bandwidth and latency overhead."
+        },
+        {
+          "label": "Enable OCSP stapling on the web server so it attaches a CA-signed revocation timestamp during the TLS handshake",
+          "explanation": "Correct: OCSP stapling avoids client-to-CA round trips and prevents the CA from seeing which sites users visit."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 3,
       "takeaway": "Trap: standard OCSP leaks client browsing activity to the CA; OCSP stapling solves both latency and privacy."
     },
     {
@@ -1808,6 +1808,10 @@
       "prompt": "A developer claims that storing a SHA-256 hash of a configuration file next to the file on a public web server guarantees an attacker cannot tamper with it. Why is this flawed?",
       "options": [
         {
+          "label": "SHA-256 only works on binary executables, not text files",
+          "explanation": "False — SHA-256 hashes any arbitrary byte sequence."
+        },
+        {
           "label": "An unkeyed SHA-256 hash detects accidental corruption, but an attacker who modifies the file can also recompute and replace the hash; a digital signature or HMAC is required for authenticity",
           "explanation": "Correct: unkeyed hashes provide integrity against accidental change only, not against an adversary who can overwrite both file and hash."
         },
@@ -1816,15 +1820,11 @@
           "explanation": "False — SHA-256 is a one-way cryptographic hash function, not encryption."
         },
         {
-          "label": "SHA-256 only works on binary executables, not text files",
-          "explanation": "False — SHA-256 hashes any arbitrary byte sequence."
-        },
-        {
           "label": "Replacing SHA-256 with MD5 would prevent tampering",
           "explanation": "MD5 is cryptographically broken and still unkeyed."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "takeaway": "Trap: unkeyed hashes do NOT provide authenticity against an active attacker — use HMAC (shared secret) or digital signatures (public-key non-repudiation)."
     },
     {
@@ -1837,10 +1837,6 @@
       "prompt": "An attacker tries one common password ('Winter2026!') against 500 employee accounts every 35 minutes, staying below the 5-attempt account lockout threshold. What attack is this, and what stops it?",
       "options": [
         {
-          "label": "Password spraying — mitigate with MFA, banned-password lists, and SIEM correlation across accounts from the same source",
-          "explanation": "Correct: password spraying deliberately evades per-account lockout thresholds by testing a few common passwords across many accounts."
-        },
-        {
           "label": "Rainbow table attack — mitigate by increasing account lockout duration to 24 hours",
           "explanation": "Rainbow tables are offline attacks against unsalted password hashes, not online login attempts."
         },
@@ -1851,9 +1847,13 @@
         {
           "label": "Buffer overflow — mitigate with ASLR and DEP",
           "explanation": "Memory corruption controls do not stop valid-format login attempts."
+        },
+        {
+          "label": "Password spraying — mitigate with MFA, banned-password lists, and SIEM correlation across accounts from the same source",
+          "explanation": "Correct: password spraying deliberately evades per-account lockout thresholds by testing a few common passwords across many accounts."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 3,
       "takeaway": "Trap: per-account lockout does NOT stop password spraying; MFA and cross-account SIEM correlation do."
     },
     {
@@ -1895,23 +1895,23 @@
       "prompt": "A malicious backdoor is inserted into a trusted third-party build plugin and automatically pulled into 40 customer CI/CD pipelines during routine updates. Which threat vector is this?",
       "options": [
         {
-          "label": "Software supply-chain compromise",
-          "explanation": "Correct: compromising an upstream vendor dependency or build pipeline propagates malware to downstream consumers."
-        },
-        {
-          "label": "Watering-hole attack on a physical kiosk",
-          "explanation": "Watering-hole attacks compromise websites visited by target users, not CI/CD package dependencies."
-        },
-        {
           "label": "Evil-twin wireless access point",
           "explanation": "Evil-twin is a rogue Wi-Fi SSID attack."
         },
         {
           "label": "Vishing (voice phishing)",
           "explanation": "Vishing is social engineering over phone calls."
+        },
+        {
+          "label": "Watering-hole attack on a physical kiosk",
+          "explanation": "Watering-hole attacks compromise websites visited by target users, not CI/CD package dependencies."
+        },
+        {
+          "label": "Software supply-chain compromise",
+          "explanation": "Correct: compromising an upstream vendor dependency or build pipeline propagates malware to downstream consumers."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 3,
       "takeaway": "Trap: compromised upstream libraries/updates distributed via CI/CD are supply-chain attacks — mitigate with SBOMs, signed artifacts, and pinned digests."
     },
     {
@@ -1924,10 +1924,6 @@
       "prompt": "An architect allows 0.0.0.0/0 -> DB:5432 in a firewall policy because PostgreSQL requires a strong password and TLS. Why is this still a critical architectural failure?",
       "options": [
         {
-          "label": "It violates defense-in-depth and network segmentation — any zero-day, credential leak, or brute-force attack directly reaches the database tier from the internet",
-          "explanation": "Correct: databases must sit in a private zone reachable only from authorized application-tier subnets under a default-deny firewall posture."
-        },
-        {
           "label": "PostgreSQL cannot use TLS over TCP port 5432",
           "explanation": "PostgreSQL does support TLS; the failure is exposing the database tier directly to the internet."
         },
@@ -1936,11 +1932,15 @@
           "explanation": "Security posture, not packet speed, governs default-deny design."
         },
         {
+          "label": "It violates defense-in-depth and network segmentation — any zero-day, credential leak, or brute-force attack directly reaches the database tier from the internet",
+          "explanation": "Correct: databases must sit in a private zone reachable only from authorized application-tier subnets under a default-deny firewall posture."
+        },
+        {
           "label": "Moving PostgreSQL to port 5433 makes 0.0.0.0/0 exposure compliant",
           "explanation": "Changing ports is security through obscurity and fails port scans immediately."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "takeaway": "Trap: strong passwords or non-standard ports never justify exposing a database zone directly to 0.0.0.0/0."
     },
     {
@@ -1953,6 +1953,10 @@
       "prompt": "A company migrates a self-managed Linux database server to a cloud IaaS virtual machine. Who is responsible for OS patching, sshd hardening, and database access controls?",
       "options": [
         {
+          "label": "Neither party, because cloud VMs are immune to SSH brute-force attacks",
+          "explanation": "False — internet-facing cloud VMs are scanned within minutes."
+        },
+        {
           "label": "The customer (cloud tenant), while the cloud provider secures the physical data center, hardware, and hypervisor",
           "explanation": "Correct: in IaaS, the customer owns guest OS patching, host firewall/SSH hardening, application security, and data."
         },
@@ -1961,15 +1965,11 @@
           "explanation": "False — guest OS management is the customer's responsibility in IaaS."
         },
         {
-          "label": "Neither party, because cloud VMs are immune to SSH brute-force attacks",
-          "explanation": "False — internet-facing cloud VMs are scanned within minutes."
-        },
-        {
           "label": "Only the third-party DNS registrar",
           "explanation": "DNS registrars do not manage VM operating systems."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "takeaway": "Trap: in IaaS the customer owns guest OS, SSH, and data security; in SaaS the provider owns infrastructure and app, while the customer still owns data and IAM."
     },
     {
@@ -1982,23 +1982,23 @@
       "prompt": "An operations team shares a single root SSH private key across 12 engineers for faster emergency access. Which security principle is directly violated?",
       "options": [
         {
-          "label": "Individual accountability (auditing/non-repudiation) and least privilege",
-          "explanation": "Correct: shared credentials make it impossible to attribute actions to an individual and require rotating keys for everyone whenever one engineer leaves."
-        },
-        {
-          "label": "High availability",
-          "explanation": "Individual SSH keys per engineer maintain equal availability without sacrificing accountability."
-        },
-        {
           "label": "Data encryption in transit",
           "explanation": "SSH still encrypts the session; the flaw is shared identity and excessive privilege."
         },
         {
+          "label": "Individual accountability (auditing/non-repudiation) and least privilege",
+          "explanation": "Correct: shared credentials make it impossible to attribute actions to an individual and require rotating keys for everyone whenever one engineer leaves."
+        },
+        {
           "label": "Physical deterrence",
           "explanation": "SSH keys are a logical/technical access control, not physical deterrence."
+        },
+        {
+          "label": "High availability",
+          "explanation": "Individual SSH keys per engineer maintain equal availability without sacrificing accountability."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "takeaway": "Trap: never share root/admin keys — issue individual named accounts with unique keys and sudo audit logging."
     },
     {
@@ -2015,12 +2015,12 @@
           "explanation": "Correct: authenticated vulnerability scans inspect installed package versions and configurations accurately at scale without destructive exploitation."
         },
         {
-          "label": "Black-box red-team penetration test every week",
-          "explanation": "Penetration tests actively attempt exploitation and are periodic, scoped engagements rather than weekly automated patch checks."
-        },
-        {
           "label": "Tabletop disaster recovery exercise",
           "explanation": "Tabletop exercises test human response procedures, not server patch inventories."
+        },
+        {
+          "label": "Black-box red-team penetration test every week",
+          "explanation": "Penetration tests actively attempt exploitation and are periodic, scoped engagements rather than weekly automated patch checks."
         },
         {
           "label": "Passive DNS sinkholing",
@@ -2040,6 +2040,10 @@
       "prompt": "An incident responder arrives at a compromised Linux server that is still powered on. Which evidence should be collected FIRST, and what must accompany every artifact?",
       "options": [
         {
+          "label": "Run antivirus cleanup on the live disk before taking a forensic image",
+          "explanation": "Modifying the live disk alters timestamps and destroys forensic integrity."
+        },
+        {
           "label": "Collect the most volatile evidence first (RAM/memory, active network connections, running processes) before disk images, and record every handler/hash in a Chain of Custody log",
           "explanation": "Correct: RFC 3227 order of volatility prioritizes ephemeral data (RAM/network state) before persistent disks, and SHA-256 hashes + Chain of Custody preserve legal admissibility."
         },
@@ -2050,13 +2054,9 @@
         {
           "label": "Image archival backup tapes first, then collect RAM last",
           "explanation": "Archival tapes are the least volatile; RAM is lost if delayed or rebooted."
-        },
-        {
-          "label": "Run antivirus cleanup on the live disk before taking a forensic image",
-          "explanation": "Modifying the live disk alters timestamps and destroys forensic integrity."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "takeaway": "Trap: always follow Order of Volatility (registers/cache -> RAM -> network/processes -> disk -> backups) and maintain Chain of Custody with cryptographic hashes."
     },
     {
@@ -2069,23 +2069,23 @@
       "prompt": "An executive board purchases a $10M cyber-insurance policy to cover potential breach notification and legal costs. Which risk response strategy is this, and does it eliminate liability?",
       "options": [
         {
-          "label": "Risk transference — it shifts financial impact to the insurer, but the organization retains regulatory and reputational accountability",
-          "explanation": "Correct: insurance transfers financial loss, never legal/regulatory responsibility or reputational harm."
-        },
-        {
           "label": "Risk avoidance — buying insurance completely eliminates the technical probability of a breach",
           "explanation": "Insurance does not reduce breach probability; avoidance means ceasing the risky activity."
+        },
+        {
+          "label": "Risk ignorance — insurance replaces the need for security controls",
+          "explanation": "Insurers require baseline controls (MFA, backups, EDR) and do not replace security programs."
         },
         {
           "label": "Risk mitigation — insurance acts as a technical preventive firewall",
           "explanation": "Insurance is financial transference, not a technical mitigation control."
         },
         {
-          "label": "Risk ignorance — insurance replaces the need for security controls",
-          "explanation": "Insurers require baseline controls (MFA, backups, EDR) and do not replace security programs."
+          "label": "Risk transference — it shifts financial impact to the insurer, but the organization retains regulatory and reputational accountability",
+          "explanation": "Correct: insurance transfers financial loss, never legal/regulatory responsibility or reputational harm."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 3,
       "takeaway": "Trap: cyber insurance is risk TRANSFERENCE (shifts financial cost, never accountability)."
     },
     {
@@ -2098,23 +2098,23 @@
       "prompt": "An engineer pushes an unapproved firewall rule change directly to production on Friday evening, causing a 3-hour outage with no rollback procedure. Which SY0-801 process failed?",
       "options": [
         {
-          "label": "Change management — specifically CAB approval, impact analysis, maintenance window scheduling, and a documented backout/rollback plan",
-          "explanation": "Correct: formal change management requires approval, testing, scheduled maintenance windows, and a verified backout plan to prevent outages and security regressions."
-        },
-        {
           "label": "Penetration testing rules of engagement",
           "explanation": "Operational firewall updates are governed by change management, not pentest ROE."
         },
         {
-          "label": "Data sanitization and media destruction",
-          "explanation": "Media destruction applies to asset decommissioning, not live firewall updates."
+          "label": "Change management — specifically CAB approval, impact analysis, maintenance window scheduling, and a documented backout/rollback plan",
+          "explanation": "Correct: formal change management requires approval, testing, scheduled maintenance windows, and a verified backout plan to prevent outages and security regressions."
         },
         {
           "label": "Phishing awareness simulation",
           "explanation": "This was an unauthorized operational change, not a social-engineering test."
+        },
+        {
+          "label": "Data sanitization and media destruction",
+          "explanation": "Media destruction applies to asset decommissioning, not live firewall updates."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "takeaway": "Trap: production security/network changes require formal change management (approval, testing, maintenance window, and a tested backout plan)."
     },
     {
@@ -2122,7 +2122,11 @@
       "domainId": "secplus-d2",
       "options": [
         {
-          "label": "Hardware TPM attestation failure.",
+          "label": "BGP route hijacking at the ISP edge.",
+          "explanation": "Incorrect. SY0-801 Objective 2.5 explicitly covers AI security risks including shadow AI usage, prompt data exposure, privacy leakage, and model/prompt manipulation."
+        },
+        {
+          "label": "Physical tailgating in a server room.",
           "explanation": "Incorrect. SY0-801 Objective 2.5 explicitly covers AI security risks including shadow AI usage, prompt data exposure, privacy leakage, and model/prompt manipulation."
         },
         {
@@ -2130,15 +2134,11 @@
           "explanation": "Correct. SY0-801 Objective 2.5 explicitly covers AI security risks including shadow AI usage, prompt data exposure, privacy leakage, and model/prompt manipulation."
         },
         {
-          "label": "BGP route hijacking at the ISP edge.",
-          "explanation": "Incorrect. SY0-801 Objective 2.5 explicitly covers AI security risks including shadow AI usage, prompt data exposure, privacy leakage, and model/prompt manipulation."
-        },
-        {
-          "label": "Physical tailgating in a server room.",
+          "label": "Hardware TPM attestation failure.",
           "explanation": "Incorrect. SY0-801 Objective 2.5 explicitly covers AI security risks including shadow AI usage, prompt data exposure, privacy leakage, and model/prompt manipulation."
         }
       ],
-      "correctIndex": 1,
+      "correctIndex": 2,
       "officialTask": "2.5",
       "prompt": "Employees paste confidential customer source code and PII into an unapproved public generative AI web chat to summarize tickets. Which Security+ (SY0-801) risk category does this primarily represent?",
       "trapNote": "SY0-801 Objective 2.5 explicitly covers AI security risks including shadow AI usage, prompt data exposure, privacy leakage, and model/prompt manipulation."
@@ -2147,10 +2147,6 @@
       "id": "secplus-diag-v8-soar-ai",
       "domainId": "secplus-d4",
       "options": [
-        {
-          "label": "Grant the playbook unrestricted permission to modify core border routers automatically.",
-          "explanation": "Incorrect. SY0-801 Objective 4.6 emphasizes safe automation and AI-assisted security orchestration with validation guardrails and human approval for high-impact actions."
-        },
         {
           "label": "Require scoped guardrails, deterministic validation checks, and human-in-the-loop approval before high-impact production changes.",
           "explanation": "Correct. SY0-801 Objective 4.6 emphasizes safe automation and AI-assisted security orchestration with validation guardrails and human approval for high-impact actions."
@@ -2162,9 +2158,13 @@
         {
           "label": "Replace change management entirely with autonomous AI execution.",
           "explanation": "Incorrect. SY0-801 Objective 4.6 emphasizes safe automation and AI-assisted security orchestration with validation guardrails and human approval for high-impact actions."
+        },
+        {
+          "label": "Grant the playbook unrestricted permission to modify core border routers automatically.",
+          "explanation": "Incorrect. SY0-801 Objective 4.6 emphasizes safe automation and AI-assisted security orchestration with validation guardrails and human approval for high-impact actions."
         }
       ],
-      "correctIndex": 1,
+      "correctIndex": 0,
       "officialTask": "4.6",
       "prompt": "A security operations team introduces AI-assisted SOAR playbooks to enrich alerts and propose firewall blocks. Which safeguard best prevents automated false-positive outages?",
       "trapNote": "SY0-801 Objective 4.6 emphasizes safe automation and AI-assisted security orchestration with validation guardrails and human approval for high-impact actions."
@@ -2177,23 +2177,23 @@
       "prompt": "A company installs motion-activated floodlights and warning signs around a datacenter perimeter, plus a SIEM rule that alerts when a door is propped open. How are these controls classified?",
       "options": [
         {
-          "label": "Floodlights/signs = Physical Deterrent; SIEM alert = Technical Detective",
-          "explanation": "Correct. Signs and lighting discourage intrusion (Physical Deterrent), while SIEM alerting identifies an event in progress (Technical Detective)."
-        },
-        {
-          "label": "Floodlights/signs = Technical Preventive; SIEM alert = Managerial Corrective",
-          "explanation": "Incorrect. Confusing Deterrent (discourages) with Preventive (physically blocks)."
-        },
-        {
           "label": "Floodlights/signs = Operational Compensating; SIEM alert = Physical Preventive",
           "explanation": "Incorrect. Confusing Deterrent (discourages) with Preventive (physically blocks)."
         },
         {
           "label": "Both are Administrative Preventive controls",
           "explanation": "Incorrect. Confusing Deterrent (discourages) with Preventive (physically blocks)."
+        },
+        {
+          "label": "Floodlights/signs = Technical Preventive; SIEM alert = Managerial Corrective",
+          "explanation": "Incorrect. Confusing Deterrent (discourages) with Preventive (physically blocks)."
+        },
+        {
+          "label": "Floodlights/signs = Physical Deterrent; SIEM alert = Technical Detective",
+          "explanation": "Correct. Signs and lighting discourage intrusion (Physical Deterrent), while SIEM alerting identifies an event in progress (Technical Detective)."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 3,
       "trapNote": "Confusing Deterrent (discourages) with Preventive (physically blocks)."
     },
     {
@@ -2204,7 +2204,7 @@
       "prompt": "An engineer deploys an emergency firewall rule change without CAB review, accidentally opening SSH (22/TCP) to 0.0.0.0/0. Which change-management safeguard was bypassed?",
       "options": [
         {
-          "label": "Vulnerability scanning",
+          "label": "Business continuity testing",
           "explanation": "Incorrect. Assuming emergency changes skip documentation and peer verification entirely."
         },
         {
@@ -2212,11 +2212,11 @@
           "explanation": "Correct. Even emergency changes require expedited security impact review, documented approval, and a tested backout plan."
         },
         {
-          "label": "Data loss prevention",
+          "label": "Vulnerability scanning",
           "explanation": "Incorrect. Assuming emergency changes skip documentation and peer verification entirely."
         },
         {
-          "label": "Business continuity testing",
+          "label": "Data loss prevention",
           "explanation": "Incorrect. Assuming emergency changes skip documentation and peer verification entirely."
         }
       ],
@@ -2231,7 +2231,7 @@
       "prompt": "An intrusion uses a previously unknown zero-day exploit, custom living-off-the-land persistence, and patiently exfiltrates aerospace R&D designs over 9 months without deploying ransomware. Which threat actor profile best fits?",
       "options": [
         {
-          "label": "Script kiddie",
+          "label": "Hacktivist",
           "explanation": "Incorrect. Conflating financially motivated ransomware groups with espionage-driven nation-state APTs."
         },
         {
@@ -2239,11 +2239,11 @@
           "explanation": "Correct. High sophistication, zero-day funding, long dwell time, and IP espionage point directly to a Nation-state / APT actor."
         },
         {
-          "label": "Hacktivist",
+          "label": "Opportunistic financially motivated affiliate",
           "explanation": "Incorrect. Conflating financially motivated ransomware groups with espionage-driven nation-state APTs."
         },
         {
-          "label": "Opportunistic financially motivated affiliate",
+          "label": "Script kiddie",
           "explanation": "Incorrect. Conflating financially motivated ransomware groups with espionage-driven nation-state APTs."
         }
       ],
@@ -2258,10 +2258,6 @@
       "prompt": "Attackers compromise an upstream third-party software vendor's CI build server and insert a backdoor into a signed update pushed to 4,000 enterprise customers. Which threat vector is this?",
       "options": [
         {
-          "label": "Typosquatting",
-          "explanation": "Incorrect. Confusing watering-hole (compromising a website targets visit) with supply-chain compromise."
-        },
-        {
           "label": "Supply-chain compromise",
           "explanation": "Correct. Trojanizing a trusted vendor's signed update pipeline is a classic software supply-chain compromise."
         },
@@ -2272,9 +2268,13 @@
         {
           "label": "Evil twin wireless attack",
           "explanation": "Incorrect. Confusing watering-hole (compromising a website targets visit) with supply-chain compromise."
+        },
+        {
+          "label": "Typosquatting",
+          "explanation": "Incorrect. Confusing watering-hole (compromising a website targets visit) with supply-chain compromise."
         }
       ],
-      "correctIndex": 1,
+      "correctIndex": 0,
       "trapNote": "Confusing watering-hole (compromising a website targets visit) with supply-chain compromise."
     },
     {
@@ -2285,12 +2285,12 @@
       "prompt": "A hybrid enterprise replaces its legacy flat VPN with per-request identity, device posture verification, and micro-segmented Policy Enforcement Points (PEPs) mediated by a Policy Decision Point (PDP). Which architecture model is this?",
       "options": [
         {
-          "label": "Castle-and-moat perimeter security",
-          "explanation": "Incorrect. Assuming a corporate VPN alone satisfies Zero Trust."
-        },
-        {
           "label": "Zero Trust Architecture (ZTA)",
           "explanation": "Correct. Zero Trust eliminates implicit network trust and enforces continuous verification through Control Plane (PDP) and Data Plane (PEP) components."
+        },
+        {
+          "label": "Castle-and-moat perimeter security",
+          "explanation": "Incorrect. Assuming a corporate VPN alone satisfies Zero Trust."
         },
         {
           "label": "Air-gapped OT enclave",
@@ -2301,7 +2301,7 @@
           "explanation": "Incorrect. Assuming a corporate VPN alone satisfies Zero Trust."
         }
       ],
-      "correctIndex": 1,
+      "correctIndex": 0,
       "trapNote": "Assuming a corporate VPN alone satisfies Zero Trust."
     },
     {
@@ -2312,23 +2312,23 @@
       "prompt": "After a quarterly phishing simulation, 18% of finance staff clicked the link while only 4% reported it via the phishing button. What is the most effective program improvement?",
       "options": [
         {
-          "label": "Terminate everyone who clicked the simulated link",
-          "explanation": "Incorrect. Using punitive actions instead of measurable, role-based awareness improvement."
-        },
-        {
           "label": "Deliver targeted role-based refresher training (e.g., BEC/invoice fraud) and track click-rate + report-rate trends over time",
           "explanation": "Correct. Effective security awareness programs use metrics (click rate, report rate, time-to-report) to drive role-specific training and positive reporting culture."
+        },
+        {
+          "label": "Stop running simulations because employees complained",
+          "explanation": "Incorrect. Using punitive actions instead of measurable, role-based awareness improvement."
         },
         {
           "label": "Disable external email for the finance department",
           "explanation": "Incorrect. Using punitive actions instead of measurable, role-based awareness improvement."
         },
         {
-          "label": "Stop running simulations because employees complained",
+          "label": "Terminate everyone who clicked the simulated link",
           "explanation": "Incorrect. Using punitive actions instead of measurable, role-based awareness improvement."
         }
       ],
-      "correctIndex": 1,
+      "correctIndex": 0,
       "trapNote": "Using punitive actions instead of measurable, role-based awareness improvement."
     },
     {
@@ -2337,29 +2337,33 @@
       "prompt": "A company wants to ensure that compromise of one network segment does not let attackers reach payment systems. Which architecture control applies?",
       "options": [
         {
-          "label": "Network segmentation with strict access controls between zones.",
-          "explanation": "Correct — segmentation limits lateral movement to sensitive systems."
+          "label": "Disabling logging on payment servers.",
+          "explanation": "Removing logs hinders detection."
         },
         {
           "label": "A single flat network with stronger passwords.",
           "explanation": "Flat networks allow unrestricted lateral movement."
         },
         {
-          "label": "Disabling logging on payment servers.",
-          "explanation": "Removing logs hinders detection."
-        },
-        {
           "label": "Allowing all traffic but encrypting it.",
           "explanation": "Encryption does not restrict who can connect."
+        },
+        {
+          "label": "Network segmentation with strict access controls between zones.",
+          "explanation": "Correct — segmentation limits lateral movement to sensitive systems."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 3
     },
     {
       "id": "secplus-bank-d5-1",
       "domainId": "secplus-d5",
       "prompt": "Which document defines the maximum tolerable data loss measured in time for a critical system?",
       "options": [
+        {
+          "label": "Recovery point objective (RPO).",
+          "explanation": "Correct — RPO defines acceptable data loss window."
+        },
         {
           "label": "Service level indicator (SLI).",
           "explanation": "An SLI is a measured metric, not a recovery target."
@@ -2371,13 +2375,9 @@
         {
           "label": "Mean time between failures (MTBF).",
           "explanation": "MTBF measures reliability."
-        },
-        {
-          "label": "Recovery point objective (RPO).",
-          "explanation": "Correct — RPO defines acceptable data loss window."
         }
       ],
-      "correctIndex": 3
+      "correctIndex": 0
     },
     {
       "id": "secplus-bank-d1-1",
@@ -2385,23 +2385,23 @@
       "prompt": "Which control type is a security awareness training program?",
       "options": [
         {
-          "label": "Physical deterrent control.",
-          "explanation": "Training is not a physical control."
-        },
-        {
-          "label": "Technical detective control.",
-          "explanation": "Training is not a technical mechanism."
-        },
-        {
           "label": "Managerial/administrative preventive control.",
           "explanation": "Correct — training is an administrative control intended to prevent incidents."
         },
         {
           "label": "Corrective technical control.",
           "explanation": "Training does not remediate after an incident."
+        },
+        {
+          "label": "Physical deterrent control.",
+          "explanation": "Training is not a physical control."
+        },
+        {
+          "label": "Technical detective control.",
+          "explanation": "Training is not a technical mechanism."
         }
       ],
-      "correctIndex": 2
+      "correctIndex": 0
     }
   ],
   "alignment": {

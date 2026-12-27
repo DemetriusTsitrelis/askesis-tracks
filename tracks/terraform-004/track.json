@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.5",
+  "version": "1.2.6",
   "id": "terraform-004",
   "code": "Terraform 004",
   "title": "HashiCorp Terraform Associate (004) Workbench",
@@ -916,12 +916,12 @@
               "explanation": "Correct: terraform providers lock records cryptographic hashes for every target OS/architecture in .terraform.lock.hcl."
             },
             {
-              "label": "Delete .terraform.lock.hcl and add it to .gitignore",
-              "explanation": "Removing the lock file breaks reproducible provider verification across environments."
-            },
-            {
               "label": "Commit the .terraform/providers/ binary directory into Git",
               "explanation": "Provider binaries are large, platform-specific, and should never be committed to Git."
+            },
+            {
+              "label": "Delete .terraform.lock.hcl and add it to .gitignore",
+              "explanation": "Removing the lock file breaks reproducible provider verification across environments."
             },
             {
               "label": "Run terraform init -upgrade on every CI run without a lock file",
@@ -974,16 +974,16 @@
               "explanation": "Correct: precedence from lowest to highest is default -> TF_VAR_* -> terraform.tfvars -> *.auto.tfvars -> -var / -var-file."
             },
             {
-              "label": "\"qa\" — environment variables always override CLI flags",
-              "explanation": "False: TF_VAR_* is lower precedence than terraform.tfvars, *.auto.tfvars, and -var flags."
-            },
-            {
               "label": "\"staging\" — terraform.tfvars overrides CLI flags",
               "explanation": "False: explicit -var / -var-file flags override terraform.tfvars."
             },
             {
               "label": "Terraform fails with a duplicate variable error",
               "explanation": "False: Terraform deterministically resolves overlapping sources using its documented precedence order."
+            },
+            {
+              "label": "\"qa\" — environment variables always override CLI flags",
+              "explanation": "False: TF_VAR_* is lower precedence than terraform.tfvars, *.auto.tfvars, and -var flags."
             }
           ],
           "correctIndex": 0,
@@ -1023,23 +1023,23 @@
           "prompt": "A developer suggests storing terraform.tfstate in a private Git repository so the team can share state without configuring a remote backend. Why is this an anti-pattern?",
           "options": [
             {
-              "label": "Git provides no atomic state locking (risking concurrent corruption), stores secrets in plaintext commit history, and risks stale checkouts",
-              "explanation": "Correct: remote backends provide atomic locking, encryption at rest, access control, and a single source of truth."
-            },
-            {
               "label": "Terraform refuses to read JSON files inside a Git repository",
               "explanation": "Terraform can read local state inside a Git repo, which is why .gitignore discipline is required."
             },
             {
-              "label": "Remote backends are only supported in HCP Terraform Enterprise",
-              "explanation": "Standard remote backends (S3, GCS, AzureRM, HTTP, Consul) are built into open Terraform CLI."
+              "label": "Git provides no atomic state locking (risking concurrent corruption), stores secrets in plaintext commit history, and risks stale checkouts",
+              "explanation": "Correct: remote backends provide atomic locking, encryption at rest, access control, and a single source of truth."
             },
             {
               "label": "State files never contain sensitive values",
               "explanation": "False: state files store resource attributes including passwords and tokens in plaintext."
+            },
+            {
+              "label": "Remote backends are only supported in HCP Terraform Enterprise",
+              "explanation": "Standard remote backends (S3, GCS, AzureRM, HTTP, Consul) are built into open Terraform CLI."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "takeaway": "Never commit terraform.tfstate to Git — use an encrypted remote backend with locking."
         }
       ]
@@ -1076,10 +1076,6 @@
           "prompt": "An operations engineer modified a security group rule directly in the cloud console. You want to accept that manual change into Terraform state without modifying real infrastructure. Which command sequence is safest?",
           "options": [
             {
-              "label": "Run terraform plan -refresh-only to review the detected drift, then terraform apply -refresh-only (and update HCL to match)",
-              "explanation": "Correct: -refresh-only safely previews and updates state without touching real infrastructure."
-            },
-            {
               "label": "Run terraform destroy and recreate the entire environment",
               "explanation": "Causes unnecessary outage."
             },
@@ -1090,9 +1086,13 @@
             {
               "label": "Run terraform apply -replace on the security group",
               "explanation": "-replace forces destruction and recreation of the resource."
+            },
+            {
+              "label": "Run terraform plan -refresh-only to review the detected drift, then terraform apply -refresh-only (and update HCL to match)",
+              "explanation": "Correct: -refresh-only safely previews and updates state without touching real infrastructure."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 3,
           "takeaway": "Use terraform plan -refresh-only / apply -refresh-only to review and reconcile out-of-band drift safely."
         }
       ]
@@ -1134,23 +1134,23 @@
           "prompt": "A module published on the public Terraform Registry is referenced as source = \"hashicorp/consul/aws\" without a version argument. What happens on terraform init?",
           "options": [
             {
-              "label": "Terraform downloads the latest version, risking unexpected breaking changes on future fresh inits; always pin version = \"~> X.Y\" for registry modules",
-              "explanation": "Correct: registry modules support version constraints and should be pinned; local path modules (./modules/...) do not use version arguments."
-            },
-            {
               "label": "Terraform refuses to initialize any registry module without an explicit version",
               "explanation": "Terraform defaults to the latest version rather than failing, which is why explicit pinning is a best practice."
+            },
+            {
+              "label": "Child modules automatically inherit all variables from the root module without declaring variable blocks",
+              "explanation": "False: child modules are isolated scopes and only receive values explicitly passed as arguments."
             },
             {
               "label": "Local path modules require a version = \"1.0.0\" argument",
               "explanation": "False: the version meta-argument is only supported for Registry modules, not local paths or Git URLs."
             },
             {
-              "label": "Child modules automatically inherit all variables from the root module without declaring variable blocks",
-              "explanation": "False: child modules are isolated scopes and only receive values explicitly passed as arguments."
+              "label": "Terraform downloads the latest version, risking unexpected breaking changes on future fresh inits; always pin version = \"~> X.Y\" for registry modules",
+              "explanation": "Correct: registry modules support version constraints and should be pinned; local path modules (./modules/...) do not use version arguments."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 3,
           "takeaway": "Always pin version constraints on Registry modules; remember child modules only expose values explicitly declared as outputs."
         }
       ]
@@ -1192,23 +1192,23 @@
           "prompt": "In HCP Terraform, you want a Sentinel policy that blocks non-compliant plans by default, but allows authorized platform admins to override it in emergencies with an audit trail. Which enforcement level should you choose?",
           "options": [
             {
-              "label": "soft-mandatory",
-              "explanation": "Correct: soft-mandatory blocks the run unless an authorized user explicitly overrides it; hard-mandatory cannot be overridden, and advisory only warns."
-            },
-            {
               "label": "hard-mandatory",
               "explanation": "hard-mandatory can never be overridden, even by admins."
             },
             {
-              "label": "advisory",
-              "explanation": "advisory logs a warning and allows the apply to proceed without requiring an override."
+              "label": "soft-mandatory",
+              "explanation": "Correct: soft-mandatory blocks the run unless an authorized user explicitly overrides it; hard-mandatory cannot be overridden, and advisory only warns."
             },
             {
               "label": "check-only",
               "explanation": "Not a valid Sentinel enforcement level."
+            },
+            {
+              "label": "advisory",
+              "explanation": "advisory logs a warning and allows the apply to proceed without requiring an override."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "takeaway": "Know Sentinel's three enforcement levels: advisory (warn), soft-mandatory (block with authorized override), and hard-mandatory (unconditional block)."
         }
       ]
@@ -1243,7 +1243,7 @@
           "prompt": "A team commits `.terraform.lock.hcl` from macOS (`darwin_arm64`), and Linux CI (`linux_amd64`) fails checksum verification during `terraform init`. How should you fix the lockfile properly?",
           "options": [
             {
-              "label": "Delete `.terraform.lock.hcl` from Git",
+              "label": "Add `TF_SKIP_LOCK=1` in CI",
               "explanation": "Incorrect. Deleting the dependency lockfile instead of populating multi-platform hashes."
             },
             {
@@ -1251,7 +1251,7 @@
               "explanation": "Correct. `terraform providers lock` records multi-platform checksums so every OS verifies the same pinned provider version."
             },
             {
-              "label": "Add `TF_SKIP_LOCK=1` in CI",
+              "label": "Delete `.terraform.lock.hcl` from Git",
               "explanation": "Incorrect. Deleting the dependency lockfile instead of populating multi-platform hashes."
             },
             {
@@ -1294,10 +1294,6 @@
           "prompt": "An engineer marks `variable \"db_password\" { sensitive = true }` and stores state in a shared Git repository. Is the password safe?",
           "options": [
             {
-              "label": "Yes, Terraform encrypts sensitive variables in state automatically",
-              "explanation": "Incorrect. Assuming `sensitive = true` protects `terraform.tfstate`."
-            },
-            {
               "label": "No — `sensitive = true` only redacts CLI/plan output; the plaintext value is still written to `terraform.tfstate`",
               "explanation": "Correct. Terraform state files store resource attributes in plaintext; state must never be committed to Git and must live in an encrypted, access-controlled remote backend."
             },
@@ -1306,11 +1302,15 @@
               "explanation": "Incorrect. Assuming `sensitive = true` protects `terraform.tfstate`."
             },
             {
+              "label": "Yes, Terraform encrypts sensitive variables in state automatically",
+              "explanation": "Incorrect. Assuming `sensitive = true` protects `terraform.tfstate`."
+            },
+            {
               "label": "Only if `terraform fmt` is run first",
               "explanation": "Incorrect. Assuming `sensitive = true` protects `terraform.tfstate`."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "trapNote": "Assuming `sensitive = true` protects `terraform.tfstate`."
         }
       ]
@@ -1345,23 +1345,23 @@
           "prompt": "A CI drift-detection job runs `terraform plan -detailed-exitcode` and exits with status code `2`. What does exit code `2` mean?",
           "options": [
             {
+              "label": "Succeeded with zero changes",
+              "explanation": "Incorrect. Treating exit code 2 as a fatal Terraform error."
+            },
+            {
               "label": "Syntax or provider authentication error",
               "explanation": "Incorrect. Treating exit code 2 as a fatal Terraform error."
             },
             {
-              "label": "Succeeded with zero changes",
+              "label": "State lock contention (423 Locked)",
               "explanation": "Incorrect. Treating exit code 2 as a fatal Terraform error."
             },
             {
               "label": "Succeeded with a non-empty diff (pending changes or drift detected)",
               "explanation": "Correct. With `-detailed-exitcode`, `0` = no changes, `1` = error, and `2` = succeeded with changes present."
-            },
-            {
-              "label": "State lock contention (423 Locked)",
-              "explanation": "Incorrect. Treating exit code 2 as a fatal Terraform error."
             }
           ],
-          "correctIndex": 2,
+          "correctIndex": 3,
           "trapNote": "Treating exit code 2 as a fatal Terraform error."
         }
       ]
@@ -1378,23 +1378,23 @@
       "prompt": "Which Terraform file should ALWAYS be committed to version control alongside your .tf files to guarantee identical provider binaries across team members and CI?",
       "options": [
         {
-          "label": ".terraform.lock.hcl",
-          "explanation": "Correct: .terraform.lock.hcl pins exact provider versions and cryptographic hashes and belongs in Git."
+          "label": "tfplan (binary plan file)",
+          "explanation": "False: saved plan files are ephemeral and may contain sensitive values."
         },
         {
           "label": ".terraform/providers/",
           "explanation": "False: the .terraform/ directory holds cached binaries and local init state and must be gitignored."
         },
         {
-          "label": "terraform.tfstate",
-          "explanation": "False: state files belong in an encrypted remote backend, never in Git."
+          "label": ".terraform.lock.hcl",
+          "explanation": "Correct: .terraform.lock.hcl pins exact provider versions and cryptographic hashes and belongs in Git."
         },
         {
-          "label": "tfplan (binary plan file)",
-          "explanation": "False: saved plan files are ephemeral and may contain sensitive values."
+          "label": "terraform.tfstate",
+          "explanation": "False: state files belong in an encrypted remote backend, never in Git."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "takeaway": "Trap: ignore .terraform/ and *.tfstate, but ALWAYS commit .terraform.lock.hcl."
     },
     {
@@ -1407,10 +1407,6 @@
       "prompt": "A developer runs terraform validate without cloud credentials configured and it succeeds, yet terraform apply fails with an invalid AMI ID error. Why?",
       "options": [
         {
-          "label": "terraform validate checks HCL syntax, types, and internal references offline without contacting remote provider APIs or state",
-          "explanation": "Correct: remote resource validity (like AMI existence) is only checked when provider APIs are called during plan/apply."
-        },
-        {
           "label": "terraform validate only runs on .tfvars files",
           "explanation": "False: validate checks .tf configuration files."
         },
@@ -1419,11 +1415,15 @@
           "explanation": "False: validate never queries cloud provider APIs regardless of backend."
         },
         {
+          "label": "terraform validate checks HCL syntax, types, and internal references offline without contacting remote provider APIs or state",
+          "explanation": "Correct: remote resource validity (like AMI existence) is only checked when provider APIs are called during plan/apply."
+        },
+        {
           "label": "terraform validate automatically fixes invalid AMI IDs",
           "explanation": "False: validate is read-only and never modifies files."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "takeaway": "Trap: terraform validate is offline and syntax/type-focused — it does not verify remote API state."
     },
     {
@@ -1436,23 +1436,23 @@
       "prompt": "You mark a database password variable and output as sensitive = true. Where is that password STILL stored in plaintext?",
       "options": [
         {
-          "label": "Inside the Terraform state file (terraform.tfstate) and any saved binary plan file",
-          "explanation": "Correct: sensitive = true only redacts CLI/UI output; state must be protected with remote backend encryption and strict IAM."
+          "label": "Only in .terraform.lock.hcl",
+          "explanation": "False: the lock file only stores provider versions and hashes."
         },
         {
           "label": "Nowhere — sensitive = true encrypts the value inside terraform.tfstate",
           "explanation": "False: sensitive = true does not encrypt state."
         },
         {
-          "label": "Only in .terraform.lock.hcl",
-          "explanation": "False: the lock file only stores provider versions and hashes."
-        },
-        {
           "label": "Only when terraform fmt is executed",
           "explanation": "False: terraform fmt only formats HCL whitespace."
+        },
+        {
+          "label": "Inside the Terraform state file (terraform.tfstate) and any saved binary plan file",
+          "explanation": "Correct: sensitive = true only redacts CLI/UI output; state must be protected with remote backend encryption and strict IAM."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 3,
       "takeaway": "Trap: sensitive = true hides values in CLI output only — it does NOT encrypt terraform.tfstate."
     },
     {
@@ -1465,6 +1465,10 @@
       "prompt": "You created 3 IAM users with count = length(var.users) over [\"alice\", \"bob\", \"carol\"]. You remove \"alice\" from the list. What does Terraform plan to do?",
       "options": [
         {
+          "label": "Automatically convert count to for_each in state",
+          "explanation": "False: migrating from count to for_each requires explicit moved blocks."
+        },
+        {
           "label": "Shift indices 0 and 1, causing bob and carol to be modified/recreated and index 2 destroyed; use for_each over a set/map instead",
           "explanation": "Correct: count addresses instances by integer index, so removing an earlier element cascades changes to all later elements."
         },
@@ -1475,13 +1479,9 @@
         {
           "label": "Refuse to plan because count cannot shrink",
           "explanation": "False: count can shrink, but index shifting causes unintended churn."
-        },
-        {
-          "label": "Automatically convert count to for_each in state",
-          "explanation": "False: migrating from count to for_each requires explicit moved blocks."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "takeaway": "Trap: use for_each (stable string keys) instead of count whenever items may be removed from the middle of a collection."
     },
     {
@@ -1494,10 +1494,6 @@
       "prompt": "Both TF_VAR_region=\"us-west-2\" and region = \"us-east-1\" in terraform.tfvars are present, with no -var flag passed. Which value wins?",
       "options": [
         {
-          "label": "\"us-east-1\" from terraform.tfvars, because terraform.tfvars takes precedence over TF_VAR_* environment variables",
-          "explanation": "Correct: TF_VAR_* is loaded before terraform.tfvars, so terraform.tfvars overrides it."
-        },
-        {
           "label": "\"us-west-2\" from TF_VAR_region, because environment variables always win",
           "explanation": "Trap! Many engineers assume env vars beat config files, but in Terraform terraform.tfvars overrides TF_VAR_*."
         },
@@ -1508,9 +1504,13 @@
         {
           "label": "Terraform prompts interactively for region",
           "explanation": "False: Terraform only prompts when no value is supplied anywhere."
+        },
+        {
+          "label": "\"us-east-1\" from terraform.tfvars, because terraform.tfvars takes precedence over TF_VAR_* environment variables",
+          "explanation": "Correct: TF_VAR_* is loaded before terraform.tfvars, so terraform.tfvars overrides it."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 3,
       "takeaway": "Trap: terraform.tfvars overrides TF_VAR_*! Full order: default < TF_VAR_* < terraform.tfvars < *.auto.tfvars < -var / -var-file."
     },
     {
@@ -1531,12 +1531,12 @@
           "explanation": "Trap! -reconfigure initializes the new backend WITHOUT migrating existing state."
         },
         {
-          "label": "terraform state push --auto-migrate",
-          "explanation": "Not a standard migration flag; use terraform init -migrate-state."
-        },
-        {
           "label": "terraform apply -migrate",
           "explanation": "False: backend changes require terraform init."
+        },
+        {
+          "label": "terraform state push --auto-migrate",
+          "explanation": "Not a standard migration flag; use terraform init -migrate-state."
         }
       ],
       "correctIndex": 0,
@@ -1560,12 +1560,12 @@
           "explanation": "False: refresh only updates state, not real infrastructure."
         },
         {
-          "label": "terraform refresh only works with local backends",
-          "explanation": "False: it works with remote backends too, which is why silent overwrite is dangerous."
-        },
-        {
           "label": "plan -refresh-only skips contacting cloud APIs",
           "explanation": "False: -refresh-only queries real infrastructure to compare against state."
+        },
+        {
+          "label": "terraform refresh only works with local backends",
+          "explanation": "False: it works with remote backends too, which is why silent overwrite is dangerous."
         }
       ],
       "correctIndex": 0,
@@ -1581,10 +1581,6 @@
       "prompt": "A security architect wants separate IAM credentials and RBAC approvals for dev vs prod. Are Terraform CLI workspaces alone sufficient?",
       "options": [
         {
-          "label": "No — CLI workspaces share a single backend configuration and credentials; use separate root directories or HCP Terraform workspaces with distinct variable sets and RBAC",
-          "explanation": "Correct: CLI workspaces are lightweight state-file namespaces, not a security/credential boundary."
-        },
-        {
           "label": "Yes — CLI workspaces automatically provision isolated IAM roles per workspace",
           "explanation": "False: CLI workspaces do not create IAM roles or separate backend credentials."
         },
@@ -1595,9 +1591,13 @@
         {
           "label": "No — CLI workspaces cannot use terraform.workspace in HCL",
           "explanation": "False: terraform.workspace is specifically available in HCL, but it does not provide RBAC isolation."
+        },
+        {
+          "label": "No — CLI workspaces share a single backend configuration and credentials; use separate root directories or HCP Terraform workspaces with distinct variable sets and RBAC",
+          "explanation": "Correct: CLI workspaces are lightweight state-file namespaces, not a security/credential boundary."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 3,
       "takeaway": "Trap: CLI workspaces share one backend/credential set; use separate directories or HCP Terraform workspaces for strict prod/dev isolation."
     },
     {
@@ -1610,23 +1610,23 @@
       "prompt": "A single EC2 instance is degraded and must be destroyed and recreated on the next apply. What is the current HashiCorp-recommended command?",
       "options": [
         {
-          "label": "terraform apply -replace=\"aws_instance.web\"",
-          "explanation": "Correct: -replace plans and previews the replacement atomically without mutating state beforehand (replacing deprecated terraform taint)."
-        },
-        {
           "label": "terraform taint aws_instance.web",
           "explanation": "Deprecated: taint mutates state immediately before planning and can affect other teammates' runs."
         },
         {
-          "label": "terraform state rm aws_instance.web",
-          "explanation": "False: state rm orphans the instance without destroying it."
+          "label": "terraform apply -replace=\"aws_instance.web\"",
+          "explanation": "Correct: -replace plans and previews the replacement atomically without mutating state beforehand (replacing deprecated terraform taint)."
         },
         {
           "label": "terraform destroy -target=aws_instance.web && terraform init",
           "explanation": "Two-step manual destruction is slower and unnecessary when -replace exists."
+        },
+        {
+          "label": "terraform state rm aws_instance.web",
+          "explanation": "False: state rm orphans the instance without destroying it."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "takeaway": "Trap: use terraform plan/apply -replace=<address>, not deprecated terraform taint."
     },
     {
@@ -1639,23 +1639,23 @@
       "prompt": "A root module tries to reference module.vpc.aws_vpc.main.id directly, and Terraform fails. Why?",
       "options": [
         {
-          "label": "Child module resources are encapsulated; the child module must explicitly declare an output block, referenced as module.vpc.<output_name>",
-          "explanation": "Correct: root modules can only read declared outputs from child modules, never internal resource attributes directly."
-        },
-        {
-          "label": "Outputs only work in the root module, never in child modules",
-          "explanation": "False: child module outputs are the exact mechanism for returning values to the caller."
-        },
-        {
           "label": "You must run terraform get --expose-all first",
           "explanation": "No such flag exists."
         },
         {
+          "label": "Child module resources are encapsulated; the child module must explicitly declare an output block, referenced as module.vpc.<output_name>",
+          "explanation": "Correct: root modules can only read declared outputs from child modules, never internal resource attributes directly."
+        },
+        {
           "label": "You must mark the resource public = true",
           "explanation": "No such resource argument exists."
+        },
+        {
+          "label": "Outputs only work in the root module, never in child modules",
+          "explanation": "False: child module outputs are the exact mechanism for returning values to the caller."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "takeaway": "Trap: child module internals are private — expose values via output blocks and read them as module.<name>.<output>."
     },
     {
@@ -1668,23 +1668,23 @@
       "prompt": "You add a check {} block that asserts an application health endpoint returns HTTP 200. During terraform apply, the endpoint returns 503. What happens to the apply?",
       "options": [
         {
-          "label": "Terraform emits a warning for the failed check assertion, but does NOT fail or block the apply",
-          "explanation": "Correct: check blocks perform continuous non-blocking validation; use precondition/postcondition when you need a hard failure."
+          "label": "Terraform halts immediately with a fatal error before writing state",
+          "explanation": "False: that behavior belongs to precondition/postcondition, not check."
         },
         {
           "label": "Terraform automatically rolls back all created resources",
           "explanation": "False: Terraform does not auto-rollback, and check blocks are non-blocking."
         },
         {
-          "label": "Terraform halts immediately with a fatal error before writing state",
-          "explanation": "False: that behavior belongs to precondition/postcondition, not check."
+          "label": "Terraform emits a warning for the failed check assertion, but does NOT fail or block the apply",
+          "explanation": "Correct: check blocks perform continuous non-blocking validation; use precondition/postcondition when you need a hard failure."
         },
         {
           "label": "check blocks only execute during terraform destroy",
           "explanation": "False: check blocks run after plan and apply operations."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "takeaway": "Trap: check {} blocks warn without blocking apply; precondition/postcondition hard-fail plan/apply."
     },
     {
@@ -1701,12 +1701,12 @@
           "explanation": "Correct: policy checks evaluate the planned changes before any real infrastructure is mutated."
         },
         {
-          "label": "After terraform apply completes, rolling back non-compliant resources",
-          "explanation": "False: policy checks are preventive gates before apply."
-        },
-        {
           "label": "Before terraform init downloads providers",
           "explanation": "False: policy checks inspect the generated plan, which requires init and plan first."
+        },
+        {
+          "label": "After terraform apply completes, rolling back non-compliant resources",
+          "explanation": "False: policy checks are preventive gates before apply."
         },
         {
           "label": "Only during terraform destroy runs",
@@ -1722,23 +1722,23 @@
       "prompt": "A teammate runs `terraform apply` in CI and gets a different provider version than local runs. What guarantees identical provider versions everywhere?",
       "options": [
         {
-          "label": "Run `terraform fmt -recursive`.",
-          "explanation": "Formatting does not affect provider resolution."
+          "label": "Commit `.terraform.lock.hcl` and pin `required_providers` version constraints.",
+          "explanation": "Correct — the dependency lock file records exact provider versions and checksums."
         },
         {
-          "label": "Delete `.terraform/` before every run.",
-          "explanation": "Re-downloading without a lock file can resolve newer versions."
+          "label": "Run `terraform fmt -recursive`.",
+          "explanation": "Formatting does not affect provider resolution."
         },
         {
           "label": "Set `TF_LOG=DEBUG`.",
           "explanation": "Logging does not pin versions."
         },
         {
-          "label": "Commit `.terraform.lock.hcl` and pin `required_providers` version constraints.",
-          "explanation": "Correct — the dependency lock file records exact provider versions and checksums."
+          "label": "Delete `.terraform/` before every run.",
+          "explanation": "Re-downloading without a lock file can resolve newer versions."
         }
       ],
-      "correctIndex": 3
+      "correctIndex": 0
     },
     {
       "id": "tf004-bank-d1-2",
@@ -1746,23 +1746,23 @@
       "prompt": "What does `terraform plan -refresh-only` do?",
       "options": [
         {
-          "label": "Destroys and recreates drifted resources.",
-          "explanation": "That is `-replace`, not refresh-only."
-        },
-        {
-          "label": "Shows how real infrastructure drifted from state and proposes updating state only, without changing resources.",
-          "explanation": "Correct — refresh-only reconciles state with reality without modifying infrastructure."
-        },
-        {
           "label": "Upgrades providers to the latest version.",
           "explanation": "That is `terraform init -upgrade`."
         },
         {
           "label": "Skips reading remote state.",
           "explanation": "Refresh-only reads remote state and real resources."
+        },
+        {
+          "label": "Destroys and recreates drifted resources.",
+          "explanation": "That is `-replace`, not refresh-only."
+        },
+        {
+          "label": "Shows how real infrastructure drifted from state and proposes updating state only, without changing resources.",
+          "explanation": "Correct — refresh-only reconciles state with reality without modifying infrastructure."
         }
       ],
-      "correctIndex": 1
+      "correctIndex": 3
     },
     {
       "id": "tf004-bank-d2-1",
@@ -1770,23 +1770,23 @@
       "prompt": "You need one `aws_iam_user` per entry in a set of usernames, and removing a middle user must not recreate the others. Which meta-argument fits?",
       "options": [
         {
-          "label": "`for_each = toset(var.usernames)`",
-          "explanation": "Correct — `for_each` keys instances by value, so removals do not shift other addresses."
+          "label": "`depends_on = [var.usernames]`",
+          "explanation": "`depends_on` orders operations; it does not create instances."
         },
         {
           "label": "`count = length(var.usernames)`",
           "explanation": "`count` indexes by position; removing a middle element shifts and recreates later instances."
         },
         {
-          "label": "`depends_on = [var.usernames]`",
-          "explanation": "`depends_on` orders operations; it does not create instances."
+          "label": "`for_each = toset(var.usernames)`",
+          "explanation": "Correct — `for_each` keys instances by value, so removals do not shift other addresses."
         },
         {
           "label": "`lifecycle { create_before_destroy = true }`",
           "explanation": "Lifecycle ordering does not create one instance per user."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 2
     },
     {
       "id": "tf004-bank-d2-2",
@@ -1798,19 +1798,19 @@
           "explanation": "Type constraints do not redact values."
         },
         {
-          "label": "`nullable = false`",
-          "explanation": "Nullability does not redact output."
-        },
-        {
           "label": "`sensitive = true` on the variable (and any outputs exposing it).",
           "explanation": "Correct — sensitive values are redacted in CLI output, though still stored in state."
         },
         {
           "label": "`ephemeral = false`",
           "explanation": "Ephemeral=false keeps normal persistence semantics and does not redact."
+        },
+        {
+          "label": "`nullable = false`",
+          "explanation": "Nullability does not redact output."
         }
       ],
-      "correctIndex": 2
+      "correctIndex": 1
     },
     {
       "id": "tf004-bank-d3-1",
@@ -1818,20 +1818,20 @@
       "prompt": "Two engineers run `terraform apply` simultaneously against the same S3 backend. What prevents state corruption?",
       "options": [
         {
-          "label": "Running `terraform validate` first.",
-          "explanation": "Validation does not coordinate concurrent writers."
+          "label": "Enabling S3 versioning only.",
+          "explanation": "Versioning helps recovery but does not prevent concurrent writes."
         },
         {
           "label": "Backend state locking (S3 `use_lockfile = true` or a DynamoDB lock table).",
           "explanation": "Correct — locking serializes writes so only one apply mutates state at a time."
         },
         {
-          "label": "Enabling S3 versioning only.",
-          "explanation": "Versioning helps recovery but does not prevent concurrent writes."
-        },
-        {
           "label": "Using `-parallelism=1`.",
           "explanation": "Parallelism limits concurrency inside one run, not across engineers."
+        },
+        {
+          "label": "Running `terraform validate` first.",
+          "explanation": "Validation does not coordinate concurrent writers."
         }
       ],
       "correctIndex": 1
@@ -1841,6 +1841,10 @@
       "domainId": "tf004-d4",
       "prompt": "You rename `aws_instance.web` to `aws_instance.app` in code. How do you avoid Terraform destroying and recreating the instance?",
       "options": [
+        {
+          "label": "Delete the state file.",
+          "explanation": "Deleting state orphans all resources."
+        },
         {
           "label": "Run `terraform taint aws_instance.app`.",
           "explanation": "Taint forces replacement — the opposite of the goal."
@@ -1852,13 +1856,9 @@
         {
           "label": "Add `prevent_destroy = true` only.",
           "explanation": "That makes the plan fail but does not migrate the address."
-        },
-        {
-          "label": "Delete the state file.",
-          "explanation": "Deleting state orphans all resources."
         }
       ],
-      "correctIndex": 1
+      "correctIndex": 2
     },
     {
       "id": "tf004-bank-d4-2",
@@ -1870,12 +1870,12 @@
           "explanation": "Data sources read existing resources but never manage them."
         },
         {
-          "label": "A `removed` block.",
-          "explanation": "`removed` stops managing a resource; it does not adopt one."
-        },
-        {
           "label": "`terraform state rm`.",
           "explanation": "This forgets resources rather than importing them."
+        },
+        {
+          "label": "A `removed` block.",
+          "explanation": "`removed` stops managing a resource; it does not adopt one."
         },
         {
           "label": "An `import { to = aws_s3_bucket.logs  id = \"my-logs\" }` block, optionally with `-generate-config-out`.",
@@ -1890,23 +1890,23 @@
       "prompt": "In a `.tftest.hcl` file, how do you test module logic without creating real cloud resources?",
       "options": [
         {
-          "label": "Use `command = apply` against production credentials.",
-          "explanation": "Apply creates real resources."
-        },
-        {
-          "label": "Use `run` blocks with `command = plan` and/or `mock_provider` to assert on planned values.",
-          "explanation": "Correct — plan-mode runs and mock providers validate logic without real infrastructure."
-        },
-        {
           "label": "Wrap assertions in `locals` blocks.",
           "explanation": "Assertions belong in `run` blocks via `assert`."
         },
         {
           "label": "Run `terraform console` manually.",
           "explanation": "Console is interactive, not an automated test."
+        },
+        {
+          "label": "Use `command = apply` against production credentials.",
+          "explanation": "Apply creates real resources."
+        },
+        {
+          "label": "Use `run` blocks with `command = plan` and/or `mock_provider` to assert on planned values.",
+          "explanation": "Correct — plan-mode runs and mock providers validate logic without real infrastructure."
         }
       ],
-      "correctIndex": 1
+      "correctIndex": 3
     },
     {
       "id": "tf004-bank-d5-2",
@@ -1914,23 +1914,23 @@
       "prompt": "You want `terraform plan` to fail when a bucket name does not start with `corp-`, evaluated before any resources are created. Which construct is best?",
       "options": [
         {
-          "label": "An `output` with `sensitive = true`.",
-          "explanation": "Outputs do not enforce naming policy."
+          "label": "A `validation` block on the input variable (or a resource `precondition`).",
+          "explanation": "Correct — custom conditions fail fast during plan with a clear error message."
         },
         {
           "label": "A `check` block.",
           "explanation": "`check` blocks warn but do not block plan/apply."
         },
         {
-          "label": "A `validation` block on the input variable (or a resource `precondition`).",
-          "explanation": "Correct — custom conditions fail fast during plan with a clear error message."
+          "label": "An `output` with `sensitive = true`.",
+          "explanation": "Outputs do not enforce naming policy."
         },
         {
           "label": "A `provisioner \"local-exec\"`.",
           "explanation": "Provisioners run after creation and are a last resort."
         }
       ],
-      "correctIndex": 2
+      "correctIndex": 0
     }
   ],
   "alignment": {

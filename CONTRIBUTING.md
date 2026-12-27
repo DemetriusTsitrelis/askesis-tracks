@@ -116,9 +116,8 @@ See [`schema/track.schema.json`](./schema/track.schema.json) for the full formal
 Before opening a PR:
 
 ```bash
-node scripts/validate-and-build.mjs
 node scripts/validate-and-build.mjs --check
 ```
 
-- Commit both your `tracks/<id>/` changes and the regenerated `registry.json`.
+- Commit only your `tracks/<id>/` changes (`registry.json` is `.gitignore`d and generated as a commit-pinned GitHub Release asset by the `catalog-v*` release workflow).
 - Verify CI (`Validate Track Catalog`) passes on the PR.

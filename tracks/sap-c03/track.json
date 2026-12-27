@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.4",
+  "version": "1.1.5",
   "id": "sap-c03",
   "code": "SAP-C03",
   "title": "AWS SAP-C03 Workbench",
@@ -3993,6 +3993,10 @@
           "prompt": "A multi-tenant billing platform publishes order events with `priority` and `region` attributes. Each tenant’s events must preserve strict publish order from producer to consumer, deduplicate retried publishes within 5 minutes, and avoid duplicate charges if a consumer retries after a transient failure.",
           "options": [
             {
+              "label": "Amazon EventBridge content-filter rule targeting an SQS FIFO queue without consumer idempotency",
+              "explanation": "EventBridge does not guarantee publish-order delivery into SQS FIFO, and SQS FIFO’s 5-minute enqueue deduplication alone cannot prevent duplicate charges if a consumer retries."
+            },
+            {
               "label": "Direct Lambda-to-Lambda synchronous invocations with DynamoDB conditional writes",
               "explanation": "Tightly couples producer and consumer with no buffering during spikes, violating event-driven resilience."
             },
@@ -4001,15 +4005,11 @@
               "explanation": "Correct. SNS FIFO + SQS FIFO preserve strict end-to-end per-tenant publish order and 5-minute publish deduplication, while consumer idempotency (e.g., conditional write on orderId) prevents double charges on consumer retries."
             },
             {
-              "label": "Amazon EventBridge content-filter rule targeting an SQS FIFO queue without consumer idempotency",
-              "explanation": "EventBridge does not guarantee publish-order delivery into SQS FIFO, and SQS FIFO’s 5-minute enqueue deduplication alone cannot prevent duplicate charges if a consumer retries."
-            },
-            {
               "label": "Amazon SNS Standard topic with message attributes fanning out to an SQS Standard queue",
               "explanation": "Fails both ordering and deduplication: SNS Standard and SQS Standard only guarantee at-least-once, best-effort ordering."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "takeaway": "Strict end-to-end publish order + filtering = SNS FIFO -> SQS FIFO (`MessageGroupId`); prevent double billing on retries = idempotent consumer."
         }
       ]
@@ -4107,19 +4107,19 @@
           "prompt": "A financial chatbot uses Amazon Bedrock to answer customer policy questions. Compliance mandates blocking investment advice, masking SSNs in both prompts and responses, and flagging answers not grounded in retrieved RAG chunks.",
           "options": [
             {
+              "label": "Attach an Amazon Bedrock Guardrail with Denied Topics, PII masking, and Grounding checks",
+              "explanation": "Correct. Bedrock Guardrails natively enforce topic denial, bidirectional PII redaction, and RAG contextual grounding/relevance without custom regex code."
+            },
+            {
               "label": "Configure AWS WAF managed rules on API Gateway to inspect JSON prompt bodies",
               "explanation": "WAF inspects HTTP signatures (SQLi/XSS), not semantic topics like investment advice or RAG hallucination grounding."
             },
             {
               "label": "Fine-tune the foundation model on 10,000 examples of refused investment advice",
               "explanation": "Fine-tuning is expensive, cannot guarantee deterministic PII masking or grounding checks, and must be redone per model."
-            },
-            {
-              "label": "Attach an Amazon Bedrock Guardrail with Denied Topics, PII masking, and Grounding checks",
-              "explanation": "Correct. Bedrock Guardrails natively enforce topic denial, bidirectional PII redaction, and RAG contextual grounding/relevance without custom regex code."
             }
           ],
-          "correctIndex": 2,
+          "correctIndex": 0,
           "takeaway": "Denied topics + PII masking + RAG hallucination grounding across FMs = Amazon Bedrock Guardrails."
         }
       ]
@@ -4166,19 +4166,19 @@
           "prompt": "An enterprise loan workflow must call a credit API, pause up to 7 days for a human underwriter’s approval callback, and retain an exact-once audit trail of every state transition.",
           "options": [
             {
-              "label": "AWS Lambda polling DynamoDB in a loop until the underwriter updates the row",
-              "explanation": "Lambda has a 15-minute max timeout and polling wastes compute."
-            },
-            {
               "label": "Step Functions Standard Workflow with `.waitForTaskToken` callbacks",
               "explanation": "Correct. Only Standard Workflows support `.waitForTaskToken`, multi-day waits (up to 1 year), and built-in exact-once execution history."
             },
             {
               "label": "AWS Step Functions Express Workflow with a 7-day Wait state",
               "explanation": "Express Workflows have a hard 5-minute max duration and do not support `.waitForTaskToken`."
+            },
+            {
+              "label": "AWS Lambda polling DynamoDB in a loop until the underwriter updates the row",
+              "explanation": "Lambda has a 15-minute max timeout and polling wastes compute."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "takeaway": "Human callback (`.waitForTaskToken`) or >5 min duration = Step Functions Standard (never Express)."
         }
       ]
@@ -4225,19 +4225,19 @@
           "prompt": "A team has 12 Dockerized Python microservices with zero Kubernetes experience. They want minimal infrastructure operations, per-task IAM roles, and automatic scaling behind an ALB without managing EC2 AMIs or cluster capacity.",
           "options": [
             {
-              "label": "Amazon ECS on AWS Fargate with ECS Task IAM Roles and ALB target groups",
-              "explanation": "Correct. ECS Fargate eliminates EC2 patching/capacity management while providing native ALB integration and least-privilege per-task IAM roles."
-            },
-            {
               "label": "Amazon EKS with self-managed EC2 worker nodes and Istio service mesh",
               "explanation": "Introduces heavy Kubernetes & node operational overhead for a team with zero K8s requirement."
             },
             {
               "label": "Run all 12 containers on a single large EC2 instance using Docker Compose",
               "explanation": "Single point of failure, manual scaling, and shared host IAM role across all 12 services."
+            },
+            {
+              "label": "Amazon ECS on AWS Fargate with ECS Task IAM Roles and ALB target groups",
+              "explanation": "Correct. ECS Fargate eliminates EC2 patching/capacity management while providing native ALB integration and least-privilege per-task IAM roles."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "takeaway": "Dockerized microservices + minimal ops + no K8s requirement = Amazon ECS on AWS Fargate."
         }
       ]
@@ -4288,15 +4288,15 @@
               "explanation": "Massive cost, weeks of ML engineering, and still does not keep answers synchronized with changing S3 PDFs."
             },
             {
-              "label": "Deploy an open-weight LLM on self-managed EC2 GPU instances with a custom FAISS index on EBS",
-              "explanation": "High operational burden (GPU scaling, patching, HA, index rebuilds) when Bedrock provides it serverlessly."
-            },
-            {
               "label": "Amazon Bedrock Knowledge Bases (OpenSearch Serverless) with Guardrails",
               "explanation": "Correct. Managed serverless RAG (chunking, embeddings, vector sync, citations) plus Guardrails with zero GPU or MLOps management."
+            },
+            {
+              "label": "Deploy an open-weight LLM on self-managed EC2 GPU instances with a custom FAISS index on EBS",
+              "explanation": "High operational burden (GPU scaling, patching, HA, index rebuilds) when Bedrock provides it serverlessly."
             }
           ],
-          "correctIndex": 2,
+          "correctIndex": 1,
           "takeaway": "Managed RAG over S3 + fast delivery + no ML ops = Amazon Bedrock Knowledge Bases + Guardrails."
         },
         {
@@ -4375,19 +4375,19 @@
           "prompt": "A manufacturing firm needs a 10 Gbps dedicated private connection from its datacenter to 40 AWS VPCs with end-to-end encryption in transit, hub-and-spoke isolation between Prod and Dev VPCs, and automated failover if the fiber circuit drops.",
           "options": [
             {
-              "label": "Direct Connect + DX Gateway -> Transit Gateway (Prod/Dev route tables) with VPN encryption/failover",
-              "explanation": "Correct. DX + DXGW + TGW scales to 40 VPCs with isolated route tables, while IPsec VPN (or MACsec + backup VPN) supplies encryption and automatic BGP failover."
-            },
-            {
               "label": "Full-mesh VPC Peering across all 40 VPCs with a single Direct Connect Private VIF per VPC",
               "explanation": "40 VPCs require 780 peering connections and Private VIFs cannot transitively route across peered VPCs."
             },
             {
               "label": "Direct Connect Public VIF only, relying on AWS backbone encryption without VPN",
               "explanation": "Public VIFs reach public AWS endpoints, not private VPC CIDRs, and standard DX is not IPsec-encrypted by default."
+            },
+            {
+              "label": "Direct Connect + DX Gateway -> Transit Gateway (Prod/Dev route tables) with VPN encryption/failover",
+              "explanation": "Correct. DX + DXGW + TGW scales to 40 VPCs with isolated route tables, while IPsec VPN (or MACsec + backup VPN) supplies encryption and automatic BGP failover."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "takeaway": "Many VPCs + isolated routing + DX = DXGW + Transit Gateway; add VPN for encryption & automatic failover."
         }
       ]
@@ -4434,19 +4434,19 @@
           "prompt": "A SaaS vendor must expose an internal billing API from its provider VPC to 120 customer AWS accounts whose VPC CIDRs frequently overlap with `10.0.0.0/16`. Traffic must remain private and strictly one-way (customers can call the API, never reach other provider hosts).",
           "options": [
             {
-              "label": "Attach all 120 customer VPCs to a shared AWS Transit Gateway",
-              "explanation": "TGW L3 routing breaks on overlapping `10.0.0.0/16` CIDRs and exposes broader VPC-level routing."
+              "label": "Expose the API behind an NLB as an AWS PrivateLink VPC Endpoint Service",
+              "explanation": "Correct. PrivateLink works natively with overlapping CIDRs, scales cleanly to hundreds of consumer accounts, and enforces unidirectional connectivity."
             },
             {
               "label": "Create VPC Peering connections from the provider VPC to each customer VPC",
               "explanation": "VPC Peering strictly forbids overlapping CIDRs and hits peering quota limits at 120+ accounts."
             },
             {
-              "label": "Expose the API behind an NLB as an AWS PrivateLink VPC Endpoint Service",
-              "explanation": "Correct. PrivateLink works natively with overlapping CIDRs, scales cleanly to hundreds of consumer accounts, and enforces unidirectional connectivity."
+              "label": "Attach all 120 customer VPCs to a shared AWS Transit Gateway",
+              "explanation": "TGW L3 routing breaks on overlapping `10.0.0.0/16` CIDRs and exposes broader VPC-level routing."
             }
           ],
-          "correctIndex": 2,
+          "correctIndex": 0,
           "takeaway": "Overlapping CIDRs + unidirectional private SaaS exposure across many accounts = AWS PrivateLink."
         }
       ]
@@ -4499,19 +4499,19 @@
           "prompt": "An e-commerce team needs to ingest clickstream JSON at 20,000 events/sec, convert it automatically into compressed Apache Parquet partitioned by date in S3, and let analysts run ad-hoc SQL queries with zero server management.",
           "options": [
             {
-              "label": "Write every clickstream event directly to Amazon DynamoDB and run full-table Scans for analyst SQL",
-              "explanation": "DynamoDB Scans are expensive and slow for ad-hoc analytics and do not support SQL aggregations natively."
-            },
-            {
               "label": "Data Firehose (Parquet + dynamic partitioning to S3) + Glue Catalog + Athena",
               "explanation": "Correct. Firehose natively transforms JSON to Parquet in S3 with zero consumer code, and Glue + Athena provide serverless pay-per-query SQL."
             },
             {
               "label": "Provision an Amazon EMR Spark cluster running 24/7 to write CSV files into Amazon RDS",
               "explanation": "Heavy cluster ops, 24/7 idle cost, and RDS is not designed for raw clickstream data-lake analytics."
+            },
+            {
+              "label": "Write every clickstream event directly to Amazon DynamoDB and run full-table Scans for analyst SQL",
+              "explanation": "DynamoDB Scans are expensive and slow for ad-hoc analytics and do not support SQL aggregations natively."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "takeaway": "Zero-code streaming -> Parquet in S3 -> serverless SQL = Data Firehose + Glue Data Catalog + Athena."
         }
       ]
@@ -4611,19 +4611,19 @@
           "prompt": "An analytics bucket serves 50 million S3 GET/PUT requests per day and requires a Customer-Managed KMS Key with annual rotation and CloudTrail auditability, but KMS API charges have spiked unexpectedly.",
           "options": [
             {
+              "label": "Enable S3 Bucket Keys with SSE-KMS (CMK)",
+              "explanation": "Correct. S3 Bucket Keys derive short-lived bucket-level data keys from KMS, cutting KMS request costs by up to 99% while preserving CMK policies and rotation."
+            },
+            {
               "label": "Switch the bucket from SSE-KMS to SSE-S3",
               "explanation": "Violates the compliance requirement for a Customer-Managed KMS Key and KMS key-policy separation."
             },
             {
               "label": "Disable automatic KMS key rotation",
               "explanation": "Rotation does not drive per-object KMS request volume and violates the annual rotation requirement."
-            },
-            {
-              "label": "Enable S3 Bucket Keys with SSE-KMS (CMK)",
-              "explanation": "Correct. S3 Bucket Keys derive short-lived bucket-level data keys from KMS, cutting KMS request costs by up to 99% while preserving CMK policies and rotation."
             }
           ],
-          "correctIndex": 2,
+          "correctIndex": 0,
           "takeaway": "High-TPS S3 + CMK requirement + KMS API cost spike = Enable S3 Bucket Keys."
         }
       ]
@@ -4723,19 +4723,19 @@
           "prompt": "An active-active application in `us-east-1` and `eu-west-1` stores client-side encrypted records in DynamoDB Global Tables. During a `us-east-1` outage, `eu-west-1` must decrypt records originally encrypted in `us-east-1` without cross-Region KMS calls.",
           "options": [
             {
-              "label": "Use AWS KMS Multi-Region Keys (primary in `us-east-1`, replica in `eu-west-1`)",
-              "explanation": "Correct. KMS Multi-Region Keys share the same key ID and key material so `eu-west-1` decrypts locally with zero dependency on `us-east-1`."
-            },
-            {
               "label": "Create two independent single-Region KMS CMKs and re-encrypt every item on failover",
               "explanation": "Cannot decrypt `us-east-1` ciphertexts during a `us-east-1` outage because the key material is unavailable in `eu-west-1`."
+            },
+            {
+              "label": "Use AWS KMS Multi-Region Keys (primary in `us-east-1`, replica in `eu-west-1`)",
+              "explanation": "Correct. KMS Multi-Region Keys share the same key ID and key material so `eu-west-1` decrypts locally with zero dependency on `us-east-1`."
             },
             {
               "label": "Store a static AES key in an S3 bucket replicated via CRR",
               "explanation": "Exposes raw key material in S3 without HSM protection or KMS audit controls."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "takeaway": "Cross-Region active-active local decrypt without cross-Region KMS calls = KMS Multi-Region Keys."
         }
       ]
@@ -4782,19 +4782,19 @@
           "prompt": "Security wants a single organization-wide preventive guardrail ensuring that even if a developer accidentally adds `Principal: \"*\"` to an S3 bucket policy in any member account, principals outside the AWS Organization are still denied access.",
           "options": [
             {
-              "label": "Attach an AWS Organizations Service Control Policy (SCP) denying `s3:GetObject` when `aws:PrincipalOrgID` does not match",
-              "explanation": "SCPs only govern IAM principals inside your Organization — they have zero effect on external or anonymous callers hitting a public bucket policy."
+              "label": "Attach an AWS Organizations Resource Control Policy (RCP) requiring `aws:PrincipalOrgID` on S3 resources",
+              "explanation": "Correct. RCPs cap the maximum permissions on resources (including access from external/anonymous principals), which SCPs cannot block."
             },
             {
               "label": "Enable AWS CloudTrail Data Events on all S3 buckets",
               "explanation": "CloudTrail only logs access after the fact; it does not prevent unauthorized reads."
             },
             {
-              "label": "Attach an AWS Organizations Resource Control Policy (RCP) requiring `aws:PrincipalOrgID` on S3 resources",
-              "explanation": "Correct. RCPs cap the maximum permissions on resources (including access from external/anonymous principals), which SCPs cannot block."
+              "label": "Attach an AWS Organizations Service Control Policy (SCP) denying `s3:GetObject` when `aws:PrincipalOrgID` does not match",
+              "explanation": "SCPs only govern IAM principals inside your Organization — they have zero effect on external or anonymous callers hitting a public bucket policy."
             }
           ],
-          "correctIndex": 2,
+          "correctIndex": 0,
           "takeaway": "Prevent external/anonymous access to resources org-wide = Resource Control Policy (RCP), not SCP."
         }
       ]
@@ -4890,19 +4890,19 @@
           "prompt": "Auditors require full verbatim retention of every user prompt and LLM response sent to Amazon Bedrock in an encrypted S3 bucket for 7 years. CloudTrail is already enabled, yet auditors report prompt text is missing.",
           "options": [
             {
-              "label": "Enable Bedrock Model Invocation Logging to encrypted S3",
-              "explanation": "Correct. Only Bedrock Model Invocation Logging records full prompt and completion payloads; CloudTrail intentionally omits payload bodies."
+              "label": "Turn on VPC Flow Logs for the Bedrock VPC Interface Endpoint",
+              "explanation": "Flow Logs only record IP/port/byte-count L4 metadata, never TLS-encrypted HTTP payloads."
             },
             {
               "label": "Rely on CloudTrail Management Events for `bedrock:InvokeModel`",
               "explanation": "Bedrock InvokeModel/Converse are logged as CloudTrail Management events, which capture only API metadata (caller, timestamp, model ID) — never prompt or completion text."
             },
             {
-              "label": "Turn on VPC Flow Logs for the Bedrock VPC Interface Endpoint",
-              "explanation": "Flow Logs only record IP/port/byte-count L4 metadata, never TLS-encrypted HTTP payloads."
+              "label": "Enable Bedrock Model Invocation Logging to encrypted S3",
+              "explanation": "Correct. Only Bedrock Model Invocation Logging records full prompt and completion payloads; CloudTrail intentionally omits payload bodies."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "takeaway": "Audit full GenAI prompts & responses = Bedrock Model Invocation Logging (never CloudTrail alone)."
         }
       ]
@@ -4944,12 +4944,12 @@
           "prompt": "A media archive stores 400 TB of 50 MB video files in S3. Access is completely unpredictable — some 2-year-old clips suddenly go viral while new uploads may never be watched again. The team wants automatic cost savings with zero retrieval fees.",
           "options": [
             {
-              "label": "Lifecycle all objects to S3 Glacier Deep Archive after 30 days",
-              "explanation": "Viral 2-year-old clips would require 12-hour restores and incur retrieval fees."
-            },
-            {
               "label": "Move all objects to S3 Standard-IA immediately on upload",
               "explanation": "Pays per-GB retrieval fees on every read of hot newly uploaded videos."
+            },
+            {
+              "label": "Lifecycle all objects to S3 Glacier Deep Archive after 30 days",
+              "explanation": "Viral 2-year-old clips would require 12-hour restores and incur retrieval fees."
             },
             {
               "label": "S3 Intelligent-Tiering (without opt-in Archive tiers)",
@@ -5003,19 +5003,19 @@
           "prompt": "A retailer runs steady 24/7 ECS Fargate web microservices (migrating from x86 to Graviton next quarter) plus a non-urgent overnight Bedrock job generating 200,000 product descriptions with no strict completion SLA.",
           "options": [
             {
+              "label": "Buy EC2 Standard Reserved Instances for Fargate and Bedrock Provisioned Throughput for the overnight job",
+              "explanation": "EC2 RIs do not apply to Fargate, and Provisioned Throughput bills 24/7 hourly even when the batch job only runs overnight."
+            },
+            {
               "label": "Run the steady production web tier 100% on Fargate Spot",
               "explanation": "Running 100% Spot with no On-Demand/SP baseline risks simultaneous capacity interruptions on production traffic."
             },
             {
               "label": "Compute Savings Plan for Fargate + Bedrock Batch Inference overnight",
               "explanation": "Correct. Compute Savings Plans automatically apply across x86-to-Graviton Fargate changes, and Bedrock Batch Inference cuts asynchronous bulk token costs by ~50%."
-            },
-            {
-              "label": "Buy EC2 Standard Reserved Instances for Fargate and Bedrock Provisioned Throughput for the overnight job",
-              "explanation": "EC2 RIs do not apply to Fargate, and Provisioned Throughput bills 24/7 hourly even when the batch job only runs overnight."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "takeaway": "Flexible Fargate/Lambda/EC2 baseline = Compute Savings Plan; overnight bulk GenAI = Bedrock Batch Inference."
         }
       ]
@@ -5115,15 +5115,15 @@
               "explanation": "Static org-wide budget alerts too late and cannot split shared EKS cluster costs by namespace."
             },
             {
-              "label": "Export CloudWatch CPU metrics manually to Excel each month",
-              "explanation": "Manual, error-prone, and ignores AWS CUR billing line items and Savings Plans discounts."
-            },
-            {
               "label": "Cost Anomaly Detection + EKS Split Cost Allocation + Cost Categories",
               "explanation": "Correct. Cost Anomaly Detection catches ML-detected spikes below fixed budgets, and Split Cost Allocation Data attributes shared EKS pod/namespace spend."
+            },
+            {
+              "label": "Export CloudWatch CPU metrics manually to Excel each month",
+              "explanation": "Manual, error-prone, and ignores AWS CUR billing line items and Savings Plans discounts."
             }
           ],
-          "correctIndex": 2,
+          "correctIndex": 1,
           "takeaway": "Unexpected spikes = Cost Anomaly Detection; shared EKS/ECS chargeback = Split Cost Allocation Data."
         }
       ]
@@ -5165,19 +5165,19 @@
           "prompt": "An Aurora PostgreSQL cluster bills $10,000/month total, of which $4,500/month (45%) is Aurora Storage I/O requests. The workload is write-heavy and cannot be easily cached.",
           "options": [
             {
+              "label": "Add three more Aurora Read Replicas",
+              "explanation": "Increases compute cost and does not reduce write I/O charges."
+            },
+            {
               "label": "Convert Aurora to RDS on EBS gp2 volumes",
               "explanation": "Requires full database migration and loses Aurora storage resilience."
             },
             {
               "label": "Switch cluster to Aurora I/O-Optimized",
               "explanation": "Correct. Whenever I/O exceeds ~25% of total Aurora spend (here 45%), Aurora I/O-Optimized eliminates I/O fees and lowers total cost with zero code changes."
-            },
-            {
-              "label": "Add three more Aurora Read Replicas",
-              "explanation": "Increases compute cost and does not reduce write I/O charges."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "takeaway": "Aurora I/O > 25% of total DB bill = switch to Aurora I/O-Optimized."
         }
       ]
@@ -5218,12 +5218,12 @@
               "explanation": "Correct. Compliance Mode enforces true WORM immutability that even the root user cannot override or shorten."
             },
             {
-              "label": "Enable S3 Object Lock in Governance Mode and deny `s3:DeleteObject` in an IAM policy",
-              "explanation": "Root user (or any admin with `s3:BypassGovernanceRetention`) can still bypass Governance Mode."
-            },
-            {
               "label": "Enable S3 Versioning with MFA Delete only",
               "explanation": "MFA Delete still allows the root user with the MFA device to permanently delete versions."
+            },
+            {
+              "label": "Enable S3 Object Lock in Governance Mode and deny `s3:DeleteObject` in an IAM policy",
+              "explanation": "Root user (or any admin with `s3:BypassGovernanceRetention`) can still bypass Governance Mode."
             }
           ],
           "correctIndex": 0,
@@ -5263,12 +5263,12 @@
           "prompt": "A tier-1 banking app runs Active-Active in `us-east-1` and `us-west-2`. Regulators require the ability to evacuate `us-east-1` reliably even if the `us-east-1` AWS control plane is unavailable.",
           "options": [
             {
-              "label": "Run a script calling `route53:ChangeResourceRecordSets` in `us-east-1` during an outage",
-              "explanation": "Relies on the global Route 53 control plane hosted in `us-east-1`, which is explicitly at risk in this scenario."
-            },
-            {
               "label": "Set DNS TTL to 86,400 seconds to reduce DNS query load",
               "explanation": "24-hour TTL traps clients on the failed Region for up to a day."
+            },
+            {
+              "label": "Run a script calling `route53:ChangeResourceRecordSets` in `us-east-1` during an outage",
+              "explanation": "Relies on the global Route 53 control plane hosted in `us-east-1`, which is explicitly at risk in this scenario."
             },
             {
               "label": "Route 53 ARC Routing Controls backed by Route 53 health checks",
@@ -5317,16 +5317,16 @@
           "prompt": "An enterprise must migrate a 4 TB on-premises Oracle database to Amazon Aurora PostgreSQL with less than 15 minutes of cutover downtime.",
           "options": [
             {
-              "label": "Use AWS DataSync to copy Oracle `.dbf` datafiles into Aurora",
-              "explanation": "DataSync copies files to S3/EFS/FSx; Aurora PostgreSQL cannot mount raw Oracle binary datafiles."
+              "label": "Replicate the Oracle server using AWS Application Migration Service (MGN)",
+              "explanation": "MGN lift-and-shifts the entire Oracle VM onto EC2 — it does not migrate Oracle to Aurora PostgreSQL."
             },
             {
               "label": "AWS SCT for schema conversion + AWS DMS (Full Load + CDC)",
               "explanation": "Correct. SCT handles heterogeneous Oracle-to-PostgreSQL schema conversion, and DMS Full Load + CDC keeps Aurora synced until a brief cutover."
             },
             {
-              "label": "Replicate the Oracle server using AWS Application Migration Service (MGN)",
-              "explanation": "MGN lift-and-shifts the entire Oracle VM onto EC2 — it does not migrate Oracle to Aurora PostgreSQL."
+              "label": "Use AWS DataSync to copy Oracle `.dbf` datafiles into Aurora",
+              "explanation": "DataSync copies files to S3/EFS/FSx; Aurora PostgreSQL cannot mount raw Oracle binary datafiles."
             }
           ],
           "correctIndex": 1,
@@ -5376,19 +5376,19 @@
           "prompt": "An ERP platform requires an RPO of <5 minutes and an RTO of <20 minutes across Regions while keeping standby compute costs significantly lower than full Active-Active.",
           "options": [
             {
-              "label": "Warm Standby: Aurora Global Database + scaled-down DR compute tier",
-              "explanation": "Correct. Warm Standby keeps a minimal full stack running and continuously testable, meeting <5m RPO / <20m RTO at much lower cost than Active-Active."
-            },
-            {
               "label": "Backup & Restore using nightly RDS snapshots copied cross-Region",
               "explanation": "Nightly snapshots violate the 5-minute RPO (up to 24h data loss) and restore times exceed 20 minutes."
+            },
+            {
+              "label": "Warm Standby: Aurora Global Database + scaled-down DR compute tier",
+              "explanation": "Correct. Warm Standby keeps a minimal full stack running and continuously testable, meeting <5m RPO / <20m RTO at much lower cost than Active-Active."
             },
             {
               "label": "Multi-Site Active-Active with 100% duplicated peak compute in both Regions",
               "explanation": "Meets RPO/RTO but violates the cost constraint when Warm Standby suffices."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "takeaway": "Sub-5m RPO + ~15-30m RTO + cost-conscious = Warm Standby (Aurora Global DB + minimal standby compute)."
         }
       ]
@@ -5425,19 +5425,19 @@
           "prompt": "Security requires centralized, ransomware-proof WORM backups across RDS, EBS, EFS, and DynamoDB copied into an isolated Backup member account so even a compromised production root user cannot delete them.",
           "options": [
             {
-              "label": "Configure Amazon DLM policies in each production account",
-              "explanation": "DLM only covers EBS/AMIs (not RDS, EFS, or DynamoDB) and lacks Compliance-mode Vault Lock."
+              "label": "Organizations AWS Backup policies + cross-account Vault Lock (Compliance)",
+              "explanation": "Correct. AWS Backup unifies cross-service backups, cross-account copy isolates blast radius, and Vault Lock Compliance Mode prevents deletion even by root."
             },
             {
               "label": "Attach an IAM deny policy to the production Backup Admin role",
               "explanation": "An attacker with root or IAM admin access in the production account can still remove the policy and delete snapshots."
             },
             {
-              "label": "Organizations AWS Backup policies + cross-account Vault Lock (Compliance)",
-              "explanation": "Correct. AWS Backup unifies cross-service backups, cross-account copy isolates blast radius, and Vault Lock Compliance Mode prevents deletion even by root."
+              "label": "Configure Amazon DLM policies in each production account",
+              "explanation": "DLM only covers EBS/AMIs (not RDS, EFS, or DynamoDB) and lacks Compliance-mode Vault Lock."
             }
           ],
-          "correctIndex": 2,
+          "correctIndex": 0,
           "takeaway": "Cross-service ransomware-proof WORM backups = AWS Backup + cross-account copy + Vault Lock (Compliance Mode)."
         }
       ]
@@ -5474,19 +5474,19 @@
           "prompt": "Before a peak retail event, SREs want to safely simulate an Availability Zone impairment against their ECS + Aurora stack in production and automatically abort the test if 5xx errors exceed 1%.",
           "options": [
             {
-              "label": "Manually delete a production subnet route table during business hours",
-              "explanation": "Uncontrolled manual change with no automated stop condition or safe rollback."
-            },
-            {
               "label": "AWS FIS AZ-impairment experiment with an ALB 5xx CloudWatch stop alarm",
               "explanation": "Correct. FIS natively injects controlled AZ/network/compute faults and immediately halts + rolls back when the CloudWatch Alarm stop condition fires."
+            },
+            {
+              "label": "Manually delete a production subnet route table during business hours",
+              "explanation": "Uncontrolled manual change with no automated stop condition or safe rollback."
             },
             {
               "label": "Run an AWS Resilience Hub assessment",
               "explanation": "Resilience Hub evaluates architecture configuration statically — it does not inject live AZ faults."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "takeaway": "Live chaos testing with automated safety abort = AWS FIS + CloudWatch Alarm stop condition."
         }
       ]
@@ -5528,19 +5528,19 @@
           "prompt": "Platform engineering wants to block ANY CloudFormation template (authored in YAML, Terraform-to-CFN, or CDK) from provisioning an unencrypted RDS instance BEFORE the resource is created in AWS.",
           "options": [
             {
+              "label": "Run CloudFormation Drift Detection nightly",
+              "explanation": "Drift Detection only compares deployed resources against their template, not against security policies."
+            },
+            {
               "label": "Proactive CloudFormation Hook validating `StorageEncrypted: true` on RDS",
               "explanation": "Correct. CloudFormation Hooks run proactively during stack operations and block non-compliant resources before AWS creates them."
             },
             {
               "label": "Enable an AWS Config managed rule `rds-storage-encrypted`",
               "explanation": "Config Rules are detective (post-provision) — the unencrypted RDS instance is already created before Config flags it."
-            },
-            {
-              "label": "Run CloudFormation Drift Detection nightly",
-              "explanation": "Drift Detection only compares deployed resources against their template, not against security policies."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "takeaway": "Block non-compliant CloudFormation resources BEFORE creation = CloudFormation Hooks."
         }
       ]
@@ -5582,19 +5582,19 @@
           "prompt": "A checkout web app experiences sporadic slowness for real customers in Europe, AND SREs want to detect broken login flows at 3 AM before any real customer visits.",
           "options": [
             {
-              "label": "Use CloudWatch Synthetics alone for both requirements",
-              "explanation": "Synthetics only measures from fixed canary locations and cannot show real-user browser/device latency in Europe."
-            },
-            {
               "label": "Enable VPC Flow Logs on the ALB",
               "explanation": "Flow Logs only capture L4 packet metadata and cannot measure browser JS latency or run login flows."
             },
             {
               "label": "CloudWatch RUM (real-user latency) + CloudWatch Synthetics Canaries",
               "explanation": "Correct. RUM captures real customer geography/browser performance, while Synthetics proactively tests critical flows even with zero live traffic."
+            },
+            {
+              "label": "Use CloudWatch Synthetics alone for both requirements",
+              "explanation": "Synthetics only measures from fixed canary locations and cannot show real-user browser/device latency in Europe."
             }
           ],
-          "correctIndex": 2,
+          "correctIndex": 1,
           "takeaway": "Real-user browser latency = CloudWatch RUM; proactive 0-traffic outage checks = CloudWatch Synthetics."
         }
       ]
@@ -5636,19 +5636,19 @@
           "prompt": "An enterprise using AWS Organizations wants a standard IAM audit role and CloudWatch alarm baseline deployed automatically to all 80 existing member accounts AND any new account added to the Workloads OU in the future.",
           "options": [
             {
+              "label": "Use a `SELF_MANAGED` StackSet and manually list all 80 account IDs",
+              "explanation": "Requires manual IAM role setup in every account and will NOT auto-deploy to future accounts."
+            },
+            {
               "label": "Run a bash loop calling `aws cloudformation deploy` from a developer laptop",
               "explanation": "Fragile, un-audited, and does not trigger automatically when new accounts are provisioned."
             },
             {
               "label": "CloudFormation StackSet (`SERVICE_MANAGED`) with auto-deployment on the OU",
               "explanation": "Correct. Service-managed StackSets integrate with Organizations, manage execution roles automatically, and auto-deploy when new accounts join the OU."
-            },
-            {
-              "label": "Use a `SELF_MANAGED` StackSet and manually list all 80 account IDs",
-              "explanation": "Requires manual IAM role setup in every account and will NOT auto-deploy to future accounts."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "takeaway": "Auto-deploy IaC to current + future Organizations OU accounts = StackSets (`SERVICE_MANAGED`)."
         }
       ]
@@ -5689,19 +5689,19 @@
           "prompt": "A payments API on ECS Fargate must expose new releases to only 10% of live traffic for 10 minutes, automatically roll back within seconds if 5xx errors spike, and block container images with CRITICAL CVEs before deployment.",
           "options": [
             {
-              "label": "Inspector ECR scan in CodeBuild + CodeDeploy Canary with CloudWatch rollback",
-              "explanation": "Correct. Inspector/ECR scanning gates CRITICAL CVEs in CI, and `ECSCanary10Percent10Minutes` shifts 10% of traffic for 10 minutes before promoting to 100% with instant alarm-driven rollback."
-            },
-            {
               "label": "Use ECS Rolling Update with `minimumHealthyPercent: 50` and manual rollback",
               "explanation": "Rolling updates do not support 10% canary traffic shifting or instant traffic-flip rollback."
             },
             {
               "label": "Deploy directly to 100% of production tasks and run a nightly Inspector scan afterward",
               "explanation": "Exposes 100% of traffic to bugs and vulnerable images before detection."
+            },
+            {
+              "label": "Inspector ECR scan in CodeBuild + CodeDeploy Canary with CloudWatch rollback",
+              "explanation": "Correct. Inspector/ECR scanning gates CRITICAL CVEs in CI, and `ECSCanary10Percent10Minutes` shifts 10% of traffic for 10 minutes before promoting to 100% with instant alarm-driven rollback."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "takeaway": "Limit blast radius to 10% + instant alarm rollback = CodeDeploy Canary; gate CVEs = Amazon Inspector ECR scanning."
         }
       ]
@@ -5743,12 +5743,12 @@
           "prompt": "An order service calls a 3rd-party tax API that occasionally hangs for 30 seconds, causing all order-service worker threads to pile up and crash unrelated catalog endpoints. Traffic also spikes predictably every weekday at 9 AM plus unpredictably during flash sales.",
           "options": [
             {
-              "label": "Add aggressive immediate retries with zero backoff to the tax API calls",
-              "explanation": "Immediate retries amplify congestion and worsen thread-pool exhaustion."
-            },
-            {
               "label": "Use Scheduled Scaling alone for both 9 AM traffic and flash sales",
               "explanation": "Scheduled Scaling cannot react to unscheduled flash-sale spikes."
+            },
+            {
+              "label": "Add aggressive immediate retries with zero backoff to the tax API calls",
+              "explanation": "Immediate retries amplify congestion and worsen thread-pool exhaustion."
             },
             {
               "label": "Circuit Breaker + Bulkhead with Predictive Scaling + Target Tracking",
@@ -5797,19 +5797,19 @@
           "prompt": "Northwind Commerce must process checkout events in strict per-customer sequence, prevent double-charging on retries, fan out to independent inventory/shipping/billing teams, and push live order-status updates to customer browsers.",
           "options": [
             {
-              "label": "SQS FIFO -> Step Functions -> EventBridge + API Gateway WebSockets/AppSync",
-              "explanation": "Correct. SQS FIFO preserves per-customer ordering, Step Functions handles payment/compensation, EventBridge decouples downstream teams, and WebSockets/AppSync push live updates."
-            },
-            {
               "label": "Use an SQS Standard queue feeding a monolithic Step Functions workflow that directly calls inventory, shipping, billing, and polls browsers via HTTP GET",
               "explanation": "SQS Standard does not guarantee strict ordering, and embedding every downstream team inside one workflow tightly couples deployments."
             },
             {
               "label": "Stream orders directly into Amazon Athena and have customer browsers query S3 presigned URLs every second",
               "explanation": "Athena is for analytical queries, not low-latency transactional order processing or real-time browser push."
+            },
+            {
+              "label": "SQS FIFO -> Step Functions -> EventBridge + API Gateway WebSockets/AppSync",
+              "explanation": "Correct. SQS FIFO preserves per-customer ordering, Step Functions handles payment/compensation, EventBridge decouples downstream teams, and WebSockets/AppSync push live updates."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "takeaway": "Ordered checkout + decoupled fan-out + live browser push = SQS FIFO + Step Functions + EventBridge + WebSockets/AppSync."
         },
         {
@@ -5821,15 +5821,15 @@
               "explanation": "VPC peering is non-transitive and forces you to duplicate firewall/VPN infrastructure in every VPC."
             },
             {
-              "label": "Transit Gateway + Network Firewall Inspection VPC + Route 53 Resolver endpoints",
-              "explanation": "Correct. Transit Gateway + Inspection VPC enforces centralized L7 inspection across all spokes and hybrid links, while Route 53 Resolver endpoints handle bidirectional DNS."
-            },
-            {
               "label": "Expose the on-premises warehouse over the public internet behind CloudFront with AWS WAF",
               "explanation": "Violates the private-connectivity requirement for internal warehouse traffic."
+            },
+            {
+              "label": "Transit Gateway + Network Firewall Inspection VPC + Route 53 Resolver endpoints",
+              "explanation": "Correct. Transit Gateway + Inspection VPC enforces centralized L7 inspection across all spokes and hybrid links, while Route 53 Resolver endpoints handle bidirectional DNS."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "takeaway": "Multi-account VPCs + centralized inspection + hybrid DNS = Transit Gateway + Network Firewall Inspection VPC + DX/VPN + R53 Resolver."
         }
       ]
@@ -5871,19 +5871,19 @@
           "prompt": "Meridian Clinics runs a patient-facing Bedrock assistant across Shared Services, Workload, and Data accounts. The assistant must never expose PHI/PII from other patients, must filter unsafe medical advice, and must pause for clinician sign-off before updating a patient chart.",
           "options": [
             {
-              "label": "Enable Amazon Bedrock Guardrails alone with a strict system prompt instructing the model not to update charts without approval",
-              "explanation": "Prompt instructions are not deterministic authorization or workflow approval controls."
-            },
-            {
               "label": "Bedrock Guardrails + AgentCore Identity + Step Functions callback approval",
               "explanation": "Correct. Each layer solves a distinct control: content safety, deterministic per-patient scoping, and auditable human-in-the-loop approval before writes."
+            },
+            {
+              "label": "Enable Amazon Bedrock Guardrails alone with a strict system prompt instructing the model not to update charts without approval",
+              "explanation": "Prompt instructions are not deterministic authorization or workflow approval controls."
             },
             {
               "label": "Grant the Bedrock agent a shared read/write IAM role for the Data account and audit mistakes weekly in CloudTrail",
               "explanation": "Weekly detective review does not prevent unauthorized cross-patient data access or unapproved chart edits."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "takeaway": "Safe patient AI agent = Guardrails (content/PII) + AgentCore Identity (scoped access) + Step Functions callback (human approval)."
         },
         {
@@ -5891,19 +5891,19 @@
           "prompt": "Developers in Meridian Clinics need delegated ability to create IAM roles for new Lambda functions in the Workload account, but security requires that no developer-created role can ever access EC2 or modify IAM/KMS policies.",
           "options": [
             {
-              "label": "Require an IAM Permissions Boundary on `iam:CreateRole` capping to S3/Lambda/DynamoDB",
-              "explanation": "Correct. Permissions Boundaries cap maximum effective permissions even if a developer attaches `AdministratorAccess` to a newly created role."
-            },
-            {
               "label": "Put all developers in an IAM group and attach a Permissions Boundary to the IAM group",
               "explanation": "IAM Permissions Boundaries can ONLY be attached to IAM users or roles — never to IAM groups."
+            },
+            {
+              "label": "Require an IAM Permissions Boundary on `iam:CreateRole` capping to S3/Lambda/DynamoDB",
+              "explanation": "Correct. Permissions Boundaries cap maximum effective permissions even if a developer attaches `AdministratorAccess` to a newly created role."
             },
             {
               "label": "Rely on AWS Config to detect and delete overly permissive IAM roles once a day",
               "explanation": "Detective remediation leaves a window for immediate privilege escalation."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "takeaway": "Safe delegated role creation = IAM Permissions Boundary required on `iam:CreateRole` (attached to users/roles, never groups)."
         }
       ]
@@ -5945,19 +5945,19 @@
           "prompt": "Summit Outdoors' monthly AWS bill jumped 40% while customer traffic stayed flat. Investigation reveals private-subnet containers download terabytes from S3 through NAT Gateways, API containers ship verbose DEBUG logs to CloudWatch with \"Never Expire\" retention, and overnight Bedrock catalog enrichment runs on-demand.",
           "options": [
             {
+              "label": "Move all S3 buckets to Glacier Deep Archive and disable CloudWatch Logs completely",
+              "explanation": "Glacier Deep Archive breaks live e-commerce reads, and disabling logs removes essential operational visibility."
+            },
+            {
               "label": "Purchase 3-year EC2 Standard Reserved Instances for all container hosts and leave logging and networking unchanged",
               "explanation": "RIs lock in instance family/Region and ignore the three biggest runaway drivers (NAT S3 processing, DEBUG log ingestion/retention, and On-Demand Bedrock batch work)."
             },
             {
               "label": "S3 Gateway Endpoint + drop DEBUG logs (30-day retention) + Bedrock Batch Inference",
               "explanation": "Correct. Directly eliminates NAT S3 fees, slashes CloudWatch Logs ingestion/storage costs, and cuts bulk Bedrock inference spend by ~50%."
-            },
-            {
-              "label": "Move all S3 buckets to Glacier Deep Archive and disable CloudWatch Logs completely",
-              "explanation": "Glacier Deep Archive breaks live e-commerce reads, and disabling logs removes essential operational visibility."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "takeaway": "Silent spend spikes = check NAT->S3 (Gateway VPCE), DEBUG CloudWatch Logs (filter + finite retention), and Bedrock Batch Inference."
         },
         {
@@ -5965,19 +5965,19 @@
           "prompt": "Finance wants automated per-tier (`web`, `app`, `data`) spend attribution across 20 member accounts plus immediate alerts if any single service unexpectedly spikes above historical spend patterns.",
           "options": [
             {
-              "label": "Manually export Cost Explorer CSVs each month and filter by EC2 instance names",
-              "explanation": "Manual exports do not provide immediate anomaly alerts or consistent multi-service attribution."
+              "label": "Organizations Tag Policies + Cost Allocation Tags + Cost Anomaly Detection",
+              "explanation": "Correct. Tag Policies + Cost Allocation Tags enable automated tier attribution in Cost Explorer/CUR, while Cost Anomaly Detection uses ML to alert on unexpected spikes."
             },
             {
               "label": "Switch every workload to On-Demand billing so invoices are easier to read",
               "explanation": "Removing Savings Plans/RIs increases cost without solving attribution or anomaly detection."
             },
             {
-              "label": "Organizations Tag Policies + Cost Allocation Tags + Cost Anomaly Detection",
-              "explanation": "Correct. Tag Policies + Cost Allocation Tags enable automated tier attribution in Cost Explorer/CUR, while Cost Anomaly Detection uses ML to alert on unexpected spikes."
+              "label": "Manually export Cost Explorer CSVs each month and filter by EC2 instance names",
+              "explanation": "Manual exports do not provide immediate anomaly alerts or consistent multi-service attribution."
             }
           ],
-          "correctIndex": 2,
+          "correctIndex": 0,
           "takeaway": "Automated cost governance = Organizations Tag Policies + activated Cost Allocation Tags + AWS Cost Anomaly Detection."
         }
       ]
@@ -6019,19 +6019,19 @@
           "prompt": "Cascade Robotics must migrate an on-premises ERP consisting of Java VMs (tight deadline, minimal changes), an Oracle database moving to Aurora PostgreSQL with near-zero cutover downtime, and legacy COBOL batch jobs.",
           "options": [
             {
-              "label": "AWS MGN (VMs) + SCT/DMS (Oracle -> Aurora) + AWS Transform / Mainframe Modernization (COBOL)",
-              "explanation": "Correct. Matches each workload to the right 7 Rs strategy and minimizes cutover downtime using continuous CDC replication."
-            },
-            {
               "label": "Use AWS DataSync to copy raw VM disk images and Oracle datafiles to S3, then restore everything during a single weekend",
               "explanation": "DataSync is for file/object transfer, not block-level VM replication or heterogeneous Oracle-to-PostgreSQL schema conversion."
+            },
+            {
+              "label": "AWS MGN (VMs) + SCT/DMS (Oracle -> Aurora) + AWS Transform / Mainframe Modernization (COBOL)",
+              "explanation": "Correct. Matches each workload to the right 7 Rs strategy and minimizes cutover downtime using continuous CDC replication."
             },
             {
               "label": "Rewrite all three tiers from scratch into Lambda functions before shutting down the data center",
               "explanation": "A big-bang rewrite blows past the tight migration deadline and carries maximum risk."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "takeaway": "Mixed ERP waves = MGN (Rehost VMs) + SCT/DMS CDC (Heterogeneous DB) + AWS Transform / Mainframe Modernization (COBOL batch; Mainframe Modernization closed to new customers)."
         },
         {
@@ -6039,19 +6039,19 @@
           "prompt": "After migrating, security requires ERP backups that CANNOT be deleted even if the AWS account root user or an AdministratorAccess role is compromised by ransomware, plus verified AZ-failure resilience.",
           "options": [
             {
+              "label": "AWS Backup Vault Lock + S3 Object Lock (Compliance) + AWS FIS with stop alarms",
+              "explanation": "Correct. Compliance Mode WORM locks cannot be overridden even by root, and AWS FIS safely proves AZ resilience with automated stop-condition guardrails."
+            },
+            {
               "label": "Store RDS snapshots in the same account and enable S3 Versioning without Object Lock",
               "explanation": "An attacker with admin credentials can delete standard snapshots and permanent S3 object versions."
             },
             {
               "label": "Enable AWS Backup Vault Lock in Governance Mode so administrators can delete old backups if storage gets full",
               "explanation": "Governance mode allows privileged admins with bypass permissions to delete locked recovery points."
-            },
-            {
-              "label": "AWS Backup Vault Lock + S3 Object Lock (Compliance) + AWS FIS with stop alarms",
-              "explanation": "Correct. Compliance Mode WORM locks cannot be overridden even by root, and AWS FIS safely proves AZ resilience with automated stop-condition guardrails."
             }
           ],
-          "correctIndex": 2,
+          "correctIndex": 0,
           "takeaway": "Root-proof ransomware backups = Backup Vault Lock & S3 Object Lock in Compliance Mode; prove AZ resilience with AWS FIS + stop alarms."
         }
       ]
@@ -6093,16 +6093,16 @@
           "prompt": "Solstice Studios deploys ECS Fargate transcoding services via CloudFormation/CDK across multiple teams. Platform engineering must BLOCK any non-compliant ECS task definition missing `logConfiguration` BEFORE it is provisioned, while also continuously detecting out-of-band drift.",
           "options": [
             {
-              "label": "Use AWS Config Rules alone to send an SNS email whenever a non-compliant ECS task definition is detected",
-              "explanation": "AWS Config is detective (post-deployment), so non-compliant task definitions still get provisioned first."
+              "label": "Disable CloudFormation deployments and require engineers to launch ECS tasks manually in the console",
+              "explanation": "Manual console changes destroy IaC repeatability and increase configuration drift."
             },
             {
               "label": "CloudFormation Hooks / CDK Aspects pre-deploy + Drift Detection & AWS Config",
               "explanation": "Correct. CDK Aspects + CloudFormation Hooks prevent non-compliant resources from ever deploying, while Drift Detection and Config catch out-of-band changes."
             },
             {
-              "label": "Disable CloudFormation deployments and require engineers to launch ECS tasks manually in the console",
-              "explanation": "Manual console changes destroy IaC repeatability and increase configuration drift."
+              "label": "Use AWS Config Rules alone to send an SNS email whenever a non-compliant ECS task definition is detected",
+              "explanation": "AWS Config is detective (post-deployment), so non-compliant task definitions still get provisioned first."
             }
           ],
           "correctIndex": 1,
@@ -6117,12 +6117,12 @@
               "explanation": "Correct. Polling asynchronous ECR/Inspector findings gates CVEs reliably, and CodeDeploy Canary with alarm rollback limits blast radius to 10% and recovers automatically."
             },
             {
-              "label": "Immediately query ECR findings 1 second after `docker push` and use `CodeDeployDefault.ECSAllAtOnce` to cut over 100% of traffic",
-              "explanation": "ECR Enhanced Scanning is asynchronous (immediate queries miss findings), and AllAtOnce exposes 100% of users to a bad release."
-            },
-            {
               "label": "Use `CodeDeployDefault.ECSLinear10PercentEvery10Minutes` with manual Slack approval before any rollback",
               "explanation": "Linear shifts 10% repeatedly every 10 minutes (90+ min total) rather than a single 10% canary bake, and manual rollback slows incident recovery."
+            },
+            {
+              "label": "Immediately query ECR findings 1 second after `docker push` and use `CodeDeployDefault.ECSAllAtOnce` to cut over 100% of traffic",
+              "explanation": "ECR Enhanced Scanning is asynchronous (immediate queries miss findings), and AllAtOnce exposes 100% of users to a bad release."
             }
           ],
           "correctIndex": 0,
@@ -6170,19 +6170,19 @@
               "explanation": "Incorrect. Routing ::/0 directly to an IGW makes IPv6 instances publicly reachable if security groups or NACLs are misconfigured."
             },
             {
-              "label": "Attach an Egress-Only Internet Gateway and add a ::/0 route from the private subnet",
-              "explanation": "Correct. An Egress-Only Internet Gateway allows outbound IPv6 traffic while dropping all internet-initiated inbound connections, with no NAT hourly or data processing fees."
-            },
-            {
               "label": "Deploy a NAT Gateway in the public subnet and route ::/0 to it",
               "explanation": "Incorrect. NAT Gateways translate IPv4 (and DNS64/NAT64 for IPv6-to-IPv4), not native IPv6-to-IPv6 egress."
+            },
+            {
+              "label": "Attach an Egress-Only Internet Gateway and add a ::/0 route from the private subnet",
+              "explanation": "Correct. An Egress-Only Internet Gateway allows outbound IPv6 traffic while dropping all internet-initiated inbound connections, with no NAT hourly or data processing fees."
             },
             {
               "label": "Use a Transit Gateway with a blackhole ::/0 route",
               "explanation": "Incorrect. A blackhole route drops all outbound IPv6 traffic."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "trapNote": "Always pair private IPv6 outbound egress with an Egress-Only Internet Gateway, never a NAT Gateway."
         },
         {
@@ -6194,19 +6194,19 @@
               "explanation": "Incorrect. Per-account resolver endpoints multiply ENI hourly costs across 80 accounts unnecessarily."
             },
             {
-              "label": "Create a centralized Route 53 Resolver Outbound Endpoint and forwarding rule in the Shared Services account, and share the rule with the Organization via AWS RAM",
-              "explanation": "Correct. Sharing a single centralized Resolver forwarding rule via AWS RAM lets all 80 spoke VPCs forward corp.internal queries through one shared outbound endpoint."
+              "label": "Enable DNS hostnames on each VPC without any forwarding rule",
+              "explanation": "Incorrect. VPC DNS hostnames only control AWS-provided EC2 DNS names, not on-premises forwarding."
             },
             {
               "label": "Create a public Route 53 hosted zone for corp.internal",
               "explanation": "Incorrect. Public hosted zones expose internal DNS records to the public internet and cannot resolve private on-premises IPs."
             },
             {
-              "label": "Enable DNS hostnames on each VPC without any forwarding rule",
-              "explanation": "Incorrect. VPC DNS hostnames only control AWS-provided EC2 DNS names, not on-premises forwarding."
+              "label": "Create a centralized Route 53 Resolver Outbound Endpoint and forwarding rule in the Shared Services account, and share the rule with the Organization via AWS RAM",
+              "explanation": "Correct. Sharing a single centralized Resolver forwarding rule via AWS RAM lets all 80 spoke VPCs forward corp.internal queries through one shared outbound endpoint."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 3,
           "trapNote": "Share Route 53 Resolver rules via AWS RAM from a central network account instead of duplicating endpoints per account."
         }
       ]
@@ -6247,23 +6247,23 @@
           "prompt": "A data platform manages 1,200 Glue Data Catalog tables across 25 analytics teams, with new tables added daily. Managing named-resource grants is hitting policy limits and delaying onboarding. How should you redesign access control?",
           "options": [
             {
-              "label": "Switch to Lake Formation Tag-Based Access Control (LF-TBAC) using classification and domain LF-Tags",
-              "explanation": "Correct. LF-TBAC grants permissions against tag expressions so newly tagged tables inherit access automatically without creating per-table grants or hitting policy limits."
+              "label": "Copy each team’s allowed tables into separate S3 buckets nightly",
+              "explanation": "Incorrect. Duplicating data increases storage cost, adds latency, and breaks single-source-of-truth governance."
             },
             {
               "label": "Attach an inline IAM policy listing every S3 prefix to each analyst role",
               "explanation": "Incorrect. Inline IAM policies hit character limits and require manual updates for every new table."
             },
             {
-              "label": "Copy each team’s allowed tables into separate S3 buckets nightly",
-              "explanation": "Incorrect. Duplicating data increases storage cost, adds latency, and breaks single-source-of-truth governance."
+              "label": "Switch to Lake Formation Tag-Based Access Control (LF-TBAC) using classification and domain LF-Tags",
+              "explanation": "Correct. LF-TBAC grants permissions against tag expressions so newly tagged tables inherit access automatically without creating per-table grants or hitting policy limits."
             },
             {
               "label": "Grant s3:GetObject on * to all analytics roles and rely on Athena saved queries",
               "explanation": "Incorrect. Saved queries are not a security boundary and overly broad S3 permissions violate least privilege."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "trapNote": "When an exam prompt mentions hundreds of tables and growing teams in a Glue/Athena lake, LF-TBAC is the scalable governance answer."
         },
         {
@@ -6271,20 +6271,20 @@
           "prompt": "A high-traffic e-commerce catalog stored in DynamoDB needs sub-millisecond read latency for hot product pages without changing DynamoDB GetItem/Query application code. Which caching layer fits best?",
           "options": [
             {
-              "label": "Amazon ElastiCache for Valkey in cache-aside mode",
-              "explanation": "Incorrect. ElastiCache requires rewriting application read/write paths to query and invalidate the cache separately."
+              "label": "DynamoDB Global Tables in a single Region",
+              "explanation": "Incorrect. Global Tables replicate across Regions for multi-Region availability, not microsecond in-memory caching."
             },
             {
               "label": "Amazon DynamoDB Accelerator (DAX)",
               "explanation": "Correct. DAX is a fully managed, DynamoDB API-compatible in-memory cache delivering microsecond read latency with minimal client endpoint change."
             },
             {
-              "label": "Amazon CloudFront in front of DynamoDB Streams",
-              "explanation": "Incorrect. CloudFront cannot front DynamoDB directly without an API layer and does not serve DynamoDB SDK calls."
+              "label": "Amazon ElastiCache for Valkey in cache-aside mode",
+              "explanation": "Incorrect. ElastiCache requires rewriting application read/write paths to query and invalidate the cache separately."
             },
             {
-              "label": "DynamoDB Global Tables in a single Region",
-              "explanation": "Incorrect. Global Tables replicate across Regions for multi-Region availability, not microsecond in-memory caching."
+              "label": "Amazon CloudFront in front of DynamoDB Streams",
+              "explanation": "Incorrect. CloudFront cannot front DynamoDB directly without an API layer and does not serve DynamoDB SDK calls."
             }
           ],
           "correctIndex": 1,
@@ -6328,10 +6328,6 @@
           "prompt": "Security requires an organization-wide guardrail guaranteeing that NO S3 bucket in any member account can ever be accessed by an external AWS account outside the Organization — even if a developer attaches a permissive bucket policy. Which Organizations policy enforces this centrally?",
           "options": [
             {
-              "label": "A Service Control Policy (SCP) denying s3:GetObject when aws:PrincipalOrgID does not match",
-              "explanation": "Incorrect. SCPs only govern IAM principals inside your Organization; they do not restrict external AWS principals calling your S3 bucket."
-            },
-            {
               "label": "A Resource Control Policy (RCP) attached to the Organization root denying S3 access unless aws:PrincipalOrgID matches your org",
               "explanation": "Correct. RCPs set the maximum available permissions for supported resources (such as S3, KMS, SQS, Secrets Manager, STS) regardless of whether the caller is internal or external."
             },
@@ -6340,11 +6336,15 @@
               "explanation": "Incorrect. A permissions boundary limits the developer role, not external callers hitting an already-misconfigured bucket policy."
             },
             {
+              "label": "A Service Control Policy (SCP) denying s3:GetObject when aws:PrincipalOrgID does not match",
+              "explanation": "Incorrect. SCPs only govern IAM principals inside your Organization; they do not restrict external AWS principals calling your S3 bucket."
+            },
+            {
               "label": "AWS Config managed rule s3-bucket-public-read-prohibited in detective mode",
               "explanation": "Incorrect. AWS Config is detective after the fact, not a preventive central guardrail."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "trapNote": "SCPs restrict your principals; RCPs restrict access TO your resources (including from external principals)."
         },
         {
@@ -6356,16 +6356,16 @@
               "explanation": "Correct. An RCP preventively enforces TLS across all Production OU buckets, while IAM Access Analyzer ValidatePolicy catches policy errors and overly permissive statements before deployment."
             },
             {
+              "label": "An S3 Lifecycle rule + AWS Trusted Advisor",
+              "explanation": "Incorrect. Lifecycle rules manage object storage tiers and Trusted Advisor is a periodic check, not a preventive CI/org control."
+            },
+            {
               "label": "A Security Group denying port 80 on S3 VPC endpoints + CloudTrail Insights",
               "explanation": "Incorrect. S3 Gateway endpoints do not use Security Groups, and CloudTrail Insights detects anomalous API volume rather than policy syntax."
             },
             {
               "label": "AWS WAF attached to the S3 bucket + Amazon Inspector",
               "explanation": "Incorrect. AWS WAF does not attach directly to S3 buckets, and Inspector scans compute/ECR/Lambda rather than IAM policy JSON."
-            },
-            {
-              "label": "An S3 Lifecycle rule + AWS Trusted Advisor",
-              "explanation": "Incorrect. Lifecycle rules manage object storage tiers and Trusted Advisor is a periodic check, not a preventive CI/org control."
             }
           ],
           "correctIndex": 0,
@@ -6385,23 +6385,23 @@
       "prompt": "A financial firm manages separate DynamoDB tables for four product lines. Product leads belong to an IAM group with full table access and must be able to create IAM roles for their own microservices without granting access to other product lines’ tables. New product lines will be onboarded regularly. Which approach prevents privilege escalation with the LEAST ongoing administration?",
       "options": [
         {
-          "label": "Attach a product-scoped IAM permissions boundary to each lead’s IAM user and require it on roles they create.",
-          "explanation": "Correct. A permissions boundary caps the maximum permissions an IAM user or role can exercise or delegate, preventing privilege escalation with minimal ongoing maintenance as new products onboard."
+          "label": "Create explicit Deny identity policies per lead enumerating every other product line’s DynamoDB table ARN.",
+          "explanation": "High ongoing maintenance: every time a new product line is added, every existing lead’s deny policy must be updated."
         },
         {
           "label": "Attach a single IAM permissions boundary managed policy to the shared IAM group restricting each lead to their product prefix.",
           "explanation": "IAM permissions boundaries can only be attached to IAM users or roles — AWS IAM does not allow attaching a permissions boundary to an IAM group."
         },
         {
-          "label": "Create explicit Deny identity policies per lead enumerating every other product line’s DynamoDB table ARN.",
-          "explanation": "High ongoing maintenance: every time a new product line is added, every existing lead’s deny policy must be updated."
+          "label": "Attach a product-scoped IAM permissions boundary to each lead’s IAM user and require it on roles they create.",
+          "explanation": "Correct. A permissions boundary caps the maximum permissions an IAM user or role can exercise or delegate, preventing privilege escalation with minimal ongoing maintenance as new products onboard."
         },
         {
           "label": "Move all product leads to AWS Organizations SCPs scoped per individual IAM user ARN.",
           "explanation": "SCPs govern account/OU boundaries rather than replacing fine-grained IAM delegation boundaries for individual role creation inside an account."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "takeaway": "Prevent delegated IAM role privilege escalation with a Permissions Boundary attached to users/roles (never IAM groups)."
     },
     {
@@ -6443,10 +6443,6 @@
       "prompt": "Sandbox member accounts in AWS Organizations give engineers full `AdministratorAccess`, and teams repeatedly blow past their monthly spend caps. You need an automated guardrail that blocks launching new resources once a sandbox reaches 100% of its monthly budget and cannot be disabled by sandbox admins. What should you build?",
       "options": [
         {
-          "label": "Create an AWS Budget inside each sandbox member account triggering SNS -> Lambda to attach a deny-launch SCP to that account.",
-          "explanation": "Because engineers have `AdministratorAccess` inside their sandbox account, they can modify or delete an AWS Budget created inside that member account."
-        },
-        {
           "label": "Create per-account AWS Budgets in the management account triggering Lambda to attach an IAM inline Deny policy to the engineers’ IAM group inside each member account.",
           "explanation": "Engineers with `AdministratorAccess` in the member account can simply remove an IAM policy from their own group."
         },
@@ -6457,9 +6453,13 @@
         {
           "label": "Enable Cost Anomaly Detection in each member account and email the team lead when daily spend spikes.",
           "explanation": "Email notifications are detective only and do not block launching new resources."
+        },
+        {
+          "label": "Create an AWS Budget inside each sandbox member account triggering SNS -> Lambda to attach a deny-launch SCP to that account.",
+          "explanation": "Because engineers have `AdministratorAccess` inside their sandbox account, they can modify or delete an AWS Budget created inside that member account."
         }
       ],
-      "correctIndex": 2,
+      "correctIndex": 1,
       "takeaway": "Unbypassable spend stop against member-account admins = AWS Budgets in the Management Account + automated SCP attachment."
     },
     {
@@ -6472,23 +6472,23 @@
       "prompt": "A regulated ECS Fargate pipeline pushes container images to Amazon ECR via CodePipeline. Images with CRITICAL OS or application-library CVEs must never reach production, and all scan findings must be archived in S3 for compliance audits. Which pipeline design reliably enforces this gate?",
       "options": [
         {
-          "label": "Enable ECR Enhanced Scanning and add a synchronous validation step that queries findings immediately after `docker push` without waiting for scan completion.",
-          "explanation": "ECR Enhanced Scanning (powered by Amazon Inspector) runs asynchronously after push; querying immediately races ahead of the scan and can let vulnerable images deploy."
-        },
-        {
-          "label": "Enable ECR Enhanced Scanning and use an EventBridge rule to invoke Lambda to call `StopPipelineExecution` whenever Inspector emits a CRITICAL finding.",
-          "explanation": "Asynchronous `StopPipelineExecution` races with in-flight pipeline stages — the deployment stage can already execute before Lambda stops it."
-        },
-        {
           "label": "Enable ECR Basic Scanning, poll `DescribeImageScanFindings` in CodeBuild, and stream CloudWatch Logs to S3.",
           "explanation": "ECR Basic Scanning only checks OS packages and misses programming-language library CVEs (Python, Node, Java) inside application containers."
         },
         {
           "label": "Enable ECR Enhanced Scanning, poll `DescribeImageScanFindings` in CodeBuild to gate CRITICAL findings, and archive to S3 via EventBridge/Firehose.",
           "explanation": "Correct. Enhanced Scanning covers both OS and language-package CVEs, polling inside a synchronous CodeBuild stage eliminates async race conditions, and EventBridge -> Data Firehose automates S3 audit retention."
+        },
+        {
+          "label": "Enable ECR Enhanced Scanning and add a synchronous validation step that queries findings immediately after `docker push` without waiting for scan completion.",
+          "explanation": "ECR Enhanced Scanning (powered by Amazon Inspector) runs asynchronously after push; querying immediately races ahead of the scan and can let vulnerable images deploy."
+        },
+        {
+          "label": "Enable ECR Enhanced Scanning and use an EventBridge rule to invoke Lambda to call `StopPipelineExecution` whenever Inspector emits a CRITICAL finding.",
+          "explanation": "Asynchronous `StopPipelineExecution` races with in-flight pipeline stages — the deployment stage can already execute before Lambda stops it."
         }
       ],
-      "correctIndex": 3,
+      "correctIndex": 1,
       "takeaway": "ECR Enhanced Scanning is asynchronous — block production reliably by polling `DescribeImageScanFindings` synchronously inside CodeBuild."
     },
     {
@@ -6501,23 +6501,23 @@
       "prompt": "An industrial telemetry platform ingests billions of sensor readings daily and runs a Java aggregation job that frequently takes 35–45 minutes before writing trend outputs to MySQL, where query latency is now missing SLAs. Which migration strategy delivers the FASTEST time-series retrieval while supporting the existing long-running Java job?",
       "options": [
         {
-          "label": "Replatform the Java job to Amazon ECS and refactor MySQL to Amazon Timestream for InfluxDB.",
-          "explanation": "Correct. Amazon ECS easily runs long-running (>30 min) containerized Java workloads without Lambda’s 15-minute ceiling, and Timestream for InfluxDB provides purpose-built time-series query performance orders of magnitude faster than MySQL (Timestream for LiveAnalytics closed to new customers in June 2025)."
-        },
-        {
-          "label": "Refactor the Java job to AWS Lambda and migrate MySQL to Amazon Timestream for InfluxDB.",
-          "explanation": "AWS Lambda has a hard 15-minute maximum execution timeout, so a 35–45 minute job cannot run in a single Lambda invocation."
-        },
-        {
           "label": "Replatform the Java job onto Amazon EKS and replatform MySQL to Amazon Aurora Serverless.",
           "explanation": "Aurora Serverless is still a relational database and will not match a purpose-built time-series engine like Timestream for InfluxDB for billions of sensor points."
         },
         {
           "label": "Refactor the Java job to AWS Lambda and replatform MySQL to Amazon Aurora Serverless.",
           "explanation": "Fails both requirements: Lambda times out at 15 minutes and Aurora is not a purpose-built time-series store."
+        },
+        {
+          "label": "Replatform the Java job to Amazon ECS and refactor MySQL to Amazon Timestream for InfluxDB.",
+          "explanation": "Correct. Amazon ECS easily runs long-running (>30 min) containerized Java workloads without Lambda’s 15-minute ceiling, and Timestream for InfluxDB provides purpose-built time-series query performance orders of magnitude faster than MySQL (Timestream for LiveAnalytics closed to new customers in June 2025)."
+        },
+        {
+          "label": "Refactor the Java job to AWS Lambda and migrate MySQL to Amazon Timestream for InfluxDB.",
+          "explanation": "AWS Lambda has a hard 15-minute maximum execution timeout, so a 35–45 minute job cannot run in a single Lambda invocation."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "takeaway": "Watch for \">15 minutes\" in the stem — immediately eliminate AWS Lambda and choose ECS/Batch; pair sensor telemetry with Timestream for InfluxDB."
     },
     {
@@ -6534,19 +6534,19 @@
           "explanation": "CoIP endpoints route through the local gateway/customer-owned IP pool for external/local network reachability rather than keeping traffic strictly on a private VPC endpoint path."
         },
         {
-          "label": "Deploy an AWS Outposts rack with EC2 and S3 on Outposts connected via a Private Endpoint.",
-          "explanation": "Correct. AWS Outposts keeps physical hardware on premises under AWS Console/CLI management, and an S3 on Outposts Private Endpoint keeps EC2-to-S3 traffic private inside the VPC without traversing external/public paths."
-        },
-        {
           "label": "Deploy EC2 and S3 in an AWS Local Zone with a VPC Gateway Endpoint.",
           "explanation": "AWS Local Zones run in AWS-managed metro facilities, not on hardware under the customer’s physical control."
+        },
+        {
+          "label": "Deploy an AWS Outposts rack with EC2 and S3 on Outposts connected via a Private Endpoint.",
+          "explanation": "Correct. AWS Outposts keeps physical hardware on premises under AWS Console/CLI management, and an S3 on Outposts Private Endpoint keeps EC2-to-S3 traffic private inside the VPC without traversing external/public paths."
         },
         {
           "label": "Deploy EC2 in an AWS Wavelength Zone with a Carrier Gateway.",
           "explanation": "Wavelength Zones sit inside telecom 5G carrier networks, not on hardware under the customer’s physical control."
         }
       ],
-      "correctIndex": 1,
+      "correctIndex": 2,
       "takeaway": "Physical on-prem hardware control + AWS APIs = AWS Outposts; private EC2-to-S3 on Outposts = Private Endpoint (not CoIP)."
     },
     {
@@ -6559,23 +6559,23 @@
       "prompt": "An engineering firm is migrating a steady, continuous, long-running HPC simulation cluster from an on-premises low-latency fiber network to Amazon EC2. Inter-node network latency must be minimized and compute cost must be optimized without interruption risk. Which configuration should you choose?",
       "options": [
         {
-          "label": "Launch EC2 instances in a Partition Placement Group purchased as Reserved Instances.",
-          "explanation": "Partition Placement Groups spread instances across separate hardware racks for fault isolation (HDFS/Kafka/Cassandra) — they do NOT pack instances together for lowest inter-node HPC latency."
-        },
-        {
-          "label": "Launch EC2 instances in a Cluster Placement Group purchased as Spot Instances.",
-          "explanation": "Cluster Placement Groups deliver low-latency networking, but Spot Instances can be reclaimed with 2-minute notice, disrupting a continuous long-running simulation."
+          "label": "Launch EC2 instances in a Spread Placement Group purchased as On-Demand Instances.",
+          "explanation": "Spread Placement Groups isolate instances on distinct hardware (max 7 per AZ) for high availability, not low-latency HPC, and On-Demand is the highest cost."
         },
         {
           "label": "Launch EC2 instances in a Cluster Placement Group with Reserved Instances.",
           "explanation": "Correct. A Cluster Placement Group packs nodes closely within a single AZ for non-blocking, ultra-low-latency networking, and Reserved Instances maximize savings for steady, uninterrupted workloads."
         },
         {
-          "label": "Launch EC2 instances in a Spread Placement Group purchased as On-Demand Instances.",
-          "explanation": "Spread Placement Groups isolate instances on distinct hardware (max 7 per AZ) for high availability, not low-latency HPC, and On-Demand is the highest cost."
+          "label": "Launch EC2 instances in a Partition Placement Group purchased as Reserved Instances.",
+          "explanation": "Partition Placement Groups spread instances across separate hardware racks for fault isolation (HDFS/Kafka/Cassandra) — they do NOT pack instances together for lowest inter-node HPC latency."
+        },
+        {
+          "label": "Launch EC2 instances in a Cluster Placement Group purchased as Spot Instances.",
+          "explanation": "Cluster Placement Groups deliver low-latency networking, but Spot Instances can be reclaimed with 2-minute notice, disrupting a continuous long-running simulation."
         }
       ],
-      "correctIndex": 2,
+      "correctIndex": 1,
       "takeaway": "Low-latency tightly-coupled HPC = Cluster Placement Group (Partition = rack fault isolation); steady uninterrupted load = Reserved Instances / Savings Plans."
     },
     {
@@ -6588,20 +6588,20 @@
       "prompt": "A global media mobile app uploads 12–25 GB raw video files to a single Amazon S3 bucket in `us-east-1`. Users in Asia and South America experience slow uploads and frequent mid-upload failures that force restarting from 0%. Which TWO actions should you take? (Choose TWO.)",
       "options": [
         {
-          "label": "Create regional S3 buckets in every continent and enable S3 Cross-Region Replication back to `us-east-1`.",
-          "explanation": "Uploading full 25 GB objects to a local bucket and then replicating adds end-to-end latency and doubles storage/transfer cost without fixing single-stream retryability."
+          "label": "Update the mobile client to split large video files into chunks and upload them in parallel using S3 Multipart Upload.",
+          "explanation": "Correct. Multipart Upload maximizes throughput via parallel chunk transfers and allows retrying only failed parts instead of restarting a 25 GB upload."
         },
         {
           "label": "Enable Amazon S3 Transfer Acceleration on the bucket and point mobile clients to the Transfer Acceleration endpoint.",
           "explanation": "Correct. S3 Transfer Acceleration routes uploads through the nearest CloudFront edge location over the optimized AWS backbone network."
         },
         {
-          "label": "Prepend random 6-character hashes to every S3 object key before upload.",
-          "explanation": "Random prefixes do not improve single-object upload bandwidth or recoverability over long-haul mobile connections."
+          "label": "Create regional S3 buckets in every continent and enable S3 Cross-Region Replication back to `us-east-1`.",
+          "explanation": "Uploading full 25 GB objects to a local bucket and then replicating adds end-to-end latency and doubles storage/transfer cost without fixing single-stream retryability."
         },
         {
-          "label": "Update the mobile client to split large video files into chunks and upload them in parallel using S3 Multipart Upload.",
-          "explanation": "Correct. Multipart Upload maximizes throughput via parallel chunk transfers and allows retrying only failed parts instead of restarting a 25 GB upload."
+          "label": "Prepend random 6-character hashes to every S3 object key before upload.",
+          "explanation": "Random prefixes do not improve single-object upload bandwidth or recoverability over long-haul mobile connections."
         },
         {
           "label": "Use Route 53 latency-based routing pointing directly to the S3 bucket endpoints.",
@@ -6610,8 +6610,8 @@
       ],
       "correctIndex": 1,
       "correctIndices": [
-        1,
-        3
+        0,
+        1
       ],
       "takeaway": "Global large (>100 MB / >10 GB) S3 uploads with failures = S3 Transfer Acceleration (AWS backbone) + S3 Multipart Upload (parallel + resumable chunks)."
     },
@@ -6625,23 +6625,23 @@
       "prompt": "An API Gateway REST API triggers an ordered sequence of Lambda functions that always finishes in under 15 seconds and must return the final computed result directly in the HTTP response. Multiple callers can hit the endpoint concurrently, and the API Gateway integration reuses a fixed execution name. Which Step Functions configuration works?",
       "options": [
         {
-          "label": "Step Functions Standard Workflow invoked synchronously.",
-          "explanation": "Standard Workflows do NOT support `StartSyncExecution`, and Standard Workflows reject concurrent executions that reuse the same execution name."
+          "label": "Step Functions Express Workflow invoked synchronously (`StartSyncExecution`).",
+          "explanation": "Correct. Synchronous Express Workflows complete within API Gateway’s 29-second window, return the final result directly, and allow concurrent executions even when the execution name is reused."
         },
         {
-          "label": "Step Functions Express Workflow invoked asynchronously (`StartExecution`).",
-          "explanation": "Asynchronous execution returns an execution ARN immediately instead of waiting for the workflow output that API Gateway must return."
+          "label": "Step Functions Standard Workflow invoked synchronously.",
+          "explanation": "Standard Workflows do NOT support `StartSyncExecution`, and Standard Workflows reject concurrent executions that reuse the same execution name."
         },
         {
           "label": "Step Functions Standard Workflow invoked asynchronously (`StartExecution`).",
           "explanation": "Fails both requirements: does not return the computed result synchronously and cannot run concurrent executions with the same name."
         },
         {
-          "label": "Step Functions Express Workflow invoked synchronously (`StartSyncExecution`).",
-          "explanation": "Correct. Synchronous Express Workflows complete within API Gateway’s 29-second window, return the final result directly, and allow concurrent executions even when the execution name is reused."
+          "label": "Step Functions Express Workflow invoked asynchronously (`StartExecution`).",
+          "explanation": "Asynchronous execution returns an execution ARN immediately instead of waiting for the workflow output that API Gateway must return."
         }
       ],
-      "correctIndex": 3,
+      "correctIndex": 0,
       "takeaway": "API Gateway immediate response (<29s) + concurrent same execution name = Step Functions Express Workflow with Synchronous execution (`StartSyncExecution`)."
     },
     {
@@ -6682,29 +6682,29 @@
       "prompt": "A regulated healthcare platform stores PHI datasets for multiple clinical teams in Amazon S3. Each team must only read its own datasets, encryption keys must rotate annually, all encrypt/decrypt operations must be audited, and all traffic must be encrypted in transit with the LEAST operational overhead. Which TWO actions meet all requirements? (Choose TWO.)",
       "options": [
         {
-          "label": "Use SSE-KMS with a separate customer-managed KMS key per team (automatic annual rotation enabled) and scope each key policy exclusively to its assigned team.",
-          "explanation": "Correct. Separate CMKs isolate teams cryptographically (even with shared bucket read access), automatic rotation satisfies annual rotation, and KMS logs every encrypt/decrypt call in CloudTrail."
-        },
-        {
           "label": "Use SSE-C with a customer-supplied key per team passed on every PUT/GET request and self-signed HTTPS certificates.",
           "explanation": "SSE-C requires managing key storage/rotation outside AWS and produces no KMS CloudTrail audit logs; self-signed certificates add manual renewal overhead."
+        },
+        {
+          "label": "Use SSE-KMS with a separate customer-managed KMS key per team (automatic annual rotation enabled) and scope each key policy exclusively to its assigned team.",
+          "explanation": "Correct. Separate CMKs isolate teams cryptographically (even with shared bucket read access), automatic rotation satisfies annual rotation, and KMS logs every encrypt/decrypt call in CloudTrail."
         },
         {
           "label": "Use ACM public TLS certificates on HTTPS endpoints and attach an S3 bucket policy denying any request where `aws:SecureTransport` is `false`.",
           "explanation": "Correct. ACM automates free public TLS certificate renewal for ALB/CloudFront/API Gateway, and `aws:SecureTransport: false` enforces TLS to S3."
         },
         {
-          "label": "Use client-side encryption with one shared KMS CMK across all clinical teams.",
-          "explanation": "Client-side encryption adds application overhead, and a single shared CMK fails per-team cryptographic isolation."
-        },
-        {
           "label": "Use SSE-S3 with Amazon S3 managed keys and self-signed TLS certificates.",
           "explanation": "SSE-S3 lacks per-team key boundaries, on-demand/custom rotation control, and KMS per-operation CloudTrail audit logs."
+        },
+        {
+          "label": "Use client-side encryption with one shared KMS CMK across all clinical teams.",
+          "explanation": "Client-side encryption adds application overhead, and a single shared CMK fails per-team cryptographic isolation."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "correctIndices": [
-        0,
+        1,
         2
       ],
       "takeaway": "Per-team isolation + annual rotation + audit logs = separate SSE-KMS CMKs; zero-ops TLS = ACM + S3 `aws:SecureTransport` deny policy."
@@ -6718,10 +6718,6 @@
       "prompt": "An enterprise runs Production, Analytics, and Shared Services OUs in AWS Organizations. All KMS keys must be created and lifecycle-managed solely from the Shared Services account while member accounts perform only approved cryptographic operations. Workforce access must use short-lived credentials and automatically extend to newly created member accounts. Which design satisfies every requirement?",
       "options": [
         {
-          "label": "Create KMS keys in Shared Services with key policies granting member accounts both cryptographic and key-administration rights, plus an IAM Identity Center organization instance.",
-          "explanation": "Granting member accounts key-administration rights violates centralized key lifecycle management in the Shared Services account."
-        },
-        {
           "label": "Create Shared Services KMS keys granting member accounts cryptographic-only access, and use an IAM Identity Center organization instance.",
           "explanation": "Correct. Key lifecycle remains isolated in Shared Services, member accounts get least-privilege cryptographic use, and an organization-level IAM Identity Center instance automatically governs new member accounts without long-lived credentials."
         },
@@ -6732,9 +6728,13 @@
         {
           "label": "Create KMS keys locally inside each member account and grant a Shared Services role administrative access to each local key.",
           "explanation": "Fails the requirement that keys be created and hosted centrally in the Shared Services account."
+        },
+        {
+          "label": "Create KMS keys in Shared Services with key policies granting member accounts both cryptographic and key-administration rights, plus an IAM Identity Center organization instance.",
+          "explanation": "Granting member accounts key-administration rights violates centralized key lifecycle management in the Shared Services account."
         }
       ],
-      "correctIndex": 1,
+      "correctIndex": 0,
       "takeaway": "Centralized key custody = Shared Services KMS CMKs (crypto-only grant to members) + Organization-level IAM Identity Center."
     },
     {
@@ -6746,23 +6746,23 @@
       "prompt": "A company needs remote employees to access full persistent Microsoft Windows desktops with corporate desktop software from their home computers with the LEAST operational overhead. Which service should you choose?",
       "options": [
         {
-          "label": "Launch one Windows EC2 instance per employee and grant RDP access over the internet.",
-          "explanation": "Requires manual OS patching, HA management, and risky exposed RDP endpoints."
-        },
-        {
           "label": "Build per-user Windows containers on Amazon ECS and stream them via AppStream 2.0.",
           "explanation": "Unnecessary container-orchestration complexity compared to managed virtual desktops."
         },
         {
-          "label": "Deploy Amazon WorkSpaces persistent Windows desktops with required software and have employees connect via the WorkSpaces client or browser.",
-          "explanation": "Correct. Amazon WorkSpaces delivers fully managed virtual Windows desktops with automated patching, HA, and zero hardware procurement."
-        },
-        {
           "label": "Ship AWS Outposts hardware to remote employee locations running Windows EC2.",
           "explanation": "Prohibitively expensive and operationally impossible for home offices."
+        },
+        {
+          "label": "Launch one Windows EC2 instance per employee and grant RDP access over the internet.",
+          "explanation": "Requires manual OS patching, HA management, and risky exposed RDP endpoints."
+        },
+        {
+          "label": "Deploy Amazon WorkSpaces persistent Windows desktops with required software and have employees connect via the WorkSpaces client or browser.",
+          "explanation": "Correct. Amazon WorkSpaces delivers fully managed virtual Windows desktops with automated patching, HA, and zero hardware procurement."
         }
       ],
-      "correctIndex": 2,
+      "correctIndex": 3,
       "takeaway": "Managed persistent Windows virtual desktops with least ops = Amazon WorkSpaces."
     },
     {
@@ -6774,16 +6774,16 @@
       "prompt": "A customer-facing Amazon Bedrock assistant must block harmful prompts/outputs, redact PII automatically, and retain a full compliance audit trail of every prompt, model response, and guardrail trace with the LEAST operational overhead. Which configuration meets all requirements?",
       "options": [
         {
-          "label": "Configure Bedrock Guardrails content + sensitive information filters (block/mask mode) and rely on CloudTrail management events for Amazon Bedrock.",
-          "explanation": "Bedrock InvokeModel/Converse are logged as CloudTrail management events, which record only API metadata (caller, timestamp, model ID) — they do NOT capture full prompt/response payloads or guardrail trace details."
-        },
-        {
           "label": "Configure Bedrock Guardrails content + sensitive information filters in detect-only mode and send intervention events to CloudWatch Logs.",
           "explanation": "Detect mode does not redact PII, and intervention events alone omit full prompt/response payloads for non-blocked invocations."
         },
         {
           "label": "Configure Bedrock Guardrails content + sensitive information filters (block/mask mode) and write prompts/responses to DynamoDB via a custom Lambda proxy.",
           "explanation": "Adds custom code overhead and hits DynamoDB’s 400 KB item limit on large responses."
+        },
+        {
+          "label": "Configure Bedrock Guardrails content + sensitive information filters (block/mask mode) and rely on CloudTrail management events for Amazon Bedrock.",
+          "explanation": "Bedrock InvokeModel/Converse are logged as CloudTrail management events, which record only API metadata (caller, timestamp, model ID) — they do NOT capture full prompt/response payloads or guardrail trace details."
         },
         {
           "label": "Configure Bedrock Guardrails content + sensitive information filters (block/mask mode) and enable Amazon Bedrock Model Invocation Logging to Amazon S3.",
@@ -6802,6 +6802,10 @@
       "prompt": "Team A runs a TCP service behind an NLB in `eu-west-1` (`10.0.0.0/16`). Team B in another AWS account runs a client app in `eu-central-1` with the exact same overlapping CIDR (`10.0.0.0/16`). They need private cross-account TCP connectivity with the LEAST operational effort and zero downtime. What should you configure?",
       "options": [
         {
+          "label": "Create Gateway VPC Endpoints in both accounts and attach them to an inter-Region Transit Gateway.",
+          "explanation": "Gateway VPC Endpoints only support S3 and DynamoDB — never custom NLB TCP services."
+        },
+        {
           "label": "Expose Team A’s NLB as an AWS PrivateLink endpoint service in `eu-west-1` with cross-Region connectivity enabled, and create a cross-Region Interface VPC Endpoint in Team B’s `eu-central-1` VPC.",
           "explanation": "Correct. AWS PrivateLink natively supports cross-Region connectivity across overlapping VPC CIDRs via local ENIs, avoiding VPC peering, bridge VPCs, or re-IPing either production VPC."
         },
@@ -6812,13 +6816,9 @@
         {
           "label": "Create a new `192.168.0.0/16` VPC in `eu-central-1`, redeploy Team B’s production app there, and peer it to `eu-west-1`.",
           "explanation": "Redeploying a production workload causes unnecessary effort and downtime when PrivateLink solves overlapping CIDRs directly."
-        },
-        {
-          "label": "Create Gateway VPC Endpoints in both accounts and attach them to an inter-Region Transit Gateway.",
-          "explanation": "Gateway VPC Endpoints only support S3 and DynamoDB — never custom NLB TCP services."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "takeaway": "Overlapping VPC CIDRs across Regions + private TCP service = cross-Region AWS PrivateLink (no VPC peering, bridge VPC, or re-IPing required)."
     },
     {
@@ -6838,12 +6838,12 @@
           "explanation": "Correct. Warm Standby achieves seconds-level RPO via continuous RDS replication and single-digit-minute RTO without paying for full active-active compute."
         },
         {
-          "label": "Backup and Restore using cross-Region automated RDS snapshots and AMIs.",
-          "explanation": "Restoring an RDS instance from snapshot takes far longer than 5 minutes (hours RTO/RPO)."
-        },
-        {
           "label": "Pilot Light: keep a cross-Region RDS Read Replica running with zero EC2 instances launched until disaster strikes.",
           "explanation": "Booting and initializing EC2 instances from scratch typically exceeds a strict 5-minute RTO."
+        },
+        {
+          "label": "Backup and Restore using cross-Region automated RDS snapshots and AMIs.",
+          "explanation": "Restoring an RDS instance from snapshot takes far longer than 5 minutes (hours RTO/RPO)."
         }
       ],
       "correctIndex": 1,
@@ -6858,23 +6858,23 @@
       "prompt": "A research team runs dozens of independent mathematical simulations every night; each job takes 2–4 hours and must run in parallel while minimizing compute spend and operational overhead. What should you recommend?",
       "options": [
         {
-          "label": "Run a dedicated fleet of always-on EC2 instances behind an ALB with path-based routing.",
-          "explanation": "Paying for 24/7 idle EC2 instances for nightly batch work wastes compute budget."
-        },
-        {
           "label": "Invoke one AWS Lambda function per simulation via API Gateway.",
           "explanation": "Lambda has a hard 15-minute execution limit and cannot run 2–4 hour simulations."
         },
         {
-          "label": "Submit simulations to AWS Batch on ECS/Fargate or Spot compute environments that scale to zero.",
-          "explanation": "Correct. AWS Batch queues, parallelizes, dynamically provisions compute for multi-hour jobs, and terminates resources automatically once jobs finish."
-        },
-        {
           "label": "Run a primary EC2 dispatcher instance that SSHes jobs to static worker EC2 nodes.",
           "explanation": "Always-on static infrastructure with custom scheduling overhead."
+        },
+        {
+          "label": "Run a dedicated fleet of always-on EC2 instances behind an ALB with path-based routing.",
+          "explanation": "Paying for 24/7 idle EC2 instances for nightly batch work wastes compute budget."
+        },
+        {
+          "label": "Submit simulations to AWS Batch on ECS/Fargate or Spot compute environments that scale to zero.",
+          "explanation": "Correct. AWS Batch queues, parallelizes, dynamically provisions compute for multi-hour jobs, and terminates resources automatically once jobs finish."
         }
       ],
-      "correctIndex": 2,
+      "correctIndex": 3,
       "takeaway": "Nightly parallel multi-hour independent compute jobs + scale-to-zero cost = AWS Batch."
     },
     {
@@ -6894,15 +6894,15 @@
           "explanation": "Rebuilds Security Hub’s native multi-account aggregation with unnecessary Lambda maintenance."
         },
         {
-          "label": "Enable Amazon Detective, AWS Audit Manager, and Amazon Macie, publishing into a custom S3/Lambda dashboard.",
-          "explanation": "Detective is for post-incident investigation and Audit Manager is for compliance evidence — neither detects external IAM resource access like IAM Access Analyzer."
-        },
-        {
           "label": "Enable AWS Security Hub org-wide with IAM Access Analyzer, Macie, and CloudTrail aggregating findings.",
           "explanation": "Correct. IAM Access Analyzer flags external resource access, Macie discovers public/sensitive S3 data, and Security Hub natively aggregates both across the organization."
+        },
+        {
+          "label": "Enable Amazon Detective, AWS Audit Manager, and Amazon Macie, publishing into a custom S3/Lambda dashboard.",
+          "explanation": "Detective is for post-incident investigation and Audit Manager is for compliance evidence — neither detects external IAM resource access like IAM Access Analyzer."
         }
       ],
-      "correctIndex": 3,
+      "correctIndex": 2,
       "takeaway": "External IAM access = IAM Access Analyzer; public/PII S3 = Amazon Macie; single multi-account pane = AWS Security Hub."
     },
     {
@@ -6918,16 +6918,16 @@
           "explanation": "Correct. Parameter Store SecureString provides hierarchical per-env IAM isolation, CMK encryption, CloudTrail audit logging, and temporary EC2 IAM role credentials."
         },
         {
-          "label": "Store API keys as encrypted files on a shared Amazon EFS volume.",
-          "explanation": "EFS lacks native per-key secret API audit logging and fine-grained per-parameter IAM scoping."
-        },
-        {
           "label": "Inject each environment’s API key via EC2 User Data and encrypt it on disk with KMS on boot.",
           "explanation": "User Data is stored in plaintext in EC2 metadata/console and provides no per-access secret audit trail."
         },
         {
           "label": "Store keys in SSM Parameter Store `SecureString` and place long-lived IAM user access keys inside each EC2 instance’s local credential store.",
           "explanation": "Long-lived IAM user access keys on EC2 instances violate security best practices — always use EC2 instance profile IAM roles."
+        },
+        {
+          "label": "Store API keys as encrypted files on a shared Amazon EFS volume.",
+          "explanation": "EFS lacks native per-key secret API audit logging and fine-grained per-parameter IAM scoping."
         }
       ],
       "correctIndex": 0,

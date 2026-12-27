@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.5",
+  "version": "1.1.6",
   "id": "ccar-f",
   "code": "CCAR-F",
   "title": "Claude Architect (CCAR-F) Workbench",
@@ -622,6 +622,10 @@
           "prompt": "You want to verify that your agentic retry wrapper recovers cleanly from HTTP 429 rate limits in CI without burning live tokens or waiting for real throttling. What is the best approach?",
           "options": [
             {
+              "label": "Disable retry logic in tests and only test HTTP 200 responses",
+              "explanation": "Leaves error-recovery paths completely untested."
+            },
+            {
               "label": "Run against a local Anthropic Messages API test double that deterministically injects HTTP 429 + Retry-After on the first call",
               "explanation": "Correct: deterministic local test doubles verify 429 backoff, Retry-After handling, and loop termination reliably at $0."
             },
@@ -630,15 +634,11 @@
               "explanation": "Expensive, flaky, and risks hitting real org rate limits."
             },
             {
-              "label": "Disable retry logic in tests and only test HTTP 200 responses",
-              "explanation": "Leaves error-recovery paths completely untested."
-            },
-            {
               "label": "Parse natural-language error apologies from the model text",
               "explanation": "HTTP 429 happens at the transport layer before any model text is generated."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "takeaway": "Use deterministic local API emulators in CI to test 429 retries, tool loops, and cache accounting without live token spend."
         }
       ]
@@ -675,6 +675,10 @@
           "prompt": "A customer-support agent must NEVER issue refunds above $500 without human approval. Prompt instructions reduced violations to 1.5%, which is still unacceptable for compliance. What should you change?",
           "options": [
             {
+              "label": "Lower temperature to 0 and rely solely on prompt compliance",
+              "explanation": "Temperature 0 reduces sampling variance but does not enforce hard security or financial invariants."
+            },
+            {
               "label": "Add a deterministic programmatic hook/gate before executing process_refund that rejects amounts > $500 and triggers escalation",
               "explanation": "Correct: probabilistic prompt instructions cannot guarantee hard business invariants; deterministic code hooks enforce 0% violations."
             },
@@ -683,15 +687,11 @@
               "explanation": "Still probabilistic and vulnerable to prompt injection or long-context drift."
             },
             {
-              "label": "Lower temperature to 0 and rely solely on prompt compliance",
-              "explanation": "Temperature 0 reduces sampling variance but does not enforce hard security or financial invariants."
-            },
-            {
               "label": "Ask a second LLM to politely warn the first LLM",
               "explanation": "Adds latency and remains probabilistic."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "takeaway": "Enforce hard financial, security, and compliance invariants in deterministic hooks/code gates, never prompt text alone."
         }
       ]
@@ -732,16 +732,16 @@
               "explanation": "Correct: structured error metadata lets Claude ask the user for a corrected ID instead of hallucinating or looping."
             },
             {
-              "label": "An empty JSON object {} with isError: false",
-              "explanation": "Hides the failure and invites Claude to hallucinate customer data."
+              "label": "Retry 20 times in a tight loop before timing out",
+              "explanation": "404 Not Found is non-retryable and wastes latency."
             },
             {
               "label": "Crash the entire MCP server process immediately",
               "explanation": "Breaks the agent session for a routine user-input error."
             },
             {
-              "label": "Retry 20 times in a tight loop before timing out",
-              "explanation": "404 Not Found is non-retryable and wastes latency."
+              "label": "An empty JSON object {} with isError: false",
+              "explanation": "Hides the failure and invites Claude to hallucinate customer data."
             }
           ],
           "correctIndex": 0,
@@ -790,12 +790,12 @@
               "explanation": "Correct: path-scoped rules load conditionally only when editing matching files, keeping baseline context lean."
             },
             {
-              "label": "Duplicated at the top of every source file in the repo",
-              "explanation": "High maintenance overhead and pollutes every file read."
-            },
-            {
               "label": "In ~/.bashrc as environment variables",
               "explanation": "Not loaded as Claude Code project instructions."
+            },
+            {
+              "label": "Duplicated at the top of every source file in the repo",
+              "explanation": "High maintenance overhead and pollutes every file read."
             },
             {
               "label": "Only inside pull request templates",
@@ -839,23 +839,23 @@
           "prompt": "You put a per-request timestamp at the very top of your system prompt, followed by a 4,000-token policy manual marked with cache_control: ephemeral. Cache reads stay at 0. Why?",
           "options": [
             {
-              "label": "Prompt caching matches prefixes from the beginning; a volatile timestamp before the static manual invalidates the cache prefix on every call",
-              "explanation": "Correct: static content must precede volatile per-request variables so prefix hashes stay identical across requests."
-            },
-            {
-              "label": "Ephemeral caches only work on user messages, never system prompts",
-              "explanation": "System prompts and tool definitions are primary targets for ephemeral prompt caching."
+              "label": "Prompt caching requires the Message Batches API",
+              "explanation": "Prompt caching works on standard synchronous /v1/messages calls."
             },
             {
               "label": "4,000 tokens is too large for prompt caching",
               "explanation": "4,000 tokens is well above the minimum threshold and ideal for caching."
             },
             {
-              "label": "Prompt caching requires the Message Batches API",
-              "explanation": "Prompt caching works on standard synchronous /v1/messages calls."
+              "label": "Prompt caching matches prefixes from the beginning; a volatile timestamp before the static manual invalidates the cache prefix on every call",
+              "explanation": "Correct: static content must precede volatile per-request variables so prefix hashes stay identical across requests."
+            },
+            {
+              "label": "Ephemeral caches only work on user messages, never system prompts",
+              "explanation": "System prompts and tool definitions are primary targets for ephemeral prompt caching."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "takeaway": "Always place static instructions and reference documents BEFORE volatile per-request fields to achieve prompt cache hits."
         }
       ]
@@ -896,16 +896,16 @@
               "explanation": "Correct: compacting verbose tool results at the tool boundary preserves high-signal fields while keeping multi-turn context bounded."
             },
             {
-              "label": "Disable the log-search tool completely",
-              "explanation": "Removes diagnostic capability instead of fixing payload bloat."
-            },
-            {
               "label": "Truncate the system prompt instead of tool outputs",
               "explanation": "Dropping system instructions breaks agent behavior and safety rules."
             },
             {
               "label": "Ask the user to paste logs manually",
               "explanation": "Defeats automation and still risks pasting huge payloads."
+            },
+            {
+              "label": "Disable the log-search tool completely",
+              "explanation": "Removes diagnostic capability instead of fixing payload bloat."
             }
           ],
           "correctIndex": 0,
@@ -937,10 +937,6 @@
           "prompt": "What exit code should a Claude Code `PreToolUse` hook return to deterministically block a dangerous Bash tool invocation?",
           "options": [
             {
-              "label": "Exit code 0",
-              "explanation": "Incorrect. Returning exit code 0 after printing a warning message."
-            },
-            {
               "label": "Exit code 2",
               "explanation": "Correct. Exit code 2 signals a deterministic policy block to Claude Code and feeds the denial reason back to the model."
             },
@@ -949,11 +945,15 @@
               "explanation": "Incorrect. Returning exit code 0 after printing a warning message."
             },
             {
+              "label": "Exit code 0",
+              "explanation": "Incorrect. Returning exit code 0 after printing a warning message."
+            },
+            {
               "label": "Exit code 404",
               "explanation": "Incorrect. Returning exit code 0 after printing a warning message."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "trapNote": "Returning exit code 0 after printing a warning message."
         }
       ]
@@ -982,23 +982,23 @@
           "prompt": "A tool fails with HTTP 403 Invalid Credentials. How should the MCP tool respond?",
           "options": [
             {
-              "label": "Return `isError: true` marked non-retryable/fatal so the agent escalates instead of looping",
-              "explanation": "Correct. Structured `isError` responses distinguish transient retryable errors (429/503) from fatal authorization errors (403)."
+              "label": "Fabricate a mock success payload",
+              "explanation": "Incorrect. Retrying fatal 401/403 authentication errors in a tight loop."
             },
             {
-              "label": "Retry infinitely with exponential backoff",
-              "explanation": "Incorrect. Retrying fatal 401/403 authentication errors in a tight loop."
+              "label": "Return `isError: true` marked non-retryable/fatal so the agent escalates instead of looping",
+              "explanation": "Correct. Structured `isError` responses distinguish transient retryable errors (429/503) from fatal authorization errors (403)."
             },
             {
               "label": "Return an empty string with `isError: false`",
               "explanation": "Incorrect. Retrying fatal 401/403 authentication errors in a tight loop."
             },
             {
-              "label": "Fabricate a mock success payload",
+              "label": "Retry infinitely with exponential backoff",
               "explanation": "Incorrect. Retrying fatal 401/403 authentication errors in a tight loop."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "trapNote": "Retrying fatal 401/403 authentication errors in a tight loop."
         }
       ]
@@ -1019,16 +1019,16 @@
           "explanation": "Correct: Claude frequently emits reasoning text plus a tool_use block in the same turn; always branch strictly on stop_reason."
         },
         {
+          "label": "max_tokens is ignored when tools are supplied",
+          "explanation": "False — max_tokens still governs output generation."
+        },
+        {
           "label": "Claude cannot emit text and tool_use blocks in the same response",
           "explanation": "False — mixed text + tool_use content arrays are normal."
         },
         {
           "label": "Tool results must be sent with role: \"assistant\"",
           "explanation": "False — tool_result blocks are sent in a role: \"user\" message."
-        },
-        {
-          "label": "max_tokens is ignored when tools are supplied",
-          "explanation": "False — max_tokens still governs output generation."
         }
       ],
       "correctIndex": 0,
@@ -1048,16 +1048,16 @@
           "explanation": "Correct: context isolation keeps subagents focused, so required IDs/facts must be passed explicitly in the subagent task input."
         },
         {
-          "label": "Subagents share memory automatically only when using MCP",
-          "explanation": "MCP is a tool/resource protocol, not implicit shared chat history."
-        },
-        {
           "label": "Claude strips order IDs from subagent prompts for privacy",
           "explanation": "Claude does not strip IDs; the coordinator simply omitted them."
         },
         {
           "label": "Subagents can only read files from disk, never prompt arguments",
           "explanation": "Subagents receive structured prompt arguments from the coordinator."
+        },
+        {
+          "label": "Subagents share memory automatically only when using MCP",
+          "explanation": "MCP is a tool/resource protocol, not implicit shared chat history."
         }
       ],
       "correctIndex": 0,
@@ -1073,23 +1073,23 @@
       "prompt": "You expose 40 granular REST endpoints as separate MCP tools with vague 5-word descriptions, and Claude frequently picks the wrong endpoint. What is the best fix?",
       "options": [
         {
-          "label": "Consolidate into fewer task-oriented tools with sharp, mutually exclusive descriptions, clear parameter enums, and explicit usage boundaries",
-          "explanation": "Correct: focused, well-described tools with clear schemas dramatically improve tool selection accuracy and reduce token waste."
+          "label": "Return HTTP 500 whenever Claude picks the wrong tool without explanation",
+          "explanation": "Opaque errors prevent self-correction."
         },
         {
-          "label": "Increase temperature to 1.0 so Claude explores more tools",
-          "explanation": "Higher temperature increases randomness and worsens tool misselection."
+          "label": "Consolidate into fewer task-oriented tools with sharp, mutually exclusive descriptions, clear parameter enums, and explicit usage boundaries",
+          "explanation": "Correct: focused, well-described tools with clear schemas dramatically improve tool selection accuracy and reduce token waste."
         },
         {
           "label": "Remove input_schema properties so Claude can pass arbitrary JSON",
           "explanation": "Weak schemas cause malformed arguments and runtime failures."
         },
         {
-          "label": "Return HTTP 500 whenever Claude picks the wrong tool without explanation",
-          "explanation": "Opaque errors prevent self-correction."
+          "label": "Increase temperature to 1.0 so Claude explores more tools",
+          "explanation": "Higher temperature increases randomness and worsens tool misselection."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "takeaway": "Trap: exposing dozens of thin, overlapping CRUD wrappers degrades tool selection accuracy."
     },
     {
@@ -1102,23 +1102,23 @@
       "prompt": "You want to guarantee Claude Code never runs `rm -rf` or modifies `.env` files during autonomous edits. Which mechanism enforces this deterministically?",
       "options": [
         {
-          "label": "A PreToolUse hook (and permission deny rules in .claude/settings.json) that inspects tool inputs and exits non-zero to block the call",
-          "explanation": "Correct: PreToolUse hooks run before execution and deterministically block disallowed commands."
+          "label": "Using a PostToolUse hook after the command has already executed",
+          "explanation": "PostToolUse runs too late — destructive commands have already executed."
         },
         {
-          "label": "Adding a polite note at the bottom of README.md",
-          "explanation": "Probabilistic text guidance cannot guarantee hard safety boundaries."
+          "label": "A PreToolUse hook (and permission deny rules in .claude/settings.json) that inspects tool inputs and exits non-zero to block the call",
+          "explanation": "Correct: PreToolUse hooks run before execution and deterministically block disallowed commands."
         },
         {
           "label": "Relying on a custom slash command description",
           "explanation": "Slash commands are only loaded when invoked and do not block arbitrary tool calls."
         },
         {
-          "label": "Using a PostToolUse hook after the command has already executed",
-          "explanation": "PostToolUse runs too late — destructive commands have already executed."
+          "label": "Adding a polite note at the bottom of README.md",
+          "explanation": "Probabilistic text guidance cannot guarantee hard safety boundaries."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "takeaway": "Trap: PostToolUse runs after execution; use PreToolUse hooks and permission deny rules to block destructive actions."
     },
     {
@@ -1131,23 +1131,23 @@
       "prompt": "A team wants to cut API spend by 50% for a live interactive customer-support chat widget and proposes switching it to the Message Batches API. Why is this the wrong choice?",
       "options": [
         {
-          "label": "Message Batches are asynchronous (non-streaming, up to 24h SLA) and suited for offline bulk workloads, not synchronous interactive chat",
-          "explanation": "Correct: use prompt caching + model tiering for interactive chat; reserve Message Batches for offline bulk workloads."
-        },
-        {
-          "label": "Message Batches do not support system prompts",
-          "explanation": "Batch requests accept standard Messages API parameters including system prompts."
+          "label": "Message Batches only accept single-word prompts",
+          "explanation": "False — batches support full Messages API payloads."
         },
         {
           "label": "Message Batches cost 2x more than standard /v1/messages",
           "explanation": "Message Batches offer a 50% cost discount, not a 2x surcharge."
         },
         {
-          "label": "Message Batches only accept single-word prompts",
-          "explanation": "False — batches support full Messages API payloads."
+          "label": "Message Batches do not support system prompts",
+          "explanation": "Batch requests accept standard Messages API parameters including system prompts."
+        },
+        {
+          "label": "Message Batches are asynchronous (non-streaming, up to 24h SLA) and suited for offline bulk workloads, not synchronous interactive chat",
+          "explanation": "Correct: use prompt caching + model tiering for interactive chat; reserve Message Batches for offline bulk workloads."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 3,
       "takeaway": "Trap: never pick Message Batches for live interactive UX just for the 50% discount."
     },
     {
@@ -1160,23 +1160,23 @@
       "prompt": "An autonomous billing agent encounters a dispute with conflicting policy clauses and a non-retryable tool error. What should a reliable architecture do?",
       "options": [
         {
-          "label": "Stop retrying, preserve structured context (customer ID, tool error, policy conflict), and escalate cleanly to a human operator",
-          "explanation": "Correct: explicit escalation with structured handoff prevents silent policy violations and infinite retry loops."
-        },
-        {
-          "label": "Guess the most generous resolution and close the ticket silently",
-          "explanation": "Causes silent financial and compliance violations."
-        },
-        {
           "label": "Retry the non-retryable tool error indefinitely until timeout",
           "explanation": "Wastes latency and tokens on an error that cannot self-heal."
         },
         {
           "label": "Clear the conversation history and restart from scratch",
           "explanation": "Destroys auditability and forces the user to repeat everything."
+        },
+        {
+          "label": "Stop retrying, preserve structured context (customer ID, tool error, policy conflict), and escalate cleanly to a human operator",
+          "explanation": "Correct: explicit escalation with structured handoff prevents silent policy violations and infinite retry loops."
+        },
+        {
+          "label": "Guess the most generous resolution and close the ticket silently",
+          "explanation": "Causes silent financial and compliance violations."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "takeaway": "Trap: never retry non-retryable errors or silently guess past conflicting policies — escalate with structured context."
     },
     {
@@ -1191,19 +1191,19 @@
           "explanation": "Incorrect. Parsing natural-language text instead of checking `stop_reason`."
         },
         {
-          "label": "`response.stop_reason` (`tool_use` vs `end_turn`)",
-          "explanation": "Correct. Always loop on `stop_reason === 'tool_use'` and terminate on `end_turn` (or max-turn budget)."
-        },
-        {
           "label": "`usage.input_tokens`",
           "explanation": "Incorrect. Parsing natural-language text instead of checking `stop_reason`."
         },
         {
           "label": "Checking if the text contains the word 'done'",
           "explanation": "Incorrect. Parsing natural-language text instead of checking `stop_reason`."
+        },
+        {
+          "label": "`response.stop_reason` (`tool_use` vs `end_turn`)",
+          "explanation": "Correct. Always loop on `stop_reason === 'tool_use'` and terminate on `end_turn` (or max-turn budget)."
         }
       ],
-      "correctIndex": 1,
+      "correctIndex": 3,
       "trapNote": "Parsing natural-language text instead of checking `stop_reason`."
     },
     {
@@ -1222,11 +1222,11 @@
           "explanation": "Correct. Forced `tool_choice` constrains decoding to the tool's JSON Schema, preventing markdown fences or extra prose."
         },
         {
-          "label": "Set `temperature: 1.0`",
+          "label": "Use `max_tokens: 50`",
           "explanation": "Incorrect. Relying on prompt wording alone for machine-parsed JSON."
         },
         {
-          "label": "Use `max_tokens: 50`",
+          "label": "Set `temperature: 1.0`",
           "explanation": "Incorrect. Relying on prompt wording alone for machine-parsed JSON."
         }
       ],
@@ -1239,23 +1239,23 @@
       "prompt": "A multi-agent system uses an orchestrator to delegate research tasks to three specialist subagents in parallel. Subagent B fails with a transient 503 error while A and C succeed. What is the most resilient orchestrator behavior?",
       "options": [
         {
-          "label": "Abort the entire workflow and restart A, B, and C from scratch.",
-          "explanation": "Wastes tokens and latency by throwing away valid completed subagent results."
-        },
-        {
-          "label": "Retry Subagent B with bounded exponential backoff while preserving A and C's results, and escalate only if retries exhaust.",
-          "explanation": "Correct — isolating subagent failures prevents discarding completed work and limits blast radius."
-        },
-        {
           "label": "Silently omit Subagent B's findings and return A and C as a complete answer.",
           "explanation": "Hides missing evidence and misleads the caller about completeness."
         },
         {
+          "label": "Abort the entire workflow and restart A, B, and C from scratch.",
+          "explanation": "Wastes tokens and latency by throwing away valid completed subagent results."
+        },
+        {
           "label": "Retry Subagent B in an unbounded loop until it returns HTTP 200.",
           "explanation": "Unbounded retries can hang the workflow indefinitely and exhaust budgets."
+        },
+        {
+          "label": "Retry Subagent B with bounded exponential backoff while preserving A and C's results, and escalate only if retries exhaust.",
+          "explanation": "Correct — isolating subagent failures prevents discarding completed work and limits blast radius."
         }
       ],
-      "correctIndex": 1
+      "correctIndex": 3
     },
     {
       "id": "ccar-f-bank-d1-2",
@@ -1263,23 +1263,23 @@
       "prompt": "An agent executes a multi-step database migration workflow. Which pattern best prevents irreversible damage before a destructive step runs?",
       "options": [
         {
-          "label": "Instruct the model in the system prompt to 'be very careful'.",
-          "explanation": "Prompt instructions alone are probabilistic and cannot replace deterministic authorization gates."
-        },
-        {
-          "label": "Increase the model temperature so it explores safer alternatives.",
-          "explanation": "Higher temperature increases randomness rather than enforcing safety gates."
-        },
-        {
           "label": "Add a deterministic human-in-the-loop approval gate before executing any destructive tool call.",
           "explanation": "Correct — high-impact irreversible actions should require explicit out-of-band human confirmation."
         },
         {
           "label": "Run the migration twice in parallel to verify idempotency.",
           "explanation": "Running a destructive migration twice in parallel compounds corruption risk."
+        },
+        {
+          "label": "Increase the model temperature so it explores safer alternatives.",
+          "explanation": "Higher temperature increases randomness rather than enforcing safety gates."
+        },
+        {
+          "label": "Instruct the model in the system prompt to 'be very careful'.",
+          "explanation": "Prompt instructions alone are probabilistic and cannot replace deterministic authorization gates."
         }
       ],
-      "correctIndex": 2
+      "correctIndex": 0
     },
     {
       "id": "ccar-f-bank-d1-3",
@@ -1291,19 +1291,19 @@
           "explanation": "Even tool-capable models benefit from deterministic orchestration for predictable flows."
         },
         {
-          "label": "When the task has a predictable sequence of steps, strict compliance requirements, and low ambiguity.",
-          "explanation": "Correct — deterministic pipelines offer lower latency, lower cost, and auditable execution when autonomy is unnecessary."
+          "label": "Never — autonomous agent loops always outperform structured workflows.",
+          "explanation": "Unnecessary autonomy adds latency, cost, and failure modes."
         },
         {
           "label": "Whenever the prompt exceeds 2,000 tokens.",
           "explanation": "Prompt length does not determine whether open-ended autonomy is needed."
         },
         {
-          "label": "Never — autonomous agent loops always outperform structured workflows.",
-          "explanation": "Unnecessary autonomy adds latency, cost, and failure modes."
+          "label": "When the task has a predictable sequence of steps, strict compliance requirements, and low ambiguity.",
+          "explanation": "Correct — deterministic pipelines offer lower latency, lower cost, and auditable execution when autonomy is unnecessary."
         }
       ],
-      "correctIndex": 1
+      "correctIndex": 3
     },
     {
       "id": "ccar-f-bank-d1-4",
@@ -1315,19 +1315,19 @@
           "explanation": "A larger context window only delays exhaustion and increases cost."
         },
         {
-          "label": "Clear the conversation history after every tool error.",
-          "explanation": "Clearing history removes the error signal and guarantees the agent repeats the same mistake."
-        },
-        {
           "label": "Enforce a hard max-iterations / token budget cap and detect repeated identical tool calls to break out and escalate.",
           "explanation": "Correct — deterministic step caps and loop detection guarantee termination."
+        },
+        {
+          "label": "Clear the conversation history after every tool error.",
+          "explanation": "Clearing history removes the error signal and guarantees the agent repeats the same mistake."
         },
         {
           "label": "Disable tool error messages so the model moves on.",
           "explanation": "Hiding tool errors causes silent fabrication and broken state."
         }
       ],
-      "correctIndex": 2
+      "correctIndex": 1
     },
     {
       "id": "ccar-f-bank-d2-1",
@@ -1335,33 +1335,29 @@
       "prompt": "An MCP server exposes 45 granular tools with overlapping names and vague one-line descriptions, causing Claude to select the wrong tool frequently. What is the highest-impact fix?",
       "options": [
         {
-          "label": "Duplicate the tool descriptions inside every user message.",
-          "explanation": "Inflates token usage without fixing overlapping tool semantics."
-        },
-        {
-          "label": "Consolidate overlapping tools into fewer cohesive, well-scoped tools with clear parameter schemas and usage boundaries.",
-          "explanation": "Correct — tool clarity, distinct responsibilities, and crisp schemas dramatically improve tool selection accuracy."
-        },
-        {
           "label": "Remove JSON Schema validation so any parameter shape is accepted.",
           "explanation": "Weakening schemas causes runtime failures and ambiguous behavior."
         },
         {
+          "label": "Duplicate the tool descriptions inside every user message.",
+          "explanation": "Inflates token usage without fixing overlapping tool semantics."
+        },
+        {
           "label": "Increase max_tokens on the model response.",
           "explanation": "Response token limits do not fix ambiguous tool definitions."
+        },
+        {
+          "label": "Consolidate overlapping tools into fewer cohesive, well-scoped tools with clear parameter schemas and usage boundaries.",
+          "explanation": "Correct — tool clarity, distinct responsibilities, and crisp schemas dramatically improve tool selection accuracy."
         }
       ],
-      "correctIndex": 1
+      "correctIndex": 3
     },
     {
       "id": "ccar-f-bank-d2-2",
       "domainId": "ccar-d2",
       "prompt": "A tool returns a 500 KB raw JSON dump on every search query, quickly filling the agent's context window. How should the tool be redesigned?",
       "options": [
-        {
-          "label": "Base64-encode the JSON payload to shorten it.",
-          "explanation": "Base64 increases payload size by ~33% and harms readability."
-        },
         {
           "label": "Support server-side filtering, pagination, and field projection so the tool returns concise, relevant slices.",
           "explanation": "Correct — keeping tool outputs compact preserves context budget and improves reasoning quality."
@@ -1371,11 +1367,15 @@
           "explanation": "The model cannot reason over results it never receives."
         },
         {
+          "label": "Base64-encode the JSON payload to shorten it.",
+          "explanation": "Base64 increases payload size by ~33% and harms readability."
+        },
+        {
           "label": "Split the 500 KB dump into ten sequential tool calls that still return all 500 KB.",
           "explanation": "Returning the same volume across more turns still exhausts the context window."
         }
       ],
-      "correctIndex": 1
+      "correctIndex": 0
     },
     {
       "id": "ccar-f-bank-d2-3",
@@ -1383,16 +1383,16 @@
       "prompt": "When an MCP tool fails due to an invalid date format supplied by the model, what should the tool return?",
       "options": [
         {
-          "label": "Crash the MCP server process so the host restarts it.",
-          "explanation": "Crashing the server disrupts all tools instead of letting the model retry with valid input."
-        },
-        {
           "label": "An empty JSON object {} with a success status.",
           "explanation": "Silent empty responses look like 'no data found' rather than a parameter error."
         },
         {
           "label": "A full stack trace containing internal database credentials.",
           "explanation": "Exposing internal stack traces and secrets is a security risk and adds noise."
+        },
+        {
+          "label": "Crash the MCP server process so the host restarts it.",
+          "explanation": "Crashing the server disrupts all tools instead of letting the model retry with valid input."
         },
         {
           "label": "A structured, actionable error message stating the invalid field and expected ISO-8601 format (with isError: true).",
@@ -1407,33 +1407,29 @@
       "prompt": "A team wants every developer running Claude Code in a shared repository to follow consistent build commands, coding conventions, and test gates automatically. Where should those instructions live?",
       "options": [
         {
-          "label": "In a Slack pinned message that developers paste manually every session.",
-          "explanation": "Manual copy-paste drifts and breaks consistency across the team."
-        },
-        {
-          "label": "In each developer's personal bash history.",
-          "explanation": "Personal shell history is not shared or loaded as project instructions."
-        },
-        {
           "label": "Inside .git/config so git pushes it automatically.",
           "explanation": ".git/config is local-only and never pushed to remotes."
         },
         {
           "label": "In a version-controlled CLAUDE.md file at the repository root (and scoped subdirectory CLAUDE.md files where needed).",
           "explanation": "Correct — CLAUDE.md is automatically loaded by Claude Code and versioned alongside the codebase."
+        },
+        {
+          "label": "In a Slack pinned message that developers paste manually every session.",
+          "explanation": "Manual copy-paste drifts and breaks consistency across the team."
+        },
+        {
+          "label": "In each developer's personal bash history.",
+          "explanation": "Personal shell history is not shared or loaded as project instructions."
         }
       ],
-      "correctIndex": 3
+      "correctIndex": 1
     },
     {
       "id": "ccar-f-bank-d3-2",
       "domainId": "ccar-d3",
       "prompt": "You want Claude Code to automatically run `npm run lint` after every file edit and block git commits if formatting fails. Which Claude Code feature enforces this deterministically?",
       "options": [
-        {
-          "label": "Configure Claude Code hooks (PostToolUse / PreToolUse) that execute deterministic shell checks.",
-          "explanation": "Correct — hooks run deterministically on tool lifecycle events rather than relying on model memory."
-        },
         {
           "label": "Mention 'please remember to run lint' at the bottom of CLAUDE.md.",
           "explanation": "Prompt reminders are helpful but not deterministic enforcement."
@@ -1443,11 +1439,15 @@
           "explanation": "Removing Edit breaks the workflow without automating lint checks."
         },
         {
+          "label": "Configure Claude Code hooks (PostToolUse / PreToolUse) that execute deterministic shell checks.",
+          "explanation": "Correct — hooks run deterministically on tool lifecycle events rather than relying on model memory."
+        },
+        {
           "label": "Run Claude Code with --dangerously-skip-permissions.",
           "explanation": "Skipping permissions weakens safety controls and does not run linters."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 2
     },
     {
       "id": "ccar-f-bank-d3-3",
@@ -1479,10 +1479,6 @@
       "prompt": "A downstream parser requires Claude to output valid JSON matching a strict schema on every API call. What is the most reliable approach?",
       "options": [
         {
-          "label": "Ask Claude in plain English to 'only output JSON with no markdown fences' and skip validation.",
-          "explanation": "Free-text formatting instructions can still occasionally include prose or invalid fields."
-        },
-        {
           "label": "Use structured outputs / constrained tool-use schema enforcement and validate the parsed payload before acting.",
           "explanation": "Correct — schema-constrained output plus runtime validation eliminates free-text parsing failures."
         },
@@ -1493,15 +1489,23 @@
         {
           "label": "Set temperature to 1.0 to encourage creative JSON keys.",
           "explanation": "Higher temperature increases schema drift."
+        },
+        {
+          "label": "Ask Claude in plain English to 'only output JSON with no markdown fences' and skip validation.",
+          "explanation": "Free-text formatting instructions can still occasionally include prose or invalid fields."
         }
       ],
-      "correctIndex": 1
+      "correctIndex": 0
     },
     {
       "id": "ccar-f-bank-d4-2",
       "domainId": "ccar-d4",
       "prompt": "An extraction prompt misclassifies edge-case customer tickets that mix billing and technical complaints. What prompting improvement gives the clearest gain?",
       "options": [
+        {
+          "label": "Add concise, representative few-shot examples covering ambiguous edge cases plus explicit decision criteria.",
+          "explanation": "Correct — targeted few-shot examples anchor classification boundaries far better than vague rules."
+        },
         {
           "label": "Shorten the ticket input by deleting the second half of every message.",
           "explanation": "Truncating ticket text drops critical context."
@@ -1513,13 +1517,9 @@
         {
           "label": "Remove the category definitions so the model infers them.",
           "explanation": "Removing definitions increases inconsistency."
-        },
-        {
-          "label": "Add concise, representative few-shot examples covering ambiguous edge cases plus explicit decision criteria.",
-          "explanation": "Correct — targeted few-shot examples anchor classification boundaries far better than vague rules."
         }
       ],
-      "correctIndex": 3
+      "correctIndex": 0
     },
     {
       "id": "ccar-f-bank-d4-3",
@@ -1527,23 +1527,23 @@
       "prompt": "Why should untrusted user documents be wrapped in distinct XML tags (e.g. <document>...</document>) separated from system instructions?",
       "options": [
         {
-          "label": "XML tags compress token count by 50%.",
-          "explanation": "Tags add a few tokens rather than compressing text."
+          "label": "It creates a clear structural boundary between instructions and data, reducing prompt-injection confusion.",
+          "explanation": "Correct — explicit delimiters help Claude distinguish untrusted data from developer instructions."
         },
         {
-          "label": "XML tags automatically encrypt the document contents in transit.",
-          "explanation": "XML tags provide structure, not encryption."
+          "label": "XML tags compress token count by 50%.",
+          "explanation": "Tags add a few tokens rather than compressing text."
         },
         {
           "label": "Claude refuses to read plain text unless wrapped in XML.",
           "explanation": "Claude reads plain text, but XML delimiters improve instruction/data separation."
         },
         {
-          "label": "It creates a clear structural boundary between instructions and data, reducing prompt-injection confusion.",
-          "explanation": "Correct — explicit delimiters help Claude distinguish untrusted data from developer instructions."
+          "label": "XML tags automatically encrypt the document contents in transit.",
+          "explanation": "XML tags provide structure, not encryption."
         }
       ],
-      "correctIndex": 3
+      "correctIndex": 0
     },
     {
       "id": "ccar-f-bank-d5-1",
@@ -1555,16 +1555,16 @@
           "explanation": "Correct — deliberate compaction preserves high-signal state while shedding stale noise."
         },
         {
+          "label": "Randomly delete every other message in the transcript.",
+          "explanation": "Random deletion breaks tool_use/tool_result pairing and drops key facts."
+        },
+        {
           "label": "Drop the system prompt and keep only raw stack traces.",
           "explanation": "Dropping the system prompt removes core rules and constraints."
         },
         {
           "label": "Keep appending raw logs until the API returns a context-length error.",
           "explanation": "Waiting for overflow degrades reasoning and crashes mid-task."
-        },
-        {
-          "label": "Randomly delete every other message in the transcript.",
-          "explanation": "Random deletion breaks tool_use/tool_result pairing and drops key facts."
         }
       ],
       "correctIndex": 0
@@ -1574,10 +1574,6 @@
       "domainId": "ccar-d5",
       "prompt": "A RAG-backed support agent occasionally cites outdated policy clauses when newer versions exist in the index. What architectural fix addresses this root cause?",
       "options": [
-        {
-          "label": "Disable citations so users cannot notice outdated references.",
-          "explanation": "Hiding citations masks errors instead of fixing retrieval quality."
-        },
         {
           "label": "Tell the model to guess which policy is newer based on writing style.",
           "explanation": "Writing style is unreliable for determining policy effective dates."
@@ -1589,9 +1585,13 @@
         {
           "label": "Include document version/effective-date metadata in retrieval filtering, deduplicate superseded chunks, and require source citations.",
           "explanation": "Correct — metadata-aware retrieval prevents stale chunks from entering context."
+        },
+        {
+          "label": "Disable citations so users cannot notice outdated references.",
+          "explanation": "Hiding citations masks errors instead of fixing retrieval quality."
         }
       ],
-      "correctIndex": 3
+      "correctIndex": 2
     }
   ],
   "alignment": {

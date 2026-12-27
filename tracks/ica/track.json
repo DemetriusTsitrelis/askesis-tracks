@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.4",
+  "version": "1.2.5",
   "id": "ica",
   "code": "ICA",
   "title": "Istio ICA Workbench",
@@ -744,16 +744,16 @@
               "explanation": "Correct — automatic sidecar injection happens at Pod creation time; existing Pods are never mutated in place."
             },
             {
+              "label": "Run `istioctl analyze` to force sidecar injection.",
+              "explanation": "`istioctl analyze` is a read-only diagnostic tool."
+            },
+            {
               "label": "Wait 5 minutes for `istiod` to hot-attach Envoy into running containers.",
               "explanation": "Kubernetes does not hot-attach Istio sidecars into already-running Pods."
             },
             {
               "label": "Add `mtls: STRICT` in a `PeerAuthentication` resource.",
               "explanation": "PeerAuthentication configures mTLS policy but does not inject sidecars."
-            },
-            {
-              "label": "Run `istioctl analyze` to force sidecar injection.",
-              "explanation": "`istioctl analyze` is a read-only diagnostic tool."
             }
           ],
           "correctIndex": 0,
@@ -793,23 +793,23 @@
           "prompt": "You installed `istiod-canary` and labeled `payments` with both `istio-injection=enabled` and `istio.io/rev=canary`, then restarted the deployments. Which control plane injects the new sidecars?",
           "options": [
             {
-              "label": "The default control plane. `istio-injection` takes precedence, so the revision label is ignored until that label is removed.",
-              "explanation": "Correct. Move a namespace with `kubectl label namespace payments istio-injection- istio.io/rev=canary`."
+              "label": "Neither. Conflicting labels disable injection.",
+              "explanation": "Injection still happens. It just stays on the default webhook."
             },
             {
               "label": "`istiod-canary`, because a revision label always overrides the default injector.",
               "explanation": "The default injection label wins when both are present."
             },
             {
-              "label": "Neither. Conflicting labels disable injection.",
-              "explanation": "Injection still happens. It just stays on the default webhook."
+              "label": "The default control plane. `istio-injection` takes precedence, so the revision label is ignored until that label is removed.",
+              "explanation": "Correct. Move a namespace with `kubectl label namespace payments istio-injection- istio.io/rev=canary`."
             },
             {
               "label": "The ingress gateway, because canary upgrades are an edge-proxy feature.",
               "explanation": "The revision selects which istiod injects and configures the sidecar, not the ingress gateway."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "takeaway": "A canary revision is a second istiod plus `istio.io/rev`. Remove `istio-injection` before you restart the namespace."
         }
       ]
@@ -850,23 +850,23 @@
           "prompt": "You attach a `VirtualService` to `gateways: [echo-gateway]` for `hosts: [echo, echo.local]`. External traffic via the ingress gateway follows your 80/20 split, but east-west calls from `sleep` inside the mesh ignore the VirtualService. Why?",
           "options": [
             {
-              "label": "The reserved `mesh` gateway was omitted from `spec.gateways`, so sidecars inside the mesh do not apply the VirtualService.",
-              "explanation": "Correct — when `spec.gateways` is set, Istio applies the VirtualService ONLY to listed gateways; include `mesh` for in-mesh sidecars."
+              "label": "Sidecars ignore VirtualServices unless `mtls.mode: STRICT` is enabled.",
+              "explanation": "Traffic routing is independent of mTLS mode."
             },
             {
-              "label": "East-west traffic requires a `ServiceEntry` instead of a `VirtualService`.",
-              "explanation": "ServiceEntry is for external or non-Kubernetes services."
+              "label": "The reserved `mesh` gateway was omitted from `spec.gateways`, so sidecars inside the mesh do not apply the VirtualService.",
+              "explanation": "Correct — when `spec.gateways` is set, Istio applies the VirtualService ONLY to listed gateways; include `mesh` for in-mesh sidecars."
             },
             {
               "label": "DestinationRule subsets only work for ingress gateway traffic.",
               "explanation": "Subsets work identically for east-west and ingress traffic."
             },
             {
-              "label": "Sidecars ignore VirtualServices unless `mtls.mode: STRICT` is enabled.",
-              "explanation": "Traffic routing is independent of mTLS mode."
+              "label": "East-west traffic requires a `ServiceEntry` instead of a `VirtualService`.",
+              "explanation": "ServiceEntry is for external or non-Kubernetes services."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "takeaway": "Include the reserved `mesh` keyword in `spec.gateways` whenever a VirtualService must apply to both ingress and east-west sidecar traffic."
         }
       ]
@@ -913,6 +913,10 @@
           "prompt": "Which Istio resource and field automatically ejects a single misbehaving Pod that returns 3 consecutive HTTP 500 errors from the Envoy load-balancing pool for 30 seconds?",
           "options": [
             {
+              "label": "`PeerAuthentication` with `mtls.mode: STRICT`.",
+              "explanation": "PeerAuthentication enforces transport mTLS, not circuit breaking."
+            },
+            {
               "label": "`DestinationRule` with `spec.trafficPolicy.outlierDetection` (`consecutive5xxErrors: 3`, `baseEjectionTime: 30s`).",
               "explanation": "Correct — outlier detection tracks consecutive upstream errors per endpoint and temporarily ejects unhealthy Pods."
             },
@@ -923,13 +927,9 @@
             {
               "label": "`VirtualService` with `spec.http[].fault.abort`.",
               "explanation": "Fault abort injects synthetic errors for testing."
-            },
-            {
-              "label": "`PeerAuthentication` with `mtls.mode: STRICT`.",
-              "explanation": "PeerAuthentication enforces transport mTLS, not circuit breaking."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "takeaway": "Timeouts/retries/faults live on `VirtualService`; connectionPool and outlierDetection circuit breakers live on `DestinationRule`."
         }
       ]
@@ -974,12 +974,12 @@
               "explanation": "Correct — classic ICA trap: `RequestAuthentication` validates tokens when present, but permits anonymous requests without a paired `AuthorizationPolicy`."
             },
             {
-              "label": "`RequestAuthentication` only works when `PeerAuthentication` is set to `DISABLE`.",
-              "explanation": "JWT validation works seamlessly over STRICT mTLS."
-            },
-            {
               "label": "Envoy caches JWTs for 24 hours by default.",
               "explanation": "Missing headers are not cached; they are simply not rejected without an AuthorizationPolicy."
+            },
+            {
+              "label": "`RequestAuthentication` only works when `PeerAuthentication` is set to `DISABLE`.",
+              "explanation": "JWT validation works seamlessly over STRICT mTLS."
             },
             {
               "label": "JWKS validation requires an `EnvoyFilter` in `istio-system`.",
@@ -1027,16 +1027,16 @@
               "explanation": "Correct — `analyze` catches semantic/reference errors and `proxy-status`/`proxy-config` confirm xDS delivery to Envoy."
             },
             {
+              "label": "`kubectl auth can-i` and `kubectl get events`.",
+              "explanation": "Kubernetes RBAC checks do not validate Istio routing rules."
+            },
+            {
               "label": "`kubectl top pods` and `kubectl describe node`.",
               "explanation": "Node/pod resource metrics do not inspect Envoy xDS routing state."
             },
             {
               "label": "`istioctl install --set profile=demo` and `kubectl delete pod`.",
               "explanation": "Reinstalling Istio does not diagnose a misconfigured VirtualService."
-            },
-            {
-              "label": "`kubectl auth can-i` and `kubectl get events`.",
-              "explanation": "Kubernetes RBAC checks do not validate Istio routing rules."
             }
           ],
           "correctIndex": 0,
@@ -1078,19 +1078,19 @@
               "explanation": "Incorrect. Applying a VirtualService with subsets before creating the corresponding DestinationRule."
             },
             {
-              "label": "Requests matching the v2 route fail with HTTP 503 (no healthy upstream) and `istioctl analyze` flags IST0101",
-              "explanation": "Correct. Every VirtualService subset must exist in a matching DestinationRule; otherwise Envoy has no target cluster and returns 503."
-            },
-            {
               "label": "Traffic silently falls back to v1",
               "explanation": "Incorrect. Applying a VirtualService with subsets before creating the corresponding DestinationRule."
+            },
+            {
+              "label": "Requests matching the v2 route fail with HTTP 503 (no healthy upstream) and `istioctl analyze` flags IST0101",
+              "explanation": "Correct. Every VirtualService subset must exist in a matching DestinationRule; otherwise Envoy has no target cluster and returns 503."
             },
             {
               "label": "Envoy ignores the VirtualService completely",
               "explanation": "Incorrect. Applying a VirtualService with subsets before creating the corresponding DestinationRule."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "trapNote": "Applying a VirtualService with subsets before creating the corresponding DestinationRule."
         }
       ]
@@ -1127,11 +1127,11 @@
               "explanation": "Correct. `ServiceEntry` registers external destinations in Istio's internal service registry so Envoy permits and observes outbound traffic."
             },
             {
-              "label": "RequestAuthentication",
+              "label": "Telemetry",
               "explanation": "Incorrect. Switching the entire mesh back to `ALLOW_ANY` instead of registering explicit `ServiceEntry` hosts."
             },
             {
-              "label": "Telemetry",
+              "label": "RequestAuthentication",
               "explanation": "Incorrect. Switching the entire mesh back to `ALLOW_ANY` instead of registering explicit `ServiceEntry` hosts."
             }
           ],
@@ -1150,26 +1150,26 @@
       "prompt": "Which TWO namespace label configurations are valid ways to enable automatic Istio sidecar injection? (Select TWO)",
       "options": [
         {
-          "label": "`istio-injection=enabled` for default-revision automatic injection",
-          "explanation": "Correct — default Istio installations watch `istio-injection=enabled`."
+          "label": "`kubernetes.io/sidecar=envoy` to enable the Istio mutating webhook",
+          "explanation": "Istio does not watch `kubernetes.io/sidecar`."
         },
         {
           "label": "`istio.io/rev=<revision-name>` to bind a namespace to a canary control-plane revision",
           "explanation": "Correct — revisioned control planes watch `istio.io/rev=<rev>` for zero-downtime canary upgrades."
         },
         {
-          "label": "`istio.io/mtls=strict` to automatically inject Envoy sidecars",
-          "explanation": "No such label triggers sidecar injection; mTLS is configured via PeerAuthentication."
+          "label": "`istio-injection=enabled` for default-revision automatic injection",
+          "explanation": "Correct — default Istio installations watch `istio-injection=enabled`."
         },
         {
-          "label": "`kubernetes.io/sidecar=envoy` to enable the Istio mutating webhook",
-          "explanation": "Istio does not watch `kubernetes.io/sidecar`."
+          "label": "`istio.io/mtls=strict` to automatically inject Envoy sidecars",
+          "explanation": "No such label triggers sidecar injection; mTLS is configured via PeerAuthentication."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "correctIndices": [
-        0,
-        1
+        1,
+        2
       ],
       "takeaway": "Use `istio-injection=enabled` for default installs or `istio.io/rev=<rev>` for canary control-plane upgrades — never set both conflicting labels."
     },
@@ -1181,23 +1181,23 @@
       "prompt": "A `VirtualService` routes 100% of traffic for `host: echo` to `subset: v2`, and every request immediately fails with HTTP 503 even though `version: v2` Pods are Ready. What is the most likely root cause?",
       "options": [
         {
-          "label": "No `DestinationRule` for `host: echo` defines `subset: v2`",
-          "explanation": "Correct — Envoy has no upstream cluster for `v2` without a matching `DestinationRule` subset definition."
-        },
-        {
-          "label": "The `echo` Service is missing a `Gateway` resource",
-          "explanation": "East-west mesh routing does not require an edge Gateway."
+          "label": "The client pod needs a `RequestAuthentication` policy",
+          "explanation": "RequestAuthentication is only for JWT validation."
         },
         {
           "label": "Istio requires `mtls.mode: STRICT` before subset routing works",
           "explanation": "Subset routing works in both PERMISSIVE and STRICT mTLS modes."
         },
         {
-          "label": "The client pod needs a `RequestAuthentication` policy",
-          "explanation": "RequestAuthentication is only for JWT validation."
+          "label": "No `DestinationRule` for `host: echo` defines `subset: v2`",
+          "explanation": "Correct — Envoy has no upstream cluster for `v2` without a matching `DestinationRule` subset definition."
+        },
+        {
+          "label": "The `echo` Service is missing a `Gateway` resource",
+          "explanation": "East-west mesh routing does not require an edge Gateway."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "takeaway": "Always create a `DestinationRule` defining every `subset` referenced by a `VirtualService`."
     },
     {
@@ -1235,6 +1235,10 @@
       "prompt": "In a `VirtualService` with multiple `spec.http` rules, how does Envoy evaluate `match` blocks?",
       "options": [
         {
+          "label": "All matching rules execute in parallel and merge responses",
+          "explanation": "Only the first matching rule executes."
+        },
+        {
           "label": "Top-to-bottom, stopping at the first matching rule",
           "explanation": "Correct — specific header/URI matches must precede the default catch-all route."
         },
@@ -1243,15 +1247,11 @@
           "explanation": "VirtualService rules are strictly order-dependent."
         },
         {
-          "label": "All matching rules execute in parallel and merge responses",
-          "explanation": "Only the first matching rule executes."
-        },
-        {
           "label": "Bottom-to-top, with the last rule taking precedence",
           "explanation": "Evaluation is top-to-bottom."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "takeaway": "Put specific header/path `match` blocks first and the default catch-all route last in `VirtualService.spec.http`."
     },
     {
@@ -1262,23 +1262,23 @@
       "prompt": "A `VirtualService` sets `timeout: 1s`, `retries.attempts: 4`, and `retries.perTryTimeout: 500ms`. What happens if the upstream hangs on every attempt?",
       "options": [
         {
-          "label": "The overall `timeout: 1s` caps total duration and returns HTTP 504 after 1 second",
-          "explanation": "Correct — `http[].timeout` is the hard overall deadline across all retry attempts."
+          "label": "Envoy ignores `timeout` whenever `retries` is configured",
+          "explanation": "Both are enforced; the overall timeout wins first."
         },
         {
           "label": "Istio automatically extends `timeout` to 2 seconds",
           "explanation": "Istio never auto-extends an explicit overall timeout."
         },
         {
-          "label": "Envoy ignores `timeout` whenever `retries` is configured",
-          "explanation": "Both are enforced; the overall timeout wins first."
-        },
-        {
           "label": "Kubernetes rejects the `VirtualService` at admission time",
           "explanation": "The CRD is valid YAML; the cap happens at runtime."
+        },
+        {
+          "label": "The overall `timeout: 1s` caps total duration and returns HTTP 504 after 1 second",
+          "explanation": "Correct — `http[].timeout` is the hard overall deadline across all retry attempts."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 3,
       "takeaway": "Size `http[].timeout` >= `attempts * perTryTimeout` (plus jitter) so configured retries have time to run."
     },
     {
@@ -1289,23 +1289,23 @@
       "prompt": "When Envoy trips a `DestinationRule` `connectionPool` circuit breaker (exceeding `maxConnections` or `http1MaxPendingRequests`), what HTTP status and Envoy response flag are logged?",
       "options": [
         {
-          "label": "HTTP `503` with Envoy response flag `UO` (Upstream Overflow)",
-          "explanation": "Correct — connection-pool overflow fails fast at Envoy with `503 UO`."
-        },
-        {
           "label": "HTTP `403` with `RBAC: access denied`",
           "explanation": "403 RBAC indicates an AuthorizationPolicy denial."
         },
         {
-          "label": "HTTP `404` with `NR` (No Route)",
-          "explanation": "404 NR means no matching route exists in RDS."
-        },
-        {
           "label": "HTTP `429` from the Kubernetes API Server",
           "explanation": "Envoy connection-pool circuit breaking returns 503 UO, not 429."
+        },
+        {
+          "label": "HTTP `503` with Envoy response flag `UO` (Upstream Overflow)",
+          "explanation": "Correct — connection-pool overflow fails fast at Envoy with `503 UO`."
+        },
+        {
+          "label": "HTTP `404` with `NR` (No Route)",
+          "explanation": "404 NR means no matching route exists in RDS."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "takeaway": "In Envoy access logs, `503 UO` = `DestinationRule` connectionPool circuit breaker tripped."
     },
     {
@@ -1320,16 +1320,16 @@
           "explanation": "Correct — Istio resolves PeerAuthentication from narrowest to broadest scope."
         },
         {
-          "label": "`STRICT` — namespace policies always win over workload policies",
-          "explanation": "Workload-scoped policies override namespace policies."
+          "label": "Envoy drops all traffic due to conflicting policies",
+          "explanation": "The hierarchy is deterministic with no conflict error."
         },
         {
           "label": "`STRICT` — Istio merges policies by choosing the most restrictive mode",
           "explanation": "PeerAuthentication uses most-specific-scope precedence, not most-restrictive merge."
         },
         {
-          "label": "Envoy drops all traffic due to conflicting policies",
-          "explanation": "The hierarchy is deterministic with no conflict error."
+          "label": "`STRICT` — namespace policies always win over workload policies",
+          "explanation": "Workload-scoped policies override namespace policies."
         }
       ],
       "correctIndex": 0,
@@ -1343,8 +1343,8 @@
       "prompt": "A workload matches BOTH an `action: ALLOW` `AuthorizationPolicy` for `GET /health` AND an `action: DENY` `AuthorizationPolicy` for `GET /health`. What happens to a `GET /health` request?",
       "options": [
         {
-          "label": "Denied (`403`) — `DENY` policies are always evaluated before `ALLOW` policies",
-          "explanation": "Correct — Istio evaluates `CUSTOM` -> `DENY` -> `ALLOW`, so any matching `DENY` immediately rejects."
+          "label": "It falls back to Kubernetes NetworkPolicy",
+          "explanation": "Envoy evaluates Istio AuthorizationPolicy independently at L7."
         },
         {
           "label": "Allowed (`200`) — `ALLOW` overrides `DENY` in Istio",
@@ -1355,11 +1355,11 @@
           "explanation": "Creation timestamp has no effect on policy precedence."
         },
         {
-          "label": "It falls back to Kubernetes NetworkPolicy",
-          "explanation": "Envoy evaluates Istio AuthorizationPolicy independently at L7."
+          "label": "Denied (`403`) — `DENY` policies are always evaluated before `ALLOW` policies",
+          "explanation": "Correct — Istio evaluates `CUSTOM` -> `DENY` -> `ALLOW`, so any matching `DENY` immediately rejects."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 3,
       "takeaway": "Istio `AuthorizationPolicy` order is always `CUSTOM` -> `DENY` -> `ALLOW` -> implicit deny."
     },
     {
@@ -1370,10 +1370,6 @@
       "prompt": "When Istio `meshConfig.outboundTrafficPolicy.mode` is `REGISTRY_ONLY`, what is required for a mesh Pod to call `https://api.example.com`?",
       "options": [
         {
-          "label": "Create a `ServiceEntry` (`location: MESH_EXTERNAL`) registering `api.example.com` in Istio’s service registry",
-          "explanation": "Correct — under `REGISTRY_ONLY`, Envoy blackholes unknown external hosts until registered via `ServiceEntry`."
-        },
-        {
           "label": "Add `api.example.com` to CoreDNS only",
           "explanation": "DNS alone does not add the host to Istio’s xDS registry."
         },
@@ -1382,11 +1378,15 @@
           "explanation": "mTLS mode does not bypass `REGISTRY_ONLY` egress filtering."
         },
         {
+          "label": "Create a `ServiceEntry` (`location: MESH_EXTERNAL`) registering `api.example.com` in Istio’s service registry",
+          "explanation": "Correct — under `REGISTRY_ONLY`, Envoy blackholes unknown external hosts until registered via `ServiceEntry`."
+        },
+        {
           "label": "Create a Kubernetes `Ingress` object",
           "explanation": "Ingress handles inbound traffic, not outbound egress."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "takeaway": "Under `REGISTRY_ONLY`, register every permitted external destination with a `MESH_EXTERNAL` `ServiceEntry`."
     },
     {
@@ -1424,23 +1424,23 @@
       "prompt": "After `istioctl install --revision 1-32-2`, pods in a namespace labeled with both `istio-injection=enabled` and `istio.io/rev=1-32-2` are restarted. Which statement is true?",
       "options": [
         {
-          "label": "The default injector still wins until `istio-injection` is removed, and existing pods would have kept the old proxy even with the right label until they were recreated",
-          "explanation": "Correct. Revision cutover is a label change plus a restart. `istio-injection=enabled` takes precedence over `istio.io/rev`."
-        },
-        {
           "label": "The revision label always overrides `istio-injection`, and running pods are hot-patched",
           "explanation": "Neither claim is true. The default injection label wins, and sidecars are injected only at pod creation."
         },
         {
-          "label": "`istioctl uninstall --purge` is the safe way to remove only the old revision",
-          "explanation": "`--purge` removes the whole mesh, including the revision you just installed."
+          "label": "The default injector still wins until `istio-injection` is removed, and existing pods would have kept the old proxy even with the right label until they were recreated",
+          "explanation": "Correct. Revision cutover is a label change plus a restart. `istio-injection=enabled` takes precedence over `istio.io/rev`."
         },
         {
           "label": "A VirtualService weight of 0/100 moves the namespace to the new control plane",
           "explanation": "VirtualService weights move request traffic between subsets. They do not select an istiod revision."
+        },
+        {
+          "label": "`istioctl uninstall --purge` is the safe way to remove only the old revision",
+          "explanation": "`--purge` removes the whole mesh, including the revision you just installed."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "takeaway": "Canary upgrades need a second revision, `istio.io/rev` without `istio-injection=enabled`, and a pod restart. Never purge the mesh to remove one revision."
     },
     {
@@ -1449,29 +1449,33 @@
       "prompt": "You are upgrading an Istio control plane across a production cluster with zero downtime and want to migrate workloads namespace-by-namespace. Which upgrade strategy should you use?",
       "options": [
         {
-          "label": "In-place `istioctl upgrade` across the entire cluster at once.",
-          "explanation": "In-place upgrade replaces the single control plane in one shot without per-namespace canary rollback."
-        },
-        {
-          "label": "Canary (revision-based) upgrade using `istioctl install --set revision=<rev>` and relabeling namespaces with `istio.io/rev=<rev>`.",
-          "explanation": "Correct — revision-based canary upgrades run old and new istiod side-by-side for controlled migration and instant rollback."
+          "label": "Restart kube-apiserver after editing the istiod Deployment image manually.",
+          "explanation": "Manual image edits skip CRD and webhook updates and can break control-plane compatibility."
         },
         {
           "label": "Delete the `istio-system` namespace and reinstall from scratch.",
           "explanation": "Deleting istio-system disrupts mTLS certificates and sidecar injection cluster-wide."
         },
         {
-          "label": "Restart kube-apiserver after editing the istiod Deployment image manually.",
-          "explanation": "Manual image edits skip CRD and webhook updates and can break control-plane compatibility."
+          "label": "Canary (revision-based) upgrade using `istioctl install --set revision=<rev>` and relabeling namespaces with `istio.io/rev=<rev>`.",
+          "explanation": "Correct — revision-based canary upgrades run old and new istiod side-by-side for controlled migration and instant rollback."
+        },
+        {
+          "label": "In-place `istioctl upgrade` across the entire cluster at once.",
+          "explanation": "In-place upgrade replaces the single control plane in one shot without per-namespace canary rollback."
         }
       ],
-      "correctIndex": 1
+      "correctIndex": 2
     },
     {
       "id": "ica-bank-d1-2",
       "domainId": "ica-domain-1",
       "prompt": "A namespace has the label `istio-injection=enabled`, yet newly created Pods in that namespace still launch without an `istio-proxy` sidecar. Which cause should you check first?",
       "options": [
+        {
+          "label": "Whether the container image uses Alpine Linux.",
+          "explanation": "The sidecar is a separate container injected by the webhook regardless of the app base image."
+        },
         {
           "label": "Whether a VirtualService exists for the workload.",
           "explanation": "VirtualServices are not required for sidecar injection."
@@ -1483,13 +1487,9 @@
         {
           "label": "Whether the Pod template has `sidecar.istio.io/inject: \"false\"` or the MutatingWebhookConfiguration/revision label conflicts.",
           "explanation": "Correct — pod-level opt-out annotations or a conflicting `istio.io/rev` label override namespace auto-injection."
-        },
-        {
-          "label": "Whether the container image uses Alpine Linux.",
-          "explanation": "The sidecar is a separate container injected by the webhook regardless of the app base image."
         }
       ],
-      "correctIndex": 2
+      "correctIndex": 3
     },
     {
       "id": "ica-bank-d2-1",
@@ -1497,23 +1497,23 @@
       "prompt": "A VirtualService routes traffic to subsets `v1` and `v2` of service `reviews`, but requests fail with HTTP 503 `no healthy upstream`. What is the most likely missing resource?",
       "options": [
         {
-          "label": "A `ServiceEntry` with `resolution: DNS`.",
-          "explanation": "ServiceEntry is for external services outside the mesh registry."
-        },
-        {
           "label": "A `PeerAuthentication` policy in PERMISSIVE mode.",
           "explanation": "PeerAuthentication governs mTLS, not subset definitions."
         },
         {
-          "label": "A matching `DestinationRule` defining subsets `v1` and `v2` with valid Pod label selectors.",
-          "explanation": "Correct — VirtualService subset names must be declared in a DestinationRule for the same host."
+          "label": "A `ServiceEntry` with `resolution: DNS`.",
+          "explanation": "ServiceEntry is for external services outside the mesh registry."
         },
         {
           "label": "An `AuthorizationPolicy` allowing port 80.",
           "explanation": "Missing AuthorizationPolicy does not produce 'no healthy upstream' for undefined subsets."
+        },
+        {
+          "label": "A matching `DestinationRule` defining subsets `v1` and `v2` with valid Pod label selectors.",
+          "explanation": "Correct — VirtualService subset names must be declared in a DestinationRule for the same host."
         }
       ],
-      "correctIndex": 2
+      "correctIndex": 3
     },
     {
       "id": "ica-bank-d2-2",
@@ -1525,12 +1525,12 @@
           "explanation": "Sidecar restricts outbound visibility, not outlier ejection."
         },
         {
-          "label": "In `VirtualService.spec.http[].retries`.",
-          "explanation": "Retries replay failed requests but do not eject unhealthy hosts from the pool."
-        },
-        {
           "label": "In `Gateway.spec.servers[].tls`.",
           "explanation": "Gateway TLS settings configure ingress termination, not upstream circuit breaking."
+        },
+        {
+          "label": "In `VirtualService.spec.http[].retries`.",
+          "explanation": "Retries replay failed requests but do not eject unhealthy hosts from the pool."
         },
         {
           "label": "In `DestinationRule.spec.trafficPolicy.outlierDetection`.",
@@ -1549,19 +1549,19 @@
           "explanation": "Fault injection delays responses rather than shadowing requests."
         },
         {
-          "label": "`weight: 10` on `orders-v2` and `weight: 90` on `orders-v1`.",
-          "explanation": "Weighted routing sends real client traffic to v2 and returns v2's responses to users."
-        },
-        {
           "label": "`mirror` + `mirrorPercentage` on the HTTP route.",
           "explanation": "Correct — traffic mirroring asynchronously copies a percentage of live requests to the mirror destination and discards its response."
         },
         {
           "label": "`corsPolicy.allowOrigins`.",
           "explanation": "CORS policy controls browser cross-origin headers, not traffic shadowing."
+        },
+        {
+          "label": "`weight: 10` on `orders-v2` and `weight: 90` on `orders-v1`.",
+          "explanation": "Weighted routing sends real client traffic to v2 and returns v2's responses to users."
         }
       ],
-      "correctIndex": 2
+      "correctIndex": 1
     },
     {
       "id": "ica-bank-d3-1",
@@ -1569,23 +1569,23 @@
       "prompt": "You apply a `PeerAuthentication` with `mtls.mode: STRICT` in namespace `payments`, while the mesh default in `istio-system` is `PERMISSIVE`. How does Istio handle plaintext traffic to `payments`?",
       "options": [
         {
-          "label": "Plaintext traffic to `payments` is rejected because namespace-scoped PeerAuthentication overrides mesh-wide defaults.",
-          "explanation": "Correct — Istio policy precedence is workload > namespace > mesh-wide root namespace."
-        },
-        {
-          "label": "Plaintext traffic is still accepted because mesh-wide PERMISSIVE always wins.",
-          "explanation": "More specific scopes override mesh-wide defaults."
-        },
-        {
           "label": "All namespaces in the cluster immediately switch to STRICT.",
           "explanation": "A namespace-scoped PeerAuthentication affects only that namespace."
         },
         {
           "label": "Istiod ignores both policies until a Restart occurs.",
           "explanation": "Istiod pushes xDS updates dynamically without requiring a restart."
+        },
+        {
+          "label": "Plaintext traffic is still accepted because mesh-wide PERMISSIVE always wins.",
+          "explanation": "More specific scopes override mesh-wide defaults."
+        },
+        {
+          "label": "Plaintext traffic to `payments` is rejected because namespace-scoped PeerAuthentication overrides mesh-wide defaults.",
+          "explanation": "Correct — Istio policy precedence is workload > namespace > mesh-wide root namespace."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 3
     },
     {
       "id": "ica-bank-d3-2",
@@ -1593,16 +1593,16 @@
       "prompt": "You want to require a valid JWT from `https://issuer.example.com` on requests to `api-gateway` and reject requests without a JWT. Which pair of Istio resources is required?",
       "options": [
         {
-          "label": "`DestinationRule` with `tls.mode: ISTIO_MUTUAL`.",
-          "explanation": "DestinationRule configures client-side mTLS, not JWT verification."
-        },
-        {
           "label": "`RequestAuthentication` alone — it automatically rejects requests lacking an Authorization header.",
           "explanation": "Common exam trap! RequestAuthentication validates tokens when present but permits tokenless requests unless paired with AuthorizationPolicy."
         },
         {
           "label": "`PeerAuthentication` set to STRICT.",
           "explanation": "PeerAuthentication enforces mTLS between workloads, not end-user JWT validation."
+        },
+        {
+          "label": "`DestinationRule` with `tls.mode: ISTIO_MUTUAL`.",
+          "explanation": "DestinationRule configures client-side mTLS, not JWT verification."
         },
         {
           "label": "`RequestAuthentication` (validates JWT signature/issuer) plus an `AuthorizationPolicy` requiring `requestPrincipals: [\"*\"]`.",
@@ -1617,20 +1617,20 @@
       "prompt": "You create an `AuthorizationPolicy` in namespace `prod` with `action: ALLOW` and an empty `rules: []` (no rules) and no workload selector. What is the immediate effect?",
       "options": [
         {
-          "label": "All traffic in `prod` is allowed because no rules restrict it.",
-          "explanation": "An empty `rules: []` on an ALLOW policy means zero allow conditions — deny-all."
+          "label": "Only GET requests are allowed.",
+          "explanation": "No HTTP methods are allowed when `rules` is empty."
         },
         {
           "label": "All traffic to workloads in `prod` is denied by default (deny-all baseline).",
           "explanation": "Correct — an ALLOW policy with empty rules matches nothing and denies all requests in scope."
         },
         {
-          "label": "Only GET requests are allowed.",
-          "explanation": "No HTTP methods are allowed when `rules` is empty."
-        },
-        {
           "label": "Istio rejects the manifest as invalid YAML.",
           "explanation": "Empty `rules: []` is the documented Istio deny-all pattern."
+        },
+        {
+          "label": "All traffic in `prod` is allowed because no rules restrict it.",
+          "explanation": "An empty `rules: []` on an ALLOW policy means zero allow conditions — deny-all."
         }
       ],
       "correctIndex": 1
@@ -1645,19 +1645,19 @@
           "explanation": "Creation timestamp does not override action precedence."
         },
         {
-          "label": "`ALLOW` first, then `DENY`, then `CUSTOM`.",
-          "explanation": "DENY always takes precedence over ALLOW."
-        },
-        {
           "label": "Alphabetical order by policy metadata.name.",
           "explanation": "Evaluation order is fixed by action type, not resource name."
         },
         {
           "label": "`CUSTOM` first, then `DENY`, then `ALLOW`.",
           "explanation": "Correct — CUSTOM ext-authz runs first, then any matching DENY blocks immediately, and finally ALLOW policies must match if any exist."
+        },
+        {
+          "label": "`ALLOW` first, then `DENY`, then `CUSTOM`.",
+          "explanation": "DENY always takes precedence over ALLOW."
         }
       ],
-      "correctIndex": 3
+      "correctIndex": 2
     },
     {
       "id": "ica-bank-d3-5",
@@ -1693,19 +1693,19 @@
           "explanation": "Upstream timeout is logged as `UT`, not `UF`."
         },
         {
+          "label": "Rate limit exceeded by local filter.",
+          "explanation": "Rate limiting is logged as `RL`."
+        },
+        {
           "label": "Upstream connection failure — Envoy could not establish a TCP/TLS connection to the upstream endpoint.",
           "explanation": "Correct — UF stands for Upstream Connection Failure (e.g., wrong target port, mTLS mismatch, or refused connection)."
         },
         {
           "label": "No route configured in VirtualService.",
           "explanation": "No route configured is logged as `NR`."
-        },
-        {
-          "label": "Rate limit exceeded by local filter.",
-          "explanation": "Rate limiting is logged as `RL`."
         }
       ],
-      "correctIndex": 1
+      "correctIndex": 2
     },
     {
       "id": "ica-bank-d4-2",
@@ -1713,23 +1713,23 @@
       "prompt": "Which `istioctl` command verifies whether Envoy sidecars have received the latest xDS configuration from `istiod` and flags out-of-sync proxies?",
       "options": [
         {
-          "label": "`istioctl proxy-status`",
-          "explanation": "Correct — `proxy-status` compares CDS/LDS/EDS/RDS versions between istiod and each Envoy proxy (SYNCED vs STALE)."
-        },
-        {
-          "label": "`istioctl version`",
-          "explanation": "Only prints client, control plane, and data plane versions."
-        },
-        {
           "label": "`istioctl manifest generate`",
           "explanation": "Renders installation YAML without inspecting live Envoy sync state."
         },
         {
+          "label": "`istioctl proxy-status`",
+          "explanation": "Correct — `proxy-status` compares CDS/LDS/EDS/RDS versions between istiod and each Envoy proxy (SYNCED vs STALE)."
+        },
+        {
           "label": "`istioctl tag list`",
           "explanation": "Lists revision tags rather than proxy xDS sync state."
+        },
+        {
+          "label": "`istioctl version`",
+          "explanation": "Only prints client, control plane, and data plane versions."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 1
     }
   ],
   "alignment": {

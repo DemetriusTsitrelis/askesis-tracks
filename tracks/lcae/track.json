@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.4",
+  "version": "1.1.5",
   "id": "lcae",
   "code": "LCAE",
   "title": "LangChain Certified Agent Engineer Workbench",
@@ -771,23 +771,23 @@
           "prompt": "In your LangGraph StateGraph, the tool_node returns {\"messages\": [tool_msg]}, and afterward all previous user and assistant messages disappear from state. What is the root cause?",
           "options": [
             {
-              "label": "The messages field in State lacks an append reducer (such as Annotated[list, add_messages] or operator.add), so returning a list overwrites the key",
-              "explanation": "Correct: without a reducer annotation, LangGraph replaces the state key with the node's returned value instead of appending."
+              "label": "add_conditional_edges clears state automatically on every branch",
+              "explanation": "False — conditional edges only determine the next node and do not mutate state."
             },
             {
               "label": "Tool messages cannot be stored in the same list as user messages",
               "explanation": "False — user, assistant, and tool messages live together in the messages list."
             },
             {
-              "label": "add_conditional_edges clears state automatically on every branch",
-              "explanation": "False — conditional edges only determine the next node and do not mutate state."
-            },
-            {
               "label": "LangGraph requires storing chat history in global module variables",
               "explanation": "False — global variables break multi-thread isolation and checkpointing."
+            },
+            {
+              "label": "The messages field in State lacks an append reducer (such as Annotated[list, add_messages] or operator.add), so returning a list overwrites the key",
+              "explanation": "Correct: without a reducer annotation, LangGraph replaces the state key with the node's returned value instead of appending."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 3,
           "takeaway": "Always annotate append-only state channels like messages with a reducer (add_messages / operator.add)."
         }
       ]
@@ -824,23 +824,23 @@
           "prompt": "An agent pauses for manager approval on a $2,000 refund. The manager approves 6 hours later after a container redeploy, and the resumed run fails with 'thread not found'. What was misconfigured?",
           "options": [
             {
-              "label": "The graph was compiled with in-memory MemorySaver instead of a durable database checkpointer (e.g., PostgresSaver or SqliteSaver)",
-              "explanation": "Correct: MemorySaver stores checkpoints in RAM, which is wiped on container restart; durable HITL requires a persistent checkpointer."
+              "label": "Subgraphs cannot be used alongside checkpointers",
+              "explanation": "False — parent checkpointers propagate cleanly to subgraphs."
             },
             {
-              "label": "interrupt() only supports pauses shorter than 60 seconds",
-              "explanation": "False — with a persistent checkpointer, interrupted threads can resume hours or days later."
+              "label": "The graph was compiled with in-memory MemorySaver instead of a durable database checkpointer (e.g., PostgresSaver or SqliteSaver)",
+              "explanation": "Correct: MemorySaver stores checkpoints in RAM, which is wiped on container restart; durable HITL requires a persistent checkpointer."
             },
             {
               "label": "Command(resume=...) cannot be used with refunds",
               "explanation": "False — Command(resume=...) works for any domain payload."
             },
             {
-              "label": "Subgraphs cannot be used alongside checkpointers",
-              "explanation": "False — parent checkpointers propagate cleanly to subgraphs."
+              "label": "interrupt() only supports pauses shorter than 60 seconds",
+              "explanation": "False — with a persistent checkpointer, interrupted threads can resume hours or days later."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "takeaway": "Use MemorySaver only for local unit tests; production HITL and multi-turn threads require a durable checkpointer."
         }
       ]
@@ -930,23 +930,23 @@
           "prompt": "Your team uses an LLM-as-judge to grade agent faithfulness, but scores fluctuate wildly between runs because the judge prompt only says 'rate this answer'. How should you stabilize it?",
           "options": [
             {
-              "label": "Provide an explicit scoring rubric with clear pass/fail criteria, structured JSON output, temperature 0, and calibrate against human-labeled golden examples",
-              "explanation": "Correct: explicit rubrics, structured outputs, low temperature, and human-alignment calibration make LLM-as-judge reliable for CI gates."
+              "label": "Ignore judge failures whenever CI turns red",
+              "explanation": "Defeats the purpose of regression gating."
             },
             {
-              "label": "Increase judge temperature to 1.2 for more creative grading",
-              "explanation": "Higher temperature increases variance and makes CI gates flaky."
+              "label": "Provide an explicit scoring rubric with clear pass/fail criteria, structured JSON output, temperature 0, and calibrate against human-labeled golden examples",
+              "explanation": "Correct: explicit rubrics, structured outputs, low temperature, and human-alignment calibration make LLM-as-judge reliable for CI gates."
             },
             {
               "label": "Remove golden datasets and grade without reference context",
               "explanation": "Without reference inputs/evidence, faithfulness cannot be judged accurately."
             },
             {
-              "label": "Ignore judge failures whenever CI turns red",
-              "explanation": "Defeats the purpose of regression gating."
+              "label": "Increase judge temperature to 1.2 for more creative grading",
+              "explanation": "Higher temperature increases variance and makes CI gates flaky."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "takeaway": "Stabilize LLM-as-judge evaluators with explicit rubrics, structured JSON verdicts, low temperature, and human calibration."
         }
       ]
@@ -988,23 +988,23 @@
           "prompt": "In a live chat app backed by Agent Server, users frequently send a follow-up correction ('actually cancel that, check ORD-500 instead') while the first run is still executing. Which multitask_strategy best matches this UX?",
           "options": [
             {
-              "label": "interrupt or rollback so the stale in-flight run stops and the agent immediately handles the user's updated instruction",
-              "explanation": "Correct: interrupt/rollback cancels the obsolete run instead of forcing the user to wait for an outdated answer."
-            },
-            {
-              "label": "reject so the user sees an unhandled HTTP 409 error on every correction",
-              "explanation": "Poor chat UX when users legitimately want to steer an in-flight response."
-            },
-            {
               "label": "Spin up a new container per message",
               "explanation": "Unnecessary infrastructure overhead and loses thread state."
             },
             {
+              "label": "interrupt or rollback so the stale in-flight run stops and the agent immediately handles the user's updated instruction",
+              "explanation": "Correct: interrupt/rollback cancels the obsolete run instead of forcing the user to wait for an outdated answer."
+            },
+            {
               "label": "Disable checkpointing completely",
               "explanation": "Breaks conversation persistence and state recovery."
+            },
+            {
+              "label": "reject so the user sees an unhandled HTTP 409 error on every correction",
+              "explanation": "Poor chat UX when users legitimately want to steer an in-flight response."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "takeaway": "Choose multitask_strategy (reject, enqueue, interrupt, rollback) deliberately based on thread concurrency semantics."
         }
       ]
@@ -1041,23 +1041,23 @@
           "prompt": "Production monitoring shows P95 end-to-end agent latency jumped from 600ms to 3.4s, while LLM span latency remained 180ms. What should you inspect first?",
           "options": [
             {
-              "label": "Child tool and retriever spans inside the slow trace trees (grouped by run_type and span name) to pinpoint the external bottleneck",
-              "explanation": "Correct: hierarchical trace trees immediately separate LLM latency from slow tool/database/retriever spans."
-            },
-            {
-              "label": "Swap to a smaller LLM model immediately without inspecting traces",
-              "explanation": "LLM latency is only 180ms; changing the model will not fix a 3-second tool bottleneck."
-            },
-            {
               "label": "Disable tracing to save CPU",
               "explanation": "Blinds the team during an active latency incident."
             },
             {
               "label": "Increase max_tokens on the LLM",
               "explanation": "Irrelevant to a downstream tool latency spike."
+            },
+            {
+              "label": "Swap to a smaller LLM model immediately without inspecting traces",
+              "explanation": "LLM latency is only 180ms; changing the model will not fix a 3-second tool bottleneck."
+            },
+            {
+              "label": "Child tool and retriever spans inside the slow trace trees (grouped by run_type and span name) to pinpoint the external bottleneck",
+              "explanation": "Correct: hierarchical trace trees immediately separate LLM latency from slow tool/database/retriever spans."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 3,
           "takeaway": "Use hierarchical trace trees and span-type breakdowns to isolate whether latency/errors come from LLM, tool, or retriever spans."
         }
       ]
@@ -1086,23 +1086,23 @@
           "prompt": "Why should a production LangGraph agent persist checkpoints before invoking an external side-effecting tool?",
           "options": [
             {
-              "label": "To make prompts longer",
-              "explanation": "Incorrect. Keeping thread state only in ephemeral process RAM."
-            },
-            {
-              "label": "So failed runs can resume or replay deterministically without duplicating completed upstream steps",
-              "explanation": "Correct. Durable checkpoints enable fault-tolerant resume, HITL pause/resume, and dead-letter replay without re-running earlier nodes."
-            },
-            {
               "label": "To disable HITL interrupts",
               "explanation": "Incorrect. Keeping thread state only in ephemeral process RAM."
             },
             {
               "label": "To bypass state reducers",
               "explanation": "Incorrect. Keeping thread state only in ephemeral process RAM."
+            },
+            {
+              "label": "To make prompts longer",
+              "explanation": "Incorrect. Keeping thread state only in ephemeral process RAM."
+            },
+            {
+              "label": "So failed runs can resume or replay deterministically without duplicating completed upstream steps",
+              "explanation": "Correct. Durable checkpoints enable fault-tolerant resume, HITL pause/resume, and dead-letter replay without re-running earlier nodes."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 3,
           "trapNote": "Keeping thread state only in ephemeral process RAM."
         }
       ]
@@ -1131,7 +1131,11 @@
           "prompt": "In an Agent Server deployment, which double-texting strategy queues the second message to execute strictly after the first run finishes?",
           "options": [
             {
-              "label": "reject",
+              "label": "rollback",
+              "explanation": "Incorrect. Confusing `enqueue` (wait and run sequentially) with `interrupt` (cancel active run)."
+            },
+            {
+              "label": "interrupt",
               "explanation": "Incorrect. Confusing `enqueue` (wait and run sequentially) with `interrupt` (cancel active run)."
             },
             {
@@ -1139,15 +1143,11 @@
               "explanation": "Correct. `enqueue` serializes concurrent thread inputs so the second run starts only after the active run completes."
             },
             {
-              "label": "interrupt",
-              "explanation": "Incorrect. Confusing `enqueue` (wait and run sequentially) with `interrupt` (cancel active run)."
-            },
-            {
-              "label": "rollback",
+              "label": "reject",
               "explanation": "Incorrect. Confusing `enqueue` (wait and run sequentially) with `interrupt` (cancel active run)."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "trapNote": "Confusing `enqueue` (wait and run sequentially) with `interrupt` (cancel active run)."
         }
       ]
@@ -1180,19 +1180,19 @@
               "explanation": "Incorrect. Tweaking prompts ad-hoc without locking failures into a repeatable regression dataset."
             },
             {
-              "label": "Promote those failing traces into a golden offline evaluation dataset and gate prompt/graph fixes against it in CI",
-              "explanation": "Correct. Turning real production failures into permanent regression test cases closes the observability-to-evaluation flywheel."
-            },
-            {
               "label": "Increase LLM temperature",
               "explanation": "Incorrect. Tweaking prompts ad-hoc without locking failures into a repeatable regression dataset."
             },
             {
               "label": "Turn off tracing to save storage",
               "explanation": "Incorrect. Tweaking prompts ad-hoc without locking failures into a repeatable regression dataset."
+            },
+            {
+              "label": "Promote those failing traces into a golden offline evaluation dataset and gate prompt/graph fixes against it in CI",
+              "explanation": "Correct. Turning real production failures into permanent regression test cases closes the observability-to-evaluation flywheel."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 3,
           "trapNote": "Tweaking prompts ad-hoc without locking failures into a repeatable regression dataset."
         }
       ]
@@ -1209,8 +1209,8 @@
       "prompt": "A LangGraph node returns {\"messages\": [ai_msg]} and inadvertently erases the user's original question from state. Why did this happen?",
       "options": [
         {
-          "label": "The messages field was typed as plain list[dict] without an append reducer (Annotated[list, add_messages] / operator.add)",
-          "explanation": "Correct: LangGraph overwrites state keys by default unless a reducer function is attached via Annotated."
+          "label": "START edges cannot initialize list fields",
+          "explanation": "False — initial input sets state cleanly; the overwrite happens on the subsequent node update."
         },
         {
           "label": "LangGraph deletes user messages once an assistant replies",
@@ -1221,11 +1221,11 @@
           "explanation": "False — LangGraph nodes should return partial state update dicts, not mutate in place."
         },
         {
-          "label": "START edges cannot initialize list fields",
-          "explanation": "False — initial input sets state cleanly; the overwrite happens on the subsequent node update."
+          "label": "The messages field was typed as plain list[dict] without an append reducer (Annotated[list, add_messages] / operator.add)",
+          "explanation": "Correct: LangGraph overwrites state keys by default unless a reducer function is attached via Annotated."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 3,
       "takeaway": "Trap: forgetting an append reducer on messages causes every node update to overwrite conversation history."
     },
     {
@@ -1242,16 +1242,16 @@
           "explanation": "Correct: LangGraph replays the interrupted node on resume; side effects before interrupt() will execute twice."
         },
         {
-          "label": "Command(resume=...) always invokes every node twice by design",
-          "explanation": "False — only the interrupted node replays from its beginning to obtain the resumed value."
-        },
-        {
           "label": "SqliteSaver duplicates all tool calls",
           "explanation": "False — checkpointers persist snapshots; the bug is placing a side effect before interrupt()."
         },
         {
           "label": "interrupt() cannot be used inside payment workflows",
           "explanation": "False — it is ideal for payment approvals when placed before the charge side effect."
+        },
+        {
+          "label": "Command(resume=...) always invokes every node twice by design",
+          "explanation": "False — only the interrupted node replays from its beginning to obtain the resumed value."
         }
       ],
       "correctIndex": 0,
@@ -1271,12 +1271,12 @@
           "explanation": "Correct: scoped subgraph schemas prevent accidental key collisions and decouple specialist agent internals."
         },
         {
-          "label": "Merge all nodes from both teams into a single giant Python function",
-          "explanation": "Destroys modularity and checkpoint granularity."
-        },
-        {
           "label": "Store draft_notes in environment variables",
           "explanation": "Breaks thread concurrency and leaks state across users."
+        },
+        {
+          "label": "Merge all nodes from both teams into a single giant Python function",
+          "explanation": "Destroys modularity and checkpoint granularity."
         },
         {
           "label": "Disable TypedDict state schemas",
@@ -1296,10 +1296,6 @@
       "prompt": "Your offline eval suite only checks final answer text similarity and reports 98% pass rate, yet in production the agent frequently skips calling verify_identity before resetting passwords. Why did evals miss it?",
       "options": [
         {
-          "label": "Final-answer evals ignore intermediate tool calls; you need a trajectory evaluator asserting verify_identity ran before reset_password",
-          "explanation": "Correct: agents can produce fluent final text while taking unsafe or non-compliant tool paths."
-        },
-        {
           "label": "Offline datasets cannot store expected tool sequences",
           "explanation": "False — golden dataset examples routinely store expected_trajectory alongside expected outputs."
         },
@@ -1308,11 +1304,15 @@
           "explanation": "The issue is metric blind spot, not the number itself."
         },
         {
+          "label": "Final-answer evals ignore intermediate tool calls; you need a trajectory evaluator asserting verify_identity ran before reset_password",
+          "explanation": "Correct: agents can produce fluent final text while taking unsafe or non-compliant tool paths."
+        },
+        {
           "label": "Only live production users can detect missing tool calls",
           "explanation": "False — offline trajectory evaluators catch missing tool calls deterministically before deploy."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "takeaway": "Trap: final-answer accuracy alone cannot catch skipped security/compliance tool calls — add trajectory evaluators."
     },
     {
@@ -1325,23 +1325,23 @@
       "prompt": "An open-ended research agent may legitimately call web_search 2 or 3 times depending on query ambiguity before calling summarize. Your CI suite fails constantly because you used exact trajectory matching [\"web_search\", \"summarize\"]. What should you change?",
       "options": [
         {
-          "label": "Switch to a subset or ordered-milestone trajectory evaluator (plus a max-tool-calls budget) instead of brittle exact-sequence matching",
-          "explanation": "Correct: non-deterministic exploration benefits from subset/milestone trajectory checks combined with a step-count cap."
-        },
-        {
-          "label": "Delete all trajectory evaluators permanently",
-          "explanation": "Removes visibility into whether required research tools were invoked at all."
-        },
-        {
           "label": "Hardcode the agent to always call web_search exactly once even if results are empty",
           "explanation": "Degrades real research quality just to satisfy an overly rigid test."
         },
         {
           "label": "Run evals only on 1 example",
           "explanation": "Destroys statistical coverage."
+        },
+        {
+          "label": "Switch to a subset or ordered-milestone trajectory evaluator (plus a max-tool-calls budget) instead of brittle exact-sequence matching",
+          "explanation": "Correct: non-deterministic exploration benefits from subset/milestone trajectory checks combined with a step-count cap."
+        },
+        {
+          "label": "Delete all trajectory evaluators permanently",
+          "explanation": "Removes visibility into whether required research tools were invoked at all."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "takeaway": "Trap: exact trajectory matching is great for strict compliance workflows, while subset/milestone matching fits exploratory agents."
     },
     {
@@ -1354,8 +1354,8 @@
       "prompt": "An engineer copies all 30 golden evaluation examples verbatim into the agent's few-shot system prompt, and offline eval scores jump from 74% to 100%, while production quality stays flat. What went wrong?",
       "options": [
         {
-          "label": "Eval dataset contamination (overfitting to the test set); golden eval cases must remain held-out from prompt few-shot examples",
-          "explanation": "Correct: leaking test cases into the prompt invalidates offline metrics and hides real generalization regressions."
+          "label": "LLM-as-judge cannot score few-shot prompts",
+          "explanation": "False — the failure is test-set leakage, not judge compatibility."
         },
         {
           "label": "Few-shot prompting is unsupported in LangGraph",
@@ -1366,11 +1366,11 @@
           "explanation": "False — production suites often have hundreds of curated examples."
         },
         {
-          "label": "LLM-as-judge cannot score few-shot prompts",
-          "explanation": "False — the failure is test-set leakage, not judge compatibility."
+          "label": "Eval dataset contamination (overfitting to the test set); golden eval cases must remain held-out from prompt few-shot examples",
+          "explanation": "Correct: leaking test cases into the prompt invalidates offline metrics and hides real generalization regressions."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 3,
       "takeaway": "Trap: keep golden evaluation datasets strictly held out from few-shot prompt examples to prevent eval contamination."
     },
     {
@@ -1383,23 +1383,23 @@
       "prompt": "You want to deploy two customer-facing support personas (strict-enterprise with $250 refund cap and smb-standard with $500 cap) sharing the exact same LangGraph code. What is the idiomatic Agent Server pattern?",
       "options": [
         {
-          "label": "Deploy one graph_id in langgraph.json and create two configured/versioned Assistants pointing to that graph with different configurable parameters",
-          "explanation": "Correct: Assistants bind versioned configuration (prompts, models, limits) to a deployed graph without duplicating code."
+          "label": "Store the refund cap in the client browser's localStorage and trust the frontend",
+          "explanation": "Insecure and bypasses server-side policy configuration."
         },
         {
           "label": "Copy-paste the entire repository into two separate Docker clusters",
           "explanation": "Unnecessary operational duplication when Assistant config handles parameterization cleanly."
         },
         {
-          "label": "Store the refund cap in the client browser's localStorage and trust the frontend",
-          "explanation": "Insecure and bypasses server-side policy configuration."
+          "label": "Deploy one graph_id in langgraph.json and create two configured/versioned Assistants pointing to that graph with different configurable parameters",
+          "explanation": "Correct: Assistants bind versioned configuration (prompts, models, limits) to a deployed graph without duplicating code."
         },
         {
           "label": "Share one global thread_id across all customers",
           "explanation": "Catastrophic cross-tenant data leakage."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "takeaway": "Trap: use versioned Assistants over a single deployed graph to manage persona/config variants cleanly."
     },
     {
@@ -1412,10 +1412,6 @@
       "prompt": "A background financial reconciliation thread must NEVER allow two overlapping runs to mutate state simultaneously; callers must receive an explicit conflict error if a run is already active. Which multitask_strategy should you set?",
       "options": [
         {
-          "label": "multitask_strategy: \"reject\" (returns HTTP 409 Conflict while a run is active on that thread)",
-          "explanation": "Correct: reject enforces strict mutual exclusion and signals the caller immediately with HTTP 409."
-        },
-        {
           "label": "multitask_strategy: \"enqueue\"",
           "explanation": "Queues the second run instead of returning an immediate conflict error."
         },
@@ -1426,9 +1422,13 @@
         {
           "label": "Omit thread_id so runs execute statelessly",
           "explanation": "Loses durable thread state and checkpoint history."
+        },
+        {
+          "label": "multitask_strategy: \"reject\" (returns HTTP 409 Conflict while a run is active on that thread)",
+          "explanation": "Correct: reject enforces strict mutual exclusion and signals the caller immediately with HTTP 409."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 3,
       "takeaway": "Trap: pick multitask_strategy='reject' (409) when overlapping runs on a thread must be explicitly refused."
     },
     {
@@ -1441,10 +1441,6 @@
       "prompt": "Your frontend chat UI displays token-by-token streaming text AND updates a side-panel progress badge whenever a graph node completes. Which Agent Server SSE stream modes fit best?",
       "options": [
         {
-          "label": "Combine messages (for token/message chunks) and updates (for per-node state deltas) via /threads/{id}/runs/stream",
-          "explanation": "Correct: messages streams incremental LLM output while updates emits compact per-node diffs as each node finishes."
-        },
-        {
           "label": "Stream only full values snapshots on every token without updates or messages",
           "explanation": "Values emits full state after supersteps rather than token-by-token message chunks."
         },
@@ -1453,11 +1449,15 @@
           "explanation": "Health endpoints do not carry run output or node progress."
         },
         {
+          "label": "Combine messages (for token/message chunks) and updates (for per-node state deltas) via /threads/{id}/runs/stream",
+          "explanation": "Correct: messages streams incremental LLM output while updates emits compact per-node diffs as each node finishes."
+        },
+        {
           "label": "Write state to a CSV file on disk and email it to the user",
           "explanation": "Not real-time streaming."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "takeaway": "Trap: understand the difference between messages (token chunks), updates (node deltas), and values (full state snapshots)."
     },
     {
@@ -1470,23 +1470,23 @@
       "prompt": "A team logs each LLM call and tool call as independent flat JSON lines without trace_id or parent_run_id. When a multi-step agent fails, why is root-cause triage slow?",
       "options": [
         {
-          "label": "Without trace_id and parent_run_id linking spans into a tree, engineers cannot reconstruct which user turn triggered which child LLM/tool span or attribute total latency/cost",
-          "explanation": "Correct: hierarchical trace trees preserve causality, end-to-end latency breakdown, and per-trace token cost."
-        },
-        {
-          "label": "JSON logs cannot contain timestamps",
-          "explanation": "False — timestamps alone cannot disambiguate concurrent agent threads."
-        },
-        {
           "label": "LangSmith only accepts XML logs",
           "explanation": "False — LangSmith ingests structured JSON run trees."
         },
         {
           "label": "Tool calls never contribute to agent latency",
           "explanation": "False — external tool spans are often the largest P95 latency contributor."
+        },
+        {
+          "label": "JSON logs cannot contain timestamps",
+          "explanation": "False — timestamps alone cannot disambiguate concurrent agent threads."
+        },
+        {
+          "label": "Without trace_id and parent_run_id linking spans into a tree, engineers cannot reconstruct which user turn triggered which child LLM/tool span or attribute total latency/cost",
+          "explanation": "Correct: hierarchical trace trees preserve causality, end-to-end latency breakdown, and per-trace token cost."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 3,
       "takeaway": "Trap: flat logs lose parent-child causality under concurrency; always propagate trace_id and parent_run_id."
     },
     {
@@ -1499,12 +1499,12 @@
       "prompt": "Should a team replace its offline CI golden-dataset evaluation suite with online production evaluators to save engineering time?",
       "options": [
         {
-          "label": "No — offline evals catch regressions BEFORE deployment on curated datasets, while online evals monitor live traffic drift and feed new edge cases back into offline datasets",
-          "explanation": "Correct: offline and online evaluations are complementary halves of a continuous quality loop."
-        },
-        {
           "label": "Yes — online evals block pull requests before code merges",
           "explanation": "False — online evals run on live production traffic after deployment."
+        },
+        {
+          "label": "No — offline evals catch regressions BEFORE deployment on curated datasets, while online evals monitor live traffic drift and feed new edge cases back into offline datasets",
+          "explanation": "Correct: offline and online evaluations are complementary halves of a continuous quality loop."
         },
         {
           "label": "Yes — offline evals cannot run trajectory checks",
@@ -1515,7 +1515,7 @@
           "explanation": "False — deterministic temperature does not prevent prompt, tool, or data regressions."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "takeaway": "Trap: offline evals gate pre-release changes; online evals detect live drift and feed failing traces back into offline datasets."
     },
     {
@@ -1528,8 +1528,8 @@
       "prompt": "Your production agent processes customer SSNs and API tokens in tool inputs, and full raw payloads are being exported to observability traces. What is the required production fix?",
       "options": [
         {
-          "label": "Configure trace redaction / hide_inputs / PII scrubbing callbacks before spans leave the application boundary",
-          "explanation": "Correct: scrub or redact sensitive fields at the tracing client boundary so secrets and PII never persist in trace stores."
+          "label": "Ask the LLM nicely not to log its own inputs",
+          "explanation": "Tracing happens in the SDK/runtime layer, not inside LLM text generation."
         },
         {
           "label": "Turn off all monitoring and metrics across the entire organization",
@@ -1540,11 +1540,11 @@
           "explanation": "Base64 is trivial encoding, not redaction or encryption."
         },
         {
-          "label": "Ask the LLM nicely not to log its own inputs",
-          "explanation": "Tracing happens in the SDK/runtime layer, not inside LLM text generation."
+          "label": "Configure trace redaction / hide_inputs / PII scrubbing callbacks before spans leave the application boundary",
+          "explanation": "Correct: scrub or redact sensitive fields at the tracing client boundary so secrets and PII never persist in trace stores."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 3,
       "takeaway": "Trap: always redact PII and secrets at the tracing client boundary rather than storing raw sensitive payloads or blinding observability."
     },
     {
@@ -1553,33 +1553,29 @@
       "prompt": "In a LangGraph stateful agent, two parallel branches both write updates to a `messages` list field in graph state. What prevents one branch from overwriting the other's messages?",
       "options": [
         {
-          "label": "Convert `messages` to a comma-separated string.",
-          "explanation": "Strings without a reducer still suffer last-write-wins overwrite."
+          "label": "Annotate the `messages` state key with an additive reducer (e.g., `Annotated[list, add_messages]`).",
+          "explanation": "Correct — reducers merge concurrent updates from parallel branches instead of last-write-wins replacement."
         },
         {
           "label": "Use a global Python list outside the graph state.",
           "explanation": "Global mutable state breaks checkpointing, thread isolation, and concurrency."
         },
         {
-          "label": "Disable checkpointing so state is not persisted.",
-          "explanation": "Disabling checkpointing does not fix state key merge semantics."
+          "label": "Convert `messages` to a comma-separated string.",
+          "explanation": "Strings without a reducer still suffer last-write-wins overwrite."
         },
         {
-          "label": "Annotate the `messages` state key with an additive reducer (e.g., `Annotated[list, add_messages]`).",
-          "explanation": "Correct — reducers merge concurrent updates from parallel branches instead of last-write-wins replacement."
+          "label": "Disable checkpointing so state is not persisted.",
+          "explanation": "Disabling checkpointing does not fix state key merge semantics."
         }
       ],
-      "correctIndex": 3
+      "correctIndex": 0
     },
     {
       "id": "lcae-bank-d1-2",
       "domainId": "lcae-d1",
       "prompt": "You need a LangGraph agent to pause before executing a wire transfer, persist its exact state while awaiting a manager's approval hours later, and resume from that exact node. Which mechanism enables this?",
       "options": [
-        {
-          "label": "Call `time.sleep(3600)` inside the tool function.",
-          "explanation": "Sleeping blocks worker threads and loses all state on restart."
-        },
         {
           "label": "Configure a persistent checkpointer (e.g., PostgresSaver) and use `interrupt()` / `Command(resume=...)` with a stable `thread_id`.",
           "explanation": "Correct — checkpointers + `interrupt()` support durable human-in-the-loop pause/resume across processes and hours."
@@ -1589,17 +1585,25 @@
           "explanation": "Restarting from START re-executes earlier side effects and LLM calls."
         },
         {
+          "label": "Call `time.sleep(3600)` inside the tool function.",
+          "explanation": "Sleeping blocks worker threads and loses all state on restart."
+        },
+        {
           "label": "Store approval flags only in browser `localStorage`.",
           "explanation": "Backend graph execution cannot resume from client-only localStorage without a checkpointer."
         }
       ],
-      "correctIndex": 1
+      "correctIndex": 0
     },
     {
       "id": "lcae-bank-d2-1",
       "domainId": "lcae-d2",
       "prompt": "When evaluating a tool-calling agent in LangSmith, why should you combine trajectory evaluators with final-response evaluators?",
       "options": [
+        {
+          "label": "A correct final answer can still hide wasted/wrong tool calls, and a valid trajectory can still produce a poorly formatted or inaccurate final answer.",
+          "explanation": "Correct — evaluating both intermediate tool trajectory and final output catches efficiency, safety, and accuracy regressions."
+        },
         {
           "label": "LangSmith requires at least five evaluators before saving a trace.",
           "explanation": "LangSmith records traces with zero evaluators; combining both is a testing best practice."
@@ -1611,13 +1615,9 @@
         {
           "label": "Trajectory evaluators replace the need for any ground-truth dataset.",
           "explanation": "You still need representative test datasets and expectations."
-        },
-        {
-          "label": "A correct final answer can still hide wasted/wrong tool calls, and a valid trajectory can still produce a poorly formatted or inaccurate final answer.",
-          "explanation": "Correct — evaluating both intermediate tool trajectory and final output catches efficiency, safety, and accuracy regressions."
         }
       ],
-      "correctIndex": 3
+      "correctIndex": 0
     },
     {
       "id": "lcae-bank-d2-2",
@@ -1625,23 +1625,23 @@
       "prompt": "Your team changes the agent's system prompt and wants to verify it does not regress on 50 historical failure cases before merging. What is the standard LangSmith workflow?",
       "options": [
         {
-          "label": "Curate a versioned dataset from production traces, run an automated experiment against both baseline and candidate prompts, and compare evaluator metrics.",
-          "explanation": "Correct — dataset-backed experiments give repeatable side-by-side regression metrics in CI."
-        },
-        {
-          "label": "Manually chat with the agent 3 times in a notebook and ship if it looks good.",
-          "explanation": "Ad-hoc manual spot-checks miss regressions on edge cases."
+          "label": "Delete old traces so metrics reset to 100%.",
+          "explanation": "Deleting traces destroys baseline regression evidence."
         },
         {
           "label": "Deploy directly to 100% of production users and wait for support tickets.",
           "explanation": "Unverified deploys push regressions directly to customers."
         },
         {
-          "label": "Delete old traces so metrics reset to 100%.",
-          "explanation": "Deleting traces destroys baseline regression evidence."
+          "label": "Curate a versioned dataset from production traces, run an automated experiment against both baseline and candidate prompts, and compare evaluator metrics.",
+          "explanation": "Correct — dataset-backed experiments give repeatable side-by-side regression metrics in CI."
+        },
+        {
+          "label": "Manually chat with the agent 3 times in a notebook and ship if it looks good.",
+          "explanation": "Ad-hoc manual spot-checks miss regressions on edge cases."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 2
     },
     {
       "id": "lcae-bank-d2-3",
@@ -1649,23 +1649,23 @@
       "prompt": "When building an LLM-as-a-judge evaluator for grading agent responses, what practice minimizes judge drift and bias?",
       "options": [
         {
-          "label": "Ask the judge for a single uncalibrated 1–100 score with no rubric.",
-          "explanation": "Uncalibrated numeric scales drift widely across runs."
-        },
-        {
-          "label": "Use an explicit rubric with discrete/binary criteria, calibrate against human-labeled gold examples, and separate independent dimensions.",
-          "explanation": "Correct — binary/rubric-grounded judges calibrated against human labels are far more consistent than vague 1–10 holistic scores."
-        },
-        {
           "label": "Use the exact same prompt as the agent being evaluated.",
           "explanation": "The evaluator needs grading criteria, not the task prompt."
         },
         {
+          "label": "Ask the judge for a single uncalibrated 1–100 score with no rubric.",
+          "explanation": "Uncalibrated numeric scales drift widely across runs."
+        },
+        {
           "label": "Skip human calibration because LLM judges are always 100% accurate.",
           "explanation": "LLM judges exhibit verbosity and position biases unless calibrated."
+        },
+        {
+          "label": "Use an explicit rubric with discrete/binary criteria, calibrate against human-labeled gold examples, and separate independent dimensions.",
+          "explanation": "Correct — binary/rubric-grounded judges calibrated against human labels are far more consistent than vague 1–10 holistic scores."
         }
       ],
-      "correctIndex": 1
+      "correctIndex": 3
     },
     {
       "id": "lcae-bank-d3-1",
@@ -1677,16 +1677,16 @@
           "explanation": "Polling adds high latency and unnecessary load."
         },
         {
-          "label": "Block on `.invoke()` until the entire multi-step graph completes.",
-          "explanation": "Blocking hides progress and yields high perceived latency."
+          "label": "Disable tool calls so responses finish in one shot.",
+          "explanation": "Disabling tools breaks agent capabilities."
         },
         {
           "label": "Stream both `messages` (LLM tokens) and `updates` (node state deltas) from the graph run.",
           "explanation": "Correct — combining token streaming with node updates delivers low time-to-first-token and live tool-step progress."
         },
         {
-          "label": "Disable tool calls so responses finish in one shot.",
-          "explanation": "Disabling tools breaks agent capabilities."
+          "label": "Block on `.invoke()` until the entire multi-step graph completes.",
+          "explanation": "Blocking hides progress and yields high perceived latency."
         }
       ],
       "correctIndex": 2
@@ -1705,15 +1705,15 @@
           "explanation": "Sharing one `thread_id` mixes users' private conversation histories."
         },
         {
-          "label": "Restart the container between every user request.",
-          "explanation": "Restarting per request destroys throughput and scalability."
-        },
-        {
           "label": "Pass a unique, authorization-scoped `thread_id` in `config.configurable` per conversation thread.",
           "explanation": "Correct — checkpointer state is partitioned by `thread_id`, preventing cross-user context leakage."
+        },
+        {
+          "label": "Restart the container between every user request.",
+          "explanation": "Restarting per request destroys throughput and scalability."
         }
       ],
-      "correctIndex": 3
+      "correctIndex": 2
     },
     {
       "id": "lcae-bank-d3-3",
@@ -1721,23 +1721,23 @@
       "prompt": "When deploying a LangGraph application with external tools that can experience transient timeouts, what production safeguard prevents hung worker runs?",
       "options": [
         {
-          "label": "Set per-tool timeouts, bounded retry policies, and a graph `recursion_limit` with graceful fallback error handling.",
-          "explanation": "Correct — timeouts, bounded retries, and `recursion_limit` bound resource usage and guarantee clean failure modes."
+          "label": "Ignore all tool exceptions and return empty strings.",
+          "explanation": "Swallowing exceptions causes hallucinated answers."
         },
         {
           "label": "Set `recursion_limit` to 10,000 so runs never hit the limit.",
           "explanation": "Excessive recursion limits allow runaway loops to burn tokens and tie up workers."
         },
         {
-          "label": "Ignore all tool exceptions and return empty strings.",
-          "explanation": "Swallowing exceptions causes hallucinated answers."
+          "label": "Set per-tool timeouts, bounded retry policies, and a graph `recursion_limit` with graceful fallback error handling.",
+          "explanation": "Correct — timeouts, bounded retries, and `recursion_limit` bound resource usage and guarantee clean failure modes."
         },
         {
           "label": "Run all tools synchronously on the event loop without timeouts.",
           "explanation": "Blocking the event loop stalls all concurrent users."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 2
     },
     {
       "id": "lcae-bank-d4-1",
@@ -1745,16 +1745,16 @@
       "prompt": "After shipping a new agent release, p95 latency doubled even though average token count stayed flat. How do you pinpoint the bottleneck fastest in LangSmith?",
       "options": [
         {
-          "label": "Count the total number of lines in `requirements.txt`.",
-          "explanation": "Dependency count does not reveal runtime latency bottlenecks."
+          "label": "Only look at the final HTTP 200 status code.",
+          "explanation": "Status codes do not break down per-span latency."
         },
         {
           "label": "Inspect the trace waterfall across child runs (LLM calls, retrievers, tool executions) sorted by p95 latency.",
           "explanation": "Correct — hierarchical trace waterfalls immediately isolate whether latency comes from an LLM call, retriever, or slow tool."
         },
         {
-          "label": "Only look at the final HTTP 200 status code.",
-          "explanation": "Status codes do not break down per-span latency."
+          "label": "Count the total number of lines in `requirements.txt`.",
+          "explanation": "Dependency count does not reveal runtime latency bottlenecks."
         },
         {
           "label": "Increase the client timeout to hide the slowdown.",
@@ -1769,6 +1769,10 @@
       "prompt": "You want to continuously monitor production agent quality without manually reading thousands of traces per day. Which LangSmith pattern fits best?",
       "options": [
         {
+          "label": "Re-run unit tests locally once a month.",
+          "explanation": "Offline monthly checks miss live data drift and prompt failures."
+        },
+        {
           "label": "Configure online evaluators on sampled production traces plus alert rules on error rate, latency, and evaluator score drops.",
           "explanation": "Correct — online evaluators + alerts detect live quality regressions and feed failing traces into regression datasets."
         },
@@ -1777,15 +1781,11 @@
           "explanation": "Disabling tracing leaves the team blind to live failures."
         },
         {
-          "label": "Re-run unit tests locally once a month.",
-          "explanation": "Offline monthly checks miss live data drift and prompt failures."
-        },
-        {
           "label": "Only monitor CPU utilization on the load balancer.",
           "explanation": "Infrastructure metrics cannot detect semantic hallucinations or tool-choice regressions."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 1
     },
     {
       "id": "lcae-bank-d4-3",
@@ -1793,20 +1793,20 @@
       "prompt": "Why should you attach structured metadata and tags (such as `app_version`, `prompt_version`, `environment`, and `user_tier`) to every production agent trace?",
       "options": [
         {
-          "label": "LangGraph refuses to compile graphs without at least 10 tags.",
-          "explanation": "Tags are optional best practices for observability."
-        },
-        {
           "label": "Metadata tags automatically reduce LLM token pricing by 50%.",
           "explanation": "Tags organize observability data; they do not change model pricing."
+        },
+        {
+          "label": "Metadata replaces authentication and RBAC.",
+          "explanation": "Tracing metadata is not an authorization control."
         },
         {
           "label": "It enables slicing cost, latency, error rate, and quality metrics by release or cohort to isolate regressions immediately.",
           "explanation": "Correct — structured tags/metadata make before-vs-after release comparison and cost attribution effortless."
         },
         {
-          "label": "Metadata replaces authentication and RBAC.",
-          "explanation": "Tracing metadata is not an authorization control."
+          "label": "LangGraph refuses to compile graphs without at least 10 tags.",
+          "explanation": "Tags are optional best practices for observability."
         }
       ],
       "correctIndex": 2

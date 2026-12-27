@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.3",
+  "version": "1.1.4",
   "id": "scs-c03",
   "code": "SCS-C03",
   "title": "AWS SCS-C03 Workbench",
@@ -990,6 +990,10 @@
           "prompt": "Auditors require mathematical proof that CloudTrail log files delivered to S3 over the past 90 days have not been altered or deleted after delivery. Which feature provides this?",
           "options": [
             {
+              "label": "Stream CloudTrail to CloudWatch Logs without S3 delivery.",
+              "explanation": "CloudWatch Logs does not provide signed digest chaining for S3 log validation."
+            },
+            {
               "label": "Enable CloudTrail Log File Integrity Validation and run `aws cloudtrail validate-logs`.",
               "explanation": "Correct. CloudTrail creates hourly SHA-256 digest files signed with RSA so `validate-logs` detects any tampered or missing log file."
             },
@@ -998,15 +1002,11 @@
               "explanation": "Server access logs record S3 requests but do not cryptographically prove log file integrity."
             },
             {
-              "label": "Stream CloudTrail to CloudWatch Logs without S3 delivery.",
-              "explanation": "CloudWatch Logs does not provide signed digest chaining for S3 log validation."
-            },
-            {
               "label": "Enable Amazon GuardDuty S3 Protection.",
               "explanation": "GuardDuty detects suspicious S3 access patterns, not cryptographic digest verification."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "takeaway": "Cryptographic proof of unmodified CloudTrail logs = **Log File Integrity Validation** + `validate-logs`."
         }
       ]
@@ -1047,23 +1047,23 @@
           "prompt": "GuardDuty reports `UnauthorizedAccess:IAMUser/InstanceCredentialExfiltration.OutsideAWS` for an EC2 instance role. You immediately isolate the EC2 instance with an empty Security Group, yet the attacker keeps calling S3 APIs from an external IP. Why, and how do you stop them immediately?",
           "options": [
             {
-              "label": "The stolen temporary STS credentials remain valid until expiration; attach an inline `Deny *` policy conditioned on `aws:TokenIssueTime < now` to the IAM role.",
-              "explanation": "Correct. SG isolation blocks the EC2 instance, not external callers holding already-exfiltrated STS tokens. `aws:TokenIssueTime` revokes them immediately."
-            },
-            {
               "label": "Terminate the EC2 instance, which immediately invalidates all STS credentials issued to its instance profile.",
               "explanation": "Terminating the instance does NOT revoke already-issued STS tokens and destroys volatile forensics."
             },
             {
-              "label": "Add a NACL Deny rule on the VPC subnet to block S3 API calls from the attacker IP.",
-              "explanation": "VPC NACLs only filter traffic entering/leaving your VPC, not external callers hitting public AWS S3 endpoints."
-            },
-            {
               "label": "Rotate the EC2 SSH key pair.",
               "explanation": "SSH keys are unrelated to IAM role STS tokens."
+            },
+            {
+              "label": "The stolen temporary STS credentials remain valid until expiration; attach an inline `Deny *` policy conditioned on `aws:TokenIssueTime < now` to the IAM role.",
+              "explanation": "Correct. SG isolation blocks the EC2 instance, not external callers holding already-exfiltrated STS tokens. `aws:TokenIssueTime` revokes them immediately."
+            },
+            {
+              "label": "Add a NACL Deny rule on the VPC subnet to block S3 API calls from the attacker IP.",
+              "explanation": "VPC NACLs only filter traffic entering/leaving your VPC, not external callers hitting public AWS S3 endpoints."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "takeaway": "Exfiltrated EC2 role credentials used outside AWS = revoke immediately with **`aws:TokenIssueTime`** Deny policy (and enforce IMDSv2 to prevent recurrence)."
         }
       ]
@@ -1104,10 +1104,6 @@
           "prompt": "Security wants to block ALL new EC2 launches across 60 AWS Organizations accounts unless IMDSv2 is enforced. Which control guarantees this without relying on developers?",
           "options": [
             {
-              "label": "Attach an Organizations SCP denying `ec2:RunInstances` when `ec2:MetadataHttpTokens` `StringNotEquals` `required`.",
-              "explanation": "Correct. An SCP with `ec2:MetadataHttpTokens` prevents any member account from launching an IMDSv1-enabled instance."
-            },
-            {
               "label": "Enable Amazon Inspector EC2 scanning.",
               "explanation": "Inspector is detective, not preventive."
             },
@@ -1116,11 +1112,15 @@
               "explanation": "IMDS (`169.254.169.254`) is link-local and unaffected by Security Group egress rules."
             },
             {
+              "label": "Attach an Organizations SCP denying `ec2:RunInstances` when `ec2:MetadataHttpTokens` `StringNotEquals` `required`.",
+              "explanation": "Correct. An SCP with `ec2:MetadataHttpTokens` prevents any member account from launching an IMDSv1-enabled instance."
+            },
+            {
               "label": "Require AWS WAFv2 on all Application Load Balancers.",
               "explanation": "WAFv2 protects HTTP ingress, not EC2 launch configurations."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "takeaway": "Preventive org-wide IMDSv2 enforcement = **SCP** denying `ec2:RunInstances` unless `ec2:MetadataHttpTokens == required`."
         }
       ]
@@ -1167,10 +1167,6 @@
           "prompt": "You want to prevent ANY S3 bucket in your AWS Organization from being accessed by external AWS accounts outside your Org — even if a developer writes a permissive S3 bucket policy. Which Organizations policy enforces this at the resource level?",
           "options": [
             {
-              "label": "Attach a Resource Control Policy (RCP) denying `s3:*` unless `aws:PrincipalOrgID` equals your Organization ID (with required AWS service exemptions).",
-              "explanation": "Correct. RCPs govern the maximum permissions of *resources* (like S3, KMS, SQS, Secrets Manager) including requests from external principals, whereas SCPs only govern principals *inside* your Org."
-            },
-            {
               "label": "Attach an SCP denying `s3:*` for external accounts.",
               "explanation": "SCPs only apply to IAM principals inside your Organization — they do NOT restrict external accounts accessing a public/cross-account S3 bucket."
             },
@@ -1181,9 +1177,13 @@
             {
               "label": "Enable IAM Access Analyzer External Access.",
               "explanation": "Access Analyzer is detective; an RCP is preventive."
+            },
+            {
+              "label": "Attach a Resource Control Policy (RCP) denying `s3:*` unless `aws:PrincipalOrgID` equals your Organization ID (with required AWS service exemptions).",
+              "explanation": "Correct. RCPs govern the maximum permissions of *resources* (like S3, KMS, SQS, Secrets Manager) including requests from external principals, whereas SCPs only govern principals *inside* your Org."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 3,
           "takeaway": "Prevent external principals from accessing Org resources (S3/KMS/SQS/Secrets) = **Resource Control Policy (RCP)** (`aws:PrincipalOrgID`)."
         }
       ]
@@ -1230,23 +1230,23 @@
           "prompt": "Account B has an IAM role with `kms:Decrypt` on `*` and S3 read access to a bucket in Account A. Objects in Account A are encrypted with the AWS-managed key `aws/s3`. Account B gets `AccessDenied` on `GetObject`. Why?",
           "options": [
             {
-              "label": "AWS-managed keys (`aws/s3`) have read-only key policies that cannot be edited to allow cross-account access; re-encrypt with a Customer Managed Key (CMK).",
-              "explanation": "Correct. Cross-account KMS decryption requires a CMK whose key policy grants access to Account B."
+              "label": "Enable S3 Bucket Keys on the `aws/s3` key.",
+              "explanation": "Bucket Keys reduce KMS API calls/cost but do not enable cross-account access on `aws/s3`."
             },
             {
               "label": "S3 objects encrypted with KMS cannot be read across accounts without VPC Peering.",
               "explanation": "Cross-account S3 + CMK works over standard AWS APIs without VPC Peering."
             },
             {
-              "label": "Account B needs `kms:CreateGrant` instead of `kms:Decrypt`.",
-              "explanation": "You still cannot create grants on `aws/s3` for an external account."
+              "label": "AWS-managed keys (`aws/s3`) have read-only key policies that cannot be edited to allow cross-account access; re-encrypt with a Customer Managed Key (CMK).",
+              "explanation": "Correct. Cross-account KMS decryption requires a CMK whose key policy grants access to Account B."
             },
             {
-              "label": "Enable S3 Bucket Keys on the `aws/s3` key.",
-              "explanation": "Bucket Keys reduce KMS API calls/cost but do not enable cross-account access on `aws/s3`."
+              "label": "Account B needs `kms:CreateGrant` instead of `kms:Decrypt`.",
+              "explanation": "You still cannot create grants on `aws/s3` for an external account."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "takeaway": "Cross-account SSE-KMS access ALWAYS requires a **Customer Managed Key (CMK)** — `aws/s3` cannot be shared cross-account."
         }
       ]
@@ -1287,23 +1287,23 @@
           "prompt": "Financial regulators mandate that trade-audit objects stored in Amazon S3 must be un-deletable for 7 years — even by the AWS account root user. Which configuration satisfies this?",
           "options": [
             {
-              "label": "S3 Object Lock in `COMPLIANCE` mode with a 7-year retention period.",
-              "explanation": "Correct. `COMPLIANCE` mode prevents any user, including the AWS account root user, from deleting or shortening retention before expiry."
-            },
-            {
               "label": "S3 Object Lock in `GOVERNANCE` mode with an S3 Bucket Policy denying `s3:DeleteObject`.",
               "explanation": "The root user can always modify the bucket policy and use `s3:BypassGovernanceRetention` in GOVERNANCE mode."
             },
             {
-              "label": "S3 Versioning with MFA Delete enabled.",
-              "explanation": "The root user with the MFA device can still delete object versions."
+              "label": "S3 Object Lock in `COMPLIANCE` mode with a 7-year retention period.",
+              "explanation": "Correct. `COMPLIANCE` mode prevents any user, including the AWS account root user, from deleting or shortening retention before expiry."
             },
             {
               "label": "S3 Glacier Deep Archive without Vault Lock or Object Lock.",
               "explanation": "Storage class alone does not prevent deletion."
+            },
+            {
+              "label": "S3 Versioning with MFA Delete enabled.",
+              "explanation": "The root user with the MFA device can still delete object versions."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "takeaway": "Un-deletable even by AWS root user = **S3 Object Lock `COMPLIANCE` mode** (or Glacier Vault Lock)."
         }
       ]
@@ -1354,12 +1354,12 @@
               "explanation": "Correct. Config evaluates the current configuration of recorded resources. An SCP only affects new API calls and does not inspect buckets that are already public."
             },
             {
-              "label": "A second SCP that denies `s3:GetObject` on those buckets.",
-              "explanation": "Another SCP still does not evaluate existing configuration, and denying GetObject would break legitimate readers."
-            },
-            {
               "label": "Enable a Security Hub standard and do not deploy a Config rule.",
               "explanation": "Security Hub can surface Config findings, but it is not a substitute for recording the resource and deploying the rule. This lab does not enable standards."
+            },
+            {
+              "label": "A second SCP that denies `s3:GetObject` on those buckets.",
+              "explanation": "Another SCP still does not evaluate existing configuration, and denying GetObject would break legitimate readers."
             },
             {
               "label": "Turn on S3 Object Lock COMPLIANCE.",
@@ -1407,23 +1407,23 @@
           "prompt": "A security team wants CloudTrail, VPC Flow Logs, Route 53 Resolver query logs, and third-party EDR telemetry from 60 AWS accounts normalized into Open Cybersecurity Schema Framework (OCSF) Parquet format for SIEM and Athena querying with minimal operational overhead. Which service should they deploy?",
           "options": [
             {
-              "label": "Amazon Security Lake",
-              "explanation": "Correct. Security Lake automatically aggregates AWS and partner security logs across an Organization into OCSF-formatted Apache Parquet files in S3 with built-in subscriber management."
-            },
-            {
               "label": "AWS CloudTrail Lake alone",
               "explanation": "Incorrect. CloudTrail Lake queries CloudTrail and selected AWS events in its own schema, not OCSF Parquet with third-party EDR ingestion."
+            },
+            {
+              "label": "AWS Config Aggregator",
+              "explanation": "Incorrect. AWS Config tracks resource configuration compliance, not high-volume network/EDR security telemetry."
             },
             {
               "label": "Amazon Kinesis Data Streams with custom EC2 Logstash workers",
               "explanation": "Incorrect. Self-managed Logstash fleets add heavy operational overhead compared to managed Security Lake."
             },
             {
-              "label": "AWS Config Aggregator",
-              "explanation": "Incorrect. AWS Config tracks resource configuration compliance, not high-volume network/EDR security telemetry."
+              "label": "Amazon Security Lake",
+              "explanation": "Correct. Security Lake automatically aggregates AWS and partner security logs across an Organization into OCSF-formatted Apache Parquet files in S3 with built-in subscriber management."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 3,
           "trapNote": "OCSF + multi-account AWS/third-party security log lake = Amazon Security Lake."
         },
         {
@@ -1488,10 +1488,6 @@
           "prompt": "An egress AWS Network Firewall stateful rule group uses StrictOrder evaluation with a rule allowing *.amazonaws.com and a default drop rule. Why is StrictOrder preferred over DefaultActionOrder for complex allow-then-deny policies?",
           "options": [
             {
-              "label": "StrictOrder evaluates stateful rules in explicit priority order and lets you configure explicit default actions (e.g., drop established/strict) predictably",
-              "explanation": "Correct. StrictOrder evaluates rules top-to-bottom in priority order (like traditional firewalls), preventing unexpected pass/drop precedence surprises."
-            },
-            {
               "label": "StrictOrder bypasses stateless rules completely",
               "explanation": "Incorrect. Stateless rules still run before stateful rules unless forwarded to stateful inspection."
             },
@@ -1500,11 +1496,15 @@
               "explanation": "Incorrect. TLS inspection requires an explicit TLS inspection configuration and ACM certificates."
             },
             {
+              "label": "StrictOrder evaluates stateful rules in explicit priority order and lets you configure explicit default actions (e.g., drop established/strict) predictably",
+              "explanation": "Correct. StrictOrder evaluates rules top-to-bottom in priority order (like traditional firewalls), preventing unexpected pass/drop precedence surprises."
+            },
+            {
               "label": "StrictOrder eliminates the need for VPC route table changes",
               "explanation": "Incorrect. Traffic must still be routed through the Network Firewall VPC endpoint."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "trapNote": "StrictOrder = deterministic top-down priority evaluation + explicit default drop actions in AWS Network Firewall."
         },
         {
@@ -1512,23 +1512,23 @@
           "prompt": "Security wants to block outbound connections from private subnets to unauthorized internet domains by inspecting TLS SNI / HTTP Host headers and running Suricata IPS signatures, without deploying proxies on every EC2 instance. Which service meets this requirement?",
           "options": [
             {
-              "label": "VPC Security Groups with domain names",
-              "explanation": "Incorrect. Security Groups only accept CIDR blocks, prefix lists, and security group IDs — not FQDNs."
-            },
-            {
               "label": "AWS Network Firewall deployed in an inspection subnet/VPC",
               "explanation": "Correct. AWS Network Firewall performs transparent L7 domain filtering (SNI/HTTP Host) and Suricata IPS inspection inline via VPC routing."
             },
             {
-              "label": "VPC Network ACLs",
-              "explanation": "Incorrect. NACLs are stateless L3/L4 rules and cannot inspect domain names or L7 payloads."
-            },
-            {
               "label": "AWS Shield Standard",
               "explanation": "Incorrect. Shield Standard mitigates L3/L4 DDoS attacks on edge/AWS endpoints, not outbound VPC domain filtering."
+            },
+            {
+              "label": "VPC Security Groups with domain names",
+              "explanation": "Incorrect. Security Groups only accept CIDR blocks, prefix lists, and security group IDs — not FQDNs."
+            },
+            {
+              "label": "VPC Network ACLs",
+              "explanation": "Incorrect. NACLs are stateless L3/L4 rules and cannot inspect domain names or L7 payloads."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "trapNote": "Inline VPC FQDN egress filtering + Suricata IPS = AWS Network Firewall."
         }
       ]
@@ -1569,23 +1569,23 @@
           "prompt": "An on-premises fleet of Linux servers already receives short-lived X.509 client certificates from an enterprise PKI. Security wants to eliminate all static IAM user access keys while letting those servers write backups to S3. What should you implement?",
           "options": [
             {
-              "label": "IAM Roles Anywhere with a Trust Anchor pointing to the enterprise CA and a Profile scoping the IAM role + session policy",
-              "explanation": "Correct. IAM Roles Anywhere lets workloads outside AWS exchange X.509 certificates for temporary STS credentials via the credential helper, eliminating static IAM keys."
+              "label": "Attach an EC2 instance profile directly to the on-premises servers",
+              "explanation": "Incorrect. EC2 instance profiles only work on Amazon EC2 instances (unless using SSM Hybrid Activations, which do not use existing X.509 PKI)."
             },
             {
               "label": "Create one IAM user per server and rotate access keys every 90 days",
               "explanation": "Incorrect. Static IAM user keys remain long-lived credentials and increase operational and compromise risk."
             },
             {
-              "label": "Attach an EC2 instance profile directly to the on-premises servers",
-              "explanation": "Incorrect. EC2 instance profiles only work on Amazon EC2 instances (unless using SSM Hybrid Activations, which do not use existing X.509 PKI)."
+              "label": "IAM Roles Anywhere with a Trust Anchor pointing to the enterprise CA and a Profile scoping the IAM role + session policy",
+              "explanation": "Correct. IAM Roles Anywhere lets workloads outside AWS exchange X.509 certificates for temporary STS credentials via the credential helper, eliminating static IAM keys."
             },
             {
               "label": "Make the S3 bucket public and restrict by on-premises source IP",
               "explanation": "Incorrect. Public buckets restricted only by IP lack cryptographic workload identity and violate defense-in-depth."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "trapNote": "On-prem X.509 PKI -> temporary AWS credentials = IAM Roles Anywhere."
         },
         {
@@ -1650,10 +1650,6 @@
           "prompt": "You enabled AWS Security Hub and the AWS Foundational Security Best Practices (FSBP) standard across your Organization, but most controls remain stuck in NO_DATA. What is the most likely root cause?",
           "options": [
             {
-              "label": "AWS Config recording is not enabled in the member accounts/Regions",
-              "explanation": "Correct. Security Hub CSPM standards rely on AWS Config to evaluate resource configurations; without Config recording enabled, controls report NO_DATA."
-            },
-            {
               "label": "Amazon Macie is disabled",
               "explanation": "Incorrect. Macie provides S3 sensitive-data findings, not Config-backed CSPM control evaluations."
             },
@@ -1664,9 +1660,13 @@
             {
               "label": "VPC Flow Logs are not delivered to CloudWatch",
               "explanation": "Incorrect. VPC Flow Logs are not required for FSBP CSPM controls."
+            },
+            {
+              "label": "AWS Config recording is not enabled in the member accounts/Regions",
+              "explanation": "Correct. Security Hub CSPM standards rely on AWS Config to evaluate resource configurations; without Config recording enabled, controls report NO_DATA."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 3,
           "trapNote": "Security Hub CSPM controls require AWS Config to be enabled in every monitored account and Region."
         },
         {
@@ -1678,16 +1678,16 @@
               "explanation": "Correct. Security Hub publishes every imported finding to EventBridge in ASFF format, enabling immediate event-driven remediation."
             },
             {
-              "label": "Configure an S3 event notification on the Security Hub console",
-              "explanation": "Incorrect. Security Hub does not emit S3 event notifications directly."
+              "label": "Poll BatchImportFindings every 5 seconds from an EC2 instance",
+              "explanation": "Incorrect. BatchImportFindings ingests findings rather than reading them, and polling is inferior to EventBridge."
             },
             {
               "label": "Run a daily AWS Backup job to snapshot findings",
               "explanation": "Incorrect. AWS Backup protects storage/database resources, not security findings."
             },
             {
-              "label": "Poll BatchImportFindings every 5 seconds from an EC2 instance",
-              "explanation": "Incorrect. BatchImportFindings ingests findings rather than reading them, and polling is inferior to EventBridge."
+              "label": "Configure an S3 event notification on the Security Hub console",
+              "explanation": "Incorrect. Security Hub does not emit S3 event notifications directly."
             }
           ],
           "correctIndex": 0,
@@ -1707,23 +1707,23 @@
       "prompt": "A company wants a dedicated Security Tooling account (not the Organizations management account) to centrally manage Amazon GuardDuty and AWS Security Hub across 120 member accounts, auto-enabling new accounts on creation. What is the recommended setup?",
       "options": [
         {
-          "label": "Designate the Security Tooling account as the Organizations Delegated Administrator for GuardDuty and Security Hub, and enable Auto-Enable for all new member accounts.",
-          "explanation": "Correct. Delegated Admin keeps security operations out of the management account and automatically onboards new member accounts."
-        },
-        {
-          "label": "Run GuardDuty only in the management account, which automatically inspects all member accounts.",
-          "explanation": "GuardDuty must be enabled in member accounts; the management account does not automatically scan members without Org integration."
-        },
-        {
           "label": "Manually send member invitations from the Security account every time a new account joins the Organization.",
           "explanation": "Manual invitations do not scale and miss newly created accounts."
         },
         {
           "label": "Use IAM cross-account roles to pull GuardDuty findings via cron from the management account.",
           "explanation": "Unnecessary custom plumbing when Organizations Delegated Admin is native."
+        },
+        {
+          "label": "Designate the Security Tooling account as the Organizations Delegated Administrator for GuardDuty and Security Hub, and enable Auto-Enable for all new member accounts.",
+          "explanation": "Correct. Delegated Admin keeps security operations out of the management account and automatically onboards new member accounts."
+        },
+        {
+          "label": "Run GuardDuty only in the management account, which automatically inspects all member accounts.",
+          "explanation": "GuardDuty must be enabled in member accounts; the management account does not automatically scan members without Org integration."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "takeaway": "Multi-account GuardDuty / Security Hub / Macie / Inspector / Access Analyzer = **Organizations Delegated Administrator** (Security Tooling account)."
     },
     {
@@ -1794,12 +1794,12 @@
       "prompt": "A company with 500 project teams wants developers to start/stop only EC2 instances belonging to their own project without updating IAM policies whenever a new project is created. Which IAM condition achieves this?",
       "options": [
         {
-          "label": "Use ABAC with `\"StringEquals\": {\"aws:ResourceTag/project\": \"${aws:PrincipalTag/project}\"}` and restrict `ec2:CreateTags`/`DeleteTags` so users cannot re-tag instances.",
-          "explanation": "Correct. Matching `aws:ResourceTag` against `aws:PrincipalTag` scales to unlimited projects without editing IAM policies, provided tag modification is locked down."
-        },
-        {
           "label": "Create 500 separate IAM roles with hardcoded EC2 instance ARNs.",
           "explanation": "Hardcoded ARNs do not scale and require policy edits on every new project/instance."
+        },
+        {
+          "label": "Use ABAC with `\"StringEquals\": {\"aws:ResourceTag/project\": \"${aws:PrincipalTag/project}\"}` and restrict `ec2:CreateTags`/`DeleteTags` so users cannot re-tag instances.",
+          "explanation": "Correct. Matching `aws:ResourceTag` against `aws:PrincipalTag` scales to unlimited projects without editing IAM policies, provided tag modification is locked down."
         },
         {
           "label": "Attach an Organizations SCP per project team.",
@@ -1810,7 +1810,7 @@
           "explanation": "Source IP does not distinguish project ownership."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "takeaway": "Scale least-privilege across hundreds of teams without policy churn = **ABAC** (`aws:ResourceTag/k == ${aws:PrincipalTag/k}`) + lock down tagging permissions."
     },
     {
@@ -1823,6 +1823,10 @@
       "prompt": "A compliance mandate requires FIPS 140-3 Level 3 single-tenant dedicated HSMs where the customer has exclusive cryptographic officer control and can perform custom PKCS#11 operations. Which AWS service is required?",
       "options": [
         {
+          "label": "AWS Certificate Manager Private CA.",
+          "explanation": "ACM PCA issues X.509 certificates, not general-purpose single-tenant PKCS#11 HSMs."
+        },
+        {
           "label": "AWS CloudHSM (or AWS KMS Custom Key Store backed by CloudHSM).",
           "explanation": "Correct. CloudHSM provides dedicated single-tenant FIPS 140-3 Level 3 HSMs with customer-controlled Crypto Officer credentials and PKCS#11/JCE/CNG APIs."
         },
@@ -1833,13 +1837,9 @@
         {
           "label": "AWS Secrets Manager with automatic rotation.",
           "explanation": "Secrets Manager stores secrets encrypted by KMS, not single-tenant PKCS#11 HSMs."
-        },
-        {
-          "label": "AWS Certificate Manager Private CA.",
-          "explanation": "ACM PCA issues X.509 certificates, not general-purpose single-tenant PKCS#11 HSMs."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "takeaway": "Single-tenant dedicated HSM + exclusive Crypto Officer + PKCS#11 = **AWS CloudHSM** (or KMS Custom Key Store)."
     },
     {
@@ -1852,26 +1852,26 @@
       "prompt": "Which TWO statements about AWS Organizations Service Control Policies (SCPs) are true? (Choose TWO.)",
       "options": [
         {
-          "label": "SCPs restrict the root user of member accounts, but NEVER restrict any user or role in the Organizations management account.",
-          "explanation": "Correct. The management account is always exempt from SCPs — one reason never to run workloads in it."
+          "label": "Attaching an `Allow *` SCP automatically grants AdministratorAccess to all IAM users in the member account.",
+          "explanation": "Incorrect. SCPs only set the maximum permission boundary; they never grant permissions."
         },
         {
           "label": "SCPs do not affect service-linked roles or resource-based policies accessed by external accounts.",
           "explanation": "Correct. Service-linked roles are exempt from SCPs, and external principals accessing your resources require RCPs rather than SCPs."
         },
         {
-          "label": "Attaching an `Allow *` SCP automatically grants AdministratorAccess to all IAM users in the member account.",
-          "explanation": "Incorrect. SCPs only set the maximum permission boundary; they never grant permissions."
+          "label": "SCPs restrict the root user of member accounts, but NEVER restrict any user or role in the Organizations management account.",
+          "explanation": "Correct. The management account is always exempt from SCPs — one reason never to run workloads in it."
         },
         {
           "label": "A member account root user can detach an SCP applied to its OU.",
           "explanation": "Incorrect. Only the management account (or delegated admin) can manage SCPs."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "correctIndices": [
-        0,
-        1
+        1,
+        2
       ],
       "takeaway": "SCP golden rules: **never affects management account**, **never affects service-linked roles**, **affects member root user**, **never grants permissions**."
     },
@@ -1916,16 +1916,16 @@
           "explanation": "Correct. GuardDuty Malware Protection for S3 scans newly uploaded objects automatically and tags scan results so downstream workflows only process NO_THREATS_FOUND objects."
         },
         {
+          "label": "S3 Server Access Logging alone",
+          "explanation": "Incorrect. Access logs record HTTP requests but do not inspect object payloads for malware."
+        },
+        {
           "label": "Amazon Inspector EC2 agent on the S3 bucket",
           "explanation": "Incorrect. Inspector scans EC2 instances, ECR images, and Lambda functions, not uploaded S3 user files."
         },
         {
           "label": "AWS Shield Advanced on the S3 bucket",
           "explanation": "Incorrect. Shield Advanced mitigates DDoS attacks, not malware inside uploaded files."
-        },
-        {
-          "label": "S3 Server Access Logging alone",
-          "explanation": "Incorrect. Access logs record HTTP requests but do not inspect object payloads for malware."
         }
       ],
       "correctIndex": 0,
@@ -1939,23 +1939,23 @@
       "prompt": "An auditor asks for cryptographic proof that CloudTrail log files stored in an S3 archive bucket have not been modified or deleted since AWS delivered them. Which feature provides this proof?",
       "options": [
         {
-          "label": "CloudTrail Log File Integrity Validation (SHA-256 hashes + RSA-signed digest files) verified with aws cloudtrail validate-logs",
-          "explanation": "Correct. Log File Integrity Validation generates signed hourly digest files chaining every log file hash so any tampering or deletion is cryptographically detectable."
-        },
-        {
-          "label": "Enabling S3 Transfer Acceleration",
-          "explanation": "Incorrect. Transfer Acceleration speeds up uploads over CloudFront edge locations and provides no tamper detection."
-        },
-        {
           "label": "Enabling CloudWatch Logs retention",
           "explanation": "Incorrect. Log retention controls expiry, not cryptographic tamper proof."
         },
         {
           "label": "SSE-S3 encryption alone",
           "explanation": "Incorrect. SSE-S3 encrypts data at rest but does not prove whether an authorized principal later altered or deleted a file."
+        },
+        {
+          "label": "CloudTrail Log File Integrity Validation (SHA-256 hashes + RSA-signed digest files) verified with aws cloudtrail validate-logs",
+          "explanation": "Correct. Log File Integrity Validation generates signed hourly digest files chaining every log file hash so any tampering or deletion is cryptographically detectable."
+        },
+        {
+          "label": "Enabling S3 Transfer Acceleration",
+          "explanation": "Incorrect. Transfer Acceleration speeds up uploads over CloudFront edge locations and provides no tamper detection."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "trapNote": "Cryptographic proof of unmodified CloudTrail logs = Log File Integrity Validation (and pair with S3 Object Lock for immutability)."
     },
     {
@@ -1966,23 +1966,23 @@
       "prompt": "GuardDuty flags a production EC2 instance communicating with a known crypto-mining C2 server. What is the correct FIRST containment sequence to preserve volatile memory and EBS forensic evidence?",
       "options": [
         {
-          "label": "Terminate the EC2 instance immediately to stop the attack",
-          "explanation": "Incorrect. Terminating the instance destroys volatile memory and may delete root EBS volumes if DeleteOnTermination is true."
-        },
-        {
-          "label": "Replace the instance security group with an isolation SG (blocking egress/ingress), disable termination protection changes, capture memory/EBS snapshots, and revoke the IAM role sessions",
-          "explanation": "Correct. Swapping to an isolation security group preserves volatile RAM and disk state for forensics while immediately severing C2 traffic and revoking temporary role credentials."
+          "label": "Delete the VPC Internet Gateway",
+          "explanation": "Incorrect. Deleting the IGW causes an outage for every healthy workload in the VPC."
         },
         {
           "label": "Reboot the instance and run yum update",
           "explanation": "Incorrect. Rebooting wipes RAM/process memory and alters forensic artifacts."
         },
         {
-          "label": "Delete the VPC Internet Gateway",
-          "explanation": "Incorrect. Deleting the IGW causes an outage for every healthy workload in the VPC."
+          "label": "Replace the instance security group with an isolation SG (blocking egress/ingress), disable termination protection changes, capture memory/EBS snapshots, and revoke the IAM role sessions",
+          "explanation": "Correct. Swapping to an isolation security group preserves volatile RAM and disk state for forensics while immediately severing C2 traffic and revoking temporary role credentials."
+        },
+        {
+          "label": "Terminate the EC2 instance immediately to stop the attack",
+          "explanation": "Incorrect. Terminating the instance destroys volatile memory and may delete root EBS volumes if DeleteOnTermination is true."
         }
       ],
-      "correctIndex": 1,
+      "correctIndex": 2,
       "trapNote": "Contain EC2 compromises via isolation Security Group + EBS snapshots + IAM session revocation — never terminate or reboot first."
     },
     {
@@ -1993,10 +1993,6 @@
       "prompt": "An attacker exfiltrated temporary STS credentials from an EC2 instance metadata endpoint (IMDSv1). Removing the instance profile from the EC2 instance does NOT immediately invalidate the already-issued STS tokens. How do you immediately revoke all existing sessions for that role?",
       "options": [
         {
-          "label": "Attach an inline policy to the role with Effect: Deny on Action: * conditioned on aws:TokenIssueTime < current UTC timestamp (via Revoke Active Sessions)",
-          "explanation": "Correct. Adding an explicit Deny policy conditioned on aws:TokenIssueTime immediately invalidates all previously issued STS tokens for that role."
-        },
-        {
           "label": "Rotate the AWS account root password",
           "explanation": "Incorrect. Root password rotation has no effect on active IAM role STS tokens."
         },
@@ -2005,11 +2001,15 @@
           "explanation": "Incorrect. Waiting leaves the attacker with active access during the incident."
         },
         {
+          "label": "Attach an inline policy to the role with Effect: Deny on Action: * conditioned on aws:TokenIssueTime < current UTC timestamp (via Revoke Active Sessions)",
+          "explanation": "Correct. Adding an explicit Deny policy conditioned on aws:TokenIssueTime immediately invalidates all previously issued STS tokens for that role."
+        },
+        {
           "label": "Disable CloudTrail in that Region",
           "explanation": "Incorrect. Disabling CloudTrail blinds incident responders and does not revoke credentials."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "trapNote": "Immediate STS role session revocation uses an explicit Deny conditioned on aws:TokenIssueTime (and enforce IMDSv2 to prevent recurrence)."
     },
     {
@@ -2047,23 +2047,23 @@
       "prompt": "A static site served by CloudFront must keep its S3 origin bucket completely private while supporting SSE-KMS encrypted objects and all AWS Regions. Which origin authentication mechanism should you use?",
       "options": [
         {
-          "label": "CloudFront Origin Access Control (OAC) with an S3 bucket policy + KMS key policy granting cloudfront.amazonaws.com scoped by aws:SourceArn",
-          "explanation": "Correct. OAC supersedes legacy OAI, supports SSE-KMS and all Regions via SigV4 signing, and locks S3 access strictly to your CloudFront distribution ARN."
-        },
-        {
-          "label": "Legacy Origin Access Identity (OAI) with SSE-KMS",
-          "explanation": "Incorrect. Legacy OAI does not support SSE-KMS encrypted S3 objects."
-        },
-        {
           "label": "Enable S3 static website hosting and make the bucket public-read",
           "explanation": "Incorrect. Public-read violates the requirement to keep the S3 origin private."
         },
         {
           "label": "Embed IAM user access keys in a Lambda@Edge origin request function",
           "explanation": "Incorrect. Embedding static credentials is insecure and unnecessary when OAC exists."
+        },
+        {
+          "label": "CloudFront Origin Access Control (OAC) with an S3 bucket policy + KMS key policy granting cloudfront.amazonaws.com scoped by aws:SourceArn",
+          "explanation": "Correct. OAC supersedes legacy OAI, supports SSE-KMS and all Regions via SigV4 signing, and locks S3 access strictly to your CloudFront distribution ARN."
+        },
+        {
+          "label": "Legacy Origin Access Identity (OAI) with SSE-KMS",
+          "explanation": "Incorrect. Legacy OAI does not support SSE-KMS encrypted S3 objects."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "trapNote": "Private CloudFront + S3 + SSE-KMS = Origin Access Control (OAC) with aws:SourceArn on both bucket and KMS policies."
     },
     {
@@ -2074,10 +2074,6 @@
       "prompt": "Security requires eliminating bastion hosts, public IPs, and inbound SSH port 22 while recording full interactive shell sessions to an encrypted S3 bucket. Which AWS capability delivers this?",
       "options": [
         {
-          "label": "AWS Systems Manager Session Manager with VPC interface endpoints (ssm, ssmmessages, ec2messages) and KMS-encrypted S3 session logging",
-          "explanation": "Correct. Session Manager provides IAM-authenticated, audited shell access with zero inbound ports and automatic S3/CloudWatch session logging."
-        },
-        {
           "label": "EC2 Instance Connect with 0.0.0.0/0 on port 22",
           "explanation": "Incorrect. Opening port 22 to 0.0.0.0/0 violates the zero-inbound-SSH requirement."
         },
@@ -2086,11 +2082,15 @@
           "explanation": "Incorrect. Shared SSH keys break individual accountability and still expose port 22."
         },
         {
+          "label": "AWS Systems Manager Session Manager with VPC interface endpoints (ssm, ssmmessages, ec2messages) and KMS-encrypted S3 session logging",
+          "explanation": "Correct. Session Manager provides IAM-authenticated, audited shell access with zero inbound ports and automatic S3/CloudWatch session logging."
+        },
+        {
           "label": "VPC Peering to a public jump box",
           "explanation": "Incorrect. A public jump box is still a bastion host."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "trapNote": "No bastion + no port 22 + audited shell logs = SSM Session Manager."
     },
     {
@@ -2101,23 +2101,23 @@
       "prompt": "Application teams need permission to create IAM roles for their own Lambda functions, but they must NEVER be able to escalate privileges to AdministratorAccess or remove their own guardrails. What IAM pattern enforces this safely?",
       "options": [
         {
-          "label": "Allow iam:CreateRole ONLY with Condition StringEquals iam:PermissionsBoundary = <approved-boundary-arn>, and deny modifying or detaching that boundary",
-          "explanation": "Correct. Requiring a specific permissions boundary on every newly created role caps maximum effective permissions so developers cannot escalate privileges."
-        },
-        {
-          "label": "Grant iam:* on * and rely on AWS Config to alert if an admin role is created",
-          "explanation": "Incorrect. Detective alerting after the fact allows immediate privilege escalation."
+          "label": "Use resource tags on Lambda functions without restricting iam:CreateRole",
+          "explanation": "Incorrect. Lambda tags do not restrict what policies can be attached to newly created IAM roles."
         },
         {
           "label": "Create an IAM Group with AdministratorAccess for team leads",
           "explanation": "Incorrect. Granting AdministratorAccess directly violates least privilege."
         },
         {
-          "label": "Use resource tags on Lambda functions without restricting iam:CreateRole",
-          "explanation": "Incorrect. Lambda tags do not restrict what policies can be attached to newly created IAM roles."
+          "label": "Allow iam:CreateRole ONLY with Condition StringEquals iam:PermissionsBoundary = <approved-boundary-arn>, and deny modifying or detaching that boundary",
+          "explanation": "Correct. Requiring a specific permissions boundary on every newly created role caps maximum effective permissions so developers cannot escalate privileges."
+        },
+        {
+          "label": "Grant iam:* on * and rely on AWS Config to alert if an admin role is created",
+          "explanation": "Incorrect. Detective alerting after the fact allows immediate privilege escalation."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "trapNote": "Delegated IAM role creation without privilege escalation = mandatory iam:PermissionsBoundary condition on iam:CreateRole."
     },
     {
@@ -2128,23 +2128,23 @@
       "prompt": "A mobile app authenticates users via SAML/OIDC and then needs temporary, least-privilege AWS STS credentials so each user can upload files only to s3://app-uploads/${cognito-identity.amazonaws.com:sub}/*. Which Cognito component issues those AWS STS credentials?",
       "options": [
         {
-          "label": "Amazon Cognito Identity Pool (Federated Identities) exchanging the ID token for scoped IAM role STS credentials",
-          "explanation": "Correct. Cognito User Pools handle authentication/JWTs, whereas Cognito Identity Pools exchange tokens for temporary AWS STS credentials scoped by ${cognito-identity.amazonaws.com:sub}."
-        },
-        {
-          "label": "Amazon Cognito User Pool alone without an Identity Pool",
-          "explanation": "Incorrect. User Pools issue OIDC JWTs, not AWS IAM/STS credentials for direct S3 API calls."
+          "label": "AWS Secrets Manager rotation Lambda",
+          "explanation": "Incorrect. Secrets Manager stores and rotates secrets, not per-user mobile federation."
         },
         {
           "label": "AWS IAM Identity Center",
           "explanation": "Incorrect. IAM Identity Center is for workforce access to AWS accounts and business apps, not consumer mobile apps."
         },
         {
-          "label": "AWS Secrets Manager rotation Lambda",
-          "explanation": "Incorrect. Secrets Manager stores and rotates secrets, not per-user mobile federation."
+          "label": "Amazon Cognito User Pool alone without an Identity Pool",
+          "explanation": "Incorrect. User Pools issue OIDC JWTs, not AWS IAM/STS credentials for direct S3 API calls."
+        },
+        {
+          "label": "Amazon Cognito Identity Pool (Federated Identities) exchanging the ID token for scoped IAM role STS credentials",
+          "explanation": "Correct. Cognito User Pools handle authentication/JWTs, whereas Cognito Identity Pools exchange tokens for temporary AWS STS credentials scoped by ${cognito-identity.amazonaws.com:sub}."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 3,
       "trapNote": "User Pool = authentication (JWTs); Identity Pool = authorization to AWS APIs via temporary STS credentials."
     },
     {
@@ -2155,23 +2155,23 @@
       "prompt": "An IAM role has an identity policy granting kms:Decrypt on a customer managed KMS key, yet calls to kms:Decrypt still fail with AccessDeniedException. There are no SCPs or permission boundaries. What is the most likely cause?",
       "options": [
         {
-          "label": "The KMS key policy does not delegate permission to the account root (arn:aws:iam::ACCT:root) and does not explicitly list the IAM role",
-          "explanation": "Correct. Unlike most AWS services, KMS requires the key policy to either grant the principal directly or enable IAM policies by trusting the account root."
-        },
-        {
-          "label": "KMS automatic key rotation is enabled",
-          "explanation": "Incorrect. Automatic key rotation preserves access to previously encrypted ciphertext seamlessly."
-        },
-        {
           "label": "The key is a symmetric AES-256 key instead of RSA",
           "explanation": "Incorrect. Symmetric KMS keys support kms:Decrypt normally."
         },
         {
           "label": "CloudTrail is logging KMS data events",
           "explanation": "Incorrect. Logging does not block decryption."
+        },
+        {
+          "label": "KMS automatic key rotation is enabled",
+          "explanation": "Incorrect. Automatic key rotation preserves access to previously encrypted ciphertext seamlessly."
+        },
+        {
+          "label": "The KMS key policy does not delegate permission to the account root (arn:aws:iam::ACCT:root) and does not explicitly list the IAM role",
+          "explanation": "Correct. Unlike most AWS services, KMS requires the key policy to either grant the principal directly or enable IAM policies by trusting the account root."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 3,
       "trapNote": "KMS IAM identity policies ONLY take effect if the KMS Key Policy delegates to the account root (or grants the principal directly)."
     },
     {
@@ -2182,23 +2182,23 @@
       "prompt": "A regulated workload requires customer-managed KMS keys with automatic annual cryptographic key rotation and zero risk of key material expiring permanently if an external HSM goes offline. Which KMS key material origin should you choose?",
       "options": [
         {
-          "label": "AWS_KMS (AWS KMS-generated symmetric key material) with automatic rotation enabled",
-          "explanation": "Correct. AWS_KMS keys support automatic annual (or custom-period) rotation, high durability across AZs, and never expire or require manual re-import."
-        },
-        {
-          "label": "EXTERNAL (imported key material)",
-          "explanation": "Incorrect. Imported key material does not support automatic rotation and can be lost permanently if deleted or expired without an external backup."
-        },
-        {
           "label": "AWS_CLOUDHSM custom key store without multi-AZ HSMs",
           "explanation": "Incorrect. A single HSM creates availability risk and requires managing CloudHSM clusters."
         },
         {
+          "label": "AWS_KMS (AWS KMS-generated symmetric key material) with automatic rotation enabled",
+          "explanation": "Correct. AWS_KMS keys support automatic annual (or custom-period) rotation, high durability across AZs, and never expire or require manual re-import."
+        },
+        {
           "label": "SSE-C with client-side passwords",
           "explanation": "Incorrect. SSE-C is not a KMS key origin and shifts all key durability/rotation burden to the client."
+        },
+        {
+          "label": "EXTERNAL (imported key material)",
+          "explanation": "Incorrect. Imported key material does not support automatic rotation and can be lost permanently if deleted or expired without an external backup."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "trapNote": "Automatic rotation + AWS-managed durability = AWS_KMS origin (EXTERNAL imported keys do NOT support automatic rotation)."
     },
     {
@@ -2208,10 +2208,6 @@
       "isDiagnosticTrap": true,
       "prompt": "An RDS PostgreSQL database credential must be automatically rotated every 30 days using a managed rotation schedule and replicated to a DR Region for cross-Region failover. Which service is purpose-built for this?",
       "options": [
-        {
-          "label": "AWS Secrets Manager with managed RDS rotation and multi-Region secret replication",
-          "explanation": "Correct. Secrets Manager natively supports scheduled RDS credential rotation and automatic multi-Region secret replication."
-        },
         {
           "label": "SSM Parameter Store Standard tier SecureString",
           "explanation": "Incorrect. Parameter Store does not provide built-in managed RDS credential rotation or native multi-Region replication."
@@ -2223,9 +2219,13 @@
         {
           "label": "AWS Certificate Manager (ACM)",
           "explanation": "Incorrect. ACM manages TLS/X.509 certificates, not database passwords."
+        },
+        {
+          "label": "AWS Secrets Manager with managed RDS rotation and multi-Region secret replication",
+          "explanation": "Correct. Secrets Manager natively supports scheduled RDS credential rotation and automatic multi-Region secret replication."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 3,
       "trapNote": "Built-in database credential rotation + multi-Region replication = AWS Secrets Manager."
     }
   ],

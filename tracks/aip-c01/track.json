@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.4",
+  "version": "1.1.5",
   "id": "aip-c01",
   "code": "AIP-C01",
   "title": "AWS AIP-C01 Workbench",
@@ -900,6 +900,10 @@
           "prompt": "Users query a Bedrock Knowledge Base with exact AWS error codes (`ERR_NET_4092`) and part numbers. Pure semantic vector search retrieves conceptually related paragraphs but misses the exact error code. What improves retrieval accuracy with minimal rebuild?",
           "options": [
             {
+              "label": "Disable chunk overlap during document ingestion.",
+              "explanation": "Removing overlap can worsen boundary recall rather than fix exact-keyword matching."
+            },
+            {
               "label": "Enable Hybrid Search (combining vector similarity with BM25 lexical keyword search) and add a reranker model.",
               "explanation": "Correct. Hybrid search matches exact tokens (`ERR_NET_4092`) via BM25 while preserving semantic recall, and reranking sharpens top-K relevance."
             },
@@ -908,15 +912,11 @@
               "explanation": "Higher temperature increases generation randomness/hallucination and does not fix retrieval recall."
             },
             {
-              "label": "Disable chunk overlap during document ingestion.",
-              "explanation": "Removing overlap can worsen boundary recall rather than fix exact-keyword matching."
-            },
-            {
               "label": "Switch from `Converse` API to `InvokeModel`.",
               "explanation": "The invocation API does not change vector retrieval behavior."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "takeaway": "Exact SKUs / error codes / acronyms failing in RAG = enable **Hybrid Search (Vector + Keyword/BM25)** + **Reranker**."
         }
       ]
@@ -967,16 +967,16 @@
               "explanation": "Correct. A managed Knowledge Base provides retrieve-and-cite without a customer-operated vector store or idle OpenSearch Serverless OCUs."
             },
             {
+              "label": "Paste all 40 documents into the system prompt on every request.",
+              "explanation": "A growing corpus will exceed the context window and still will not produce managed citations or metadata filters."
+            },
+            {
               "label": "Create an OpenSearch Serverless collection with the minimum OCU and leave it running between study sessions.",
               "explanation": "OpenSearch Serverless bills for provisioned OCUs even when idle. It is the wrong default when no custom index is required."
             },
             {
               "label": "Fine-tune Nova Micro on the 40 documents so citations are stored in the weights.",
               "explanation": "Fine-tuning does not provide source citations or immediate removal when a document is deleted."
-            },
-            {
-              "label": "Paste all 40 documents into the system prompt on every request.",
-              "explanation": "A growing corpus will exceed the context window and still will not produce managed citations or metadata filters."
             }
           ],
           "correctIndex": 0,
@@ -1026,23 +1026,23 @@
           "prompt": "A finance team needs a multi-step GenAI workflow that extracts invoice fields, validates totals in DynamoDB, pauses up to 48 hours for manager approval if over $10,000, and retries transient Bedrock throttling automatically. Which orchestrator fits best?",
           "options": [
             {
-              "label": "AWS Step Functions (`waitForTaskToken` callback pattern) with native Bedrock integration and retry/backoff policies.",
-              "explanation": "Correct. Step Functions natively handles 48-hour human-in-the-loop pauses, durable state, and exponential-backoff retries on Bedrock throttling."
+              "label": "A single Bedrock `Converse` call with `maxTokens` set to 4096.",
+              "explanation": "A single LLM call cannot pause for external human approval or maintain durable workflow state."
             },
             {
               "label": "A single synchronous AWS Lambda function sleeping until the manager approves.",
               "explanation": "Lambda max timeout is 15 minutes — it cannot pause for 48 hours."
             },
             {
-              "label": "A single Bedrock `Converse` call with `maxTokens` set to 4096.",
-              "explanation": "A single LLM call cannot pause for external human approval or maintain durable workflow state."
+              "label": "AWS Step Functions (`waitForTaskToken` callback pattern) with native Bedrock integration and retry/backoff policies.",
+              "explanation": "Correct. Step Functions natively handles 48-hour human-in-the-loop pauses, durable state, and exponential-backoff retries on Bedrock throttling."
             },
             {
               "label": "Amazon CloudFront Functions.",
               "explanation": "CloudFront Functions run <1 ms at the edge with no network calls."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "takeaway": "Long-running GenAI workflows with human approval + durable retries = **AWS Step Functions** (`waitForTaskToken`) + Bedrock."
         }
       ]
@@ -1089,23 +1089,23 @@
           "prompt": "A healthcare RAG assistant occasionally invents medication dosages that are NOT present in the retrieved clinical guidelines. You need an automated runtime check that blocks ungrounded claims before returning the response to clinicians. What should you enable?",
           "options": [
             {
-              "label": "Amazon Bedrock Guardrails with Contextual Grounding (`GROUNDING` and `RELEVANCE` filters) evaluated against the retrieved source chunks.",
-              "explanation": "Correct. Contextual Grounding mathematically compares the model response against the grounding source and blocks unsupported hallucinations."
-            },
-            {
               "label": "AWS WAFv2 SQL Injection Managed Rule Group on the API Gateway.",
               "explanation": "WAFv2 inspects HTTP attacks, not semantic groundedness of LLM outputs."
             },
             {
-              "label": "Increase `topP` to `1.0` in `inferenceConfig`.",
-              "explanation": "Increasing `topP` widens token sampling and can increase hallucinations."
-            },
-            {
               "label": "Enable S3 Object Lock on the Knowledge Base bucket.",
               "explanation": "S3 Object Lock prevents object deletion but does not check LLM hallucinations at runtime."
+            },
+            {
+              "label": "Amazon Bedrock Guardrails with Contextual Grounding (`GROUNDING` and `RELEVANCE` filters) evaluated against the retrieved source chunks.",
+              "explanation": "Correct. Contextual Grounding mathematically compares the model response against the grounding source and blocks unsupported hallucinations."
+            },
+            {
+              "label": "Increase `topP` to `1.0` in `inferenceConfig`.",
+              "explanation": "Increasing `topP` widens token sampling and can increase hallucinations."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "takeaway": "Runtime hallucination blocking in RAG = **Bedrock Guardrails Contextual Grounding**."
         }
       ]
@@ -1152,23 +1152,23 @@
           "prompt": "A private-subnet application must call Bedrock Converse without an internet path, and the security team wants Claude Opus blocked while Nova remains allowed. Where do you enforce the model restriction?",
           "options": [
             {
-              "label": "Attach a VPC endpoint policy on the bedrock-runtime Interface endpoint that allows Converse and denies the Claude Opus foundation-model ARN.",
-              "explanation": "Correct. The endpoint policy can allow an action and deny a specific model ARN. The security group only filters network traffic such as TCP 443."
-            },
-            {
-              "label": "Add a security group egress rule that denies the Claude Opus model id.",
-              "explanation": "Security groups filter IP, protocol, and port. They cannot match a foundation-model ARN."
-            },
-            {
               "label": "Turn on model invocation logging with text delivery enabled.",
               "explanation": "Logging records calls after they happen. It does not block a model, and text delivery stores prompt bodies."
             },
             {
+              "label": "Attach a VPC endpoint policy on the bedrock-runtime Interface endpoint that allows Converse and denies the Claude Opus foundation-model ARN.",
+              "explanation": "Correct. The endpoint policy can allow an action and deny a specific model ARN. The security group only filters network traffic such as TCP 443."
+            },
+            {
               "label": "Create a NAT gateway and rely on a Network ACL to block Opus.",
               "explanation": "A NAT gateway sends traffic toward the internet, which is the opposite of the private-path requirement. NACLs also cannot match a model id."
+            },
+            {
+              "label": "Add a security group egress rule that denies the Claude Opus model id.",
+              "explanation": "Security groups filter IP, protocol, and port. They cannot match a foundation-model ARN."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "takeaway": "Private Bedrock path = **Interface VPC endpoint**. Deny a specific model = **VPC endpoint policy**, not a security group."
         }
       ]
@@ -1215,8 +1215,8 @@
           "prompt": "A legal-review app sends the same 18,000-token contract policy as a system prompt on every interactive user turn (50,000 turns/day), causing high input-token bills and slow time-to-first-token (TTFT). What is the most effective optimization?",
           "options": [
             {
-              "label": "Enable Amazon Bedrock Prompt Caching with a cache checkpoint after the static 18,000-token system prompt.",
-              "explanation": "Correct. Prompt Caching reuses the KV cache for repeated static prefixes, cutting input token costs and TTFT significantly."
+              "label": "Disable streaming (`Converse` instead of `ConverseStream`).",
+              "explanation": "Disabling streaming worsens perceived TTFT and does not reduce input token cost."
             },
             {
               "label": "Move interactive user chat turns to Bedrock Batch Inference.",
@@ -1227,11 +1227,11 @@
               "explanation": "Fine-tuning is expensive, requires Provisioned Throughput, and is unnecessary when the static prefix fits in Prompt Caching."
             },
             {
-              "label": "Disable streaming (`Converse` instead of `ConverseStream`).",
-              "explanation": "Disabling streaming worsens perceived TTFT and does not reduce input token cost."
+              "label": "Enable Amazon Bedrock Prompt Caching with a cache checkpoint after the static 18,000-token system prompt.",
+              "explanation": "Correct. Prompt Caching reuses the KV cache for repeated static prefixes, cutting input token costs and TTFT significantly."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 3,
           "takeaway": "Repeated long static system prompts / documents in interactive chat = **Bedrock Prompt Caching** (lower cost + faster TTFT)."
         }
       ]
@@ -1272,23 +1272,23 @@
           "prompt": "Before promoting a cheaper foundation model for a customer-support RAG bot, you want to evaluate 2,000 real queries for factual correctness, completeness, and faithfulness to retrieved chunks overnight without hiring human raters. Which approach fits?",
           "options": [
             {
-              "label": "Run an Amazon Bedrock Model Evaluation (RAG Evaluation) job using LLM-as-a-Judge against a JSONL dataset in S3.",
-              "explanation": "Correct. Bedrock LLM-as-a-Judge natively scores RAG faithfulness, correctness, and completeness across thousands of prompts automatically."
-            },
-            {
-              "label": "Check only CloudWatch `InvocationLatency` metrics.",
-              "explanation": "Latency metrics measure speed, not answer quality or faithfulness."
+              "label": "Rely solely on `ROUGE-1` word overlap for open-ended RAG answers.",
+              "explanation": "Lexical overlap misses paraphrased correct answers and fails to detect subtle factual contradictions."
             },
             {
               "label": "Run `aws bedrock list-foundation-models` to compare model parameter counts.",
               "explanation": "Parameter count does not validate accuracy on your domain RAG dataset."
             },
             {
-              "label": "Rely solely on `ROUGE-1` word overlap for open-ended RAG answers.",
-              "explanation": "Lexical overlap misses paraphrased correct answers and fails to detect subtle factual contradictions."
+              "label": "Run an Amazon Bedrock Model Evaluation (RAG Evaluation) job using LLM-as-a-Judge against a JSONL dataset in S3.",
+              "explanation": "Correct. Bedrock LLM-as-a-Judge natively scores RAG faithfulness, correctness, and completeness across thousands of prompts automatically."
+            },
+            {
+              "label": "Check only CloudWatch `InvocationLatency` metrics.",
+              "explanation": "Latency metrics measure speed, not answer quality or faithfulness."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "takeaway": "Automated large-scale evaluation of open-ended RAG quality (faithfulness, correctness, completeness) = **Bedrock Model Evaluation (LLM-as-a-Judge)**."
         }
       ]
@@ -1329,33 +1329,29 @@
           "prompt": "A team iterates on system prompts in Amazon Bedrock Prompt Management and wants production microservices to never change behavior when engineers edit the DRAFT prompt. How should production invoke prompts?",
           "options": [
             {
-              "label": "Create immutable numbered Prompt Versions and reference a specific version ARN in production",
-              "explanation": "Correct. Immutable numbered Prompt Versions freeze the template, variables, and model config so edits to DRAFT never affect production until an explicit version promotion."
-            },
-            {
               "label": "Invoke DRAFT directly in production and ask engineers not to save during business hours",
               "explanation": "Incorrect. Calling DRAFT exposes production immediately to untested prompt edits."
             },
             {
-              "label": "Store prompts in S3 with public read access",
-              "explanation": "Incorrect. Public S3 buckets create a security exposure and lack Bedrock Prompt Management versioning/testing."
-            },
-            {
               "label": "Hardcode prompts inside container base images only",
               "explanation": "Incorrect. Rebuilding container images for every prompt tweak slows iteration and loses centralized prompt governance."
+            },
+            {
+              "label": "Create immutable numbered Prompt Versions and reference a specific version ARN in production",
+              "explanation": "Correct. Immutable numbered Prompt Versions freeze the template, variables, and model config so edits to DRAFT never affect production until an explicit version promotion."
+            },
+            {
+              "label": "Store prompts in S3 with public read access",
+              "explanation": "Incorrect. Public S3 buckets create a security exposure and lack Bedrock Prompt Management versioning/testing."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "trapNote": "Always pin production to immutable Bedrock Prompt Versions, never DRAFT."
         },
         {
           "id": "aip-dp-2.2-2",
           "prompt": "A customer support assistant sends 75% simple FAQ queries and 25% complex multi-step reasoning queries to a flagship model, exceeding budget. How can you cut inference cost while preserving quality on complex requests?",
           "options": [
-            {
-              "label": "Use Amazon Bedrock Intelligent Prompt Routing (or a lightweight intent router) to route simple queries to a fast/low-cost model and complex queries to the flagship model",
-              "explanation": "Correct. Model-tier routing matches query difficulty to model capability, slashing token spend while keeping high accuracy on hard queries."
-            },
             {
               "label": "Set max_tokens to 20 on the flagship model",
               "explanation": "Incorrect. Truncating outputs to 20 tokens breaks complex answers."
@@ -1365,11 +1361,15 @@
               "explanation": "Incorrect. Temperature controls randomness, not cost or routing."
             },
             {
+              "label": "Use Amazon Bedrock Intelligent Prompt Routing (or a lightweight intent router) to route simple queries to a fast/low-cost model and complex queries to the flagship model",
+              "explanation": "Correct. Model-tier routing matches query difficulty to model capability, slashing token spend while keeping high accuracy on hard queries."
+            },
+            {
               "label": "Disable all system prompts",
               "explanation": "Incorrect. Removing system instructions degrades accuracy and safety without solving model over-provisioning."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "trapNote": "High volume of simple + complex queries -> Bedrock Intelligent Prompt Routing across model tiers."
         }
       ]
@@ -1410,23 +1410,23 @@
           "prompt": "A financial RAG assistant occasionally fabricates policy numbers that do not appear in the retrieved Knowledge Base chunks. Which Amazon Bedrock Guardrails feature directly detects and blocks ungrounded statements at inference time?",
           "options": [
             {
-              "label": "Contextual Grounding Check (grounding and relevance thresholds)",
-              "explanation": "Correct. Contextual Grounding evaluates whether generated claims are supported by the retrieved source passages and whether the answer addresses the user query, blocking hallucinations above threshold."
-            },
-            {
               "label": "Word filters blocking the word \"hallucination\"",
               "explanation": "Incorrect. Keyword filters cannot detect fabricated policy numbers or ungrounded claims."
+            },
+            {
+              "label": "Enabling S3 Versioning on the Knowledge Base bucket",
+              "explanation": "Incorrect. S3 Versioning tracks document history, not runtime response faithfulness."
             },
             {
               "label": "Increasing top_p to 0.99",
               "explanation": "Incorrect. Raising top_p increases sampling diversity and can worsen hallucinations."
             },
             {
-              "label": "Enabling S3 Versioning on the Knowledge Base bucket",
-              "explanation": "Incorrect. S3 Versioning tracks document history, not runtime response faithfulness."
+              "label": "Contextual Grounding Check (grounding and relevance thresholds)",
+              "explanation": "Correct. Contextual Grounding evaluates whether generated claims are supported by the retrieved source passages and whether the answer addresses the user query, blocking hallucinations above threshold."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 3,
           "trapNote": "Runtime RAG hallucination blocking = Bedrock Guardrails Contextual Grounding Check."
         },
         {
@@ -1434,23 +1434,23 @@
           "prompt": "A healthcare chat app must automatically redact patient SSNs and email addresses from both user inputs and model outputs before responses reach the browser. Which control enforces this with minimal custom code?",
           "options": [
             {
-              "label": "Amazon Bedrock Guardrails Sensitive Information Filters configured to ANONYMIZE/BLOCK PII entities",
-              "explanation": "Correct. Guardrails Sensitive Information Filters inspect both inputs and outputs and deterministically mask or block configured PII entities."
+              "label": "Enable CloudFront gzip compression",
+              "explanation": "Incorrect. Compression does not redact PII."
             },
             {
               "label": "Ask the foundation model in the system prompt to please not print PII",
               "explanation": "Incorrect. System prompt instructions are probabilistic and cannot guarantee deterministic PII redaction."
             },
             {
-              "label": "Enable CloudFront gzip compression",
-              "explanation": "Incorrect. Compression does not redact PII."
-            },
-            {
               "label": "Set max_tokens to 500",
               "explanation": "Incorrect. Output length limits do not filter sensitive data."
+            },
+            {
+              "label": "Amazon Bedrock Guardrails Sensitive Information Filters configured to ANONYMIZE/BLOCK PII entities",
+              "explanation": "Correct. Guardrails Sensitive Information Filters inspect both inputs and outputs and deterministically mask or block configured PII entities."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 3,
           "trapNote": "Deterministic PII masking/blocking on inputs & outputs = Bedrock Guardrails Sensitive Information Filters."
         }
       ]
@@ -1495,16 +1495,16 @@
               "explanation": "Correct. Running Bedrock Model Evaluation against a versioned S3 golden dataset produces objective regression metrics that gate promotion safely."
             },
             {
-              "label": "Monitor only HTTP 200 responses from InvokeModel in CloudWatch",
-              "explanation": "Incorrect. A model can return HTTP 200 while producing completely wrong or hallucinated answers."
+              "label": "Disable Model Invocation Logging to improve latency",
+              "explanation": "Incorrect. Disabling invocation logging removes observability needed to debug quality regressions."
             },
             {
               "label": "Ask one developer to test two sample questions manually",
               "explanation": "Incorrect. Ad-hoc manual testing misses regressions across edge cases."
             },
             {
-              "label": "Disable Model Invocation Logging to improve latency",
-              "explanation": "Incorrect. Disabling invocation logging removes observability needed to debug quality regressions."
+              "label": "Monitor only HTTP 200 responses from InvokeModel in CloudWatch",
+              "explanation": "Incorrect. A model can return HTTP 200 while producing completely wrong or hallucinated answers."
             }
           ],
           "correctIndex": 0,
@@ -1515,23 +1515,23 @@
           "prompt": "Production users report degraded answer quality after a Knowledge Base sync, even though API error rates remain 0%. Which telemetry setup helps detect and diagnose this fastest?",
           "options": [
             {
-              "label": "Bedrock Model Invocation Logging to S3/CloudWatch Logs paired with continuous sampled evaluation metrics published to CloudWatch Alarms",
-              "explanation": "Correct. Invocation logs capture prompts, retrieved contexts, and completions, while sampled eval metrics alarm on faithfulness/relevance drops even when HTTP 200 rates stay 100%."
-            },
-            {
-              "label": "EC2 CPU utilization alarms",
-              "explanation": "Incorrect. Bedrock is serverless; EC2 CPU does not reflect RAG retrieval or model quality."
-            },
-            {
               "label": "VPC Flow Logs",
               "explanation": "Incorrect. Network flow logs only show packet metadata, not prompt/response quality."
             },
             {
               "label": "S3 Access Analyzer",
               "explanation": "Incorrect. Access Analyzer checks bucket permissions, not answer quality."
+            },
+            {
+              "label": "Bedrock Model Invocation Logging to S3/CloudWatch Logs paired with continuous sampled evaluation metrics published to CloudWatch Alarms",
+              "explanation": "Correct. Invocation logs capture prompts, retrieved contexts, and completions, while sampled eval metrics alarm on faithfulness/relevance drops even when HTTP 200 rates stay 100%."
+            },
+            {
+              "label": "EC2 CPU utilization alarms",
+              "explanation": "Incorrect. Bedrock is serverless; EC2 CPU does not reflect RAG retrieval or model quality."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "trapNote": "HTTP 200 != good GenAI output; monitor Bedrock Invocation Logs + quality metric alarms."
         }
       ]
@@ -1548,23 +1548,23 @@
       "prompt": "An enterprise needs an assistant to answer questions about product pricing and HR policies that change daily, with clickable citations to the exact source document and immediate removal when a document is deleted. Which approach is best?",
       "options": [
         {
-          "label": "Retrieval-Augmented Generation (RAG) with Amazon Bedrock Knowledge Bases synced to S3.",
-          "explanation": "Correct. RAG handles rapidly changing facts, returns source citations, and immediately stops citing deleted documents after sync — unlike fine-tuning."
-        },
-        {
-          "label": "Supervised Fine-Tuning (SFT) on the daily policy PDFs.",
-          "explanation": "Fine-tuning teaches style/format, not rapidly changing facts, cannot reliably cite or unlearn deleted docs, and requires Provisioned Throughput."
+          "label": "Model Distillation without a Knowledge Base.",
+          "explanation": "Distillation compresses a teacher model into a smaller student model; it does not provide live grounded citations."
         },
         {
           "label": "Continued Pre-Training (CPT) on unlabeled web corpora.",
           "explanation": "CPT is for deep domain vocabulary adaptation at huge scale, not daily changing HR/pricing facts."
         },
         {
-          "label": "Model Distillation without a Knowledge Base.",
-          "explanation": "Distillation compresses a teacher model into a smaller student model; it does not provide live grounded citations."
+          "label": "Retrieval-Augmented Generation (RAG) with Amazon Bedrock Knowledge Bases synced to S3.",
+          "explanation": "Correct. RAG handles rapidly changing facts, returns source citations, and immediately stops citing deleted documents after sync — unlike fine-tuning."
+        },
+        {
+          "label": "Supervised Fine-Tuning (SFT) on the daily policy PDFs.",
+          "explanation": "Fine-tuning teaches style/format, not rapidly changing facts, cannot reliably cite or unlearn deleted docs, and requires Provisioned Throughput."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "takeaway": "Frequently changing facts + citations + access-controlled deletion = **RAG**; consistent tone/domain output format = **Fine-Tuning**."
     },
     {
@@ -1577,8 +1577,8 @@
       "prompt": "A support chatbot receives 80% simple FAQ questions and 20% complex multi-step architecture questions. Currently every request hits a flagship large model, blowing the budget. How can you cut costs automatically without writing a custom classifier?",
       "options": [
         {
-          "label": "Use Amazon Bedrock Intelligent Prompt Routing to route simple prompts to a smaller/cheaper model and complex prompts to the flagship model within the same model family.",
-          "explanation": "Correct. Intelligent Prompt Routing predicts prompt complexity automatically and routes to the optimal model in the family for cost and latency savings."
+          "label": "Disable Bedrock Model Invocation Logging.",
+          "explanation": "Logging cost is negligible compared to flagship FM token costs."
         },
         {
           "label": "Purchase Provisioned Throughput for the flagship model at peak capacity.",
@@ -1589,11 +1589,11 @@
           "explanation": "Truncating responses to 10 tokens breaks complex answers."
         },
         {
-          "label": "Disable Bedrock Model Invocation Logging.",
-          "explanation": "Logging cost is negligible compared to flagship FM token costs."
+          "label": "Use Amazon Bedrock Intelligent Prompt Routing to route simple prompts to a smaller/cheaper model and complex prompts to the flagship model within the same model family.",
+          "explanation": "Correct. Intelligent Prompt Routing predicts prompt complexity automatically and routes to the optimal model in the family for cost and latency savings."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 3,
       "takeaway": "Mix of simple + complex queries needing automatic cost/quality routing = **Bedrock Intelligent Prompt Routing**."
     },
     {
@@ -1606,23 +1606,23 @@
       "prompt": "Which TWO statements accurately describe data privacy and network isolation for Amazon Bedrock? (Choose TWO.)",
       "options": [
         {
-          "label": "Prompts and completions sent to Amazon Bedrock are NEVER used to train base foundation models or shared with third-party model providers.",
-          "explanation": "Correct. AWS Bedrock keeps all customer prompts, outputs, and fine-tuning data private within your AWS account/Region."
-        },
-        {
           "label": "Private-subnet workloads can call `bedrock-runtime` without internet transit using an AWS PrivateLink Interface VPC Endpoint + VPC Endpoint Policy.",
           "explanation": "Correct. Interface VPC Endpoints (`com.amazonaws.<region>.bedrock-runtime`) keep all inference traffic on the private AWS backbone."
         },
         {
-          "label": "You must enable Bedrock Guardrails to opt out of third-party model providers training on your prompts.",
-          "explanation": "Incorrect. Data is never used for base model training by default — no opt-out flag is needed."
+          "label": "Prompts and completions sent to Amazon Bedrock are NEVER used to train base foundation models or shared with third-party model providers.",
+          "explanation": "Correct. AWS Bedrock keeps all customer prompts, outputs, and fine-tuning data private within your AWS account/Region."
         },
         {
           "label": "Amazon Bedrock requires an Internet Gateway or NAT Gateway even when a `bedrock-runtime` Interface VPC Endpoint is configured.",
           "explanation": "Incorrect. PrivateLink removes any need for IGW or NAT Gateway."
+        },
+        {
+          "label": "You must enable Bedrock Guardrails to opt out of third-party model providers training on your prompts.",
+          "explanation": "Incorrect. Data is never used for base model training by default — no opt-out flag is needed."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "correctIndices": [
         0,
         1
@@ -1639,23 +1639,23 @@
       "prompt": "A sandbox team needs citations from a weekly-updated S3 policy corpus. They have no vector database and must avoid idle infrastructure charges. Which design is the best default?",
       "options": [
         {
-          "label": "A Bedrock managed Knowledge Base with embeddingModelType MANAGED and an S3 managed connector. Do not create an OpenSearch Serverless collection.",
-          "explanation": "Correct. The managed Knowledge Base owns embeddings and the index, so there is no OpenSearch Serverless OCU to leave running."
+          "label": "Continued pre-training so the weekly policy changes are stored in the model weights.",
+          "explanation": "Continued pre-training does not cite a source document or drop a deleted policy on the next sync."
         },
         {
           "label": "An OpenSearch Serverless collection at the minimum OCU, even though no custom index features are required.",
           "explanation": "OpenSearch Serverless is a valid customer-managed vector store, but its OCUs bill while idle. It is not required for a managed Knowledge Base."
         },
         {
-          "label": "Continued pre-training so the weekly policy changes are stored in the model weights.",
-          "explanation": "Continued pre-training does not cite a source document or drop a deleted policy on the next sync."
+          "label": "A Bedrock managed Knowledge Base with embeddingModelType MANAGED and an S3 managed connector. Do not create an OpenSearch Serverless collection.",
+          "explanation": "Correct. The managed Knowledge Base owns embeddings and the index, so there is no OpenSearch Serverless OCU to leave running."
         },
         {
           "label": "A public S3 website that the model fetches with an unsigned URL.",
           "explanation": "A public bucket exposes the corpus and is not a retrieval control."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "takeaway": "No existing vector store and a small budget = **managed Knowledge Base**. OpenSearch Serverless is optional, not the default."
     },
     {
@@ -1668,8 +1668,8 @@
       "prompt": "A private subnet already has a bedrock-runtime Interface VPC endpoint. Security wants Converse allowed, but calls to one named foundation model denied. Which change enforces that?",
       "options": [
         {
-          "label": "Add a Deny statement for that foundation-model ARN to the VPC endpoint policy.",
-          "explanation": "Correct. A VPC endpoint policy can allow an API action and deny a specific model resource. A security group cannot match a model id."
+          "label": "Remove the VPC endpoint and route Converse through a NAT gateway.",
+          "explanation": "A NAT gateway puts inference on a path toward the internet, which violates the private-subnet requirement."
         },
         {
           "label": "Add a security group rule that denies the model id on TCP 443.",
@@ -1680,11 +1680,11 @@
           "explanation": "Logging observes calls. It does not deny a model, and text delivery stores prompt bodies."
         },
         {
-          "label": "Remove the VPC endpoint and route Converse through a NAT gateway.",
-          "explanation": "A NAT gateway puts inference on a path toward the internet, which violates the private-subnet requirement."
+          "label": "Add a Deny statement for that foundation-model ARN to the VPC endpoint policy.",
+          "explanation": "Correct. A VPC endpoint policy can allow an API action and deny a specific model resource. A security group cannot match a model id."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 3,
       "takeaway": "Deny a named model on a private Bedrock path with the **VPC endpoint policy**. Keep prompt text out of logs by leaving text delivery disabled."
     },
     {
@@ -1697,10 +1697,6 @@
       "prompt": "An analytics pipeline summarizes 500,000 customer call transcripts every night at 2 AM and only needs results by 7 AM. Currently it loops synchronous On-Demand `Converse` calls, hitting 429 throttling and paying full On-Demand rates. What is the best redesign?",
       "options": [
         {
-          "label": "Upload the transcripts as JSONL to S3 and submit an Amazon Bedrock Batch Inference job (50% lower token cost and independent throughput quotas).",
-          "explanation": "Correct. Bedrock Batch Inference processes large offline S3 JSONL datasets at 50% off On-Demand pricing without consuming interactive On-Demand TPS quotas."
-        },
-        {
           "label": "Buy 1-year Provisioned Throughput sized for 2 AM peak even though it sits idle 20 hours/day.",
           "explanation": "Paying hourly Provisioned Throughput for a 4-hour nightly batch wastes ~80% of the commitment."
         },
@@ -1709,11 +1705,15 @@
           "explanation": "Sleeping still pays full On-Demand pricing and risks missing the 7 AM window."
         },
         {
+          "label": "Upload the transcripts as JSONL to S3 and submit an Amazon Bedrock Batch Inference job (50% lower token cost and independent throughput quotas).",
+          "explanation": "Correct. Bedrock Batch Inference processes large offline S3 JSONL datasets at 50% off On-Demand pricing without consuming interactive On-Demand TPS quotas."
+        },
+        {
           "label": "Switch to Amazon Comprehend sentiment analysis only.",
           "explanation": "Comprehend sentiment does not generate full call summaries."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "takeaway": "Large async offline LLM jobs (nightly summaries, bulk classification) = **Bedrock Batch Inference** (50% cheaper + separate quotas)."
     },
     {
@@ -1726,23 +1726,23 @@
       "prompt": "Developers enabled Amazon Bedrock Model Invocation Logging to S3 and CloudWatch Logs to debug prompt quality, but Security flags that raw customer prompts/responses are now stored in logs. What is the cleanest safeguard?",
       "options": [
         {
-          "label": "Encrypt the S3 bucket and CloudWatch Log Group with a Customer Managed KMS Key, restrict read access via IAM/bucket policy, apply short retention, and redact PII via Bedrock Guardrails before logging/persistence.",
-          "explanation": "Correct. Model Invocation Logging captures full request/response payloads — it must be encrypted with CMK, strictly access-controlled, lifecycle-expired, and paired with PII redaction."
-        },
-        {
-          "label": "Make the S3 log bucket public-read so auditors can verify PII was removed.",
-          "explanation": "Public S3 buckets expose sensitive logs."
+          "label": "Switch `temperature` to `0.0` so prompts are not logged.",
+          "explanation": "Temperature does not affect invocation logging."
         },
         {
           "label": "Rely on CloudTrail management events to inspect full prompt and response text instead.",
           "explanation": "CloudTrail records control-plane/data API metadata, not full prompt/response bodies."
         },
         {
-          "label": "Switch `temperature` to `0.0` so prompts are not logged.",
-          "explanation": "Temperature does not affect invocation logging."
+          "label": "Make the S3 log bucket public-read so auditors can verify PII was removed.",
+          "explanation": "Public S3 buckets expose sensitive logs."
+        },
+        {
+          "label": "Encrypt the S3 bucket and CloudWatch Log Group with a Customer Managed KMS Key, restrict read access via IAM/bucket policy, apply short retention, and redact PII via Bedrock Guardrails before logging/persistence.",
+          "explanation": "Correct. Model Invocation Logging captures full request/response payloads — it must be encrypted with CMK, strictly access-controlled, lifecycle-expired, and paired with PII redaction."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 3,
       "takeaway": "Bedrock Model Invocation Logging stores raw prompts/completions — always protect destinations with **CMK encryption, least-privilege policies, short retention, and Guardrails PII redaction**."
     },
     {
@@ -1753,23 +1753,23 @@
       "prompt": "A Bedrock Knowledge Base ingests 80-page legal contracts where clauses span multiple paragraphs and cross-reference section headings. Fixed 100-token chunks break mid-clause and degrade retrieval precision. Which chunking strategy improves context preservation?",
       "options": [
         {
-          "label": "Hierarchical or semantic chunking (parent-child chunks with metadata/heading preservation)",
-          "explanation": "Correct. Hierarchical/semantic chunking retrieves precise child chunks while returning richer parent context so multi-paragraph legal clauses remain intact."
-        },
-        {
-          "label": "Reduce chunk size to 20 tokens with 0 overlap",
-          "explanation": "Incorrect. Tiny chunks destroy sentence and clause context."
+          "label": "Concatenate all 80 pages into a single vector without chunking",
+          "explanation": "Incorrect. Exceeding embedding token limits truncates most of the document and dilutes vector similarity."
         },
         {
           "label": "Disable embeddings and use random sampling",
           "explanation": "Incorrect. Without embeddings, semantic retrieval fails."
         },
         {
-          "label": "Concatenate all 80 pages into a single vector without chunking",
-          "explanation": "Incorrect. Exceeding embedding token limits truncates most of the document and dilutes vector similarity."
+          "label": "Hierarchical or semantic chunking (parent-child chunks with metadata/heading preservation)",
+          "explanation": "Correct. Hierarchical/semantic chunking retrieves precise child chunks while returning richer parent context so multi-paragraph legal clauses remain intact."
+        },
+        {
+          "label": "Reduce chunk size to 20 tokens with 0 overlap",
+          "explanation": "Incorrect. Tiny chunks destroy sentence and clause context."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "trapNote": "Structured/long documents with cross-paragraph context benefit from hierarchical or semantic chunking."
     },
     {
@@ -1779,10 +1779,6 @@
       "isDiagnosticTrap": true,
       "prompt": "Engineers search a technical manual Knowledge Base for exact error codes like ERR-4092-XJ alongside conceptual questions. Pure vector similarity search frequently misses exact error-code matches. What retrieval enhancement solves this?",
       "options": [
-        {
-          "label": "Hybrid search combining BM25 keyword search with dense vector similarity (e.g., OpenSearch Serverless hybrid query) + reranking",
-          "explanation": "Correct. Hybrid search preserves exact lexical matches for error codes/SKUs while retaining semantic recall for natural-language queries."
-        },
         {
           "label": "Increase LLM temperature to 0.9",
           "explanation": "Incorrect. LLM sampling temperature does not fix missing retrieval chunks."
@@ -1794,9 +1790,13 @@
         {
           "label": "Switch to a smaller embedding dimension only",
           "explanation": "Incorrect. Smaller embeddings do not provide exact lexical keyword matching."
+        },
+        {
+          "label": "Hybrid search combining BM25 keyword search with dense vector similarity (e.g., OpenSearch Serverless hybrid query) + reranking",
+          "explanation": "Correct. Hybrid search preserves exact lexical matches for error codes/SKUs while retaining semantic recall for natural-language queries."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 3,
       "trapNote": "Exact IDs/error codes + conceptual queries in RAG = Hybrid Search (BM25 + vector) + reranker."
     },
     {
@@ -1807,23 +1807,23 @@
       "prompt": "An enterprise wants an assistant to answer questions about HR policies that change weekly, with exact document citations and per-department access control. Which approach is best?",
       "options": [
         {
-          "label": "Retrieval-Augmented Generation (RAG) with Amazon Bedrock Knowledge Bases and metadata filtering",
-          "explanation": "Correct. RAG handles frequently changing facts cleanly without retraining, provides source citations, and enforces access control via metadata filters."
-        },
-        {
-          "label": "Fine-tune the base model every week on the updated HR PDFs",
-          "explanation": "Incorrect. Fine-tuning is expensive, slow for weekly factual updates, cannot guarantee citations, and cannot enforce per-user document ACLs."
+          "label": "Increase max_tokens without providing any documents",
+          "explanation": "Incorrect. Output length does not supply private HR policy knowledge."
         },
         {
           "label": "Continued pre-training from scratch on HR PDFs",
           "explanation": "Incorrect. Continued pre-training teaches broad domain vocabulary, not weekly policy lookup with citations."
         },
         {
-          "label": "Increase max_tokens without providing any documents",
-          "explanation": "Incorrect. Output length does not supply private HR policy knowledge."
+          "label": "Retrieval-Augmented Generation (RAG) with Amazon Bedrock Knowledge Bases and metadata filtering",
+          "explanation": "Correct. RAG handles frequently changing facts cleanly without retraining, provides source citations, and enforces access control via metadata filters."
+        },
+        {
+          "label": "Fine-tune the base model every week on the updated HR PDFs",
+          "explanation": "Incorrect. Fine-tuning is expensive, slow for weekly factual updates, cannot guarantee citations, and cannot enforce per-user document ACLs."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "trapNote": "Dynamic facts + citations + access control = RAG; consistent tone/output format = fine-tuning."
     },
     {
@@ -1834,6 +1834,10 @@
       "prompt": "A multi-tenant Bedrock Knowledge Base stores documents for 50 customer tenants in one vector index. How do you ensure queries from Tenant A NEVER retrieve chunks belonging to Tenant B?",
       "options": [
         {
+          "label": "Sort retrieved chunks alphabetically by tenant name",
+          "explanation": "Incorrect. Sorting does not prevent cross-tenant retrieval."
+        },
+        {
           "label": "Attach tenant_id metadata sidecar files during ingestion and enforce a mandatory retrievalConfiguration vectorSearchConfiguration filter on tenant_id at query time",
           "explanation": "Correct. Metadata filtering restricts vector search strictly to chunks matching the authenticated tenant_id before results ever reach the LLM."
         },
@@ -1842,15 +1846,11 @@
           "explanation": "Incorrect. Prompt instructions are not a tenant isolation boundary and are vulnerable to prompt injection."
         },
         {
-          "label": "Sort retrieved chunks alphabetically by tenant name",
-          "explanation": "Incorrect. Sorting does not prevent cross-tenant retrieval."
-        },
-        {
           "label": "Use higher top_k so Tenant A chunks appear somewhere in the list",
           "explanation": "Incorrect. Increasing top_k exposes even more cross-tenant chunks to the model context."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "trapNote": "Enforce tenant/role document isolation at retrieval time via mandatory metadata filters (or separate indexes), never via prompt instructions."
     },
     {
@@ -1865,16 +1865,16 @@
           "explanation": "Correct. Vector similarity is only meaningful when document and query vectors come from the same embedding model and vector space."
         },
         {
-          "label": "OpenSearch Serverless deletes vectors every 24 hours",
-          "explanation": "Incorrect. OpenSearch does not auto-delete indexed vectors."
-        },
-        {
           "label": "Titan Embed v2 only works with SQL databases",
           "explanation": "Incorrect. Titan Embed v2 works with OpenSearch Serverless and other vector stores."
         },
         {
           "label": "The LLM temperature was set too low",
           "explanation": "Incorrect. Retrieval collapse is caused by mismatched embedding spaces, not LLM temperature."
+        },
+        {
+          "label": "OpenSearch Serverless deletes vectors every 24 hours",
+          "explanation": "Incorrect. OpenSearch does not auto-delete indexed vectors."
         }
       ],
       "correctIndex": 0,
@@ -1888,23 +1888,23 @@
       "prompt": "A Bedrock Agent must look up live order status in an internal ERP system and initiate refunds only after checking eligibility. How should you connect the agent to those backend actions?",
       "options": [
         {
-          "label": "Define Bedrock Agent Action Groups backed by OpenAPI schemas (or function definitions) and AWS Lambda executors with least-privilege IAM roles",
-          "explanation": "Correct. Action Groups let Bedrock Agents invoke structured backend APIs via Lambda with strict schema contracts and IAM permissions."
-        },
-        {
-          "label": "Paste the entire ERP database dump into the system prompt",
-          "explanation": "Incorrect. Static dumps cannot reflect live order status or execute refunds and exceed context limits."
+          "label": "Use Amazon Comprehend entity detection alone",
+          "explanation": "Incorrect. Comprehend extracts entities but cannot orchestrate multi-step ERP tool execution."
         },
         {
           "label": "Give the foundation model direct root SQL credentials in the prompt",
           "explanation": "Incorrect. Models cannot open TCP sockets directly and putting credentials in prompts is a severe security flaw."
         },
         {
-          "label": "Use Amazon Comprehend entity detection alone",
-          "explanation": "Incorrect. Comprehend extracts entities but cannot orchestrate multi-step ERP tool execution."
+          "label": "Define Bedrock Agent Action Groups backed by OpenAPI schemas (or function definitions) and AWS Lambda executors with least-privilege IAM roles",
+          "explanation": "Correct. Action Groups let Bedrock Agents invoke structured backend APIs via Lambda with strict schema contracts and IAM permissions."
+        },
+        {
+          "label": "Paste the entire ERP database dump into the system prompt",
+          "explanation": "Incorrect. Static dumps cannot reflect live order status or execute refunds and exceed context limits."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "trapNote": "Bedrock Agents execute live backend tools via Action Groups (OpenAPI/function schema + Lambda)."
     },
     {
@@ -1915,23 +1915,23 @@
       "prompt": "An application needs to switch seamlessly between Anthropic Claude, Amazon Nova, and Meta Llama models for multi-turn chat and tool use without rewriting provider-specific JSON request/response payloads. Which Bedrock API should you use?",
       "options": [
         {
-          "label": "The Amazon Bedrock Converse / ConverseStream API",
-          "explanation": "Correct. Converse provides a unified message, system-prompt, tool-use, and guardrail interface across supported Bedrock models."
-        },
-        {
-          "label": "Raw InvokeModel with hardcoded provider-specific body fields",
-          "explanation": "Incorrect. InvokeModel requires distinct provider-specific JSON schemas for each model family."
+          "label": "Amazon Translate",
+          "explanation": "Incorrect. Amazon Translate performs language translation, not multi-model chat/tool inference."
         },
         {
           "label": "CreateModelCustomizationJob",
           "explanation": "Incorrect. That API launches fine-tuning jobs, not runtime inference."
         },
         {
-          "label": "Amazon Translate",
-          "explanation": "Incorrect. Amazon Translate performs language translation, not multi-model chat/tool inference."
+          "label": "Raw InvokeModel with hardcoded provider-specific body fields",
+          "explanation": "Incorrect. InvokeModel requires distinct provider-specific JSON schemas for each model family."
+        },
+        {
+          "label": "The Amazon Bedrock Converse / ConverseStream API",
+          "explanation": "Correct. Converse provides a unified message, system-prompt, tool-use, and guardrail interface across supported Bedrock models."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 3,
       "trapNote": "Model-agnostic chat, streaming, and tool use on Bedrock = Converse / ConverseStream API."
     },
     {
@@ -1942,23 +1942,23 @@
       "prompt": "Users complain that a document-summarization chat UI freezes for 12 seconds before displaying a 600-word response. Total generation time cannot be reduced further with the chosen model. How do you dramatically improve perceived responsiveness?",
       "options": [
         {
-          "label": "Use ConverseStream / InvokeModelWithResponseStream to stream tokens to the client as they are generated",
-          "explanation": "Correct. Streaming lowers Time To First Token (TTFT) from 12 seconds to under a second, giving users immediate progressive output."
-        },
-        {
-          "label": "Switch to Bedrock Batch Inference",
-          "explanation": "Incorrect. Batch Inference is asynchronous and optimized for high-volume offline jobs, not interactive chat."
-        },
-        {
           "label": "Increase max_tokens to 8192",
           "explanation": "Incorrect. Raising max_tokens does not reduce time to first token."
         },
         {
+          "label": "Use ConverseStream / InvokeModelWithResponseStream to stream tokens to the client as they are generated",
+          "explanation": "Correct. Streaming lowers Time To First Token (TTFT) from 12 seconds to under a second, giving users immediate progressive output."
+        },
+        {
           "label": "Poll S3 every 30 seconds for completed answers",
           "explanation": "Incorrect. Polling adds latency rather than reducing it."
+        },
+        {
+          "label": "Switch to Bedrock Batch Inference",
+          "explanation": "Incorrect. Batch Inference is asynchronous and optimized for high-volume offline jobs, not interactive chat."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "trapNote": "Interactive UX latency -> ConverseStream / InvokeModelWithResponseStream to optimize TTFT."
     },
     {
@@ -1969,23 +1969,23 @@
       "prompt": "A regulated loan-underwriting workflow must ALWAYS execute identity verification, credit check, LLM risk summary, and human approval in a guaranteed, auditable order with retries and timeouts. Which orchestration pattern fits best?",
       "options": [
         {
-          "label": "AWS Step Functions state machine orchestrating deterministic steps and invoking Bedrock for the risk-summary state, with a waitForTaskToken human-approval step",
-          "explanation": "Correct. Step Functions guarantees deterministic step ordering, built-in retries, audit trails, and durable human-in-the-loop pause/resume."
+          "label": "Use S3 Static Website Hosting scripts",
+          "explanation": "Incorrect. Client-side static scripts cannot enforce regulated backend underwriting workflows."
         },
         {
-          "label": "Let a free-form autonomous LLM loop decide whether to run the credit check",
-          "explanation": "Incorrect. Autonomous loops are non-deterministic and risk skipping mandatory compliance steps."
+          "label": "AWS Step Functions state machine orchestrating deterministic steps and invoking Bedrock for the risk-summary state, with a waitForTaskToken human-approval step",
+          "explanation": "Correct. Step Functions guarantees deterministic step ordering, built-in retries, audit trails, and durable human-in-the-loop pause/resume."
         },
         {
           "label": "Run all steps inside a single synchronous API Gateway integration with a 29-second timeout",
           "explanation": "Incorrect. Human approval cannot complete inside a 29-second API Gateway timeout."
         },
         {
-          "label": "Use S3 Static Website Hosting scripts",
-          "explanation": "Incorrect. Client-side static scripts cannot enforce regulated backend underwriting workflows."
+          "label": "Let a free-form autonomous LLM loop decide whether to run the credit check",
+          "explanation": "Incorrect. Autonomous loops are non-deterministic and risk skipping mandatory compliance steps."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "trapNote": "Strict deterministic compliance workflows with HITL pauses = AWS Step Functions + Bedrock states."
     },
     {
@@ -1996,23 +1996,23 @@
       "prompt": "A regulated healthcare VPC has no Internet Gateway or NAT Gateway, yet applications in private subnets must invoke Amazon Bedrock models without traffic traversing the public internet. How do you configure connectivity?",
       "options": [
         {
-          "label": "Create AWS PrivateLink VPC Interface Endpoints for bedrock-runtime (and bedrock/bedrock-agent-runtime as needed) with Private DNS enabled and a least-privilege VPC endpoint policy",
-          "explanation": "Correct. PrivateLink interface endpoints keep all Bedrock API traffic on the AWS private network with zero internet egress."
+          "label": "Use an S3 Gateway Endpoint to call Bedrock",
+          "explanation": "Incorrect. S3 Gateway Endpoints only route Amazon S3 traffic, not Bedrock Runtime APIs."
         },
         {
           "label": "Attach an Internet Gateway to the private subnet",
           "explanation": "Incorrect. Adding an IGW violates the no-public-internet requirement."
         },
         {
-          "label": "Use an S3 Gateway Endpoint to call Bedrock",
-          "explanation": "Incorrect. S3 Gateway Endpoints only route Amazon S3 traffic, not Bedrock Runtime APIs."
-        },
-        {
           "label": "Use CloudFront in front of Bedrock",
           "explanation": "Incorrect. CloudFront routes over public edge networks, not private VPC-only connectivity."
+        },
+        {
+          "label": "Create AWS PrivateLink VPC Interface Endpoints for bedrock-runtime (and bedrock/bedrock-agent-runtime as needed) with Private DNS enabled and a least-privilege VPC endpoint policy",
+          "explanation": "Correct. PrivateLink interface endpoints keep all Bedrock API traffic on the AWS private network with zero internet egress."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 3,
       "trapNote": "Private VPC-to-Bedrock invocation without internet egress = PrivateLink Interface Endpoint (bedrock-runtime)."
     },
     {
@@ -2023,12 +2023,12 @@
       "prompt": "An analytics team needs to classify 2 million archived customer support tickets overnight (8-hour SLA) at the lowest possible Amazon Bedrock cost. Which invocation mode should they choose?",
       "options": [
         {
-          "label": "Amazon Bedrock Batch Inference reading JSONL inputs from S3 and writing results back to S3",
-          "explanation": "Correct. Batch Inference is purpose-built for large offline workloads and provides up to 50% lower pricing than On-Demand without reserving 24/7 Provisioned Throughput."
-        },
-        {
           "label": "Purchase 6-month Provisioned Throughput capacity for a one-time overnight job",
           "explanation": "Incorrect. Provisioned Throughput is for sustained, predictable high-volume real-time traffic, not occasional batch jobs."
+        },
+        {
+          "label": "Amazon Bedrock Batch Inference reading JSONL inputs from S3 and writing results back to S3",
+          "explanation": "Correct. Batch Inference is purpose-built for large offline workloads and provides up to 50% lower pricing than On-Demand without reserving 24/7 Provisioned Throughput."
         },
         {
           "label": "Send 2 million sequential synchronous InvokeModel calls from one Lambda",
@@ -2039,7 +2039,7 @@
           "explanation": "Incorrect. Prompt caching helps repeated prefixes but does not replace asynchronous Batch Inference discounts for 2M offline records."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "trapNote": "Large offline/overnight GenAI processing at ~50% lower cost = Bedrock Batch Inference."
     },
     {
@@ -2050,23 +2050,23 @@
       "prompt": "Every RAG request prepends a 15,000-token company policy handbook to the system prompt, plus a per-request timestamp on line 1. Bedrock Prompt Caching hit rate is 0%. How do you fix it?",
       "options": [
         {
-          "label": "Move the dynamic timestamp after the cache checkpoint (e.g., into the user message) so the 15,000-token static prefix is byte-for-byte identical across requests",
-          "explanation": "Correct. Prompt caching matches from the start of the prompt; any dynamic value placed before the cache breakpoint invalidates the entire prefix."
+          "label": "Disable system prompts completely",
+          "explanation": "Incorrect. Removing the handbook breaks the application requirement."
         },
         {
-          "label": "Increase temperature to 0.8",
-          "explanation": "Incorrect. Temperature does not affect prompt cache prefix matching."
+          "label": "Move the dynamic timestamp after the cache checkpoint (e.g., into the user message) so the 15,000-token static prefix is byte-for-byte identical across requests",
+          "explanation": "Correct. Prompt caching matches from the start of the prompt; any dynamic value placed before the cache breakpoint invalidates the entire prefix."
         },
         {
           "label": "Shuffle the order of policy sections on every call",
           "explanation": "Incorrect. Changing prefix order guarantees 0% cache hits."
         },
         {
-          "label": "Disable system prompts completely",
-          "explanation": "Incorrect. Removing the handbook breaks the application requirement."
+          "label": "Increase temperature to 0.8",
+          "explanation": "Incorrect. Temperature does not affect prompt cache prefix matching."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "trapNote": "Prompt caching requires an immutable static prefix BEFORE any dynamic per-request variables."
     }
   ],

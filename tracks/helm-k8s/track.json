@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.4",
+  "version": "1.1.5",
   "id": "helm-k8s",
   "code": "Helm",
   "title": "Helm & Kubernetes Packaging Workbench",
@@ -868,16 +868,16 @@
               "explanation": "Correct — Helm installs `crds/` only when they do not already exist; CRD upgrades must be applied separately (e.g., `kubectl apply`) or managed by a dedicated CRD chart/operator."
             },
             {
-              "label": "You forgot to pass `--include-crds` to `helm upgrade`",
-              "explanation": "`--include-crds` is a flag for `helm template`, not `helm upgrade`."
+              "label": "CRDs are only upgraded when `appVersion` also changes",
+              "explanation": "`appVersion` is purely informational metadata and has no effect on CRD installation."
             },
             {
               "label": "`crds/` files must use Go template expressions to trigger upgrades",
               "explanation": "Helm explicitly forbids Go templating inside the `crds/` directory."
             },
             {
-              "label": "CRDs are only upgraded when `appVersion` also changes",
-              "explanation": "`appVersion` is purely informational metadata and has no effect on CRD installation."
+              "label": "You forgot to pass `--include-crds` to `helm upgrade`",
+              "explanation": "`--include-crds` is a flag for `helm template`, not `helm upgrade`."
             }
           ],
           "correctIndex": 0,
@@ -888,23 +888,23 @@
           "prompt": "Before pushing a chart to production, you want to validate both template rendering AND Kubernetes API schema compatibility without creating any objects in the cluster. Which command gives the strongest pre-flight check?",
           "options": [
             {
-              "label": "`helm template` only",
-              "explanation": "`helm template` renders locally offline without contacting the Kubernetes API server."
-            },
-            {
-              "label": "`helm install --dry-run=server` (or `helm upgrade --dry-run=server`) after `helm lint --strict`",
-              "explanation": "Correct — `helm lint --strict` validates chart structure, and `--dry-run=server` sends rendered manifests to `kube-apiserver` for admission and schema validation without persisting objects."
-            },
-            {
               "label": "`helm package --verify`",
               "explanation": "`helm package` builds an archive and does not validate against the cluster API server."
             },
             {
+              "label": "`helm template` only",
+              "explanation": "`helm template` renders locally offline without contacting the Kubernetes API server."
+            },
+            {
               "label": "`helm show values`",
               "explanation": "`helm show values` only prints the default `values.yaml`."
+            },
+            {
+              "label": "`helm install --dry-run=server` (or `helm upgrade --dry-run=server`) after `helm lint --strict`",
+              "explanation": "Correct — `helm lint --strict` validates chart structure, and `--dry-run=server` sends rendered manifests to `kube-apiserver` for admission and schema validation without persisting objects."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 3,
           "takeaway": "Combine `helm lint --strict` (static chart hygiene) with `--dry-run=server` (live API server & admission validation)."
         }
       ]
@@ -946,33 +946,29 @@
           "prompt": "Inside a `{{- with .Values.ingress }}` block, you write `name: {{ .Release.Name }}` and Helm renders an empty string or errors. What is the fix?",
           "options": [
             {
-              "label": "Use `{{ $.Release.Name }}` because `with` rebinds `.` to `.Values.ingress` while `$` always points to the root context",
-              "explanation": "Correct — both `with` and `range` change the current dot (`.`) scope, whereas `$` stays anchored to the top-level template object."
-            },
-            {
               "label": "Replace `with` with `include`",
               "explanation": "`include` invokes a named template; it does not replace conditional scoping."
             },
             {
-              "label": "Move `.Release.Name` into `values.yaml`",
-              "explanation": "`.Release` is a built-in Helm object populated at runtime, not defined in `values.yaml`."
-            },
-            {
               "label": "Add `| quote` after `.Release.Name`",
               "explanation": "Quoting an undefined field still evaluates to empty."
+            },
+            {
+              "label": "Use `{{ $.Release.Name }}` because `with` rebinds `.` to `.Values.ingress` while `$` always points to the root context",
+              "explanation": "Correct — both `with` and `range` change the current dot (`.`) scope, whereas `$` stays anchored to the top-level template object."
+            },
+            {
+              "label": "Move `.Release.Name` into `values.yaml`",
+              "explanation": "`.Release` is a built-in Helm object populated at runtime, not defined in `values.yaml`."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "takeaway": "Inside `with` and `range`, `.` is rebound to the inner object — always use `$` to reach `.Release`, `.Chart`, or top-level `.Values`."
         },
         {
           "id": "helm-dp-2.2",
           "prompt": "A CI pipeline runs `helm upgrade app ./chart --set image.tag=12345678` and Kubernetes fails because the Deployment receives `1.2345678e+07` or an integer instead of a string. How do you prevent type coercion?",
           "options": [
-            {
-              "label": "Pass `--set-string image.tag=12345678` (and enforce `type: string` in `values.schema.json`)",
-              "explanation": "Correct — `--set-string` forces Helm to store the value as a string, and `values.schema.json` catches accidental numeric coercion early."
-            },
             {
               "label": "Pass `--atomic` to `helm upgrade`",
               "explanation": "`--atomic` handles rollback on failure, not YAML/CLI type coercion."
@@ -984,9 +980,13 @@
             {
               "label": "Rename `image.tag` to `image.version`",
               "explanation": "The YAML parser coerces unquoted numeric values regardless of key name."
+            },
+            {
+              "label": "Pass `--set-string image.tag=12345678` (and enforce `type: string` in `values.schema.json`)",
+              "explanation": "Correct — `--set-string` forces Helm to store the value as a string, and `values.schema.json` catches accidental numeric coercion early."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 3,
           "takeaway": "Use `--set-string` for commit SHAs, numeric build IDs, and leading-zero tags, backed by `values.schema.json`."
         }
       ]
@@ -1028,23 +1028,23 @@
           "prompt": "Your release is at revision 4. You run `helm rollback my-app 2` and it succeeds. What revision number is now active in `helm history my-app`?",
           "options": [
             {
-              "label": "Revision 2, and revisions 3 and 4 are deleted",
-              "explanation": "Helm never deletes history on rollback."
-            },
-            {
               "label": "Revision 5, whose manifest and values match revision 2",
               "explanation": "Correct — Helm release revisions are strictly monotonic; rolling back from 4 to 2 creates revision 5 with description `Rollback to 2`."
             },
             {
-              "label": "Revision 4 is overwritten in place",
-              "explanation": "Each Helm state transition creates a new Secret revision (`sh.helm.release.v1.<name>.v5`)."
-            },
-            {
               "label": "Revision 1",
               "explanation": "You rolled back to revision 2, creating revision 5."
+            },
+            {
+              "label": "Revision 2, and revisions 3 and 4 are deleted",
+              "explanation": "Helm never deletes history on rollback."
+            },
+            {
+              "label": "Revision 4 is overwritten in place",
+              "explanation": "Each Helm state transition creates a new Secret revision (`sh.helm.release.v1.<name>.v5`)."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "takeaway": "`helm rollback` always increments the revision counter (creating a new revision) so audit history stays intact."
         },
         {
@@ -1052,23 +1052,23 @@
           "prompt": "A team runs `helm upgrade api ./chart --reuse-values --set replicaCount=4` after upgrading the chart from `1.0.0` to `2.0.0`, which added a new default key `.Values.metrics.port` in `values.yaml`. The upgrade fails with a nil pointer error. Why?",
           "options": [
             {
-              "label": "`--reuse-values` reuses the previous release's computed values and ignores newly added keys in the new chart's `values.yaml`",
-              "explanation": "Correct — `--reuse-values` does not merge new chart defaults; pass declarative `-f` files (or `--reset-then-reuse-values` in newer workflows) instead."
-            },
-            {
-              "label": "`--set` cannot be combined with `--reuse-values`",
-              "explanation": "`--set` can be combined with `--reuse-values`, but new chart defaults are still skipped."
+              "label": "The release Secret reached its 1 MB limit",
+              "explanation": "A nil pointer error indicates a missing template value, not Secret size."
             },
             {
               "label": "Helm v3 requires `helm uninstall` before minor/major chart upgrades",
               "explanation": "In-place `helm upgrade` is standard across chart versions."
             },
             {
-              "label": "The release Secret reached its 1 MB limit",
-              "explanation": "A nil pointer error indicates a missing template value, not Secret size."
+              "label": "`--reuse-values` reuses the previous release's computed values and ignores newly added keys in the new chart's `values.yaml`",
+              "explanation": "Correct — `--reuse-values` does not merge new chart defaults; pass declarative `-f` files (or `--reset-then-reuse-values` in newer workflows) instead."
+            },
+            {
+              "label": "`--set` cannot be combined with `--reuse-values`",
+              "explanation": "`--set` can be combined with `--reuse-values`, but new chart defaults are still skipped."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "takeaway": "Avoid `--reuse-values` across chart version upgrades; maintain version-controlled `-f env.yaml` files for reproducible upgrades."
         }
       ]
@@ -1110,23 +1110,23 @@
           "prompt": "You configure two `pre-upgrade` Jobs: Job A has `helm.sh/hook-weight: \"-5\"` and Job B has `helm.sh/hook-weight: \"10\"`. Neither sets `helm.sh/hook-delete-policy`. In what order do they run, and what happens on the next `helm upgrade`?",
           "options": [
             {
-              "label": "Job A runs first (`-5` < `10`), then Job B; the next upgrade fails with `AlreadyExists` unless `before-hook-creation` or `hook-succeeded` delete policy is set",
-              "explanation": "Correct — Helm sorts hooks in ascending numeric weight order, and default delete policy is `before-hook-creation` only in Helm v3 if omitted, whereas leaving completed Jobs or reusing names without proper delete policy causes stale resources to linger after `helm uninstall`."
+              "label": "Negative hook weights are invalid in Helm v3",
+              "explanation": "Negative integers (as quoted strings, e.g., `\"-5\"`) are valid and commonly used to run earlier."
             },
             {
-              "label": "Job B runs first because higher weights have higher priority",
-              "explanation": "Hook weights execute in ASCENDING order (most negative first, highest positive last)."
+              "label": "Job A runs first (`-5` < `10`), then Job B; the next upgrade fails with `AlreadyExists` unless `before-hook-creation` or `hook-succeeded` delete policy is set",
+              "explanation": "Correct — Helm sorts hooks in ascending numeric weight order, and default delete policy is `before-hook-creation` only in Helm v3 if omitted, whereas leaving completed Jobs or reusing names without proper delete policy causes stale resources to linger after `helm uninstall`."
             },
             {
               "label": "Both Jobs run in parallel and are automatically deleted on `helm uninstall`",
               "explanation": "Different weights run sequentially, and hook resources are not deleted on `helm uninstall`."
             },
             {
-              "label": "Negative hook weights are invalid in Helm v3",
-              "explanation": "Negative integers (as quoted strings, e.g., `\"-5\"`) are valid and commonly used to run earlier."
+              "label": "Job B runs first because higher weights have higher priority",
+              "explanation": "Hook weights execute in ASCENDING order (most negative first, highest positive last)."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "takeaway": "Hook weights run ascending (`-5` before `0` before `10`), must be quoted strings, and should always specify explicit `hook-delete-policy`."
         },
         {
@@ -1134,23 +1134,23 @@
           "prompt": "An umbrella chart includes the `postgresql` subchart twice (for `orders` and `billing` databases). How do you configure independent values for each instance in the parent `values.yaml`?",
           "options": [
             {
-              "label": "Assign distinct `alias:` names (`orders-db` and `billing-db`) in `Chart.yaml` `dependencies:` and configure `orders-db:` and `billing-db:` in parent `values.yaml`",
-              "explanation": "Correct — `alias` lets a parent chart import the same subchart multiple times with isolated value namespaces."
+              "label": "Edit the `.tgz` files inside `charts/` directly",
+              "explanation": "Hand-editing `charts/*.tgz` breaks reproducibility and `Chart.lock` digests."
             },
             {
               "label": "Put both database configs under `.Values.global`",
               "explanation": "`.Values.global` is shared across ALL subcharts and cannot isolate two instances of the same chart."
             },
             {
-              "label": "Edit the `.tgz` files inside `charts/` directly",
-              "explanation": "Hand-editing `charts/*.tgz` breaks reproducibility and `Chart.lock` digests."
+              "label": "Assign distinct `alias:` names (`orders-db` and `billing-db`) in `Chart.yaml` `dependencies:` and configure `orders-db:` and `billing-db:` in parent `values.yaml`",
+              "explanation": "Correct — `alias` lets a parent chart import the same subchart multiple times with isolated value namespaces."
             },
             {
               "label": "Set `type: library` on `postgresql`",
               "explanation": "Library charts cannot render Kubernetes workloads."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "takeaway": "Use `alias:` in `Chart.yaml` `dependencies:` whenever an umbrella chart needs multiple independent instances of the same subchart."
         }
       ]
@@ -1192,12 +1192,12 @@
           "prompt": "A security audit flags that plaintext database passwords passed via `--set db.password=...` are readable by anyone with `get secrets` in the release namespace, even if the app uses a separate Secret. Why, and what is the production fix?",
           "options": [
             {
-              "label": "Helm v3 stores the full rendered manifest and supplied values inside `sh.helm.release.v1.*` Secrets (only gzip+base64 encoded); use External Secrets Operator / CSI Secrets Store / Vault instead of passing raw secrets into Helm values",
-              "explanation": "Correct — Helm release Secrets contain every value passed via `-f` or `--set`, so secrets should be referenced externally at runtime rather than embedded in Helm values."
-            },
-            {
               "label": "Helm v3 encrypts `--set` values with AES-256 automatically, so only `-f values.yaml` leaks",
               "explanation": "Helm does NOT encrypt `--set` values; both `-f` and `--set` are stored in the release Secret."
+            },
+            {
+              "label": "Helm v3 stores the full rendered manifest and supplied values inside `sh.helm.release.v1.*` Secrets (only gzip+base64 encoded); use External Secrets Operator / CSI Secrets Store / Vault instead of passing raw secrets into Helm values",
+              "explanation": "Correct — Helm release Secrets contain every value passed via `-f` or `--set`, so secrets should be referenced externally at runtime rather than embedded in Helm values."
             },
             {
               "label": "Switching the Helm storage driver to `configmap` encrypts the release payload",
@@ -1208,7 +1208,7 @@
               "explanation": "`.prov` files provide cryptographic integrity and authenticity signatures, not encryption."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "takeaway": "Never pass raw production credentials into Helm values; reference externally synced Secrets (External Secrets Operator, Vault, or KMS/SOPS) and restrict RBAC on release Secrets."
         },
         {
@@ -1220,12 +1220,12 @@
               "explanation": "Correct — OCI registries use `helm registry login`, `helm push`, `helm pull`, and direct `oci://` URLs with `helm install`/`helm upgrade`."
             },
             {
-              "label": "`helm package`",
-              "explanation": "You still package a chart into a `.tgz` archive before running `helm push`."
-            },
-            {
               "label": "`helm upgrade --install`",
               "explanation": "`helm upgrade --install` accepts `oci://...` references directly."
+            },
+            {
+              "label": "`helm package`",
+              "explanation": "You still package a chart into a `.tgz` archive before running `helm push`."
             },
             {
               "label": "`helm show values`",
@@ -1261,6 +1261,10 @@
           "prompt": "Which command renders a Helm chart locally with debug YAML output WITHOUT requiring a running Kubernetes cluster?",
           "options": [
             {
+              "label": "helm history",
+              "explanation": "Incorrect. Running `helm install` against a live cluster just to debug Go template syntax."
+            },
+            {
               "label": "helm install --wait",
               "explanation": "Incorrect. Running `helm install` against a live cluster just to debug Go template syntax."
             },
@@ -1269,15 +1273,11 @@
               "explanation": "Correct. `helm template --debug` renders manifests client-side and prints partial output even on template errors to pinpoint the failing line."
             },
             {
-              "label": "helm history",
-              "explanation": "Incorrect. Running `helm install` against a live cluster just to debug Go template syntax."
-            },
-            {
               "label": "helm rollback",
               "explanation": "Incorrect. Running `helm install` against a live cluster just to debug Go template syntax."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "trapNote": "Running `helm install` against a live cluster just to debug Go template syntax."
         }
       ]
@@ -1306,23 +1306,23 @@
           "prompt": "What is the key difference between `helm dependency build` and `helm dependency update`?",
           "options": [
             {
-              "label": "There is no difference",
-              "explanation": "Incorrect. Using `update` in CI when reproducible locked builds are required."
-            },
-            {
               "label": "`build` reconstructs `charts/` from the pinned versions in `Chart.lock`; `update` resolves latest versions matching `Chart.yaml` and rewrites `Chart.lock`",
               "explanation": "Correct. Use `helm dependency build` for deterministic builds from `Chart.lock`."
             },
             {
-              "label": "`build` uploads charts to OCI",
+              "label": "`update` deletes `Chart.yaml`",
               "explanation": "Incorrect. Using `update` in CI when reproducible locked builds are required."
             },
             {
-              "label": "`update` deletes `Chart.yaml`",
+              "label": "There is no difference",
+              "explanation": "Incorrect. Using `update` in CI when reproducible locked builds are required."
+            },
+            {
+              "label": "`build` uploads charts to OCI",
               "explanation": "Incorrect. Using `update` in CI when reproducible locked builds are required."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "trapNote": "Using `update` in CI when reproducible locked builds are required."
         }
       ]
@@ -1351,23 +1351,23 @@
           "prompt": "After a failed `helm upgrade --atomic` automatically rolls back a release from revision 2 back to revision 1's configuration, what revision number does `helm history` assign to the rollback?",
           "options": [
             {
-              "label": "Revision 1 (overwrites it)",
-              "explanation": "Incorrect. Expecting rollback to decrement the revision counter."
-            },
-            {
               "label": "Revision 3 (rollbacks create a new immutable revision)",
               "explanation": "Correct. Helm release history is append-only; rolling back to revision 1's state creates revision 3."
             },
             {
-              "label": "Revision 0",
+              "label": "Revision 2 is deleted",
               "explanation": "Incorrect. Expecting rollback to decrement the revision counter."
             },
             {
-              "label": "Revision 2 is deleted",
+              "label": "Revision 1 (overwrites it)",
+              "explanation": "Incorrect. Expecting rollback to decrement the revision counter."
+            },
+            {
+              "label": "Revision 0",
               "explanation": "Incorrect. Expecting rollback to decrement the revision counter."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "trapNote": "Expecting rollback to decrement the revision counter."
         }
       ]
@@ -1382,23 +1382,23 @@
       "prompt": "A chart places a CustomResourceDefinition in `crds/mycrd.yaml`. What happens when you run `helm uninstall my-release`?",
       "options": [
         {
-          "label": "Helm leaves the CRD intact in the cluster and does NOT delete it",
-          "explanation": "Correct — Helm never deletes or upgrades CRDs in `crds/` because deleting a CRD cascades and wipes every custom resource of that kind across the entire cluster."
+          "label": "Helm moves the CRD into a backup ConfigMap",
+          "explanation": "Helm does not back up CRDs into ConfigMaps."
         },
         {
-          "label": "Helm deletes the CRD and all custom resources automatically",
-          "explanation": "Helm explicitly avoids deleting CRDs to prevent catastrophic cluster-wide data loss."
+          "label": "Helm leaves the CRD intact in the cluster and does NOT delete it",
+          "explanation": "Correct — Helm never deletes or upgrades CRDs in `crds/` because deleting a CRD cascades and wipes every custom resource of that kind across the entire cluster."
         },
         {
           "label": "Helm prompts interactively before deleting the CRD",
           "explanation": "Helm CLI does not prompt for CRD deletion during `helm uninstall`."
         },
         {
-          "label": "Helm moves the CRD into a backup ConfigMap",
-          "explanation": "Helm does not back up CRDs into ConfigMaps."
+          "label": "Helm deletes the CRD and all custom resources automatically",
+          "explanation": "Helm explicitly avoids deleting CRDs to prevent catastrophic cluster-wide data loss."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "takeaway": "Files in `crds/` are installed once on initial `helm install`, never templated, never upgraded by `helm upgrade`, and never deleted by `helm uninstall`."
     },
     {
@@ -1408,6 +1408,10 @@
       "isDiagnosticTrap": true,
       "prompt": "Which statement accurately contrasts `version` and `appVersion` in `Chart.yaml`?",
       "options": [
+        {
+          "label": "`version` is optional in `apiVersion: v2` charts",
+          "explanation": "`apiVersion`, `name`, and `version` are mandatory fields in `Chart.yaml`."
+        },
         {
           "label": "`version` must strictly follow SemVer2 for chart packaging/dependencies, while `appVersion` is an informational string for the packaged application",
           "explanation": "Correct — `version` governs chart packaging and dependency resolution; `appVersion` is metadata (often quoted) that does not require SemVer2."
@@ -1419,13 +1423,9 @@
         {
           "label": "Both `version` and `appVersion` must be identical",
           "explanation": "Chart versions and application versions evolve independently."
-        },
-        {
-          "label": "`version` is optional in `apiVersion: v2` charts",
-          "explanation": "`apiVersion`, `name`, and `version` are mandatory fields in `Chart.yaml`."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "takeaway": "`version` is the required SemVer2 chart version; `appVersion` is informational metadata for the application inside."
     },
     {
@@ -1436,23 +1436,23 @@
       "prompt": "Why does `{{ template \"mychart.labels\" . | nindent 4 }}` fail to parse in a Helm chart?",
       "options": [
         {
-          "label": "`template` is a built-in Go action that writes directly to output and cannot be piped; you must use Helm's `include` function (`{{ include \"mychart.labels\" . | nindent 4 }}`)",
-          "explanation": "Correct — `include` returns a string value that can be piped into `indent`, `nindent`, `upper`, or other Sprig functions."
-        },
-        {
-          "label": "`nindent` only works in `_helpers.tpl`",
-          "explanation": "`nindent` works in any template file."
+          "label": "`template` was removed in Helm v3",
+          "explanation": "`template` still exists in Go's `text/template`, but `include` is preferred because it is pipeable."
         },
         {
           "label": "Named templates cannot accept `.` as context",
           "explanation": "Passing `.` (or a dict) is standard for named templates."
         },
         {
-          "label": "`template` was removed in Helm v3",
-          "explanation": "`template` still exists in Go's `text/template`, but `include` is preferred because it is pipeable."
+          "label": "`nindent` only works in `_helpers.tpl`",
+          "explanation": "`nindent` works in any template file."
+        },
+        {
+          "label": "`template` is a built-in Go action that writes directly to output and cannot be piped; you must use Helm's `include` function (`{{ include \"mychart.labels\" . | nindent 4 }}`)",
+          "explanation": "Correct — `include` returns a string value that can be piped into `indent`, `nindent`, `upper`, or other Sprig functions."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 3,
       "takeaway": "Always use `include` instead of `template` whenever you need to pipe output into `indent`/`nindent` or other functions."
     },
     {
@@ -1463,23 +1463,23 @@
       "prompt": "Inside `{{- range .Values.hosts }}`, how do you reference the release name?",
       "options": [
         {
-          "label": "`{{ $.Release.Name }}`",
-          "explanation": "Correct — `range` rebinds `.` to each list element, while `$` always remains bound to the root template context."
+          "label": "`{{ ..Release.Name }}`",
+          "explanation": "`..` is invalid Go template syntax."
         },
         {
           "label": "`{{ .Release.Name }}`",
           "explanation": "Inside `range`, `.` is the current loop item, not the root object."
         },
         {
-          "label": "`{{ ..Release.Name }}`",
-          "explanation": "`..` is invalid Go template syntax."
+          "label": "`{{ $.Release.Name }}`",
+          "explanation": "Correct — `range` rebinds `.` to each list element, while `$` always remains bound to the root template context."
         },
         {
           "label": "`{{ root.Release.Name }}`",
           "explanation": "There is no built-in `root` identifier; `$` is the root variable."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "takeaway": "Use `$` to access `.Release`, `.Chart`, or top-level `.Values` from inside `with` or `range` blocks."
     },
     {
@@ -1494,22 +1494,22 @@
           "explanation": "Correct — `null` deletes a key inherited from `values.yaml` or an earlier `-f` file."
         },
         {
-          "label": "`--set-string` forces values to remain strings so numeric tags like `0042` or `123456` are not coerced into numbers",
-          "explanation": "Correct — `--set-string` bypasses YAML numeric/boolean auto-typing."
-        },
-        {
           "label": "When multiple `-f` flags are passed (`-f a.yaml -f b.yaml`), the leftmost file (`a.yaml`) wins",
           "explanation": "The RIGHTMOST `-f` file wins, and `--set` overrides all `-f` files."
         },
         {
           "label": "`values.schema.json` is only evaluated during `helm package`",
           "explanation": "Helm validates `values.schema.json` on `install`, `upgrade`, `lint`, and `template`."
+        },
+        {
+          "label": "`--set-string` forces values to remain strings so numeric tags like `0042` or `123456` are not coerced into numbers",
+          "explanation": "Correct — `--set-string` bypasses YAML numeric/boolean auto-typing."
         }
       ],
       "correctIndex": 0,
       "correctIndices": [
         0,
-        1
+        3
       ],
       "takeaway": "Rightmost `-f` wins, `--set` beats `-f`, `null` deletes keys, and `--set-string` prevents numeric/boolean coercion."
     },
@@ -1521,23 +1521,23 @@
       "prompt": "What happens if you pass BOTH `--reuse-values` and `--reset-values` to `helm upgrade`?",
       "options": [
         {
-          "label": "`--reset-values` takes precedence and clears previous release values, ignoring `--reuse-values`",
-          "explanation": "Correct — in Helm v3, `--reset-values` overrides `--reuse-values` if both are supplied."
-        },
-        {
-          "label": "Helm merges both flags identically to `--atomic`",
-          "explanation": "Neither flag has anything to do with `--atomic`."
-        },
-        {
           "label": "Helm automatically rolls back to revision 1",
           "explanation": "Neither flag triggers a rollback."
         },
         {
+          "label": "`--reset-values` takes precedence and clears previous release values, ignoring `--reuse-values`",
+          "explanation": "Correct — in Helm v3, `--reset-values` overrides `--reuse-values` if both are supplied."
+        },
+        {
           "label": "The flags are ignored unless `--wait` is also specified",
           "explanation": "Value merge flags operate independently of `--wait`."
+        },
+        {
+          "label": "Helm merges both flags identically to `--atomic`",
+          "explanation": "Neither flag has anything to do with `--atomic`."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "takeaway": "In Helm v3, `--reset-values` discards prior release overrides (and takes precedence over `--reuse-values`); prefer explicit `-f` files in Git."
     },
     {
@@ -1548,23 +1548,23 @@
       "prompt": "Release `payments` has revisions 1, 2, and 3. After running `helm rollback payments 1`, which Secret stores the active release state?",
       "options": [
         {
-          "label": "`sh.helm.release.v1.payments.v4`",
-          "explanation": "Correct — rolling back creates a brand-new revision (`v4`) whose payload matches revision 1."
+          "label": "No Secret is stored in Helm v3 because Tiller was removed",
+          "explanation": "Helm v3 stores release state directly in Kubernetes Secrets in the release namespace."
         },
         {
           "label": "`sh.helm.release.v1.payments.v1`",
           "explanation": "`v1` remains in history as `superseded`; `v4` is the newly deployed revision."
         },
         {
-          "label": "`sh.helm.release.v1.payments.v3`",
-          "explanation": "`v3` becomes `superseded` after the rollback."
+          "label": "`sh.helm.release.v1.payments.v4`",
+          "explanation": "Correct — rolling back creates a brand-new revision (`v4`) whose payload matches revision 1."
         },
         {
-          "label": "No Secret is stored in Helm v3 because Tiller was removed",
-          "explanation": "Helm v3 stores release state directly in Kubernetes Secrets in the release namespace."
+          "label": "`sh.helm.release.v1.payments.v3`",
+          "explanation": "`v3` becomes `superseded` after the rollback."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "takeaway": "Helm v3 stores every release revision in a Secret named `sh.helm.release.v1.<release>.v<N>`, and `helm rollback` always appends a new `v<N+1>`."
     },
     {
@@ -1574,6 +1574,10 @@
       "isDiagnosticTrap": true,
       "prompt": "When running `helm upgrade my-app ./chart --atomic`, what does `--atomic` do automatically?",
       "options": [
+        {
+          "label": "It disables `--timeout` so Helm waits indefinitely",
+          "explanation": "`--atomic` uses `--timeout` (default 5m) to decide when to abort and roll back."
+        },
         {
           "label": "It implicitly enables `--wait` and automatically rolls back the release if the upgrade fails or exceeds `--timeout`",
           "explanation": "Correct — `--atomic` waits for resources to become Ready and reverts the release on failure."
@@ -1585,13 +1589,9 @@
         {
           "label": "It runs `helm test` automatically after every upgrade",
           "explanation": "`helm test` must be invoked as a separate step after `helm upgrade`."
-        },
-        {
-          "label": "It disables `--timeout` so Helm waits indefinitely",
-          "explanation": "`--atomic` uses `--timeout` (default 5m) to decide when to abort and roll back."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "takeaway": "`--atomic` implies `--wait` and rolls back on failure/timeout, but does NOT run `helm test` automatically."
     },
     {
@@ -1601,10 +1601,6 @@
       "isDiagnosticTrap": true,
       "prompt": "A `post-install` database migration Job has `helm.sh/hook: post-install` and `helm.sh/hook-delete-policy: before-hook-creation`. After `helm uninstall` removes the release, the completed Job still exists in the namespace. Why?",
       "options": [
-        {
-          "label": "Hook resources are not managed as regular release manifests, so `helm uninstall` does not delete them; add `hook-succeeded` to `hook-delete-policy` to clean them up after completion",
-          "explanation": "Correct — `before-hook-creation` only deletes a prior hook before a new run; `hook-succeeded` deletes the hook immediately after it succeeds."
-        },
         {
           "label": "Kubernetes never allows deleting Jobs",
           "explanation": "Jobs can be deleted normally or via `hook-delete-policy: hook-succeeded`."
@@ -1616,9 +1612,13 @@
         {
           "label": "`helm uninstall` requires `--keep-history` to delete hooks",
           "explanation": "`--keep-history` preserves release history Secrets; it does not delete hooks."
+        },
+        {
+          "label": "Hook resources are not managed as regular release manifests, so `helm uninstall` does not delete them; add `hook-succeeded` to `hook-delete-policy` to clean them up after completion",
+          "explanation": "Correct — `before-hook-creation` only deletes a prior hook before a new run; `hook-succeeded` deletes the hook immediately after it succeeds."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 3,
       "takeaway": "Always pair `before-hook-creation` with `hook-succeeded` (when logs aren't needed afterward) so hook Jobs don't linger after `helm uninstall`."
     },
     {
@@ -1629,23 +1629,23 @@
       "prompt": "What happens when a developer runs `helm install my-lib ./common-lib` on a chart whose `Chart.yaml` sets `type: library`?",
       "options": [
         {
-          "label": "Helm exits with an error stating that library charts are not installable",
-          "explanation": "Correct — `type: library` charts exist solely to share named templates with consuming `type: application` charts."
+          "label": "Helm converts the chart to `type: application` automatically",
+          "explanation": "Helm never mutates `Chart.yaml` `type`."
         },
         {
-          "label": "Helm installs a ConfigMap containing all `_*.tpl` files",
-          "explanation": "Library charts cannot be installed and do not generate manifests on their own."
+          "label": "Helm exits with an error stating that library charts are not installable",
+          "explanation": "Correct — `type: library` charts exist solely to share named templates with consuming `type: application` charts."
         },
         {
           "label": "Helm silently succeeds with 0 resources created",
           "explanation": "Helm explicitly rejects `helm install` on `type: library` charts."
         },
         {
-          "label": "Helm converts the chart to `type: application` automatically",
-          "explanation": "Helm never mutates `Chart.yaml` `type`."
+          "label": "Helm installs a ConfigMap containing all `_*.tpl` files",
+          "explanation": "Library charts cannot be installed and do not generate manifests on their own."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "takeaway": "`type: library` charts provide reusable `_*.tpl` helpers via `dependencies:` and can never be installed directly."
     },
     {
@@ -1656,23 +1656,23 @@
       "prompt": "You want to install version `1.2.0` of chart `api` hosted in an OCI registry at `oci://ghcr.io/org/charts/api`. Which command is valid in Helm v3?",
       "options": [
         {
-          "label": "`helm install my-api oci://ghcr.io/org/charts/api --version 1.2.0`",
-          "explanation": "Correct — Helm v3 installs OCI charts directly from `oci://` URLs without `helm repo add`."
-        },
-        {
-          "label": "`helm repo add my-oci oci://ghcr.io/org/charts && helm install my-api my-oci/api`",
-          "explanation": "`helm repo add` does not support `oci://` registries."
+          "label": "`helm pull --index oci://ghcr.io/org/charts/index.yaml`",
+          "explanation": "OCI registries do not use `index.yaml`."
         },
         {
           "label": "`helm install my-api ghcr.io/org/charts/api:1.2.0`",
           "explanation": "OCI references in Helm must use the `oci://` scheme and `--version` (not `:tag` syntax)."
         },
         {
-          "label": "`helm pull --index oci://ghcr.io/org/charts/index.yaml`",
-          "explanation": "OCI registries do not use `index.yaml`."
+          "label": "`helm repo add my-oci oci://ghcr.io/org/charts && helm install my-api my-oci/api`",
+          "explanation": "`helm repo add` does not support `oci://` registries."
+        },
+        {
+          "label": "`helm install my-api oci://ghcr.io/org/charts/api --version 1.2.0`",
+          "explanation": "Correct — Helm v3 installs OCI charts directly from `oci://` URLs without `helm repo add`."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 3,
       "takeaway": "Use `oci://<registry>/<repo>/<chart>` with `--version` directly in `helm install`, `helm upgrade`, `helm pull`, and `helm show`."
     },
     {
@@ -1716,29 +1716,25 @@
           "explanation": "That is `kubeVersion`/plugin constraints, not appVersion."
         },
         {
-          "label": "They must always be identical.",
-          "explanation": "They are independent fields."
-        },
-        {
           "label": "`version` is the chart's SemVer package version; `appVersion` is informational metadata for the packaged application.",
           "explanation": "Correct — chart version must bump on every chart change; appVersion tracks the app."
+        },
+        {
+          "label": "They must always be identical.",
+          "explanation": "They are independent fields."
         },
         {
           "label": "`version` is optional in Helm 3.",
           "explanation": "`version` is required."
         }
       ],
-      "correctIndex": 2
+      "correctIndex": 1
     },
     {
       "id": "helm-bank-d2-1",
       "domainId": "helm-domain-2",
       "prompt": "Which value source has the HIGHEST precedence during `helm upgrade`?",
       "options": [
-        {
-          "label": "`values.schema.json`.",
-          "explanation": "The schema validates values; it does not supply them."
-        },
         {
           "label": "The chart's default `values.yaml`.",
           "explanation": "Chart defaults have the lowest precedence."
@@ -1750,9 +1746,13 @@
         {
           "label": "`--set` flags on the command line.",
           "explanation": "Correct — `--set` overrides `-f` files, which override chart `values.yaml`."
+        },
+        {
+          "label": "`values.schema.json`.",
+          "explanation": "The schema validates values; it does not supply them."
         }
       ],
-      "correctIndex": 3
+      "correctIndex": 2
     },
     {
       "id": "helm-bank-d3-1",
@@ -1760,23 +1760,23 @@
       "prompt": "A `helm upgrade` leaves a release stuck in `pending-upgrade` after a crash. What is the safest recovery?",
       "options": [
         {
-          "label": "Delete all Helm release Secrets in the namespace.",
-          "explanation": "Deleting release Secrets loses history and can orphan resources."
-        },
-        {
-          "label": "`helm rollback <release> <last-good-revision>` (or `helm history` to find it), then retry the upgrade.",
-          "explanation": "Correct — rolling back to a deployed revision clears the pending state safely."
-        },
-        {
           "label": "Run `helm install` with the same release name.",
           "explanation": "Install fails because the release name already exists."
         },
         {
+          "label": "Delete all Helm release Secrets in the namespace.",
+          "explanation": "Deleting release Secrets loses history and can orphan resources."
+        },
+        {
           "label": "Edit the Deployment image manually.",
           "explanation": "Manual edits drift from Helm's recorded manifest."
+        },
+        {
+          "label": "`helm rollback <release> <last-good-revision>` (or `helm history` to find it), then retry the upgrade.",
+          "explanation": "Correct — rolling back to a deployed revision clears the pending state safely."
         }
       ],
-      "correctIndex": 1
+      "correctIndex": 3
     },
     {
       "id": "helm-bank-d4-1",
@@ -1784,23 +1784,23 @@
       "prompt": "You need a database migration Job to run before Helm upgrades the Deployment and be deleted once it succeeds. Which annotations do this?",
       "options": [
         {
-          "label": "`helm.sh/hook-weight: \"-5\"` alone.",
-          "explanation": "Weight orders hooks but does not declare one."
-        },
-        {
-          "label": "`helm.sh/hook: post-install` only.",
-          "explanation": "Post-install runs after initial install, not before upgrades."
-        },
-        {
           "label": "`helm.sh/resource-policy: keep`.",
           "explanation": "This keeps resources on uninstall; it is not a hook."
         },
         {
+          "label": "`helm.sh/hook-weight: \"-5\"` alone.",
+          "explanation": "Weight orders hooks but does not declare one."
+        },
+        {
           "label": "`helm.sh/hook: pre-upgrade` with `helm.sh/hook-delete-policy: hook-succeeded`.",
           "explanation": "Correct — pre-upgrade hooks run before resources update; the delete policy cleans up on success."
+        },
+        {
+          "label": "`helm.sh/hook: post-install` only.",
+          "explanation": "Post-install runs after initial install, not before upgrades."
         }
       ],
-      "correctIndex": 3
+      "correctIndex": 2
     },
     {
       "id": "helm-bank-d5-1",
@@ -1808,23 +1808,23 @@
       "prompt": "How do you push a packaged chart to an OCI registry with Helm 3.8+?",
       "options": [
         {
-          "label": "`helm repo add` then `helm push https://...`",
-          "explanation": "OCI registries do not use `helm repo add` index.yaml repositories."
-        },
-        {
           "label": "`helm push mychart-1.2.0.tgz oci://registry.example.com/charts`",
           "explanation": "Correct — OCI support is GA, and `helm push` uploads to an `oci://` reference."
+        },
+        {
+          "label": "`helm package --push`",
+          "explanation": "`helm package` has no push flag."
         },
         {
           "label": "`docker push mychart-1.2.0.tgz`",
           "explanation": "Docker cannot push a raw chart tarball."
         },
         {
-          "label": "`helm package --push`",
-          "explanation": "`helm package` has no push flag."
+          "label": "`helm repo add` then `helm push https://...`",
+          "explanation": "OCI registries do not use `helm repo add` index.yaml repositories."
         }
       ],
-      "correctIndex": 1
+      "correctIndex": 0
     }
   ],
   "alignment": {

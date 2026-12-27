@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.5",
+  "version": "1.1.6",
   "id": "cks",
   "code": "CKS",
   "title": "Kubernetes CKS Workbench",
@@ -1030,12 +1030,12 @@
               "explanation": "Correct — placing both selectors under one list entry ANDs them together."
             },
             {
-              "label": "Only `podSelector: { matchLabels: { app: api } }`",
-              "explanation": "Without `namespaceSelector`, `podSelector` only matches pods in the same namespace (`prod`)."
-            },
-            {
               "label": "An `ipBlock` matching `0.0.0.0/0`",
               "explanation": "That allows all cluster and external IP traffic."
+            },
+            {
+              "label": "Only `podSelector: { matchLabels: { app: api } }`",
+              "explanation": "Without `namespaceSelector`, `podSelector` only matches pods in the same namespace (`prod`)."
             }
           ],
           "correctIndex": 1,
@@ -1080,33 +1080,29 @@
           "prompt": "A web frontend pod in namespace `shop` never calls the Kubernetes API, yet a compromised process inside it can read `/var/run/secrets/kubernetes.io/serviceaccount/token`. What is the cleanest CKS fix?",
           "options": [
             {
-              "label": "Set `automountServiceAccountToken: false` on the dedicated ServiceAccount (and/or PodSpec)",
-              "explanation": "Correct — disables automatic token projection into the pod filesystem."
-            },
-            {
-              "label": "Delete the `default` ServiceAccount in namespace `shop`",
-              "explanation": "Kubernetes automatically recreates the `default` ServiceAccount in every namespace."
-            },
-            {
               "label": "Mount `/var/run/secrets` as read-only",
               "explanation": "Read-only still lets an attacker read the JWT token and authenticate to the API server."
             },
             {
+              "label": "Set `automountServiceAccountToken: false` on the dedicated ServiceAccount (and/or PodSpec)",
+              "explanation": "Correct — disables automatic token projection into the pod filesystem."
+            },
+            {
               "label": "Attach a `ClusterRole` with `verbs: []`",
               "explanation": "The token is still mounted and valid for basic API discovery; prevent mounting it altogether."
+            },
+            {
+              "label": "Delete the `default` ServiceAccount in namespace `shop`",
+              "explanation": "Kubernetes automatically recreates the `default` ServiceAccount in every namespace."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "takeaway": "Never rely on the `default` ServiceAccount; create a dedicated SA with `automountServiceAccountToken: false` when API access is unnecessary."
         },
         {
           "id": "cks-dp-2.1-api",
           "prompt": "An unauthenticated curl to `https://k3s:6443/api/v1/namespaces` returns HTTP 403 and `kubectl auth can-i --as=system:anonymous` returns `no`. Has anonymous authentication been disabled?",
           "options": [
-            {
-              "label": "Yes. HTTP 403 means the API server rejected the caller before authentication.",
-              "explanation": "403 means the request was authenticated as anonymous and then denied by RBAC. Disabled anonymous auth returns 401."
-            },
             {
               "label": "No. HTTP 403 means anonymous authentication is still enabled; `--anonymous-auth=false` returns 401 for a request with no credentials.",
               "explanation": "Correct. 401 is the authentication failure. 403 is authorization after the anonymous identity was accepted."
@@ -1116,11 +1112,15 @@
               "explanation": "A missing RoleBinding explains the 403, not whether anonymous authentication is enabled."
             },
             {
+              "label": "Yes. HTTP 403 means the API server rejected the caller before authentication.",
+              "explanation": "403 means the request was authenticated as anonymous and then denied by RBAC. Disabled anonymous auth returns 401."
+            },
+            {
               "label": "Only if the API server is also bound to a public load balancer.",
               "explanation": "Network exposure and the anonymous-auth flag are separate controls. Both belong in the task."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "takeaway": "`--anonymous-auth=false` fails closed with 401. A 403 from `system:anonymous` still means unauthenticated callers reached authorization."
         }
       ]
@@ -1162,23 +1162,23 @@
           "prompt": "A container must run as non-root, block `setuid` privilege escalation, prevent writes to `/etc` and `/usr`, and filter dangerous Linux syscalls. Which combination satisfies all four requirements?",
           "options": [
             {
-              "label": "`privileged: false` only",
-              "explanation": "Non-privileged containers still allow root UID, writable rootfs, `setuid`, and unfiltered syscalls by default."
-            },
-            {
-              "label": "`runAsNonRoot: true`, `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem: true`, `capabilities.drop: [\"ALL\"]`, `seccompProfile.type: RuntimeDefault`",
-              "explanation": "Correct — enforces non-root, `no_new_privs`, immutable rootfs, dropped capabilities, and syscall filtering."
-            },
-            {
               "label": "`hostNetwork: false` and `hostPID: false`",
               "explanation": "Those isolate host namespaces but do not prevent `setuid` escalation or rootfs writes."
             },
             {
+              "label": "`privileged: false` only",
+              "explanation": "Non-privileged containers still allow root UID, writable rootfs, `setuid`, and unfiltered syscalls by default."
+            },
+            {
               "label": "Adding a `NetworkPolicy`",
               "explanation": "NetworkPolicies filter L3/L4 traffic, not container syscalls or filesystem writes."
+            },
+            {
+              "label": "`runAsNonRoot: true`, `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem: true`, `capabilities.drop: [\"ALL\"]`, `seccompProfile.type: RuntimeDefault`",
+              "explanation": "Correct — enforces non-root, `no_new_privs`, immutable rootfs, dropped capabilities, and syscall filtering."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 3,
           "takeaway": "Memorize the CKS hardened container quintet: `runAsNonRoot`, `allowPrivilegeEscalation: false`, `readOnlyRootFilesystem: true`, `capabilities.drop: [\"ALL\"]`, `seccompProfile: RuntimeDefault`."
         }
       ]
@@ -1220,23 +1220,23 @@
           "prompt": "A CKS task says to stop pods from reaching the cloud instance metadata service. Which egress rule is the one the exam expects to see applied?",
           "options": [
             {
-              "label": "An ipBlock of `0.0.0.0/0` with `except: [169.254.169.254/32]`, and DNS still allowed to kube-system.",
-              "explanation": "Correct. The graded object is the metadata /32 exception. On AWS dual-stack nodes also exclude `fd00:ec2::254`."
-            },
-            {
-              "label": "A default-deny Ingress NetworkPolicy.",
-              "explanation": "Ingress policy does not stop a pod from calling the link-local metadata address."
+              "label": "Delete the `default` ServiceAccount.",
+              "explanation": "ServiceAccount tokens are not the metadata endpoint, and Kubernetes recreates the default account."
             },
             {
               "label": "`readOnlyRootFilesystem: true` on every container.",
               "explanation": "That blocks writes inside the container, not packets to 169.254.169.254."
             },
             {
-              "label": "Delete the `default` ServiceAccount.",
-              "explanation": "ServiceAccount tokens are not the metadata endpoint, and Kubernetes recreates the default account."
+              "label": "An ipBlock of `0.0.0.0/0` with `except: [169.254.169.254/32]`, and DNS still allowed to kube-system.",
+              "explanation": "Correct. The graded object is the metadata /32 exception. On AWS dual-stack nodes also exclude `fd00:ec2::254`."
+            },
+            {
+              "label": "A default-deny Ingress NetworkPolicy.",
+              "explanation": "Ingress policy does not stop a pod from calling the link-local metadata address."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "takeaway": "Protect node metadata with an egress exception for 169.254.169.254/32. A connection failure with no policy is not evidence."
         }
       ]
@@ -1277,16 +1277,16 @@
               "explanation": "Correct. Localhost profiles are node files. k3s looks under `/var/lib/rancher/k3s/agent/kubelet/seccomp`, not inside the image."
             },
             {
+              "label": "Whether the image tag is pinned to a digest.",
+              "explanation": "Digest pinning does not load a seccomp profile."
+            },
+            {
               "label": "Whether the JSON was stored in a ConfigMap mounted into the target container.",
               "explanation": "The runtime reads the profile from the node, not from a volume in the pod that is being confined."
             },
             {
               "label": "Whether AppArmor is set to runtime/default.",
               "explanation": "AppArmor and seccomp are independent. A missing seccomp file fails even if AppArmor is unset."
-            },
-            {
-              "label": "Whether the image tag is pinned to a digest.",
-              "explanation": "Digest pinning does not load a seccomp profile."
             }
           ],
           "correctIndex": 0,
@@ -1330,25 +1330,29 @@
               "explanation": "PSA checks Pod security fields (root, caps, seccomp), not image tags."
             },
             {
-              "label": "`ValidatingAdmissionPolicy` + `ValidatingAdmissionPolicyBinding` with a CEL expression",
-              "explanation": "Correct — built directly into `kube-apiserver` (GA in K8s 1.30+) with zero external webhook latency or SPOF."
-            },
-            {
               "label": "RBAC `Role` denying `:latest`",
               "explanation": "RBAC authorizes API verbs and resource types, not container image tag strings."
             },
             {
               "label": "A `LimitRange` object",
               "explanation": "LimitRange constrains CPU/memory requests and limits, not image tags."
+            },
+            {
+              "label": "`ValidatingAdmissionPolicy` + `ValidatingAdmissionPolicyBinding` with a CEL expression",
+              "explanation": "Correct — built directly into `kube-apiserver` (GA in K8s 1.30+) with zero external webhook latency or SPOF."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 3,
           "takeaway": "Use Pod Security Admission for standard pod hardening and built-in CEL `ValidatingAdmissionPolicy` for custom org rules."
         },
         {
           "id": "cks-dp-4.1-sandbox",
           "prompt": "Untrusted tenants must not share the node kernel with a container breakout. Which control selects a user-space kernel or VM runtime?",
           "options": [
+            {
+              "label": "A NetworkPolicy default-deny.",
+              "explanation": "NetworkPolicy limits packets, not the kernel the container runs on."
+            },
             {
               "label": "A RuntimeClass whose handler is gVisor or Kata, referenced by `spec.runtimeClassName`.",
               "explanation": "Correct. The handler must be installed on the node. This k3s stack only has runc, so it does not schedule that RuntimeClass."
@@ -1360,13 +1364,9 @@
             {
               "label": "Pod Security Admission `restricted`.",
               "explanation": "Restricted pods still run on the node kernel with runc."
-            },
-            {
-              "label": "A NetworkPolicy default-deny.",
-              "explanation": "NetworkPolicy limits packets, not the kernel the container runs on."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 1,
           "takeaway": "Runtime sandboxes are RuntimeClass handlers such as gVisor or Kata. Do not mark that task complete on a node that only has runc."
         }
       ]
@@ -1403,20 +1403,20 @@
           "prompt": "Your security team wants to guarantee that a running Pod pulls the exact byte-for-byte container image that passed CI vulnerability scanning, even if a compromised registry account re-pushes the `:1.27` tag. What must change in the Pod spec?",
           "options": [
             {
-              "label": "Set `imagePullPolicy: Always`",
-              "explanation": "`Always` still resolves the mutable `:1.27` tag and would actually pull the compromised image faster."
+              "label": "Set `imagePullPolicy: IfNotPresent`",
+              "explanation": "Nodes without a cached copy would still pull the tampered tag."
             },
             {
               "label": "Reference the image by immutable `@sha256:<digest>` instead of a mutable tag",
               "explanation": "Correct — the container runtime verifies the content-addressable SHA-256 digest before running the image."
             },
             {
-              "label": "Set `imagePullPolicy: IfNotPresent`",
-              "explanation": "Nodes without a cached copy would still pull the tampered tag."
-            },
-            {
               "label": "Add a `readinessProbe`",
               "explanation": "Probes check liveness/readiness, not cryptographic image integrity."
+            },
+            {
+              "label": "Set `imagePullPolicy: Always`",
+              "explanation": "`Always` still resolves the mutable `:1.27` tag and would actually pull the compromised image faster."
             }
           ],
           "correctIndex": 1,
@@ -1456,23 +1456,23 @@
           "prompt": "A pipeline signs images with `cosign sign --key cosign.key` and uploads the signature to Rekor. Which command proves a deployed digest was signed by that key?",
           "options": [
             {
-              "label": "`trivy image --severity HIGH,CRITICAL` exits 0.",
-              "explanation": "A clean vulnerability scan does not identify the signer."
-            },
-            {
-              "label": "`cosign verify --key cosign.pub <image>@sha256:<digest>` succeeds.",
-              "explanation": "Correct. Verification uses the public key and the digest. A mutable tag is not the pinned artifact."
-            },
-            {
               "label": "The pod spec sets `imagePullPolicy: IfNotPresent`.",
               "explanation": "Pull policy does not check a signature."
             },
             {
               "label": "A ValidatingAdmissionPolicy allows only `registry.k8s.io/`.",
               "explanation": "A registry allowlist does not prove who signed the image."
+            },
+            {
+              "label": "`cosign verify --key cosign.pub <image>@sha256:<digest>` succeeds.",
+              "explanation": "Correct. Verification uses the public key and the digest. A mutable tag is not the pinned artifact."
+            },
+            {
+              "label": "`trivy image --severity HIGH,CRITICAL` exits 0.",
+              "explanation": "A clean vulnerability scan does not identify the signer."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 2,
           "takeaway": "Digest pinning stops tag swaps. cosign verification proves the signer. This lab uses sign-blob only because the workbench has no registry."
         }
       ]
@@ -1514,6 +1514,10 @@
           "prompt": "A CKS task asks you to log every access to Kubernetes `secrets` in the API audit log WITHOUT exposing the base64-encoded secret values in the log file. Which audit level must you configure for `secrets`?",
           "options": [
             {
+              "label": "`level: Metadata`",
+              "explanation": "Correct — records who accessed which Secret and when, while omitting request/response payloads."
+            },
+            {
               "label": "`level: RequestResponse`",
               "explanation": "Logs both request and response bodies, leaking every secret value into the audit log."
             },
@@ -1522,15 +1526,11 @@
               "explanation": "Logs the request body on `create`/`update`, leaking secret values."
             },
             {
-              "label": "`level: Metadata`",
-              "explanation": "Correct — records who accessed which Secret and when, while omitting request/response payloads."
-            },
-            {
               "label": "`level: None`",
               "explanation": "Suppresses audit events completely, violating the requirement to log Secret access."
             }
           ],
-          "correctIndex": 2,
+          "correctIndex": 0,
           "takeaway": "Always audit `secrets` at `level: Metadata` — and remember Kubernetes evaluates audit rules top-to-bottom (first match wins)."
         },
         {
@@ -1538,23 +1538,23 @@
           "prompt": "A pod opens `/etc/shadow` and starts an interactive shell. Nothing in the Kubernetes audit log mentions that file. Which tool is built to catch it, and why is it absent from this stack?",
           "options": [
             {
-              "label": "Falco, because it watches syscalls on the node. This nested k3s container does not expose a kernel driver or eBPF probe Falco can attach to, so the lab does not tag that task.",
-              "explanation": "Correct. Audit logs see API requests. Falco sees process and file syscalls, and it cannot be honestly verified here."
-            },
-            {
               "label": "Raise the Secret audit level to RequestResponse.",
               "explanation": "That logs Secret API bodies. It does not see a process opening `/etc/shadow` inside a container."
             },
             {
-              "label": "NetworkPolicy default-deny.",
-              "explanation": "NetworkPolicy does not record file opens."
-            },
-            {
               "label": "Trivy config scan.",
               "explanation": "Trivy scans images and manifests. It does not watch a running process."
+            },
+            {
+              "label": "Falco, because it watches syscalls on the node. This nested k3s container does not expose a kernel driver or eBPF probe Falco can attach to, so the lab does not tag that task.",
+              "explanation": "Correct. Audit logs see API requests. Falco sees process and file syscalls, and it cannot be honestly verified here."
+            },
+            {
+              "label": "NetworkPolicy default-deny.",
+              "explanation": "NetworkPolicy does not record file opens."
             }
           ],
-          "correctIndex": 0,
+          "correctIndex": 2,
           "takeaway": "Use audit logs for API abuse and Falco for syscall behavior. Do not mark Falco complete unless a rule actually fires."
         }
       ]
@@ -1589,12 +1589,12 @@
           "prompt": "During a CKS cluster audit, you find `--authorization-mode=AlwaysAllow,RBAC` on `kube-apiserver`. What is the security impact?",
           "options": [
             {
-              "label": "RBAC overrides AlwaysAllow so requests are still denied",
-              "explanation": "Incorrect. Assuming RBAC still enforces denials when `AlwaysAllow` is listed."
-            },
-            {
               "label": "AlwaysAllow authorizes every request immediately, completely bypassing RBAC",
               "explanation": "Correct. Authorization modes are evaluated in order and the first allow wins; `AlwaysAllow` permits every request before RBAC is even checked."
+            },
+            {
+              "label": "RBAC overrides AlwaysAllow so requests are still denied",
+              "explanation": "Incorrect. Assuming RBAC still enforces denials when `AlwaysAllow` is listed."
             },
             {
               "label": "Only kube-system pods are affected",
@@ -1605,7 +1605,7 @@
               "explanation": "Incorrect. Assuming RBAC still enforces denials when `AlwaysAllow` is listed."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "trapNote": "Assuming RBAC still enforces denials when `AlwaysAllow` is listed."
         }
       ]
@@ -1640,10 +1640,6 @@
           "prompt": "Why does `kubectl delete pod` alone fail as an incident containment action for a compromised Deployment pod?",
           "options": [
             {
-              "label": "kubectl delete cannot remove Running pods",
-              "explanation": "Incorrect. Deleting a single pod managed by a controller without quarantining or scaling down."
-            },
-            {
               "label": "The ReplicaSet immediately recreates a fresh pod from the same compromised image, and live forensic evidence is destroyed",
               "explanation": "Correct. Quarantine via NetworkPolicy first to stop exfiltration and preserve evidence, then isolate/scale down the owning ReplicaSet/Deployment."
             },
@@ -1654,9 +1650,13 @@
             {
               "label": "It disables kube-apiserver audit logging",
               "explanation": "Incorrect. Deleting a single pod managed by a controller without quarantining or scaling down."
+            },
+            {
+              "label": "kubectl delete cannot remove Running pods",
+              "explanation": "Incorrect. Deleting a single pod managed by a controller without quarantining or scaling down."
             }
           ],
-          "correctIndex": 1,
+          "correctIndex": 0,
           "trapNote": "Deleting a single pod managed by a controller without quarantining or scaling down."
         }
       ]
@@ -1671,23 +1671,23 @@
       "prompt": "After applying a default-deny Egress NetworkPolicy to namespace `app`, pods can no longer resolve internal Kubernetes Service names (`api.app.svc.cluster.local`), even though TCP port 8080 egress to `api` pods is allowed. What is the root cause?",
       "options": [
         {
-          "label": "Default-deny Egress also blocks UDP/TCP port 53 traffic to CoreDNS in `kube-system`",
-          "explanation": "Correct — you must explicitly allow egress to port 53 (UDP/TCP) for DNS resolution whenever an Egress NetworkPolicy selects a pod."
-        },
-        {
           "label": "NetworkPolicies cannot filter egress traffic",
           "explanation": "NetworkPolicies support both `Ingress` and `Egress` via `policyTypes`."
         },
         {
-          "label": "CoreDNS requires `hostNetwork: true` on application pods",
-          "explanation": "Application pods should never use `hostNetwork: true`."
-        },
-        {
           "label": "The Service must be type `LoadBalancer`",
           "explanation": "ClusterIP DNS resolution fails solely because port 53 egress is blocked."
+        },
+        {
+          "label": "Default-deny Egress also blocks UDP/TCP port 53 traffic to CoreDNS in `kube-system`",
+          "explanation": "Correct — you must explicitly allow egress to port 53 (UDP/TCP) for DNS resolution whenever an Egress NetworkPolicy selects a pod."
+        },
+        {
+          "label": "CoreDNS requires `hostNetwork: true` on application pods",
+          "explanation": "Application pods should never use `hostNetwork: true`."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "takeaway": "Whenever you add `policyTypes: [Egress]`, remember to explicitly permit UDP/TCP port 53 to `kube-system` (CoreDNS)."
     },
     {
@@ -1698,26 +1698,26 @@
       "prompt": "Which TWO `kube-apiserver` flags represent critical CIS Kubernetes Benchmark failures that must be remediated immediately? (Select TWO)",
       "options": [
         {
-          "label": "`--anonymous-auth=true` combined with permissive RBAC on `system:anonymous`",
-          "explanation": "Correct — allows unauthenticated requests to reach the API server."
-        },
-        {
-          "label": "`--authorization-mode=AlwaysAllow`",
-          "explanation": "Correct — bypasses RBAC completely and authorizes every request."
-        },
-        {
           "label": "`--authorization-mode=Node,RBAC`",
           "explanation": "This is the recommended secure authorization mode."
         },
         {
+          "label": "`--anonymous-auth=true` combined with permissive RBAC on `system:anonymous`",
+          "explanation": "Correct — allows unauthenticated requests to reach the API server."
+        },
+        {
           "label": "`--profiling=false`",
           "explanation": "Disabling profiling is a CIS hardening recommendation."
+        },
+        {
+          "label": "`--authorization-mode=AlwaysAllow`",
+          "explanation": "Correct — bypasses RBAC completely and authorizes every request."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "correctIndices": [
-        0,
-        1
+        1,
+        3
       ],
       "takeaway": "On CKS, always inspect `/etc/kubernetes/manifests/kube-apiserver.yaml` for `--anonymous-auth=false`, `--authorization-mode=Node,RBAC`, and `--enable-admission-plugins=NodeRestriction`."
     },
@@ -1760,16 +1760,16 @@
           "explanation": "Correct — projected tokens automatically rotate and expire, dramatically limiting blast radius if leaked."
         },
         {
-          "label": "ServiceAccounts are deprecated in Kubernetes 1.30",
-          "explanation": "ServiceAccounts remain the core workload identity primitive."
-        },
-        {
           "label": "etcd cannot store JWT tokens",
           "explanation": "etcd can store them, which was part of the security risk."
         },
         {
           "label": "Only ClusterRoles can use Secrets",
           "explanation": "Incorrect — Roles and ClusterRoles both govern Secrets."
+        },
+        {
+          "label": "ServiceAccounts are deprecated in Kubernetes 1.30",
+          "explanation": "ServiceAccounts remain the core workload identity primitive."
         }
       ],
       "correctIndex": 0,
@@ -1787,16 +1787,16 @@
           "explanation": "Correct — `appArmorProfile` graduated to GA as a first-class `securityContext` field in Kubernetes 1.30 (replacing the legacy annotation)."
         },
         {
+          "label": "Mount `/etc/apparmor.d` as a `hostPath` volume",
+          "explanation": "Mounting host directories weakens isolation and does not apply the profile."
+        },
+        {
           "label": "Set `spec.nodeName: cks-deny-write`",
           "explanation": "`nodeName` pins scheduling to a specific node, not an AppArmor profile."
         },
         {
           "label": "Add `appArmor: true` in the `Namespace` labels",
           "explanation": "Namespace labels control Pod Security Admission, not custom AppArmor profile attachment."
-        },
-        {
-          "label": "Mount `/etc/apparmor.d` as a `hostPath` volume",
-          "explanation": "Mounting host directories weakens isolation and does not apply the profile."
         }
       ],
       "correctIndex": 0,
@@ -1810,23 +1810,23 @@
       "prompt": "After enabling `readOnlyRootFilesystem: true` on an `nginx` container, the pod enters `CrashLoopBackOff` because Nginx cannot write to `/var/cache/nginx` and `/var/run`. What is the secure CKS fix?",
       "options": [
         {
-          "label": "Remove `readOnlyRootFilesystem: true`",
-          "explanation": "Weakens runtime immutability."
-        },
-        {
-          "label": "Keep `readOnlyRootFilesystem: true` and mount ephemeral `emptyDir` volumes at `/var/cache/nginx` and `/var/run`",
-          "explanation": "Correct — preserves an immutable container rootfs while giving the app narrow writable scratch directories."
-        },
-        {
           "label": "Run the container with `privileged: true`",
           "explanation": "Grants full host root access and fails restricted PSA."
         },
         {
+          "label": "Remove `readOnlyRootFilesystem: true`",
+          "explanation": "Weakens runtime immutability."
+        },
+        {
           "label": "Mount `/` from the host via `hostPath`",
           "explanation": "Severe container escape risk."
+        },
+        {
+          "label": "Keep `readOnlyRootFilesystem: true` and mount ephemeral `emptyDir` volumes at `/var/cache/nginx` and `/var/run`",
+          "explanation": "Correct — preserves an immutable container rootfs while giving the app narrow writable scratch directories."
         }
       ],
-      "correctIndex": 1,
+      "correctIndex": 3,
       "takeaway": "Pair `readOnlyRootFilesystem: true` with narrowly scoped `emptyDir` mounts for `/tmp` or cache/PID directories."
     },
     {
@@ -1837,23 +1837,23 @@
       "prompt": "You label namespace `legacy` with `pod-security.kubernetes.io/warn=restricted` and `pod-security.kubernetes.io/audit=restricted`, without an `enforce` label. What happens when a privileged Pod is created in `legacy`?",
       "options": [
         {
-          "label": "The Pod is admitted and runs, while the API server returns a user-facing warning and records an audit annotation",
-          "explanation": "Correct — only `pod-security.kubernetes.io/enforce` actually rejects non-compliant Pods."
-        },
-        {
           "label": "The Pod is rejected by `kube-apiserver`",
           "explanation": "Without `enforce`, PSA does not block Pod creation."
         },
         {
-          "label": "The Pod is automatically mutated to drop `privileged: true`",
-          "explanation": "PSA is strictly validating; it never mutates PodSpecs."
+          "label": "The Pod is admitted and runs, while the API server returns a user-facing warning and records an audit annotation",
+          "explanation": "Correct — only `pod-security.kubernetes.io/enforce` actually rejects non-compliant Pods."
         },
         {
           "label": "Existing Pods in `legacy` are immediately evicted",
           "explanation": "PSA only evaluates admission requests (new/updated Pods) and never evicts running Pods."
+        },
+        {
+          "label": "The Pod is automatically mutated to drop `privileged: true`",
+          "explanation": "PSA is strictly validating; it never mutates PodSpecs."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 1,
       "takeaway": "PSA has 3 independent modes (`enforce`, `audit`, `warn`); only `enforce` blocks creation, and PSA never mutates or evicts running Pods."
     },
     {
@@ -1864,23 +1864,23 @@
       "prompt": "You configure `EncryptionConfiguration` with `aescbc` as the first provider and `identity: {}` second, then restart `kube-apiserver`. Why are previously created Secrets still stored in plaintext in etcd?",
       "options": [
         {
-          "label": "etcd encryption only encrypts Secrets on write — you must rewrite existing Secrets (e.g., `kubectl get secrets -A -o json | kubectl replace -f -`)",
-          "explanation": "Correct — existing etcd entries remain unencrypted until re-written through `kube-apiserver`."
+          "label": "`aescbc` only encrypts ConfigMaps",
+          "explanation": "It encrypts whichever resources are listed under `resources:`."
         },
         {
           "label": "`identity: {}` must be listed first for encryption to work",
           "explanation": "The FIRST provider in the list is used for writes! Putting `identity` first disables encryption."
         },
         {
-          "label": "`aescbc` only encrypts ConfigMaps",
-          "explanation": "It encrypts whichever resources are listed under `resources:`."
+          "label": "etcd encryption only encrypts Secrets on write — you must rewrite existing Secrets (e.g., `kubectl get secrets -A -o json | kubectl replace -f -`)",
+          "explanation": "Correct — existing etcd entries remain unencrypted until re-written through `kube-apiserver`."
         },
         {
           "label": "etcd automatically encrypts all existing keys after 24 hours",
           "explanation": "etcd does not background-re-encrypt existing keys automatically."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "takeaway": "First provider in `EncryptionConfiguration` encrypts new writes; existing Secrets must be replaced to encrypt them at rest."
     },
     {
@@ -1890,10 +1890,6 @@
       "isDiagnosticTrap": true,
       "prompt": "In an `ImagePolicyWebhook` admission configuration, what happens if the external image-scanning webhook backend goes offline and `defaultAllow: true` is set?",
       "options": [
-        {
-          "label": "The cluster fails OPEN and admits unverified images — CKS requires `defaultAllow: false` to fail closed",
-          "explanation": "Correct — `defaultAllow: false` ensures unscanned images are rejected when the webhook is unreachable."
-        },
         {
           "label": "All running Pods are terminated immediately",
           "explanation": "Admission webhooks only affect new admission requests."
@@ -1905,9 +1901,13 @@
         {
           "label": "Images from Docker Hub are blocked while private registries pass",
           "explanation": "`defaultAllow` applies uniformly when the webhook backend fails."
+        },
+        {
+          "label": "The cluster fails OPEN and admits unverified images — CKS requires `defaultAllow: false` to fail closed",
+          "explanation": "Correct — `defaultAllow: false` ensures unscanned images are rejected when the webhook is unreachable."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 3,
       "takeaway": "Always verify `defaultAllow: false` in `ImagePolicyWebhook` configs and ensure `ImagePolicyWebhook` is listed in `--enable-admission-plugins`."
     },
     {
@@ -1922,22 +1922,22 @@
           "explanation": "Correct — prevents tag-overwrite attacks."
         },
         {
-          "label": "Use minimal/distroless base images and scan images in CI/CD with Trivy before deployment",
-          "explanation": "Correct — reduces CVE surface area and catches HIGH/CRITICAL vulnerabilities early."
-        },
-        {
           "label": "Run containers as UID 0 so package managers can patch them at runtime",
           "explanation": "Runtime patching violates container immutability and rootless best practices."
         },
         {
           "label": "Disable TLS verification on private container registries",
           "explanation": "Exposes image pulls to MITM tampering."
+        },
+        {
+          "label": "Use minimal/distroless base images and scan images in CI/CD with Trivy before deployment",
+          "explanation": "Correct — reduces CVE surface area and catches HIGH/CRITICAL vulnerabilities early."
         }
       ],
       "correctIndex": 0,
       "correctIndices": [
         0,
-        1
+        3
       ],
       "takeaway": "Supply chain security combines minimal/distroless builds, automated CVE scanning (Trivy), registry allowlisting, and immutable `@sha256` digests."
     },
@@ -1953,12 +1953,12 @@
           "explanation": "Correct — specific rules (like `secrets` at `Metadata` or `None` exclusions) MUST be placed above broad catch-all rules."
         },
         {
-          "label": "Only `Metadata` is logged because Kubernetes always chooses the most specific rule",
-          "explanation": "Kubernetes Audit Policy uses strict first-match ordering, not specificity."
-        },
-        {
           "label": "Nothing is logged because conflicting rules cancel each other",
           "explanation": "First matching rule always wins."
+        },
+        {
+          "label": "Only `Metadata` is logged because Kubernetes always chooses the most specific rule",
+          "explanation": "Kubernetes Audit Policy uses strict first-match ordering, not specificity."
         },
         {
           "label": "`kube-apiserver` refuses to start",
@@ -1976,23 +1976,23 @@
       "prompt": "A compromised pod opens `/etc/shadow` inside a container running on a worker node. Why does Kubernetes API Audit Logging NOT detect this event, whereas Falco does?",
       "options": [
         {
-          "label": "Opening `/etc/shadow` is a Linux kernel syscall inside the container, not a Kubernetes API request; Falco monitors host/container syscalls via eBPF/kernel module",
-          "explanation": "Correct — API audit logs watch `kube-apiserver` HTTP calls, while Falco watches kernel-level process, file, and network syscalls."
-        },
-        {
           "label": "Audit logging only works for `kube-system`",
           "explanation": "Audit logging covers all namespaces for API server requests."
         },
         {
-          "label": "Falco replaces `kube-apiserver`",
-          "explanation": "Falco is a runtime syscall sensor running on nodes, complementary to API audit logs."
-        },
-        {
           "label": "Opening `/etc/shadow` is automatically blocked by CoreDNS",
           "explanation": "CoreDNS handles DNS resolution only."
+        },
+        {
+          "label": "Opening `/etc/shadow` is a Linux kernel syscall inside the container, not a Kubernetes API request; Falco monitors host/container syscalls via eBPF/kernel module",
+          "explanation": "Correct — API audit logs watch `kube-apiserver` HTTP calls, while Falco watches kernel-level process, file, and network syscalls."
+        },
+        {
+          "label": "Falco replaces `kube-apiserver`",
+          "explanation": "Falco is a runtime syscall sensor running on nodes, complementary to API audit logs."
         }
       ],
-      "correctIndex": 0,
+      "correctIndex": 2,
       "takeaway": "API Audit Logs detect control-plane abuse (`kubectl exec`, RBAC edits, Secret reads); Falco detects in-container syscall anomalies (`/etc/shadow`, shells, outbound miners)."
     },
     {
@@ -2011,12 +2011,12 @@
           "explanation": "Seccomp filters syscalls in the shared node kernel. It is not a separate kernel."
         },
         {
-          "label": "Pod Security Admission `enforce=restricted`",
-          "explanation": "Restricted pods still use the node runtime."
-        },
-        {
           "label": "A default-deny NetworkPolicy",
           "explanation": "NetworkPolicy does not change the container runtime."
+        },
+        {
+          "label": "Pod Security Admission `enforce=restricted`",
+          "explanation": "Restricted pods still use the node runtime."
         }
       ],
       "correctIndex": 0,
@@ -2030,23 +2030,23 @@
       "prompt": "A multi-tenant cluster needs untrusted user workloads isolated from the shared host Linux kernel using gVisor (`runsc`). Which Kubernetes resources are required?",
       "options": [
         {
-          "label": "Only a PodSecurityPolicy annotation",
-          "explanation": "Incorrect. Assuming namespaces/seccomp replace kernel-level isolation from gVisor or Kata."
-        },
-        {
           "label": "A cluster-scoped `RuntimeClass` (`handler: runsc`) referenced by `spec.runtimeClassName: gvisor` on the Pod",
           "explanation": "Correct. Kubernetes delegates sandbox selection to a `RuntimeClass` object whose `handler` matches the containerd runtime handler (e.g., `runsc` for gVisor or `kata` for Kata Containers), referenced via `spec.runtimeClassName`."
         },
         {
-          "label": "Setting `hostPID: false` alone provides a separate kernel",
+          "label": "A ConfigMap mounted at `/etc/gvisor`",
           "explanation": "Incorrect. Assuming namespaces/seccomp replace kernel-level isolation from gVisor or Kata."
         },
         {
-          "label": "A ConfigMap mounted at `/etc/gvisor`",
+          "label": "Only a PodSecurityPolicy annotation",
+          "explanation": "Incorrect. Assuming namespaces/seccomp replace kernel-level isolation from gVisor or Kata."
+        },
+        {
+          "label": "Setting `hostPID: false` alone provides a separate kernel",
           "explanation": "Incorrect. Assuming namespaces/seccomp replace kernel-level isolation from gVisor or Kata."
         }
       ],
-      "correctIndex": 1,
+      "correctIndex": 0,
       "trapNote": "Assuming namespaces/seccomp replace kernel-level isolation from gVisor or Kata."
     },
     {
@@ -2057,7 +2057,11 @@
       "prompt": "You want to alert in real time whenever a container spawns a shell (`/bin/sh`) or opens `/etc/shadow` for reading. Which Kubernetes/CNCF mechanism detects these in-container Linux syscalls?",
       "options": [
         {
-          "label": "kube-apiserver Audit Policy at Metadata level",
+          "label": "ValidatingAdmissionPolicy CEL expressions",
+          "explanation": "Incorrect. Confusing Kubernetes API audit logs with in-container Linux syscall monitoring."
+        },
+        {
+          "label": "CoreDNS query logging",
           "explanation": "Incorrect. Confusing Kubernetes API audit logs with in-container Linux syscall monitoring."
         },
         {
@@ -2065,15 +2069,11 @@
           "explanation": "Correct. Admission and API audit logs only observe Kubernetes API calls; Falco monitors host/container Linux syscalls via kernel module or eBPF."
         },
         {
-          "label": "ValidatingAdmissionPolicy CEL expressions",
-          "explanation": "Incorrect. Confusing Kubernetes API audit logs with in-container Linux syscall monitoring."
-        },
-        {
-          "label": "CoreDNS query logging",
+          "label": "kube-apiserver Audit Policy at Metadata level",
           "explanation": "Incorrect. Confusing Kubernetes API audit logs with in-container Linux syscall monitoring."
         }
       ],
-      "correctIndex": 1,
+      "correctIndex": 2,
       "trapNote": "Confusing Kubernetes API audit logs with in-container Linux syscall monitoring."
     },
     {
@@ -2081,10 +2081,6 @@
       "domainId": "cks-domain-1",
       "prompt": "A namespace needs a default-deny for ingress traffic. Which NetworkPolicy achieves this?",
       "options": [
-        {
-          "label": "No NetworkPolicy at all.",
-          "explanation": "Without policies, all traffic is allowed."
-        },
         {
           "label": "`podSelector: {}` with `ingress: [{}]`.",
           "explanation": "An empty ingress rule allows all ingress."
@@ -2094,11 +2090,15 @@
           "explanation": "Correct — selecting all Pods with no allow rules denies all ingress."
         },
         {
+          "label": "No NetworkPolicy at all.",
+          "explanation": "Without policies, all traffic is allowed."
+        },
+        {
           "label": "A Service of type ClusterIP.",
           "explanation": "Services do not restrict traffic."
         }
       ],
-      "correctIndex": 2
+      "correctIndex": 1
     },
     {
       "id": "cks-bank-d3-1",
@@ -2106,23 +2106,23 @@
       "prompt": "Which `securityContext` setting prevents a container process from gaining more privileges than its parent (e.g., via setuid binaries)?",
       "options": [
         {
-          "label": "`allowPrivilegeEscalation: false`",
-          "explanation": "Correct — this sets `no_new_privs` on the container process."
+          "label": "`readOnlyRootFilesystem: false`",
+          "explanation": "This allows writes; it does not block escalation."
         },
         {
           "label": "`privileged: true`",
           "explanation": "Privileged mode grants nearly all host capabilities."
         },
         {
-          "label": "`readOnlyRootFilesystem: false`",
-          "explanation": "This allows writes; it does not block escalation."
-        },
-        {
           "label": "`runAsUser: 0`",
           "explanation": "Running as root increases risk."
+        },
+        {
+          "label": "`allowPrivilegeEscalation: false`",
+          "explanation": "Correct — this sets `no_new_privs` on the container process."
         }
       ],
-      "correctIndex": 0
+      "correctIndex": 3
     },
     {
       "id": "cks-bank-d5-1",
@@ -2138,25 +2138,21 @@
           "explanation": "Mutable tags weaken provenance."
         },
         {
-          "label": "Set `imagePullPolicy: Always`.",
-          "explanation": "Pull policy does not verify signatures."
-        },
-        {
           "label": "Sign images with cosign in CI and verify signatures via an admission controller (e.g., Kyverno verifyImages or Sigstore policy-controller).",
           "explanation": "Correct — admission-time signature verification blocks unsigned or tampered images."
+        },
+        {
+          "label": "Set `imagePullPolicy: Always`.",
+          "explanation": "Pull policy does not verify signatures."
         }
       ],
-      "correctIndex": 3
+      "correctIndex": 2
     },
     {
       "id": "cks-bank-d2-1",
       "domainId": "cks-domain-2",
       "prompt": "A ServiceAccount token is auto-mounted into every Pod, but most workloads never call the Kubernetes API. What hardening step reduces risk?",
       "options": [
-        {
-          "label": "Rotate the token by deleting the namespace.",
-          "explanation": "Deleting namespaces is disruptive and unnecessary."
-        },
         {
           "label": "Grant `cluster-admin` to the default ServiceAccount.",
           "explanation": "This maximizes blast radius."
@@ -2168,9 +2164,13 @@
         {
           "label": "Mount the token as an environment variable instead.",
           "explanation": "Env vars leak more easily than projected volumes."
+        },
+        {
+          "label": "Rotate the token by deleting the namespace.",
+          "explanation": "Deleting namespaces is disruptive and unnecessary."
         }
       ],
-      "correctIndex": 2
+      "correctIndex": 1
     }
   ],
   "alignment": {
