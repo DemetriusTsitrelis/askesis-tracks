@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.2",
+  "version": "1.2.3",
   "id": "sap-c03",
   "code": "SAP-C03",
   "title": "AWS SAP-C03 Workbench",
   "examName": "AWS Certified Solutions Architect – Professional",
   "shortBadge": "SAP-C03 • Dec 2026",
   "contentVersion": "SAP-C03 (2026 Exam Guide)",
-  "reviewedDate": "2026-12-26",
+  "reviewedDate": "2026-12-28",
   "provider": "container",
   "resourcePrefix": "sap-c03",
   "domains": [
@@ -1210,11 +1210,11 @@
             },
             {
               "label": "Create an API Gateway WebSocket API with $connect and $default routes",
-              "command": "REGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-us-east-1}}\"\nWS_API_ID=$(aws apigatewayv2 get-apis --query \"Items[?Name=='sap-c03-realtime-ws'].ApiId | [0]\" --output text)\nif [ -z \"$WS_API_ID\" ] || [ \"$WS_API_ID\" = \"None\" ]; then\n  WS_API_ID=$(aws apigatewayv2 create-api --name sap-c03-realtime-ws --protocol-type WEBSOCKET --route-selection-expression '$request.body.action' --query ApiId --output text)\nfi\nINT_ID=$(aws apigatewayv2 get-integrations --api-id \"$WS_API_ID\" --query \"Items[?IntegrationType=='MOCK'].IntegrationId | [0]\" --output text)\nif [ -z \"$INT_ID\" ] || [ \"$INT_ID\" = \"None\" ]; then\n  INT_ID=$(aws apigatewayv2 create-integration --api-id \"$WS_API_ID\" --integration-type MOCK --request-templates '{\"200\":\"{\\\"statusCode\\\":200}\"}' --query IntegrationId --output text)\nfi\naws apigatewayv2 create-integration-response --api-id \"$WS_API_ID\" --integration-id \"$INT_ID\" --integration-response-key '$default' --response-templates '{\"200\":\"{\\\"statusCode\\\":200}\"}' >/dev/null 2>&1 || true\naws apigatewayv2 create-route --api-id \"$WS_API_ID\" --route-key '$connect' --target \"integrations/$INT_ID\" >/dev/null 2>&1 || true\naws apigatewayv2 create-route --api-id \"$WS_API_ID\" --route-key '$default' --target \"integrations/$INT_ID\" >/dev/null 2>&1 || true\naws apigatewayv2 create-stage --api-id \"$WS_API_ID\" --stage-name prod --auto-deploy >/dev/null 2>&1 || true\necho \"WS_ENDPOINT=wss://${WS_API_ID}.execute-api.${REGION}.amazonaws.com/prod\"\naws apigatewayv2 get-routes --api-id \"$WS_API_ID\" --query \"Items[].[RouteKey,Target]\" --output text"
+              "command": "REGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-us-east-1}}\"\nWS_API_ID=$(aws apigatewayv2 get-apis --query \"Items[?Name=='sap-c03-realtime-ws'].ApiId | [0]\" --output text)\nif [ -z \"$WS_API_ID\" ] || [ \"$WS_API_ID\" = \"None\" ]; then\n  WS_API_ID=$(aws apigatewayv2 create-api --name sap-c03-realtime-ws --protocol-type WEBSOCKET --route-selection-expression '$request.body.action' --query ApiId --output text)\nfi\nINT_ID=$(aws apigatewayv2 get-integrations --api-id \"$WS_API_ID\" --query \"Items[?IntegrationType=='MOCK'].IntegrationId | [0]\" --output text)\nif [ -z \"$INT_ID\" ] || [ \"$INT_ID\" = \"None\" ]; then\n  INT_ID=$(aws apigatewayv2 create-integration --api-id \"$WS_API_ID\" --integration-type MOCK --passthrough-behavior WHEN_NO_MATCH --request-templates '{\"200\":\"{\\\"statusCode\\\":200}\"}' --query IntegrationId --output text)\nfi\naws apigatewayv2 create-integration-response --api-id \"$WS_API_ID\" --integration-id \"$INT_ID\" --integration-response-key '$default' --response-templates '{\"200\":\"{\\\"statusCode\\\":200}\"}' >/dev/null 2>&1 || true\naws apigatewayv2 create-route --api-id \"$WS_API_ID\" --route-key '$connect' --target \"integrations/$INT_ID\" >/dev/null 2>&1 || true\naws apigatewayv2 create-route --api-id \"$WS_API_ID\" --route-key '$default' --target \"integrations/$INT_ID\" >/dev/null 2>&1 || true\naws apigatewayv2 create-stage --api-id \"$WS_API_ID\" --stage-name prod --auto-deploy >/dev/null 2>&1 || true\necho \"WS_ENDPOINT=wss://${WS_API_ID}.execute-api.${REGION}.amazonaws.com/prod\"\ncurl -sS --max-time 10 -D - -o /dev/null --http1.1 -H \"Connection: Upgrade\" -H \"Upgrade: websocket\" -H \"Sec-WebSocket-Version: 13\" -H \"Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\" \"https://${WS_API_ID}.execute-api.${REGION}.amazonaws.com/prod\" | head -n 1"
             }
           ],
           "verification": {
-            "command": "RC=$(aws lambda get-function-concurrency --function-name sap-c03-order-validator --query ReservedConcurrentExecutions --output text)\nWS_API_ID=$(aws apigatewayv2 get-apis --query \"Items[?Name=='sap-c03-realtime-ws'].ApiId | [0]\" --output text)\nTARGET=$(aws apigatewayv2 get-routes --api-id \"$WS_API_ID\" --query \"Items[?RouteKey=='\\$connect'].Target | [0]\" --output text)\nSTAGE=$(aws apigatewayv2 get-stages --api-id \"$WS_API_ID\" --query \"Items[?StageName=='prod'].StageName | [0]\" --output text)\n[ \"$RC\" = \"5\" ] && echo \"$TARGET\" | grep -q \"integrations/\" && [ \"$STAGE\" = \"prod\" ] && echo \"CONCURRENCY_AND_WEBSOCKET_VERIFIED\"",
+            "command": "REGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-us-east-1}}\"\nRC=$(aws lambda get-function-concurrency --function-name sap-c03-order-validator --query ReservedConcurrentExecutions --output text)\nWS_API_ID=$(aws apigatewayv2 get-apis --query \"Items[?Name=='sap-c03-realtime-ws'].ApiId | [0]\" --output text)\nSTATUS=$(curl -sS --max-time 10 -D - -o /dev/null --http1.1 -H \"Connection: Upgrade\" -H \"Upgrade: websocket\" -H \"Sec-WebSocket-Version: 13\" -H \"Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\" \"https://${WS_API_ID}.execute-api.${REGION}.amazonaws.com/prod\" | head -n 1)\n[ \"$RC\" = \"5\" ] && echo \"$STATUS\" | grep -q \"101\" && echo \"CONCURRENCY_AND_WEBSOCKET_VERIFIED\"",
             "expectContains": "CONCURRENCY_AND_WEBSOCKET_VERIFIED"
           }
         }
@@ -3758,14 +3758,14 @@
           "explanation": "Every production FIS experiment should attach a CloudWatch Alarm stop condition so AWS automatically halts fault injection the instant error rates or latency breach your SLO.",
           "commands": [
             {
-              "label": "Create FIS IAM role and safe experiment template",
-              "command": "cat << 'EOF' > ./sap-c03-fis-trust.json\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    { \"Effect\": \"Allow\", \"Principal\": { \"Service\": \"fis.amazonaws.com\" }, \"Action\": \"sts:AssumeRole\" }\n  ]\n}\nEOF\nFIS_ROLE=$(aws iam create-role --role-name sap-c03-fis-role --assume-role-policy-document file://sap-c03-fis-trust.json --query Role.Arn --output text || aws iam get-role --role-name sap-c03-fis-role --query Role.Arn --output text)\nsleep 6\naws fis create-experiment-template --description \"SAP-C03 Chaos Wait Template\" --role-arn \"$FIS_ROLE\" --stop-conditions '[{\"source\":\"none\"}]' --actions '{\"WaitStep\":{\"actionId\":\"aws:fis:wait\",\"parameters\":{\"duration\":\"PT1M\"}}}' --tags Name=sap-c03-fis-template --query 'experimentTemplate.{id:id,description:description}' --output json"
+              "label": "Create a CloudWatch stop-condition alarm, FIS role with DescribeAlarms, and FIS experiment template",
+              "command": "ACCT=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-us-east-1}}\"\naws cloudwatch put-metric-alarm --alarm-name sap-c03-fis-stop-alarm --alarm-description \"Abort FIS experiment if error rate spikes\" --namespace SAPC03/ChaosLab --metric-name ErrorCount --statistic Sum --period 60 --threshold 5 --comparison-operator GreaterThanThreshold --evaluation-periods 1 --treat-missing-data notBreaching\nALARM_ARN=\"arn:aws:cloudwatch:${REGION}:${ACCT}:alarm:sap-c03-fis-stop-alarm\"\ncat << 'EOF' > ./sap-c03-fis-trust.json\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    { \"Effect\": \"Allow\", \"Principal\": { \"Service\": \"fis.amazonaws.com\" }, \"Action\": \"sts:AssumeRole\" }\n  ]\n}\nEOF\nFIS_ROLE=$(aws iam create-role --role-name sap-c03-fis-role --assume-role-policy-document file://sap-c03-fis-trust.json --query Role.Arn --output text 2>/dev/null || aws iam get-role --role-name sap-c03-fis-role --query Role.Arn --output text)\ncat << 'EOF' > ./sap-c03-fis-cw-policy.json\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    { \"Effect\": \"Allow\", \"Action\": \"cloudwatch:DescribeAlarms\", \"Resource\": \"*\" }\n  ]\n}\nEOF\naws iam put-role-policy --role-name sap-c03-fis-role --policy-name AllowDescribeAlarms --policy-document file://sap-c03-fis-cw-policy.json\nsleep 6\nTID=$(aws fis list-experiment-templates --query \"experimentTemplates[?description=='SAP-C03 Chaos Wait Template'].id | [0]\" --output text)\nif [ -z \"$TID\" ] || [ \"$TID\" = \"None\" ]; then\n  TID=$(aws fis create-experiment-template --description \"SAP-C03 Chaos Wait Template\" --role-arn \"$FIS_ROLE\" --stop-conditions \"[{\\\"source\\\":\\\"aws:cloudwatch:alarm\\\",\\\"value\\\":\\\"${ALARM_ARN}\\\"}]\" --actions '{\"wait10s\":{\"actionId\":\"aws:fis:wait\",\"parameters\":{\"duration\":\"PT10S\"}}}' --query experimentTemplate.id --output text)\nfi\necho \"FIS_TEMPLATE_ID=$TID\"\naws fis get-experiment-template --id \"$TID\" --query \"experimentTemplate.{Id:id,StopConditions:stopConditions}\""
             }
           ],
           "verification": {
-            "description": "Confirm FIS experiment template sap-c03-fis-template exists",
-            "command": "aws fis list-experiment-templates --query \"experimentTemplates[].description\" --output text",
-            "expectContains": "SAP-C03 Chaos Wait Template"
+            "description": "Confirm FIS experiment template exists with a real CloudWatch alarm stop condition",
+            "command": "TID=$(aws fis list-experiment-templates --query \"experimentTemplates[?description=='SAP-C03 Chaos Wait Template'].id | [0]\" --output text)\nSC=$(aws fis get-experiment-template --id \"$TID\" --query \"experimentTemplate.stopConditions[0].[source,value]\" --output text)\necho \"$SC\" | grep -q \"aws:cloudwatch:alarm\" && echo \"$SC\" | grep -q \"sap-c03-fis-stop-alarm\" && echo \"FIS_CW_STOP_CONDITION_VERIFIED\"",
+            "expectContains": "FIS_CW_STOP_CONDITION_VERIFIED"
           }
         },
         {
@@ -3784,8 +3784,8 @@
       ],
       "teardownCommands": [
         {
-          "label": "Delete FIS experiment template, IAM role, and temp file",
-          "command": "TID=$(aws fis list-experiment-templates --query \"experimentTemplates[?description=='SAP-C03 Chaos Wait Template'].id | [0]\" --output text)\n[ -n \"$TID\" ] && [ \"$TID\" != \"None\" ] && aws fis delete-experiment-template --id \"$TID\" || true\naws iam delete-role --role-name sap-c03-fis-role || true\nrm -f ./sap-c03-fis-trust.json"
+          "label": "Delete FIS experiment template, CloudWatch stop alarm, IAM role, and temp files",
+          "command": "TID=$(aws fis list-experiment-templates --query \"experimentTemplates[?description=='SAP-C03 Chaos Wait Template'].id | [0]\" --output text)\n[ -n \"$TID\" ] && [ \"$TID\" != \"None\" ] && aws fis delete-experiment-template --id \"$TID\" || true\naws cloudwatch delete-alarms --alarm-names sap-c03-fis-stop-alarm || true\naws iam delete-role-policy --role-name sap-c03-fis-role --policy-name AllowDescribeAlarms || true\naws iam delete-role --role-name sap-c03-fis-role || true\nrm -f ./sap-c03-fis-trust.json ./sap-c03-fis-cw-policy.json"
         }
       ]
     },
@@ -7598,6 +7598,230 @@
       ],
       "correctIndex": 0,
       "takeaway": "Per-env secrets on EC2 + CMK + CloudTrail audit + zero static creds = SSM Parameter Store `SecureString` + scoped EC2 IAM Role."
+    },
+    {
+      "id": "drill-d2-iam-roles-anywhere-hybrid-workload-identity",
+      "domainId": "domain-2",
+      "labId": "lab-2-1-iam-boundaries-abac",
+      "labNumber": "2.1",
+      "topic": "Skill 2.1.5 — Hybrid Workload Identity with IAM Roles Anywhere",
+      "prompt": "A financial firm runs 400 on-premises Linux servers that must upload daily settlement files to Amazon S3. Security policy forbids storing static IAM user access keys on premises, and the firm already operates an internal X.509 PKI. What is the MOST secure, lowest-overhead design?",
+      "options": [
+        {
+          "label": "Configure AWS IAM Roles Anywhere with a Trust Anchor for the internal CA and use the credential helper on each server to exchange X.509 client certificates for short-lived STS credentials.",
+          "explanation": "Correct. IAM Roles Anywhere issues temporary STS credentials to non-AWS workloads using existing X.509 PKI certificates with zero static IAM keys."
+        },
+        {
+          "label": "Create one IAM user per server with access keys rotated every 90 days via cron.",
+          "explanation": "Static IAM user access keys violate the requirement and create key-sprawl risk across 400 hosts."
+        },
+        {
+          "label": "Deploy an EC2 bastion in AWS and have all on-premises servers SSH-tunnel S3 uploads through its instance profile.",
+          "explanation": "Creates a single-point-of-failure bottleneck and violates least-privilege per-workload identity."
+        },
+        {
+          "label": "Use Amazon Cognito User Pools with shared username/password credentials baked into each server.",
+          "explanation": "Cognito User Pools are for end-user authentication, not server-to-AWS X.509 workload identity."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "On-premises/multi-cloud servers with X.509 PKI + no static IAM keys = **IAM Roles Anywhere** (Trust Anchor + Profile + credential helper)."
+    },
+    {
+      "id": "drill-d2-threat-modeling-risk-assessment-mitigation",
+      "domainId": "domain-2",
+      "labId": "lab-2.8-domain2-capstone-healthcare-security",
+      "labNumber": "2.8",
+      "topic": "Skill 2.4.6 — Cloud Threat Modeling & Risk Assessment",
+      "prompt": "During a pre-launch threat modeling review of a multi-account AWS payment API, architects identify SSRF credential-theft risk on EC2, unintended public S3 exposure, and lateral movement from a compromised member account. Which combination of architectural mitigations directly addresses ALL THREE threats?",
+      "options": [
+        {
+          "label": "Enforce IMDSv2 with hop-limit 1 on EC2, enable S3 Account-Level Block Public Access + IAM Access Analyzer, and enforce SCP/RCP data perimeters with per-account isolation.",
+          "explanation": "Correct. IMDSv2 defeats SSRF metadata theft, Account-Level BPA + Access Analyzer prevent/detect public S3 exposure, and SCP/RCP data perimeters contain cross-account blast radius."
+        },
+        {
+          "label": "Enable AWS Shield Standard, attach an Internet Gateway to private subnets, and rely on CloudTrail logs alone.",
+          "explanation": "CloudTrail is detective only, Shield Standard does not prevent SSRF or S3 exposure, and IGWs in private subnets worsen exposure."
+        },
+        {
+          "label": "Disable VPC Flow Logs to reduce noise and run all payment services in the Organizations management account.",
+          "explanation": "Running workloads in the management account bypasses SCPs entirely and removes network forensics."
+        },
+        {
+          "label": "Use IMDSv1 with security groups blocking port 80 outbound and rely on bucket ACLs for public-access blocking.",
+          "explanation": "Security groups do not block link-local 169.254.169.254 IMDSv1 SSRF, and ACLs are weaker than Account-Level Block Public Access."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Threat modeling maps threats to layered controls: **IMDSv2** (SSRF), **S3 Account BPA + Access Analyzer** (exposure), **SCP/RCP data perimeters** (blast radius)."
+    },
+    {
+      "id": "drill-d4-migration-hub-discovery-wave-planning",
+      "domainId": "domain-4",
+      "labId": "lab-4.3-migration-7rs-dms-datasync",
+      "labNumber": "4.3",
+      "topic": "Skill 4.1.1 — Discovery, Dependency Mapping & Migration Wave Planning",
+      "prompt": "An enterprise must migrate 600 undocumented on-premises VMware VMs to AWS over 9 months without breaking tightly coupled application tiers. Which approach provides automated network-dependency mapping and wave planning with the LEAST manual effort?",
+      "options": [
+        {
+          "label": "Deploy AWS Application Discovery Service agents (or Agentless Collector) feeding AWS Migration Hub to visualize inter-server network dependencies, group coupled servers into applications, and sequence low-risk migration waves.",
+          "explanation": "Correct. Application Discovery Service captures process/network connections and feeds Migration Hub for dependency graphs, TCO sizing, and wave planning."
+        },
+        {
+          "label": "Immediately start AWS Application Migration Service (MGN) replication on all 600 VMs and cut over alphabetically.",
+          "explanation": "Cutting over alphabetically splits tightly coupled app/DB tiers across on-premises and AWS, causing latency and outages."
+        },
+        {
+          "label": "Export VMware inventory to CSV and migrate every VM as a single Big-Bang cutover weekend.",
+          "explanation": "Static CSVs miss runtime TCP dependencies, and a 600-VM Big-Bang cutover carries unacceptable rollback risk."
+        },
+        {
+          "label": "Use AWS DataSync to copy VM disk files to S3 and inspect them with Amazon Athena.",
+          "explanation": "DataSync transfers files, not runtime process-to-process network dependency graphs."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Undocumented on-prem estate + dependency mapping + wave planning = **AWS Application Discovery Service + AWS Migration Hub**."
+    },
+    {
+      "id": "drill-d4-multi-cluster-eks-ecs-ha-dr",
+      "domainId": "domain-4",
+      "labId": "lab-4.4-multi-region-dr-crr-global-tables",
+      "labNumber": "4.4",
+      "topic": "Skill 4.2.6 — Multi-Cluster EKS/ECS High Availability & Disaster Recovery",
+      "prompt": "A global fintech runs latency-sensitive microservices on Amazon EKS and requires RPO < 1 minute, RTO < 5 minutes, and zero blast radius from a Regional control-plane or cluster upgrade failure. What is the recommended container DR architecture?",
+      "options": [
+        {
+          "label": "Run independent active-active EKS clusters in two AWS Regions with GitOps-synced manifests, ECR cross-Region replication, Aurora Global Database/DynamoDB Global Tables, and Route 53 latency/health-checked routing (or Global Accelerator).",
+          "explanation": "Correct. Independent Regional clusters avoid shared control-plane failure domains, ECR replication keeps images local, and Global Accelerator/Route 53 shifts traffic automatically."
+        },
+        {
+          "label": "Stretch a single Amazon EKS cluster's worker nodes across two AWS Regions over VPC Peering.",
+          "explanation": "EKS does not support stretching a single Regional control plane across Regions, and cross-Region etcd/control latency breaks cluster stability."
+        },
+        {
+          "label": "Run one EKS cluster in us-east-1 and back up YAML manifests to S3 for manual rebuild during an outage.",
+          "explanation": "Backup-and-restore rebuild of an entire EKS cluster + data tier takes far longer than a 5-minute RTO."
+        },
+        {
+          "label": "Use EKS Managed Node Groups in a single AZ with Cluster Autoscaler enabled.",
+          "explanation": "Single-AZ clusters fail on an AZ outage and provide no Regional DR."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Never stretch one EKS/ECS cluster across Regions — run **independent Regional clusters** + **ECR cross-Region replication** + **GitOps** + **Route 53 / Global Accelerator**."
+    },
+    {
+      "id": "drill-d5-cross-account-multi-region-codepipeline-promotion",
+      "domainId": "domain-5",
+      "labId": "lab-5.4-cicd-devsecops-codebuild-codedeploy",
+      "labNumber": "5.4",
+      "topic": "Skill 5.2.3 — Cross-Account & Multi-Region CodePipeline Artifact Promotion",
+      "prompt": "A central Tooling account runs AWS CodePipeline to build once and promote encrypted deployment artifacts to Staging and Production AWS accounts in `us-east-1` and `eu-west-1`. Deployments to Production fail with `AccessDenied` when reading the artifact bucket. What is the REQUIRED configuration?",
+      "options": [
+        {
+          "label": "Encrypt the per-Region artifact S3 buckets with customer-managed KMS keys whose key policies grant `kms:Decrypt` to the target accounts' deployment roles, grant S3 bucket-policy access to those roles, and configure CodePipeline to assume the cross-account IAM role in each deploy action.",
+          "explanation": "Correct. AWS-managed `aws/s3` KMS keys cannot be shared cross-account; cross-account CodePipeline requires a CMK + S3 bucket policy + assumable cross-account IAM role in each target account."
+        },
+        {
+          "label": "Switch the artifact S3 bucket to SSE-KMS using the default `aws/s3` AWS-managed key and make the bucket public.",
+          "explanation": "Default `aws/s3` keys cannot be shared cross-account, and public artifact buckets are a severe security violation."
+        },
+        {
+          "label": "Rebuild the source code from scratch inside each target account using separate IAM users.",
+          "explanation": "Rebuilding per account violates immutable build-once-promote-everywhere DevSecOps and introduces artifact drift."
+        },
+        {
+          "label": "Store the Tooling account's root credentials in Secrets Manager and share them with Production.",
+          "explanation": "Never use or share root credentials for CI/CD."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Cross-account CodePipeline requires **3 pieces**: a **Customer-Managed KMS Key** (not `aws/s3`), **S3 bucket policy**, and an **assumable cross-account IAM deploy role**."
+    },
+    {
+      "id": "drill-d5-bedrock-evaluations-output-validation",
+      "domainId": "domain-5",
+      "labId": "lab-5.4-cicd-devsecops-codebuild-codedeploy",
+      "labNumber": "5.4",
+      "topic": "Skill 5.2.4 — Amazon Bedrock Evaluations & AI Output Validation",
+      "prompt": "Before promoting a new prompt template and RAG retrieval change to production, an engineering team must quantitatively measure factual faithfulness, hallucination rate, and response relevance against a golden dataset of 500 domain questions in CI/CD. Which AWS capability fits BEST?",
+      "options": [
+        {
+          "label": "Run Amazon Bedrock Evaluations (Model / RAG evaluation with LLM-as-a-Judge and custom golden datasets) as a pipeline quality gate, optionally combining human review for edge cases.",
+          "explanation": "Correct. Amazon Bedrock Evaluations automates accuracy, faithfulness, relevance, and toxicity scoring (including RAG retrieval/generation metrics) before release."
+        },
+        {
+          "label": "Use AWS CloudFormation Drift Detection on the Bedrock IAM role.",
+          "explanation": "CloudFormation Drift Detection checks infrastructure properties, not LLM output quality or RAG faithfulness."
+        },
+        {
+          "label": "Enable Amazon Inspector on the S3 bucket holding the golden dataset.",
+          "explanation": "Inspector scans EC2/ECR/Lambda software vulnerabilities, not generative AI output accuracy."
+        },
+        {
+          "label": "Rely exclusively on CloudWatch `InvocationCount` and HTTP 200 status codes.",
+          "explanation": "HTTP 200 confirms the API responded, not that the answer is faithful, grounded, or free of hallucinations."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Pre-release LLM/RAG quality gates (faithfulness, relevance, toxicity) = **Amazon Bedrock Evaluations** (LLM-as-a-Judge + golden dataset + optional human review)."
+    },
+    {
+      "id": "drill-d5-ai-ml-performance-agent-latency-drift-monitoring",
+      "domainId": "domain-5",
+      "labId": "lab-5-2-cloudwatch-observability-alarms",
+      "labNumber": "5.2",
+      "topic": "Skill 5.3.5 — Monitoring AI/ML Workloads, Agent Latency & Model Drift",
+      "prompt": "A production platform operates both a SageMaker real-time fraud-scoring endpoint and a Bedrock generative AI support agent. Leadership needs automated alerts for feature/prediction drift on the ML model AND token-usage spikes, time-to-first-token latency, and guardrail blocks on the AI agent. Which monitoring design covers BOTH?",
+      "options": [
+        {
+          "label": "Use Amazon SageMaker Model Monitor (data capture + data/model quality baselines) for ML drift, and Amazon CloudWatch metrics/alarms + Bedrock Model Invocation Logging (and OpenTelemetry/X-Ray traces) for agent latency, token usage, and guardrail interventions.",
+          "explanation": "Correct. SageMaker Model Monitor detects data/concept drift on SageMaker endpoints, while CloudWatch + Bedrock Invocation Logging + distributed tracing observe LLM latency, tokens, and guardrail hits."
+        },
+        {
+          "label": "Enable AWS Config on the SageMaker endpoint and VPC Flow Logs on the Bedrock VPC endpoint.",
+          "explanation": "Config and VPC Flow Logs track resource configuration and IP flows, not ML feature drift or LLM token/latency metrics."
+        },
+        {
+          "label": "Use Amazon GuardDuty to detect statistical data drift in SageMaker inference payloads.",
+          "explanation": "GuardDuty detects security threats, not ML statistical data or model-quality drift."
+        },
+        {
+          "label": "Poll `aws bedrock list-foundation-models` every minute with EventBridge.",
+          "explanation": "Listing foundation models does not measure runtime inference latency, token volume, or model drift."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "**SageMaker Model Monitor** catches ML data/model drift; **CloudWatch + Bedrock Invocation Logging + X-Ray/ADOT** monitors GenAI latency, tokens, and agent traces."
+    },
+    {
+      "id": "drill-d5-automated-failure-recovery-health-checks-retries",
+      "domainId": "domain-5",
+      "labId": "lab-5.5-observability-xray-ssm-automation",
+      "labNumber": "5.5",
+      "topic": "Skill 5.4.4 — Automated Failure Recovery: Health Checks, Task Replacement & Lambda Retries",
+      "prompt": "An EC2 Auto Scaling group behind an ALB experiences application deadlocks where the OS stays reachable (EC2 status checks pass) while HTTP `/health` returns 503. Meanwhile, an asynchronous Lambda consumer drops failed events silently after exhausting retries. What fixes BOTH failure modes?",
+      "options": [
+        {
+          "label": "Switch the Auto Scaling group health check type from `EC2` to `ELB` so ALB target health failures trigger automatic instance replacement, and configure Lambda `MaximumRetryAttempts` with an On-Failure Destination (SQS/SNS) or DLQ.",
+          "explanation": "Correct. `ELB` health checks detect app-level 503s and replace unhealthy instances automatically, while Lambda On-Failure Destinations/DLQs capture failed async events with full error context."
+        },
+        {
+          "label": "Keep `EC2` health checks on the Auto Scaling group and increase the ALB idle timeout to 300 seconds.",
+          "explanation": "EC2 status checks only detect hypervisor/OS failures, so deadlocked apps stay in service indefinitely."
+        },
+        {
+          "label": "Set Lambda `MaximumRetryAttempts` to 0 without a destination so errors fail faster.",
+          "explanation": "Setting retries to 0 with no destination drops failed async events immediately."
+        },
+        {
+          "label": "Disable ALB health checks and rely on weekly Systems Manager Patch Manager runs to reboot instances.",
+          "explanation": "Weekly reboots leave deadlocked instances serving 503s for days."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "App deadlocks behind ALB = switch ASG health check from **`EC2` to `ELB`**; async Lambda failure durability = **`MaximumRetryAttempts` + On-Failure Destination/DLQ**."
     }
   ],
   "alignment": {
@@ -7605,6 +7829,6 @@
     "provider": "AWS",
     "blueprintVersion": "SAP-C03",
     "blueprintUrl": "https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03.html",
-    "reviewedDate": "2026-12-26"
+    "reviewedDate": "2026-12-28"
   }
 }
