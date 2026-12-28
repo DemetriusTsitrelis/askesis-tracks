@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.9",
+  "version": "1.2.10",
   "id": "sap-c03",
   "code": "SAP-C03",
   "title": "AWS SAP-C03 Workbench",
@@ -4566,7 +4566,7 @@
       "domainId": "domain-2",
       "number": "2.9",
       "title": "Resource Control Policies (RCPs), Data Perimeters & Access Analyzer Validation",
-      "summary": "Author an AWS Organizations Resource Control Policy (RCP) enforcing a data perimeter (aws:PrincipalOrgID + aws:SecureTransport), validate it with IAM Access Analyzer, and verify S3 bucket data-perimeter enforcement (denying HTTP and anonymous requests; live cross-org denial requires a second Organization).",
+      "summary": "Author an AWS Organizations Resource Control Policy (RCP) enforcing a data perimeter (aws:PrincipalOrgID + aws:SecureTransport), validate it with IAM Access Analyzer, and verify the attached S3 bucket perimeter policy via IAM Policy Simulator over HTTPS (aws:SecureTransport=false explicitDeny, true allowed) plus live HTTPS access (live cross-org denial requires a second Organization).",
       "estimatedMinutes": 25,
       "estimatedCost": "$0.00 (IAM Access Analyzer ValidatePolicy + S3 bucket policy within Free Tier)",
       "taskIds": [
