@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.8",
+  "version": "1.1.9",
   "id": "aip-c01",
   "code": "AIP-C01",
   "title": "AWS AIP-C01 Workbench",
@@ -159,16 +159,24 @@
       "steps": [
         {
           "id": "aip-0.2.1",
-          "title": "Enable AWS Organizations, Sandbox OU & IAM Identity Center (AWS Console)",
-          "explanation": "Complete this initial setup in the right-hand AWS Console pane (no CLI credentials needed yet):\n1. Click \"Open AWS Organizations Console\" below and click \"Create an organization\" (All Features).\n2. Select Root → Actions → Create new Organizational Unit named Sandbox.\n3. Create a member account for your labs (required so the Step 3 SCP actually enforces guardrails — SCPs never apply to the Management Account): click \"Add an AWS account\" → \"Create an AWS account\" → name it aip-c01-sandbox with a unique email (plus-addressing like you+sandbox@domain.com works), then select the new account under Root → Actions → Move → Sandbox.\n4. Open IAM Identity Center from the Console search bar, click Enable, and choose Single-Region instance in us-east-1 (free AWS-owned key; the default Multi-Region option creates a paid customer-managed KMS key).\n5. Open the IAM Identity Center left navigation menu (click the sidebar toggle icon to the left of \"IAM Identity Center / Dashboard\" if collapsed) → Users → Add user (any username is fine; skip groups and click Next → Add user).\n6. In the left sidebar, go to Multi-account permissions → Permission sets → Create permission set → keep Predefined permission set → select AdministratorAccess → Next → Next → Create.\n7. In the left sidebar, go to Multi-account permissions → AWS accounts → check your Management Account and aip-c01-sandbox → Assign users or groups → Users tab → pick your user → Next → check AdministratorAccess → Submit. Then copy your AWS access portal URL from the Dashboard.",
+          "title": "Enable AWS Organizations, Sandbox OU & Member Account (AWS Console)",
+          "explanation": "Complete this initial setup in the right-hand AWS Console pane (no CLI credentials needed yet):\n1. Click \"Open AWS Organizations Console\" below and click \"Create an organization\" (All Features).\n2. Select Root → Actions → Create new Organizational Unit named Sandbox.\n3. Create a member account for your labs (required so the Step 4 SCP actually enforces guardrails — SCPs never apply to the Management Account): click \"Add an AWS account\" → \"Create an AWS account\" → name it aip-c01-sandbox with a unique email (plus-addressing like you+sandbox@domain.com works), then select the new account under Root → Actions → Move → Sandbox.",
           "consoleUrl": "https://us-east-1.console.aws.amazon.com/organizations/v2/home/accounts",
           "consoleLabel": "Open AWS Organizations Console",
           "commands": []
         },
         {
+          "id": "aip-0.2.1b",
+          "title": "Enable IAM Identity Center & Assign SSO User (AWS Console)",
+          "consoleUrl": "https://us-east-1.console.aws.amazon.com/singlesignon/home",
+          "consoleLabel": "Open IAM Identity Center Console",
+          "explanation": "Enable IAM Identity Center in your Management Account (us-east-1) and grant your SSO user AdministratorAccess to both accounts:\n1. Click \"Open IAM Identity Center Console\" below, click \"Enable\", and choose Single-Region instance in US East (N. Virginia) (us-east-1) — this stays $0.00 using an AWS-owned key (the default Multi-Region option creates a paid customer-managed KMS key).\n2. Open the IAM Identity Center left navigation menu (click the sidebar toggle icon to the left of \"IAM Identity Center / Dashboard\" if collapsed) → Users → Add user (any username is fine; skip groups and click Next → Add user).\n3. In the left sidebar, go to Multi-account permissions → Permission sets → Create permission set → keep Predefined permission set → select AdministratorAccess → Next → Next → Create.\n4. In the left sidebar, go to Multi-account permissions → AWS accounts → check your Management Account and aip-c01-sandbox → Assign users or groups → Users tab → pick your user → Next → check AdministratorAccess → Submit. Then copy your AWS access portal URL from the Dashboard.",
+          "commands": []
+        },
+        {
           "id": "aip-0.2.3",
           "title": "Authenticate the AWS CLI via IAM Identity Center SSO (no static keys)",
-          "explanation": "Connect the terminal to AWS using short-lived SSO credentials from Step 1 (no long-lived IAM access keys). Configure aip-mgmt for your Management Account (needed for Steps 3–4) and aip-lab for your aip-c01-sandbox member account (for Domain 1–5 labs).\nValues to enter when aws configure sso prompts you:\n• SSO session name: aip-c01 (reuse the same name for both profiles)\n• SSO start URL: your AWS access portal URL from the IAM Identity Center Dashboard (Dual-stack or IPv4-only both work)\n• SSO region: us-east-1 (the Primary Region shown on your IAM Identity Center Dashboard)\n• SSO registration scopes: press Enter to accept default (sso:account:access)\n• Browser sign-in: on WSL, copy the verification URL into your Windows browser if a browser does not open automatically\n• Account & role: choose Management Account → AdministratorAccess for aip-mgmt, and aip-c01-sandbox → AdministratorAccess for aip-lab\n• Default client Region: us-east-1  |  Default output format: json\nAfter configuring, select aip-mgmt in the top bar profile dropdown (or run aws login for a quick default-profile login).",
+          "explanation": "Connect the terminal to AWS using short-lived SSO credentials from Step 2 (no long-lived IAM access keys). Configure aip-mgmt for your Management Account (needed for Steps 4–5) and aip-lab for your aip-c01-sandbox member account (for Domain 1–5 labs).\nValues to enter when aws configure sso prompts you:\n• SSO session name: aip-c01 (reuse the same name for both profiles)\n• SSO start URL: your AWS access portal URL from the IAM Identity Center Dashboard (Dual-stack or IPv4-only both work)\n• SSO region: us-east-1 (the Primary Region shown on your IAM Identity Center Dashboard)\n• SSO registration scopes: press Enter to accept default (sso:account:access)\n• Browser sign-in: on WSL, copy the verification URL into your Windows browser if a browser does not open automatically\n• Account & role: choose Management Account → AdministratorAccess for aip-mgmt, and aip-c01-sandbox → AdministratorAccess for aip-lab\n• Default client Region: us-east-1  |  Default output format: json\nAfter configuring, select aip-mgmt in the top bar profile dropdown (or run aws login for a quick default-profile login).",
           "consoleUrl": "https://us-east-1.console.aws.amazon.com/singlesignon/home",
           "consoleLabel": "Open IAM Identity Center Console",
           "commands": [
@@ -219,7 +227,7 @@
         {
           "id": "aip-0.2.4",
           "title": "Create a monthly AWS Budget email alert (<= $50/month)",
-          "explanation": "Before spinning up any real AWS resources, set up a MONTHLY COST budget at your sandbox cap (recommended $15–$50/month; verified up to $50 by default or set MAX_MONTHLY_BUDGET) with an ACTUAL or FORECASTED email alert at or below 100% of your budget limit. Note: AWS Budgets email notifications alert you promptly but do NOT automatically stop spending unless you also attach an AWS Budgets Action.",
+          "explanation": "Before spinning up any real AWS resources, create a free MONTHLY COST budget in your Management Account (recommended $15–$50/month; verified up to $50 by default or set MAX_MONTHLY_BUDGET):\n1. Click \"Open AWS Budgets Console\" below (signed in to your Management Account) → click \"Create a budget\".\n2. Keep \"Use a template (simplified)\" → select \"Monthly cost budget\".\n3. Enter a Budget name (e.g. sandbox-monthly-cap), set \"Enter your budgeted amount ($)\" to 25 (any cap <= $50), and enter your email under Email recipients (AWS automatically sends alerts at 85% actual, 100% actual, and 100% forecasted).\n4. Click \"Create budget\", then run the CLI check below (or click Verify Step) with your Management Account profile selected in the top bar.\nNote: AWS Budgets email notifications alert you promptly but do NOT automatically stop spending unless you also attach an AWS Budgets Action.",
           "consoleUrl": "https://us-east-1.console.aws.amazon.com/billing/home#/budgets",
           "consoleLabel": "Open AWS Budgets Console",
           "commands": [
