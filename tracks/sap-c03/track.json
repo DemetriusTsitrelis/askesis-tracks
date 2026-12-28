@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.21",
+  "version": "1.2.22",
   "id": "sap-c03",
   "code": "SAP-C03",
   "title": "AWS SAP-C03 Workbench",
   "examName": "AWS Certified Solutions Architect \u2013 Professional",
   "shortBadge": "SAP-C03 \u2022 Dec 2026",
-  "contentVersion": "2026-Q4 (v1.2.21)",
+  "contentVersion": "2026-Q4 (v1.2.22)",
   "reviewedDate": "2026-12-28",
   "provider": "container",
   "resourcePrefix": "sap-c03",
@@ -1217,13 +1217,13 @@
         {
           "id": "1.4.5",
           "title": "Configure Lambda Reserved Concurrency & a Real-Time API Gateway WebSocket API",
-          "explanation": "Protect downstream databases from serverless bursts using Lambda reserved concurrency (Skill 1.1.9) \u2014 which both caps maximum concurrency and guarantees dedicated capacity \u2014 and provision a stateful API Gateway v2 WebSocket API with $connect and $default routes for bidirectional real-time pub/sub messaging (Skill 1.1.12).",
+          "explanation": "Protect downstream databases from serverless bursts using Lambda reserved concurrency (Skill 1.1.9) \u2014 which both caps maximum concurrency and guarantees dedicated capacity (or set to `0` as an immediate emergency throttle/kill-switch, which also works on brand-new AWS sandbox accounts whose total Lambda quota starts at `5` with a `5`-execution minimum unreserved pool) \u2014 and provision a stateful API Gateway v2 WebSocket API with $connect and $default routes for bidirectional real-time pub/sub messaging (Skill 1.1.12).",
           "consoleUrl": "https://console.aws.amazon.com/apigateway/main/apis",
           "consoleLabel": "Open API Gateway Console",
           "commands": [
             {
               "label": "Set reserved concurrency on sap-c03-order-validator",
-              "command": "aws lambda put-function-concurrency --function-name sap-c03-order-validator --reserved-concurrent-executions 5\naws lambda get-function-concurrency --function-name sap-c03-order-validator"
+              "command": "LIMIT=$(aws lambda get-account-settings --query AccountLimit.ConcurrentExecutions --output text)\nTARGET_RC=$([ \"${LIMIT:-0}\" -ge 10 ] && echo 5 || echo 0)\necho \"Account Lambda concurrency quota=$LIMIT -> setting ReservedConcurrentExecutions=$TARGET_RC\"\naws lambda put-function-concurrency --function-name sap-c03-order-validator --reserved-concurrent-executions \"$TARGET_RC\"\naws lambda get-function-concurrency --function-name sap-c03-order-validator"
             },
             {
               "label": "Create an API Gateway WebSocket API with $connect and $default routes",
@@ -1231,7 +1231,7 @@
             }
           ],
           "verification": {
-            "command": "REGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-us-east-1}}\"\nRC=$(aws lambda get-function-concurrency --function-name sap-c03-order-validator --query ReservedConcurrentExecutions --output text)\nWS_API_ID=$(aws apigatewayv2 get-apis --query \"Items[?Name=='sap-c03-realtime-ws'].ApiId | [0]\" --output text)\nSTATUS=$(curl -sS --max-time 10 -D - -o /dev/null --http1.1 -H \"Connection: Upgrade\" -H \"Upgrade: websocket\" -H \"Sec-WebSocket-Version: 13\" -H \"Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\" \"https://${WS_API_ID}.execute-api.${REGION}.amazonaws.com/prod\" | head -n 1)\n[ \"$RC\" = \"5\" ] && echo \"$STATUS\" | grep -q \"101\" && echo \"CONCURRENCY_AND_WEBSOCKET_VERIFIED\"",
+            "command": "REGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-us-east-1}}\"\nRC=$(aws lambda get-function-concurrency --function-name sap-c03-order-validator --query ReservedConcurrentExecutions --output text)\nWS_API_ID=$(aws apigatewayv2 get-apis --query \"Items[?Name=='sap-c03-realtime-ws'].ApiId | [0]\" --output text)\nSTATUS=$(curl -sS --max-time 10 -D - -o /dev/null --http1.1 -H \"Connection: Upgrade\" -H \"Upgrade: websocket\" -H \"Sec-WebSocket-Version: 13\" -H \"Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==\" \"https://${WS_API_ID}.execute-api.${REGION}.amazonaws.com/prod\" | head -n 1)\necho \"RC=$RC STATUS=$STATUS\"\ncase \"$RC\" in \"\"|*[!0-9]*) exit 1 ;; esac\necho \"$STATUS\" | grep -q \"101\" && echo \"CONCURRENCY_AND_WEBSOCKET_VERIFIED\"",
             "expectContains": "CONCURRENCY_AND_WEBSOCKET_VERIFIED"
           }
         }
