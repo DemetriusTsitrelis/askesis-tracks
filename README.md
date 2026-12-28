@@ -50,3 +50,9 @@ Quick commands:
 1. Edit or create `tracks/<id>/track.json` (and bump its semver `version`).
 2. Run `node scripts/validate-and-build.mjs --check` to validate all invariants (domain weights = 100%, unique IDs, valid task references, answer keys).
 3. Open a PR — CI runs `node scripts/validate-and-build.mjs --check`. When ready to publish, push a `catalog-vX.Y.Z` tag and the release workflow builds and publishes the commit-pinned `registry.json` and `registry.json.sha256` release assets.
+
+## Third-Party Notices & Trademarks
+
+Local Compose tracks pull third-party open-source container images (such as Floci, k3s, GitLab CE, NGINX, BusyBox, and Distribution Registry) directly from upstream registries under their respective licenses, and custom GHCR workbench images bundle open-source CLI utilities. See **[THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md)** for full attribution and license details.
+
+Askesis and `askesis-tracks` are independent study tools and are **not** affiliated with, sponsored by, or endorsed by AWS, HashiCorp/IBM, Anthropic, CompTIA, GitLab, LangChain, CNCF, or Floci. All product names and exam codes are trademarks of their respective owners.
