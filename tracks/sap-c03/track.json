@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.7",
+  "version": "1.2.8",
   "id": "sap-c03",
   "code": "SAP-C03",
   "title": "AWS SAP-C03 Workbench",
@@ -4602,8 +4602,8 @@
             }
           ],
           "verification": {
-            "description": "Confirm Access Analyzer reports 0 ERROR findings on the aws:PrincipalOrgID RCP policy, an authenticated plaintext HTTP S3 request is denied by aws:SecureTransport, and the same authenticated request succeeds over HTTPS",
-            "command": "ACCT=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region 2>/dev/null)}}\"\nREGION=\"${REGION:-us-east-1}\"\nBKT=\"sap-c03-rcp-perimeter-$ACCT\"\nERRS=$(aws accessanalyzer validate-policy --policy-type RESOURCE_POLICY --policy-document file://sap-c03-rcp-policy.json --output json | jq '[.findings[] | select(.findingType==\"ERROR\")] | length')\nHAS_ORG=$(jq -e '.Statement[] | select(.Condition.StringNotEqualsIfExists[\"aws:PrincipalOrgID\"]!=null)' ./sap-c03-rcp-policy.json >/dev/null && echo ok)\nHTTP_DENIED=$(aws s3api head-object --bucket \"$BKT\" --key probe.txt --endpoint-url \"http://s3.$REGION.amazonaws.com\" 2>&1 || true)\necho \"AA_ERRORS=$ERRS HAS_ORG=$HAS_ORG HTTP_DENIED=$HTTP_DENIED\"\n[ \"$ERRS\" -eq 0 ] && [ \"$HAS_ORG\" = \"ok\" ] && echo \"$HTTP_DENIED\" | grep -qiE \"403|Forbidden|AccessDenied\" && aws s3api head-object --bucket \"$BKT\" --key probe.txt >/dev/null && echo \"RCP_DATA_PERIMETER_VERIFIED\"",
+            "description": "Confirm Access Analyzer reports 0 ERROR findings on the aws:PrincipalOrgID RCP policy, IAM Policy Simulator evaluates aws:SecureTransport=false as explicitDeny against the bucket policy over HTTPS, and live HTTPS head-object succeeds",
+            "command": "ACCT=$(aws sts get-caller-identity --query Account --output text)\nBKT=\"sap-c03-rcp-perimeter-$ACCT\"\nORG_ID=$(jq -r '.Statement[] | select(.Sid==\"DenyExternalOrgPrincipals\") | .Condition.StringNotEquals[\"aws:PrincipalOrgID\"]' ./sap-c03-bkt-perimeter.json)\nERRS=$(aws accessanalyzer validate-policy --policy-type RESOURCE_POLICY --policy-document file://sap-c03-rcp-policy.json --output json | jq '[.findings[] | select(.findingType==\"ERROR\")] | length')\nHAS_ORG=$(jq -e '.Statement[] | select(.Condition.StringNotEqualsIfExists[\"aws:PrincipalOrgID\"]!=null)' ./sap-c03-rcp-policy.json >/dev/null && echo ok)\nHTTP_DECISION=$(aws iam simulate-custom-policy --policy-input-list '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:GetObject\",\"Resource\":\"*\"}]}' --resource-policy file://sap-c03-bkt-perimeter.json --action-names s3:GetObject --resource-arns \"arn:aws:s3:::$BKT/probe.txt\" --context-entries \"ContextKeyName=aws:SecureTransport,ContextKeyValues=false,ContextKeyType=boolean\" \"ContextKeyName=aws:PrincipalOrgID,ContextKeyValues=$ORG_ID,ContextKeyType=string\" \"ContextKeyName=aws:PrincipalIsAWSService,ContextKeyValues=false,ContextKeyType=boolean\" --query \"EvaluationResults[0].EvalDecision\" --output text)\necho \"AA_ERRORS=$ERRS HAS_ORG=$HAS_ORG HTTP_DECISION=$HTTP_DECISION\"\n[ \"$ERRS\" -eq 0 ] && [ \"$HAS_ORG\" = \"ok\" ] && [ \"$HTTP_DECISION\" = \"explicitDeny\" ] && aws s3api head-object --bucket \"$BKT\" --key probe.txt >/dev/null && echo \"RCP_DATA_PERIMETER_VERIFIED\"",
             "expectContains": "RCP_DATA_PERIMETER_VERIFIED"
           }
         }
@@ -7824,7 +7824,7 @@
       "takeaway": "App deadlocks behind ALB = switch ASG health check from **`EC2` to `ELB`**; async Lambda failure durability = **`MaximumRetryAttempts` + On-Failure Destination/DLQ**."
     },
     {
-      "id": "drill-d1-bedrock-agents-tool-orchestration",
+      "id": "drill-d1-bedrock-agents-tool-orchestration-v2",
       "domainId": "domain-1",
       "labId": "lab-1.4-serverless-api-step-functions",
       "labNumber": "1.4",
@@ -7852,7 +7852,7 @@
       "takeaway": "Managed multi-step LLM reasoning + secure API tool calls + session memory = **Amazon Bedrock Agents / AgentCore + Lambda Action Groups**."
     },
     {
-      "id": "drill-d1-amazon-mq-legacy-jms-modernization",
+      "id": "drill-d1-amazon-mq-legacy-jms-modernization-v2",
       "domainId": "domain-1",
       "labId": "lab-1.4-serverless-api-step-functions",
       "labNumber": "1.4",
@@ -7880,7 +7880,7 @@
       "takeaway": "Drop-in migration of legacy ActiveMQ (JMS/AMQP/STOMP) with active/standby Multi-AZ without rewriting code = **Amazon MQ for ActiveMQ** (use SQS/SNS/EventBridge for greenfield)."
     },
     {
-      "id": "drill-d1-eks-ecs-anywhere-hybrid-containers",
+      "id": "drill-d1-eks-ecs-anywhere-hybrid-containers-v2",
       "domainId": "domain-1",
       "labId": "lab-1.5-containers-ecs-fargate-alb",
       "labNumber": "1.5",
@@ -7964,7 +7964,7 @@
       "takeaway": "Both KMS and CloudHSM are FIPS 140-3 Level 3 — pick **CloudHSM** specifically for **single-tenant HSM hardware**, **exclusive customer custody**, or **PKCS#11/JCE** APIs."
     },
     {
-      "id": "drill-d2-post-quantum-cryptography-ml-kem-ml-dsa",
+      "id": "drill-d2-post-quantum-cryptography-ml-kem-ml-dsa-v2",
       "domainId": "domain-2",
       "labId": "lab-2.4-kms-mrk-acm-secrets",
       "labNumber": "2.4",
@@ -7992,7 +7992,7 @@
       "takeaway": "Post-quantum in transit = **hybrid ML-KEM** TLS key exchange; post-quantum digital signatures = **AWS KMS ML-DSA** keys."
     },
     {
-      "id": "drill-d2-aws-artifact-compliance-reports-baa",
+      "id": "drill-d2-aws-artifact-compliance-reports-baa-v2",
       "domainId": "domain-2",
       "labId": "lab-2.9-organizations-rcp-compliance",
       "labNumber": "2.9",
@@ -8020,7 +8020,7 @@
       "takeaway": "Need AWS's own SOC 2 / PCI / ISO audit reports or to sign a HIPAA BAA = **AWS Artifact** (self-service, free)."
     },
     {
-      "id": "drill-d3-cross-region-inference-cost-transfer-tradeoff",
+      "id": "drill-d3-cross-region-inference-cost-transfer-tradeoff-v2",
       "domainId": "domain-3",
       "labId": "lab-3.5-finops-cost-explorer-categories-tags",
       "labNumber": "3.5",
@@ -8048,7 +8048,7 @@
       "takeaway": "Keep RAG data local (avoid cross-Region transfer fees) and use **Bedrock Cross-Region Inference Profiles** to burst throughput without paying extra cross-Region token surcharges."
     },
     {
-      "id": "drill-d4-strangler-fig-incremental-refactoring",
+      "id": "drill-d4-strangler-fig-incremental-refactoring-v2",
       "domainId": "domain-4",
       "labId": "lab-4.3-migration-7rs-dms-datasync",
       "labNumber": "4.3",
@@ -8076,7 +8076,7 @@
       "takeaway": "Incrementally decompose a monolith with low cutover risk = **Strangler-Fig pattern** (API Gateway/ALB facade + path-based/weighted routing to new microservices)."
     },
     {
-      "id": "drill-d4-aws-elastic-disaster-recovery-drs",
+      "id": "drill-d4-aws-elastic-disaster-recovery-drs-v2",
       "domainId": "domain-4",
       "labId": "lab-4.4-multi-region-dr-crr-global-tables",
       "labNumber": "4.4",
