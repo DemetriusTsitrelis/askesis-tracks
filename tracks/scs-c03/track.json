@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.12",
+  "version": "1.1.13",
   "id": "scs-c03",
   "code": "SCS-C03",
   "title": "AWS SCS-C03 Workbench",
   "examName": "AWS Certified Security \u2013 Specialty",
   "shortBadge": "SCS-C03 \u2022 Dec 2026",
-  "contentVersion": "2026-Q4 (v1.1.12)",
+  "contentVersion": "2026-Q4 (v1.1.13)",
   "reviewedDate": "2026-12-26",
   "provider": "container",
   "resourcePrefix": "scs-c03",
@@ -276,8 +276,8 @@
             }
           ],
           "verification": {
-            "description": "Confirm the active top-bar CLI profile targets your Sandbox account (scs-lab), not the Management Account",
-            "command": "python3 - 'scs-mgmt' 'scs-lab' <<'PY'\nimport json, subprocess, sys\nmgmt_p, lab_p = sys.argv[1], sys.argv[2]\nactive = json.loads(subprocess.check_output(['aws', 'sts', 'get-caller-identity', '--output', 'json'], text=True))\nprofiles = set(subprocess.check_output(['aws', 'configure', 'list-profiles'], text=True).split())\nif mgmt_p in profiles and lab_p in profiles:\n    m_acct = json.loads(subprocess.check_output(['aws', 'sts', 'get-caller-identity', '--profile', mgmt_p, '--output', 'json'], text=True))['Account']\n    l_acct = json.loads(subprocess.check_output(['aws', 'sts', 'get-caller-identity', '--profile', lab_p, '--output', 'json'], text=True))['Account']\n    if active['Account'] == m_acct and m_acct != l_acct:\n        sys.exit(f'Active CLI profile is still Management Account ({m_acct}). Select {lab_p} in the top-bar dropdown before starting Domain 1\u20135 labs.')\nprint(f'SANDBOX_ACTIVE: {active[\"Account\"]} ({active[\"Arn\"]})')\nPY",
+            "description": "Confirm the active top-bar CLI profile matches your Sandbox account (scs-lab) and is not the Organizations Management Account",
+            "command": "python3 - 'scs-mgmt' 'scs-lab' <<'PY'\nimport json, subprocess, sys\nmgmt_p, lab_p = sys.argv[1], sys.argv[2]\nactive = json.loads(subprocess.check_output(['aws', 'sts', 'get-caller-identity', '--output', 'json'], text=True))\nprofiles = set(subprocess.check_output(['aws', 'configure', 'list-profiles'], text=True).split())\nif mgmt_p in profiles and lab_p in profiles:\n    m_acct = json.loads(subprocess.check_output(['aws', 'sts', 'get-caller-identity', '--profile', mgmt_p, '--output', 'json'], text=True))['Account']\n    l_acct = json.loads(subprocess.check_output(['aws', 'sts', 'get-caller-identity', '--profile', lab_p, '--output', 'json'], text=True))['Account']\n    if m_acct == l_acct:\n        sys.exit(f'{mgmt_p} and {lab_p} both resolve to account {m_acct}; {lab_p} must target your Sandbox member account.')\n    if active['Account'] != l_acct:\n        sys.exit(f'Active CLI account ({active[\"Account\"]}) does not match {lab_p} ({l_acct}). Select {lab_p} in the top-bar dropdown.')\nelse:\n    p = subprocess.run(['aws', 'organizations', 'describe-organization', '--query', 'Organization.MasterAccountId', '--output', 'text'], capture_output=True, text=True)\n    if p.returncode == 0 and p.stdout.strip() == active['Account']:\n        sys.exit(f'Active CLI account ({active[\"Account\"]}) is the Organizations Management Account. Switch to your Sandbox member account before starting Domain 1\u20135 labs.')\nprint(f'SANDBOX_ACTIVE: {active[\"Account\"]} ({active[\"Arn\"]})')\nPY",
             "expectContains": "SANDBOX_ACTIVE"
           }
         }
