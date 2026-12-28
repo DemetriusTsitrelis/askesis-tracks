@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.11",
+  "version": "1.1.12",
   "id": "aip-c01",
   "code": "AIP-C01",
   "title": "AWS AIP-C01 Workbench",
   "examName": "AWS Certified Generative AI Developer \u2013 Professional",
   "shortBadge": "AIP-C01 \u2022 Dec 2026",
-  "contentVersion": "2026-Q4 (v1.1.11)",
+  "contentVersion": "2026-Q4 (v1.1.12)",
   "reviewedDate": "2026-12-26",
   "provider": "container",
   "resourcePrefix": "aip-c01",
@@ -170,7 +170,7 @@
           "title": "Enable IAM Identity Center & Assign SSO User (AWS Console)",
           "consoleUrl": "https://us-east-1.console.aws.amazon.com/singlesignon/home",
           "consoleLabel": "Open IAM Identity Center Console",
-          "explanation": "Enable IAM Identity Center in your Management Account (us-east-1) and grant your SSO user AdministratorAccess to both accounts:\n1. Click \"Open IAM Identity Center Console\" below, click \"Enable\", and choose Single-Region instance in US East (N. Virginia) (us-east-1) \u2014 this stays $0.00 using an AWS-owned key (the default Multi-Region option creates a paid customer-managed KMS key).\n2. Open the IAM Identity Center left navigation menu (click the sidebar toggle icon to the left of \"IAM Identity Center / Dashboard\" if collapsed) \u2192 Users \u2192 Add user (any username is fine; skip groups and click Next \u2192 Add user).\n3. In the left sidebar, go to Multi-account permissions \u2192 Permission sets \u2192 Create permission set \u2192 keep Predefined permission set \u2192 select AdministratorAccess \u2192 Next \u2192 Next \u2192 Create.\n4. In the left sidebar, go to Multi-account permissions \u2192 AWS accounts \u2192 check your Management Account and aip-c01-sandbox \u2192 Assign users or groups \u2192 Users tab \u2192 pick your user \u2192 Next \u2192 check AdministratorAccess \u2192 Submit. Then copy your AWS access portal URL from the Dashboard.\n5. Switching accounts in the AWS Console pane: the top-bar profile dropdown only switches the CLI terminal. To view aip-c01-sandbox resources in the right-hand AWS Console pane, paste your AWS access portal URL into the Console address bar and click aip-c01-sandbox \u2192 AdministratorAccess (or click the account name in the Console's top-right menu \u2192 Switch role \u2192 enter your aip-c01-sandbox 12-digit Account ID and role OrganizationAccountAccessRole). Always confirm the 12-digit Account ID in the Console's top-right corner matches your CLI account.",
+          "explanation": "Enable IAM Identity Center in your Management Account (us-east-1) and grant your SSO user AdministratorAccess to both accounts:\n1. Click \"Open IAM Identity Center Console\" below, click \"Enable\", and choose Single-Region instance in US East (N. Virginia) (us-east-1) \u2014 this stays $0.00 using an AWS-owned key (the default Multi-Region option creates a paid customer-managed KMS key).\n2. Open the IAM Identity Center left navigation menu (click the sidebar toggle icon to the left of \"IAM Identity Center / Dashboard\" if collapsed) \u2192 Users \u2192 Add user (any username is fine; skip groups and click Next \u2192 Add user).\n3. In the left sidebar, go to Multi-account permissions \u2192 Permission sets \u2192 Create permission set \u2192 keep Predefined permission set \u2192 select AdministratorAccess \u2192 Next \u2192 Next \u2192 Create.\n4. In the left sidebar, go to Multi-account permissions \u2192 AWS accounts \u2192 check your Management Account and aip-c01-sandbox \u2192 Assign users or groups \u2192 Users tab \u2192 pick your user \u2192 Next \u2192 check AdministratorAccess \u2192 Submit. Then copy your AWS access portal URL from the Dashboard.\n5. Switching accounts in the AWS Console pane: keep the Console pane signed in to your Management Account through Steps 4\u20135 of this lab (SCP & Budget). Before starting Domain 1\u20135 labs, remember that the top-bar profile dropdown only switches the CLI terminal \u2014 to view aip-c01-sandbox resources in the right-hand AWS Console pane, paste your AWS access portal URL into the Console address bar and click aip-c01-sandbox \u2192 AdministratorAccess (or click the account name in the Console's top-right menu \u2192 Switch role \u2192 enter your aip-c01-sandbox 12-digit Account ID and role OrganizationAccountAccessRole). Always confirm the 12-digit Account ID in the Console's top-right corner matches your CLI account.",
           "commands": []
         },
         {
@@ -198,9 +198,9 @@
             }
           ],
           "verification": {
-            "description": "Confirm active AWS credentials resolve via STS (select your configured profile in the top bar first)",
-            "command": "aws sts get-caller-identity --output json",
-            "expectContains": "Account"
+            "description": "Confirm both aip-mgmt and aip-lab resolve via STS to distinct AWS accounts (or active default credentials if using aws login)",
+            "command": "python3 - 'aip-mgmt' 'aip-lab' <<'PY'\nimport json, subprocess, sys\nmgmt_p, lab_p = sys.argv[1], sys.argv[2]\ndef acct_for(profile):\n    out = subprocess.check_output(['aws', 'sts', 'get-caller-identity', '--profile', profile, '--output', 'json'], text=True)\n    return json.loads(out)['Account']\nprofiles = set(subprocess.check_output(['aws', 'configure', 'list-profiles'], text=True).split())\nif mgmt_p in profiles or lab_p in profiles:\n    if mgmt_p not in profiles or lab_p not in profiles:\n        sys.exit(f'Both {mgmt_p} and {lab_p} SSO profiles must be configured (found: {sorted(profiles & {mgmt_p, lab_p})})')\n    m_acct, l_acct = acct_for(mgmt_p), acct_for(lab_p)\n    if m_acct == l_acct:\n        sys.exit(f'{mgmt_p} and {lab_p} both resolve to account {m_acct}; {lab_p} must target your Sandbox member account')\n    print(f'SSO_PROFILES_VERIFIED: {mgmt_p}={m_acct} {lab_p}={l_acct}')\nelse:\n    out = json.loads(subprocess.check_output(['aws', 'sts', 'get-caller-identity', '--output', 'json'], text=True))\n    print(f'SSO_PROFILES_VERIFIED: active={out[\"Account\"]}')\nPY",
+            "expectContains": "SSO_PROFILES_VERIFIED"
           }
         },
         {
