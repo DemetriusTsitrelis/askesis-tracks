@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.14",
+  "version": "1.1.15",
   "id": "aip-c01",
   "code": "AIP-C01",
   "title": "AWS AIP-C01 Workbench",
   "examName": "AWS Certified Generative AI Developer \u2013 Professional",
   "shortBadge": "AIP-C01 \u2022 Dec 2026",
-  "contentVersion": "2026-Q4 (v1.1.14)",
+  "contentVersion": "2026-Q4 (v1.1.15)",
   "reviewedDate": "2026-12-26",
   "provider": "container",
   "resourcePrefix": "aip-c01",
@@ -248,7 +248,7 @@
         {
           "id": "aip-0.2.5",
           "title": "Switch Both CLI & AWS Console to Your Sandbox Account (Before Domain 1\u20135 Labs)",
-          "explanation": "Now that your Management Account foundation (Organizations, Sandbox OU, SCP, and Budget) is complete, switch BOTH panes to `aip-c01-sandbox` so all Domain 1\u20135 labs run inside your sandbox member account:\n1. **Sign out of root in the AWS Console pane:** Click your account name in the Console's top-right corner \u2192 click **Sign out** (AWS never shows **Switch role** for the root user, and root should not be used for daily labs).\n2. **Sign into `aip-c01-sandbox` via IAM Identity Center:** Paste your AWS access portal URL (`https://d-xxxxxxxxxx.awsapps.com/start` from Step 2) into the AWS Console address bar, sign in with your SSO user, and click **`aip-c01-sandbox` \u2192 `AdministratorAccess`**.\n3. **Switch the CLI profile:** Select **`aip-lab`** in the Askesis top-bar profile dropdown (the top-bar dropdown only switches the CLI terminal, not the Console pane).\n4. **Verify both panes match:** Run the check below and confirm the 12-digit `Account` matches the Account ID shown in the Console's top-right corner.",
+          "explanation": "Now that your Management Account foundation (Organizations, Sandbox OU, SCP, and Budget) is complete, switch BOTH panes to `aip-c01-sandbox` so all Domain 1\u20135 labs run inside your sandbox member account:\n1. **Sign out of root in the AWS Console pane:** Click your account name in the Console's top-right corner \u2192 click **Sign out** (AWS never shows **Switch role** for the root user, and root should not be used for daily labs).\n2. **Sign into `aip-c01-sandbox` via IAM Identity Center:** Paste your AWS access portal URL (`https://d-xxxxxxxxxx.awsapps.com/start` from Step 2) into the AWS Console address bar, sign in with your SSO user, and click **`aip-c01-sandbox` \u2192 `AdministratorAccess`**.\n3. **Switch the CLI profile:** Select **`aip-lab`** in the Askesis top-bar profile dropdown (the top-bar dropdown only switches the CLI terminal, not the Console pane).\n4. **Verify both panes match:** Run the check below and confirm the 12-digit `Account` matches the Account ID shown in the Console's top-right corner.\nTip: Enable **multi-session support** in the Console's top-right account menu if you want to keep both Management and Sandbox SSO sessions signed in and switch between them (**Switch role** lives under the `Add session \u25be` arrow when enabled), and confirm the Console **Region** dropdown matches your CLI Region (`us-east-1`).",
           "commands": [
             {
               "label": "Confirm active CLI identity is aip-c01-sandbox (aip-lab)",
