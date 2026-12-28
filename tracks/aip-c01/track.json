@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.10",
+  "version": "1.1.11",
   "id": "aip-c01",
   "code": "AIP-C01",
   "title": "AWS AIP-C01 Workbench",
-  "examName": "AWS Certified Generative AI Developer – Professional",
-  "shortBadge": "AIP-C01 • Dec 2026",
-  "contentVersion": "AIP-C01 (2026 Exam Guide)",
+  "examName": "AWS Certified Generative AI Developer \u2013 Professional",
+  "shortBadge": "AIP-C01 \u2022 Dec 2026",
+  "contentVersion": "2026-Q4 (v1.1.11)",
   "reviewedDate": "2026-12-26",
   "provider": "container",
   "resourcePrefix": "aip-c01",
@@ -149,7 +149,7 @@
         "A personal AWS account with root MFA enabled",
         "AWS CLI v2 installed (`aws --version`)"
       ],
-      "architectureDiagram": "┌──────────────────────────────────────────────────────────┐\n│                 AWS Organization (Root)                  │\n│   Management Account (Billing, IAM Identity Center,      │\n│   AWS Budgets $15-$50 Cap, CloudTrail Org Trail)         │\n└───────────────────────────┬──────────────────────────────┘\n                            │\n                            v\n                  ┌───────────────────┐\n                  │   OU: Sandbox     │ <-- SCP: Allow only us-east-1, us-west-2\n                  └─────────┬─────────┘          & Deny Root User actions\n                            │\n                            v\n                  ┌───────────────────┐\n                  │  aip-c01-sandbox  │ <-- Short-lived SSO credentials\n                  │  (Lab Account)    │     (aws sso login --profile aip-lab)\n                  └───────────────────┘",
+      "architectureDiagram": "\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502                 AWS Organization (Root)                  \u2502\n\u2502   Management Account (Billing, IAM Identity Center,      \u2502\n\u2502   AWS Budgets $15-$50 Cap, CloudTrail Org Trail)         \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n                            \u2502\n                            v\n                  \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n                  \u2502   OU: Sandbox     \u2502 <-- SCP: Allow only us-east-1, us-west-2\n                  \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518          & Deny Root User actions\n                            \u2502\n                            v\n                  \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n                  \u2502  aip-c01-sandbox  \u2502 <-- Short-lived SSO credentials\n                  \u2502  (Lab Account)    \u2502     (aws sso login --profile aip-lab)\n                  \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518",
       "objectives": [
         "Create an AWS Organization and isolate all lab work inside a dedicated Sandbox OU and member account.",
         "Apply a guardrail Service Control Policy (SCP) restricting regions and blocking root user activity in member accounts.",
@@ -160,7 +160,7 @@
         {
           "id": "aip-0.2.1",
           "title": "Enable AWS Organizations, Sandbox OU & Member Account (AWS Console)",
-          "explanation": "Complete this initial setup in the right-hand AWS Console pane (no CLI credentials needed yet):\n1. Click \"Open AWS Organizations Console\" below and click \"Create an organization\" (All Features).\n2. Select Root → Actions → Create new Organizational Unit named Sandbox.\n3. Create a member account for your labs (required so the Step 4 SCP actually enforces guardrails — SCPs never apply to the Management Account): click \"Add an AWS account\" → \"Create an AWS account\" → name it aip-c01-sandbox with a unique email (plus-addressing like you+sandbox@domain.com works), then select the new account under Root → Actions → Move → Sandbox.",
+          "explanation": "Complete this initial setup in the right-hand AWS Console pane (no CLI credentials needed yet):\n1. Click \"Open AWS Organizations Console\" below and click \"Create an organization\" (All Features).\n2. Select Root \u2192 Actions \u2192 Create new Organizational Unit named Sandbox.\n3. Create a member account for your labs (required so the Step 4 SCP actually enforces guardrails \u2014 SCPs never apply to the Management Account): click \"Add an AWS account\" \u2192 \"Create an AWS account\" \u2192 name it aip-c01-sandbox with a unique email (plus-addressing like you+sandbox@domain.com works), then select the new account under Root \u2192 Actions \u2192 Move \u2192 Sandbox.",
           "consoleUrl": "https://us-east-1.console.aws.amazon.com/organizations/v2/home/accounts",
           "consoleLabel": "Open AWS Organizations Console",
           "commands": []
@@ -170,30 +170,31 @@
           "title": "Enable IAM Identity Center & Assign SSO User (AWS Console)",
           "consoleUrl": "https://us-east-1.console.aws.amazon.com/singlesignon/home",
           "consoleLabel": "Open IAM Identity Center Console",
-          "explanation": "Enable IAM Identity Center in your Management Account (us-east-1) and grant your SSO user AdministratorAccess to both accounts:\n1. Click \"Open IAM Identity Center Console\" below, click \"Enable\", and choose Single-Region instance in US East (N. Virginia) (us-east-1) — this stays $0.00 using an AWS-owned key (the default Multi-Region option creates a paid customer-managed KMS key).\n2. Open the IAM Identity Center left navigation menu (click the sidebar toggle icon to the left of \"IAM Identity Center / Dashboard\" if collapsed) → Users → Add user (any username is fine; skip groups and click Next → Add user).\n3. In the left sidebar, go to Multi-account permissions → Permission sets → Create permission set → keep Predefined permission set → select AdministratorAccess → Next → Next → Create.\n4. In the left sidebar, go to Multi-account permissions → AWS accounts → check your Management Account and aip-c01-sandbox → Assign users or groups → Users tab → pick your user → Next → check AdministratorAccess → Submit. Then copy your AWS access portal URL from the Dashboard.",
+          "explanation": "Enable IAM Identity Center in your Management Account (us-east-1) and grant your SSO user AdministratorAccess to both accounts:\n1. Click \"Open IAM Identity Center Console\" below, click \"Enable\", and choose Single-Region instance in US East (N. Virginia) (us-east-1) \u2014 this stays $0.00 using an AWS-owned key (the default Multi-Region option creates a paid customer-managed KMS key).\n2. Open the IAM Identity Center left navigation menu (click the sidebar toggle icon to the left of \"IAM Identity Center / Dashboard\" if collapsed) \u2192 Users \u2192 Add user (any username is fine; skip groups and click Next \u2192 Add user).\n3. In the left sidebar, go to Multi-account permissions \u2192 Permission sets \u2192 Create permission set \u2192 keep Predefined permission set \u2192 select AdministratorAccess \u2192 Next \u2192 Next \u2192 Create.\n4. In the left sidebar, go to Multi-account permissions \u2192 AWS accounts \u2192 check your Management Account and aip-c01-sandbox \u2192 Assign users or groups \u2192 Users tab \u2192 pick your user \u2192 Next \u2192 check AdministratorAccess \u2192 Submit. Then copy your AWS access portal URL from the Dashboard.\n5. Switching accounts in the AWS Console pane: the top-bar profile dropdown only switches the CLI terminal. To view aip-c01-sandbox resources in the right-hand AWS Console pane, paste your AWS access portal URL into the Console address bar and click aip-c01-sandbox \u2192 AdministratorAccess (or click the account name in the Console's top-right menu \u2192 Switch role \u2192 enter your aip-c01-sandbox 12-digit Account ID and role OrganizationAccountAccessRole). Always confirm the 12-digit Account ID in the Console's top-right corner matches your CLI account.",
           "commands": []
         },
         {
           "id": "aip-0.2.3",
           "title": "Authenticate the AWS CLI via IAM Identity Center SSO (no static keys)",
-          "explanation": "Connect the terminal to AWS using short-lived SSO credentials from Step 2 (no long-lived IAM access keys). Configure aip-mgmt for your Management Account (needed for Steps 4–5) and aip-lab for your aip-c01-sandbox member account (for Domain 1–5 labs).\nValues to enter when aws configure sso prompts you:\n• SSO session name: aip-c01 (reuse the same name for both profiles)\n• SSO start URL: your AWS access portal URL from the IAM Identity Center Dashboard (Dual-stack or IPv4-only both work)\n• SSO region: us-east-1 (the Primary Region shown on your IAM Identity Center Dashboard)\n• SSO registration scopes: press Enter to accept default (sso:account:access)\n• Browser sign-in: on WSL, copy the verification URL into your Windows browser if a browser does not open automatically\n• Account & role: choose Management Account → AdministratorAccess for aip-mgmt, and aip-c01-sandbox → AdministratorAccess for aip-lab\n• Default client Region: us-east-1  |  Default output format: json\nAfter configuring, select aip-mgmt in the top bar profile dropdown (or run aws login for a quick default-profile login).",
+          "explanation": "Connect the terminal to AWS using short-lived SSO credentials from Step 2 (no long-lived IAM access keys). Configure aip-mgmt for your Management Account (needed for Steps 4\u20135) and aip-lab for your aip-c01-sandbox member account (for Domain 1\u20135 labs).\nValues to enter when aws configure sso prompts you:\n\u2022 SSO session name: aip-c01 (reuse the same name for both profiles)\n\u2022 SSO start URL: your AWS access portal URL from the IAM Identity Center Dashboard (Dual-stack or IPv4-only both work)\n\u2022 SSO region: us-east-1 (the Primary Region shown on your IAM Identity Center Dashboard)\n\u2022 SSO registration scopes: press Enter to accept default (sso:account:access)\n\u2022 Browser sign-in: on WSL, copy the verification URL into your Windows browser if a browser does not open automatically\n\u2022 Account & role: choose Management Account \u2192 AdministratorAccess for aip-mgmt, and aip-c01-sandbox \u2192 AdministratorAccess for aip-lab\n\u2022 Default client Region: us-east-1  |  Default output format: json\nAfter configuring, select aip-mgmt in the top bar profile dropdown (or run aws login for a quick default-profile login).\nVerify BOTH aip-mgmt and aip-lab below so you can see their two distinct 12-digit Account IDs (note: the top-bar profile dropdown only switches the CLI \u2014 switch the right-hand Console pane via your IAM Identity Center access portal URL or Console Switch Role).",
           "consoleUrl": "https://us-east-1.console.aws.amazon.com/singlesignon/home",
           "consoleLabel": "Open IAM Identity Center Console",
           "commands": [
             {
-              "label": "Configure Management Account SSO profile (for Steps 3–4)",
-              "command": "aws configure sso --profile aip-mgmt",
-              "note": "Pick your Management Account → AdministratorAccess when prompted."
+              "label": "Configure Management Account SSO profile (aip-mgmt, for Steps 4\u20135)",
+              "command": "aws configure sso --profile aip-mgmt"
             },
             {
-              "label": "Configure Sandbox Account SSO profile (for Domain 1–5 labs)",
-              "command": "aws configure sso --profile aip-lab",
-              "note": "Reuse SSO session name aip-c01 and pick your aip-c01-sandbox member account → AdministratorAccess."
+              "label": "Configure Sandbox Account SSO profile (aip-lab, for Domain 1\u20135 labs)",
+              "command": "aws configure sso --profile aip-lab"
             },
             {
-              "label": "Verify active CLI identity (uses top-bar profile)",
-              "command": "aws sts get-caller-identity --output json",
-              "note": "Select aip-mgmt (or default if you used aws login) in the top bar profile dropdown before running."
+              "label": "Verify Management Account CLI identity (aip-mgmt)",
+              "command": "aws sts get-caller-identity --profile aip-mgmt --output json"
+            },
+            {
+              "label": "Verify Sandbox Account CLI identity (aip-lab)",
+              "command": "aws sts get-caller-identity --profile aip-lab --output json"
             }
           ],
           "verification": {
@@ -205,7 +206,7 @@
         {
           "id": "aip-0.2.2",
           "title": "Enable SCPs and attach a Region + Root-User Guardrail to Sandbox OU",
-          "explanation": "Service Control Policies (SCPs) set the maximum permission boundary for every member account in an OU. Select your Management Account profile (`aip-mgmt` or `default`) in the top bar, then enable SCPs and attach a guardrail restricting lab work to `us-east-1` and `us-west-2` — a classic AIP-C01 Domain 2 pattern.",
+          "explanation": "Service Control Policies (SCPs) set the maximum permission boundary for every member account in an OU. Select your Management Account profile (`aip-mgmt` or `default`) in the top bar, then enable SCPs and attach a guardrail restricting lab work to `us-east-1` and `us-west-2` \u2014 a classic AIP-C01 Domain 2 pattern.",
           "consoleUrl": "https://us-east-1.console.aws.amazon.com/organizations/v2/home/policies/service-control-policy",
           "consoleLabel": "Open SCP Policies Console",
           "commands": [
@@ -227,7 +228,7 @@
         {
           "id": "aip-0.2.4",
           "title": "Create a monthly AWS Budget email alert (<= $50/month)",
-          "explanation": "Before spinning up any real AWS resources, create a free MONTHLY COST budget in your Management Account (recommended $15–$50/month; verified up to $50 by default or set MAX_MONTHLY_BUDGET):\n1. Click \"Open AWS Budgets Console\" below (signed in to your Management Account) → click \"Create a budget\".\n2. Keep \"Use a template (simplified)\" → select \"Monthly cost budget\".\n3. Enter a Budget name (e.g. sandbox-monthly-cap), set \"Enter your budgeted amount ($)\" to 25 (any cap <= $50), and enter your email under Email recipients (AWS automatically sends alerts at 85% actual, 100% actual, and 100% forecasted).\n4. Click \"Create budget\", then run the CLI check below (or click Verify Step) with your Management Account profile selected in the top bar.\nNote: AWS Budgets email notifications alert you promptly but do NOT automatically stop spending unless you also attach an AWS Budgets Action.",
+          "explanation": "Before spinning up any real AWS resources, create a free MONTHLY COST budget in your Management Account (recommended $15\u2013$50/month; verified up to $50 by default or set MAX_MONTHLY_BUDGET):\n1. Click \"Open AWS Budgets Console\" below (signed in to your Management Account) \u2192 click \"Create a budget\".\n2. Keep \"Use a template (simplified)\" \u2192 select \"Monthly cost budget\".\n3. Enter a Budget name (e.g. sandbox-monthly-cap), set \"Enter your budgeted amount ($)\" to 25 (any cap <= $50), and enter your email under Email recipients (AWS automatically sends alerts at 85% actual, 100% actual, and 100% forecasted).\n4. Click \"Create budget\", then run the CLI check below (or click Verify Step) with your Management Account profile selected in the top bar.\nNote: AWS Budgets email notifications alert you promptly but do NOT automatically stop spending unless you also attach an AWS Budgets Action.",
           "consoleUrl": "https://us-east-1.console.aws.amazon.com/billing/home#/budgets",
           "consoleLabel": "Open AWS Budgets Console",
           "commands": [
@@ -237,7 +238,7 @@
             }
           ],
           "isChallenge": true,
-          "hint": "Use the AWS Budgets Console link above to create a MONTHLY COST budget (e.g. $15–$50/month; defaults to <= $50 or set MAX_MONTHLY_BUDGET) with an ACTUAL or FORECASTED email notification at <= 100% (or <= budget limit for absolute USD thresholds), then re-run Verify.",
+          "hint": "Use the AWS Budgets Console link above to create a MONTHLY COST budget (e.g. $15\u2013$50/month; defaults to <= $50 or set MAX_MONTHLY_BUDGET) with an ACTUAL or FORECASTED email notification at <= 100% (or <= budget limit for absolute USD thresholds), then re-run Verify.",
           "verification": {
             "description": "Confirm a MONTHLY COST budget (<= $50 default, or MAX_MONTHLY_BUDGET) with an EMAIL notification subscriber (<= 100% or <= budget limit) is configured",
             "command": "ACCT=$(aws sts get-caller-identity --query Account --output text) && MAX_USD=\"${MAX_MONTHLY_BUDGET:-50}\" && python3 - \"$ACCT\" \"$MAX_USD\" <<'PY'\nimport json, subprocess, sys\nacct, max_usd = sys.argv[1], float(sys.argv[2])\nbudgets = json.loads(subprocess.check_output([\"aws\",\"budgets\",\"describe-budgets\",\"--account-id\",acct,\"--output\",\"json\"])).get(\"Budgets\", [])\nfor b in budgets:\n    if b.get(\"BudgetType\") != \"COST\" or b.get(\"TimeUnit\") != \"MONTHLY\":\n        continue\n    try:\n        amt = float(b.get(\"BudgetLimit\", {}).get(\"Amount\", \"999999\"))\n    except (TypeError, ValueError):\n        continue\n    if amt < 0 or amt > max_usd:\n        continue\n    name = b[\"BudgetName\"]\n    notifs = json.loads(subprocess.check_output([\"aws\",\"budgets\",\"describe-notifications-for-budget\",\"--account-id\",acct,\"--budget-name\",name,\"--output\",\"json\"])).get(\"Notifications\", [])\n    for n in notifs:\n        if n.get(\"NotificationType\") not in (\"ACTUAL\", \"FORECASTED\"):\n            continue\n        ttype = n.get(\"ThresholdType\", \"PERCENTAGE\")\n        try:\n            thresh = float(n.get(\"Threshold\", 999999))\n        except (TypeError, ValueError):\n            continue\n        if ttype == \"PERCENTAGE\" and (thresh <= 0 or thresh > 100.0):\n            continue\n        if ttype == \"ABSOLUTE_VALUE\" and (thresh < 0 or thresh > amt):\n            continue\n        if ttype not in (\"PERCENTAGE\", \"ABSOLUTE_VALUE\"):\n            continue\n        subs = json.loads(subprocess.check_output([\"aws\",\"budgets\",\"describe-subscribers-for-notification\",\"--account-id\",acct,\"--budget-name\",name,\"--notification\",json.dumps(n),\"--output\",\"json\"])).get(\"Subscribers\", [])\n        emails = [s[\"Address\"] for s in subs if s.get(\"SubscriptionType\") == \"EMAIL\" and s.get(\"Address\")]\n        if emails:\n            unit = \"%\" if ttype == \"PERCENTAGE\" else \" USD\"\n            print(f\"BUDGET_ALERT_VERIFIED: {name} (${amt:.2f}/mo, {n.get('NotificationType')} {thresh:g}{unit}) -> {','.join(emails)}\")\n            sys.exit(0)\nprint(f\"No MONTHLY COST budget <= ${max_usd:.2f} with a valid ACTUAL/FORECASTED EMAIL subscriber found.\", file=sys.stderr)\nsys.exit(1)\nPY",
@@ -251,7 +252,7 @@
           "command": "rm -f ./aip-c01-guardrail-scp.json"
         }
       ],
-      "teardownNote": "Keep your Sandbox OU, SCP, IAM Identity Center profile, and AWS Budget in place — they protect all remaining Real AWS labs."
+      "teardownNote": "Keep your Sandbox OU, SCP, IAM Identity Center profile, and AWS Budget in place \u2014 they protect all remaining Real AWS labs."
     },
     {
       "id": "aip-lab-1.1-bedrock-converse-rag-data",
@@ -267,7 +268,7 @@
       "skillIds": [
         "1.1.1"
       ],
-      "architectureDiagram": "\n┌─────────────────────────────────────────────────────────────┐\n│  App -> Bedrock Converse API (Unified Model Interface)      │\n│  RAG Corpus: S3 Bucket (aip-c01-rag-*)                      │\n│   ├── docs/architecture-guide.md                            │\n│   └── docs/architecture-guide.md.metadata.json (Filters)    │\n└─────────────────────────────────────────────────────────────┘",
+      "architectureDiagram": "\n\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502  App -> Bedrock Converse API (Unified Model Interface)      \u2502\n\u2502  RAG Corpus: S3 Bucket (aip-c01-rag-*)                      \u2502\n\u2502   \u251c\u2500\u2500 docs/architecture-guide.md                            \u2502\n\u2502   \u2514\u2500\u2500 docs/architecture-guide.md.metadata.json (Filters)    \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518",
       "objectives": [
         "List available Amazon Bedrock foundation models and cross-Region inference profiles.",
         "Invoke the unified `aws bedrock-runtime converse` API with system instructions and `inferenceConfig` (`temperature`, `maxTokens`).",
@@ -277,7 +278,7 @@
         {
           "id": "aip-1.1-step-1",
           "title": "Inspect Foundation Models & Invoke Bedrock Converse API",
-          "explanation": "Before running commands, switch the AWS Profile in the top bar to your sandbox member account (`aip-lab` — not your `*-mgmt` management account). The `Converse` API provides a single request/response schema across Amazon Nova, Anthropic Claude, Meta Llama, and Mistral models — eliminating provider-specific payload glue.",
+          "explanation": "Before running commands, switch the AWS Profile in the top bar to your sandbox member account (`aip-lab` \u2014 not your `*-mgmt` management account). The `Converse` API provides a single request/response schema across Amazon Nova, Anthropic Claude, Meta Llama, and Mistral models \u2014 eliminating provider-specific payload glue.",
           "commands": [
             {
               "label": "List active Nova models and run a Converse call",
@@ -333,7 +334,7 @@
       "prerequisites": [
         "Lab 1.1 is independent; this lab creates its own corpus bucket."
       ],
-      "architectureDiagram": "\n┌─────────────────────────────────────────────────────────────┐\n│  S3 corpus + .metadata.json                                 │\n│        └──► Bedrock managed Knowledge Base (aip-c01-rag-kb) │\n│              ├── Service-managed embeddings (no OSS OCUs)   │\n│              └── Retrieve -> chunk contains RETENTION-365   │\n└─────────────────────────────────────────────────────────────┘",
+      "architectureDiagram": "\n\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502  S3 corpus + .metadata.json                                 \u2502\n\u2502        \u2514\u2500\u2500\u25ba Bedrock managed Knowledge Base (aip-c01-rag-kb) \u2502\n\u2502              \u251c\u2500\u2500 Service-managed embeddings (no OSS OCUs)   \u2502\n\u2502              \u2514\u2500\u2500 Retrieve -> chunk contains RETENTION-365   \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518",
       "objectives": [
         "Create an S3 corpus document and a `.metadata.json` sidecar with a department filter attribute.",
         "Create a Bedrock managed Knowledge Base (`embeddingModelType: MANAGED`) and an S3 data source.",
@@ -347,7 +348,7 @@
           "commands": [
             {
               "label": "Create corpus, KB role, managed knowledge base, and start ingestion",
-              "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nBUCKET=\"aip-c01-kb-$ACCOUNT_ID-$REGION\"\naws s3api create-bucket --bucket \"$BUCKET\" --region \"$REGION\" $([ \"$REGION\" = \"us-east-1\" ] || echo \"--create-bucket-configuration LocationConstraint=$REGION\") || true\naws s3api put-public-access-block --bucket \"$BUCKET\" --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true\ncat > /tmp/aip-kb-doc.md <<'EOF'\n# Retention Policy\nProduction audit logs must be retained for 365 days. Marker: AIP-C01-RETENTION-365.\nEOF\ncat > /tmp/aip-kb-doc.md.metadata.json <<'EOF'\n{\"metadataAttributes\":{\"department\":\"engineering\",\"classification\":\"internal\"}}\nEOF\naws s3 cp /tmp/aip-kb-doc.md \"s3://$BUCKET/docs/aip-kb-doc.md\"\naws s3 cp /tmp/aip-kb-doc.md.metadata.json \"s3://$BUCKET/docs/aip-kb-doc.md.metadata.json\"\n\ncat > /tmp/aip-kb-trust.json <<EOF\n{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"bedrock.amazonaws.com\"},\"Action\":\"sts:AssumeRole\",\"Condition\":{\"StringEquals\":{\"aws:SourceAccount\":\"$ACCOUNT_ID\"},\"ArnLike\":{\"aws:SourceArn\":\"arn:aws:bedrock:$REGION:$ACCOUNT_ID:knowledge-base/*\"}}}]}\nEOF\ncat > /tmp/aip-kb-policy.json <<EOF\n{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\",\"s3:ListBucket\"],\"Resource\":[\"arn:aws:s3:::$BUCKET\",\"arn:aws:s3:::$BUCKET/*\"]}]}\nEOF\naws iam create-role --role-name AmazonBedrockExecutionRoleForKnowledgeBase_aip-c01 --assume-role-policy-document file:///tmp/aip-kb-trust.json || true\naws iam put-role-policy --role-name AmazonBedrockExecutionRoleForKnowledgeBase_aip-c01 --policy-name aip-c01-kb-s3 --policy-document file:///tmp/aip-kb-policy.json\nsleep 6\nROLE_ARN=$(aws iam get-role --role-name AmazonBedrockExecutionRoleForKnowledgeBase_aip-c01 --query Role.Arn --output text)\nKB_ID=$(aws bedrock-agent list-knowledge-bases --query \"knowledgeBaseSummaries[?name=='aip-c01-rag-kb'].knowledgeBaseId | [0]\" --output text)\nif [ -z \"$KB_ID\" ] || [ \"$KB_ID\" = \"None\" ]; then\n  KB_ID=$(aws bedrock-agent create-knowledge-base     --name aip-c01-rag-kb     --description \"AIP-C01 managed KB lab\"     --role-arn \"$ROLE_ARN\"     --knowledge-base-configuration '{\"type\":\"MANAGED\",\"managedKnowledgeBaseConfiguration\":{\"embeddingModelType\":\"MANAGED\"}}'     --query knowledgeBase.knowledgeBaseId --output text)\nfi\nSTATUS=\"\"\nfor _ in 1 2 3 4; do\n  STATUS=$(aws bedrock-agent get-knowledge-base --knowledge-base-id \"$KB_ID\" --query knowledgeBase.status --output text)\n  [ \"$STATUS\" = \"ACTIVE\" ] && break\n  [ \"$STATUS\" = \"FAILED\" ] && echo \"KB_FAILED\" && exit 1\n  sleep 3\ndone\n[ \"$STATUS\" = \"ACTIVE\" ] || { echo \"KB_PENDING status=$STATUS — wait and run this step again\"; exit 1; }\nDS_ID=$(aws bedrock-agent list-data-sources --knowledge-base-id \"$KB_ID\" --query \"dataSourceSummaries[?name=='aip-c01-corpus'].dataSourceId | [0]\" --output text)\nif [ -z \"$DS_ID\" ] || [ \"$DS_ID\" = \"None\" ]; then\n  cat > /tmp/aip-kb-ds.json <<EOF\n{\"type\":\"MANAGED_KNOWLEDGE_BASE_CONNECTOR\",\"managedKnowledgeBaseConnectorConfiguration\":{\"connectorParameters\":{\"type\":\"S3\",\"version\":\"1\",\"connectionConfiguration\":{\"bucketName\":\"$BUCKET\",\"bucketOwnerAccountId\":\"$ACCOUNT_ID\"}}}}\nEOF\n  DS_ID=$(aws bedrock-agent create-data-source     --knowledge-base-id \"$KB_ID\"     --name aip-c01-corpus     --data-source-configuration file:///tmp/aip-kb-ds.json     --query dataSource.dataSourceId --output text)\nfi\nDS_STATUS=\"\"\nfor _ in 1 2 3; do\n  DS_STATUS=$(aws bedrock-agent get-data-source --knowledge-base-id \"$KB_ID\" --data-source-id \"$DS_ID\" --query dataSource.status --output text)\n  [ \"$DS_STATUS\" = \"AVAILABLE\" ] && break\n  sleep 3\ndone\n[ \"$DS_STATUS\" = \"AVAILABLE\" ] || { echo \"DS_PENDING status=$DS_STATUS — wait and run this step again\"; exit 1; }\nJOB=$(aws bedrock-agent list-ingestion-jobs --knowledge-base-id \"$KB_ID\" --data-source-id \"$DS_ID\" --max-results 1 --query 'ingestionJobSummaries[0].status' --output text)\nif [ \"$JOB\" != \"COMPLETE\" ] && [ \"$JOB\" != \"IN_PROGRESS\" ] && [ \"$JOB\" != \"STARTING\" ]; then\n  aws bedrock-agent start-ingestion-job --knowledge-base-id \"$KB_ID\" --data-source-id \"$DS_ID\" --query 'ingestionJob.[ingestionJobId,status]' --output text\nfi\necho \"KB_ID=$KB_ID DS_ID=$DS_ID\""
+              "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nBUCKET=\"aip-c01-kb-$ACCOUNT_ID-$REGION\"\naws s3api create-bucket --bucket \"$BUCKET\" --region \"$REGION\" $([ \"$REGION\" = \"us-east-1\" ] || echo \"--create-bucket-configuration LocationConstraint=$REGION\") || true\naws s3api put-public-access-block --bucket \"$BUCKET\" --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true\ncat > /tmp/aip-kb-doc.md <<'EOF'\n# Retention Policy\nProduction audit logs must be retained for 365 days. Marker: AIP-C01-RETENTION-365.\nEOF\ncat > /tmp/aip-kb-doc.md.metadata.json <<'EOF'\n{\"metadataAttributes\":{\"department\":\"engineering\",\"classification\":\"internal\"}}\nEOF\naws s3 cp /tmp/aip-kb-doc.md \"s3://$BUCKET/docs/aip-kb-doc.md\"\naws s3 cp /tmp/aip-kb-doc.md.metadata.json \"s3://$BUCKET/docs/aip-kb-doc.md.metadata.json\"\n\ncat > /tmp/aip-kb-trust.json <<EOF\n{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"bedrock.amazonaws.com\"},\"Action\":\"sts:AssumeRole\",\"Condition\":{\"StringEquals\":{\"aws:SourceAccount\":\"$ACCOUNT_ID\"},\"ArnLike\":{\"aws:SourceArn\":\"arn:aws:bedrock:$REGION:$ACCOUNT_ID:knowledge-base/*\"}}}]}\nEOF\ncat > /tmp/aip-kb-policy.json <<EOF\n{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\",\"s3:ListBucket\"],\"Resource\":[\"arn:aws:s3:::$BUCKET\",\"arn:aws:s3:::$BUCKET/*\"]}]}\nEOF\naws iam create-role --role-name AmazonBedrockExecutionRoleForKnowledgeBase_aip-c01 --assume-role-policy-document file:///tmp/aip-kb-trust.json || true\naws iam put-role-policy --role-name AmazonBedrockExecutionRoleForKnowledgeBase_aip-c01 --policy-name aip-c01-kb-s3 --policy-document file:///tmp/aip-kb-policy.json\nsleep 6\nROLE_ARN=$(aws iam get-role --role-name AmazonBedrockExecutionRoleForKnowledgeBase_aip-c01 --query Role.Arn --output text)\nKB_ID=$(aws bedrock-agent list-knowledge-bases --query \"knowledgeBaseSummaries[?name=='aip-c01-rag-kb'].knowledgeBaseId | [0]\" --output text)\nif [ -z \"$KB_ID\" ] || [ \"$KB_ID\" = \"None\" ]; then\n  KB_ID=$(aws bedrock-agent create-knowledge-base     --name aip-c01-rag-kb     --description \"AIP-C01 managed KB lab\"     --role-arn \"$ROLE_ARN\"     --knowledge-base-configuration '{\"type\":\"MANAGED\",\"managedKnowledgeBaseConfiguration\":{\"embeddingModelType\":\"MANAGED\"}}'     --query knowledgeBase.knowledgeBaseId --output text)\nfi\nSTATUS=\"\"\nfor _ in 1 2 3 4; do\n  STATUS=$(aws bedrock-agent get-knowledge-base --knowledge-base-id \"$KB_ID\" --query knowledgeBase.status --output text)\n  [ \"$STATUS\" = \"ACTIVE\" ] && break\n  [ \"$STATUS\" = \"FAILED\" ] && echo \"KB_FAILED\" && exit 1\n  sleep 3\ndone\n[ \"$STATUS\" = \"ACTIVE\" ] || { echo \"KB_PENDING status=$STATUS \u2014 wait and run this step again\"; exit 1; }\nDS_ID=$(aws bedrock-agent list-data-sources --knowledge-base-id \"$KB_ID\" --query \"dataSourceSummaries[?name=='aip-c01-corpus'].dataSourceId | [0]\" --output text)\nif [ -z \"$DS_ID\" ] || [ \"$DS_ID\" = \"None\" ]; then\n  cat > /tmp/aip-kb-ds.json <<EOF\n{\"type\":\"MANAGED_KNOWLEDGE_BASE_CONNECTOR\",\"managedKnowledgeBaseConnectorConfiguration\":{\"connectorParameters\":{\"type\":\"S3\",\"version\":\"1\",\"connectionConfiguration\":{\"bucketName\":\"$BUCKET\",\"bucketOwnerAccountId\":\"$ACCOUNT_ID\"}}}}\nEOF\n  DS_ID=$(aws bedrock-agent create-data-source     --knowledge-base-id \"$KB_ID\"     --name aip-c01-corpus     --data-source-configuration file:///tmp/aip-kb-ds.json     --query dataSource.dataSourceId --output text)\nfi\nDS_STATUS=\"\"\nfor _ in 1 2 3; do\n  DS_STATUS=$(aws bedrock-agent get-data-source --knowledge-base-id \"$KB_ID\" --data-source-id \"$DS_ID\" --query dataSource.status --output text)\n  [ \"$DS_STATUS\" = \"AVAILABLE\" ] && break\n  sleep 3\ndone\n[ \"$DS_STATUS\" = \"AVAILABLE\" ] || { echo \"DS_PENDING status=$DS_STATUS \u2014 wait and run this step again\"; exit 1; }\nJOB=$(aws bedrock-agent list-ingestion-jobs --knowledge-base-id \"$KB_ID\" --data-source-id \"$DS_ID\" --max-results 1 --query 'ingestionJobSummaries[0].status' --output text)\nif [ \"$JOB\" != \"COMPLETE\" ] && [ \"$JOB\" != \"IN_PROGRESS\" ] && [ \"$JOB\" != \"STARTING\" ]; then\n  aws bedrock-agent start-ingestion-job --knowledge-base-id \"$KB_ID\" --data-source-id \"$DS_ID\" --query 'ingestionJob.[ingestionJobId,status]' --output text\nfi\necho \"KB_ID=$KB_ID DS_ID=$DS_ID\""
             }
           ],
           "verification": {
@@ -355,16 +356,16 @@
             "command": "KB_ID=$(aws bedrock-agent list-knowledge-bases --query \"knowledgeBaseSummaries[?name=='aip-c01-rag-kb'].knowledgeBaseId | [0]\" --output text)\n[ -n \"$KB_ID\" ] && [ \"$KB_ID\" != \"None\" ] || exit 1\naws bedrock-agent get-knowledge-base --knowledge-base-id \"$KB_ID\" --query 'knowledgeBase.knowledgeBaseConfiguration.type' --output text | grep -qx MANAGED || exit 1\nDS_ID=$(aws bedrock-agent list-data-sources --knowledge-base-id \"$KB_ID\" --query \"dataSourceSummaries[?name=='aip-c01-corpus'].dataSourceId | [0]\" --output text)\n[ -n \"$DS_ID\" ] && [ \"$DS_ID\" != \"None\" ] && echo \"MANAGED_KB_CREATED\"",
             "expectContains": "MANAGED_KB_CREATED"
           },
-          "hint": "On the exam, a Knowledge Base is the right choice for changing facts and citations. OpenSearch Serverless is a vector-store option, not a requirement — a managed Knowledge Base avoids idle OCU cost."
+          "hint": "On the exam, a Knowledge Base is the right choice for changing facts and citations. OpenSearch Serverless is a vector-store option, not a requirement \u2014 a managed Knowledge Base avoids idle OCU cost."
         },
         {
           "id": "aip-1.2-step-2",
           "title": "Retrieve the staged retention fact",
-          "explanation": "Ingestion usually finishes within a minute. This step polls for up to about 30 seconds, then calls Retrieve and requires the unique marker from the source document. If the status is still IN_PROGRESS, wait and run Verify again — do not treat a created knowledge base with no retrieval hit as a pass.",
+          "explanation": "Ingestion usually finishes within a minute. This step polls for up to about 30 seconds, then calls Retrieve and requires the unique marker from the source document. If the status is still IN_PROGRESS, wait and run Verify again \u2014 do not treat a created knowledge base with no retrieval hit as a pass.",
           "commands": [
             {
               "label": "Wait for ingestion and retrieve the retention marker",
-              "command": "KB_ID=$(aws bedrock-agent list-knowledge-bases --query \"knowledgeBaseSummaries[?name=='aip-c01-rag-kb'].knowledgeBaseId | [0]\" --output text)\nDS_ID=$(aws bedrock-agent list-data-sources --knowledge-base-id \"$KB_ID\" --query \"dataSourceSummaries[?name=='aip-c01-corpus'].dataSourceId | [0]\" --output text)\nSTATUS=\"\"\nfor _ in 1 2 3 4 5 6; do\n  STATUS=$(aws bedrock-agent list-ingestion-jobs --knowledge-base-id \"$KB_ID\" --data-source-id \"$DS_ID\" --max-results 1 --query 'ingestionJobSummaries[0].status' --output text)\n  [ \"$STATUS\" = \"COMPLETE\" ] && break\n  [ \"$STATUS\" = \"FAILED\" ] && echo \"INGESTION_FAILED\" && exit 1\n  sleep 5\ndone\n[ \"$STATUS\" = \"COMPLETE\" ] || { echo \"INGESTION_PENDING status=$STATUS — wait one minute and run Verify again\"; exit 1; }\naws bedrock-agent-runtime retrieve   --knowledge-base-id \"$KB_ID\"   --retrieval-query '{\"text\":\"How long must production audit logs be retained?\"}'   --retrieval-configuration '{\"managedSearchConfiguration\":{\"rerankingModelType\":\"NONE\"}}'   --output json"
+              "command": "KB_ID=$(aws bedrock-agent list-knowledge-bases --query \"knowledgeBaseSummaries[?name=='aip-c01-rag-kb'].knowledgeBaseId | [0]\" --output text)\nDS_ID=$(aws bedrock-agent list-data-sources --knowledge-base-id \"$KB_ID\" --query \"dataSourceSummaries[?name=='aip-c01-corpus'].dataSourceId | [0]\" --output text)\nSTATUS=\"\"\nfor _ in 1 2 3 4 5 6; do\n  STATUS=$(aws bedrock-agent list-ingestion-jobs --knowledge-base-id \"$KB_ID\" --data-source-id \"$DS_ID\" --max-results 1 --query 'ingestionJobSummaries[0].status' --output text)\n  [ \"$STATUS\" = \"COMPLETE\" ] && break\n  [ \"$STATUS\" = \"FAILED\" ] && echo \"INGESTION_FAILED\" && exit 1\n  sleep 5\ndone\n[ \"$STATUS\" = \"COMPLETE\" ] || { echo \"INGESTION_PENDING status=$STATUS \u2014 wait one minute and run Verify again\"; exit 1; }\naws bedrock-agent-runtime retrieve   --knowledge-base-id \"$KB_ID\"   --retrieval-query '{\"text\":\"How long must production audit logs be retained?\"}'   --retrieval-configuration '{\"managedSearchConfiguration\":{\"rerankingModelType\":\"NONE\"}}'   --output json"
             }
           ],
           "verification": {
@@ -372,7 +373,7 @@
             "command": "KB_ID=$(aws bedrock-agent list-knowledge-bases --query \"knowledgeBaseSummaries[?name=='aip-c01-rag-kb'].knowledgeBaseId | [0]\" --output text)\nDS_ID=$(aws bedrock-agent list-data-sources --knowledge-base-id \"$KB_ID\" --query \"dataSourceSummaries[?name=='aip-c01-corpus'].dataSourceId | [0]\" --output text)\nSTATUS=\"\"\nfor _ in 1 2 3 4 5 6; do\n  STATUS=$(aws bedrock-agent list-ingestion-jobs --knowledge-base-id \"$KB_ID\" --data-source-id \"$DS_ID\" --max-results 1 --query 'ingestionJobSummaries[0].status' --output text)\n  [ \"$STATUS\" = \"COMPLETE\" ] && break\n  [ \"$STATUS\" = \"FAILED\" ] && exit 1\n  sleep 5\ndone\n[ \"$STATUS\" = \"COMPLETE\" ] || exit 1\naws bedrock-agent-runtime retrieve --knowledge-base-id \"$KB_ID\" --retrieval-query '{\"text\":\"How long must production audit logs be retained?\"}' --retrieval-configuration '{\"managedSearchConfiguration\":{\"rerankingModelType\":\"NONE\"}}' --output json | grep -q 'AIP-C01-RETENTION-365' && echo \"KB_RETRIEVE_OK\"",
             "expectContains": "KB_RETRIEVE_OK"
           },
-          "hint": "Metadata filters (the `.metadata.json` sidecar) are how a shared knowledge base keeps one tenant from retrieving another tenant’s chunks. This retrieve proves the document was indexed; apply an `equals` filter on `department` when the question is about tenant isolation."
+          "hint": "Metadata filters (the `.metadata.json` sidecar) are how a shared knowledge base keeps one tenant from retrieving another tenant\u2019s chunks. This retrieve proves the document was indexed; apply an `equals` filter on `department` when the question is about tenant isolation."
         }
       ],
       "teardownNote": "Deletes the knowledge base, data source, role, and corpus bucket. Re-run teardown if role deletion races knowledge-base deletion.",
@@ -399,7 +400,7 @@
         "2.1.1",
         "2.2.2"
       ],
-      "architectureDiagram": "\n┌─────────────────────────────────────────────────────────────┐\n│  Bedrock Prompt Management (aip-c01-triage-prompt v1)       │\n│   ├── Template Variables: {{severity}}, {{service}}         │\n│   └── Converse Tool Use (toolConfig JSON Schema)            │\n│         └──► stopReason: \"tool_use\" -> App Executes Tool    │\n└─────────────────────────────────────────────────────────────┘",
+      "architectureDiagram": "\n\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502  Bedrock Prompt Management (aip-c01-triage-prompt v1)       \u2502\n\u2502   \u251c\u2500\u2500 Template Variables: {{severity}}, {{service}}         \u2502\n\u2502   \u2514\u2500\u2500 Converse Tool Use (toolConfig JSON Schema)            \u2502\n\u2502         \u2514\u2500\u2500\u25ba stopReason: \"tool_use\" -> App Executes Tool    \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518",
       "objectives": [
         "Create and version a reusable prompt template with variables (`{{service}}`, `{{symptom}}`) using `aws bedrock-agent create-prompt`.",
         "Pass a JSON Schema `toolConfig` to `bedrock-runtime converse` and observe `stopReason: \"tool_use\"` with structured tool arguments."
@@ -461,7 +462,7 @@
       "skillIds": [
         "3.1.1"
       ],
-      "architectureDiagram": "\n┌─────────────────────────────────────────────────────────────┐\n│  User Prompt / Model Output                                 │\n│        └──► Bedrock Guardrail (aip-c01-safety-guardrail)    │\n│              ├── Denied Topic: Financial/Investment Advice  │\n│              ├── PII Policy: ANONYMIZE Email & SSN          │\n│              └── Contextual Grounding: >= 0.75 Threshold    │\n└─────────────────────────────────────────────────────────────┘",
+      "architectureDiagram": "\n\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502  User Prompt / Model Output                                 \u2502\n\u2502        \u2514\u2500\u2500\u25ba Bedrock Guardrail (aip-c01-safety-guardrail)    \u2502\n\u2502              \u251c\u2500\u2500 Denied Topic: Financial/Investment Advice  \u2502\n\u2502              \u251c\u2500\u2500 PII Policy: ANONYMIZE Email & SSN          \u2502\n\u2502              \u2514\u2500\u2500 Contextual Grounding: >= 0.75 Threshold    \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518",
       "objectives": [
         "Create a versioned Bedrock Guardrail blocking denied topics, anonymizing PII, and scoring RAG contextual grounding.",
         "Test standalone input/output filtering with `aws bedrock-runtime apply-guardrail` (even without calling an FM)."
@@ -516,14 +517,14 @@
       "title": "Private Bedrock Access & Metadata-Only Invocation Logging",
       "summary": "Create a bedrock-runtime Interface VPC endpoint whose policy allows Converse but denies a named model, and set account invocation logging to metadata-only when no logging config already exists.",
       "estimatedMinutes": 25,
-      "estimatedCost": "~$0.02/hour while the two-AZ interface endpoint exists — tear it down immediately",
+      "estimatedCost": "~$0.02/hour while the two-AZ interface endpoint exists \u2014 tear it down immediately",
       "taskIds": [
         "3.2"
       ],
       "skillIds": [
         "3.2.1"
       ],
-      "architectureDiagram": "\n┌─────────────────────────────────────────────────────────────┐\n│  Private subnet ──► Interface VPC endpoint                  │\n│                     com.amazonaws.<region>.bedrock-runtime  │\n│                     policy: Allow Converse, Deny Opus       │\n│  Account logging: metadata only (no raw prompt text)        │\n└─────────────────────────────────────────────────────────────┘",
+      "architectureDiagram": "\n\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502  Private subnet \u2500\u2500\u25ba Interface VPC endpoint                  \u2502\n\u2502                     com.amazonaws.<region>.bedrock-runtime  \u2502\n\u2502                     policy: Allow Converse, Deny Opus       \u2502\n\u2502  Account logging: metadata only (no raw prompt text)        \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518",
       "objectives": [
         "Create a VPC with DNS hostnames and a bedrock-runtime Interface endpoint in two Availability Zones.",
         "Attach an endpoint policy that allows Converse and explicitly denies a named foundation model.",
@@ -545,12 +546,12 @@
             "command": "EP=$(aws ec2 describe-vpc-endpoints --filters Name=tag:Name,Values=aip-c01-bedrock-runtime --query 'VpcEndpoints[?State!=`deleted`].VpcEndpointId | [0]' --output text)\n[ -n \"$EP\" ] && [ \"$EP\" != \"None\" ] || exit 1\nJSON=$(aws ec2 describe-vpc-endpoints --vpc-endpoint-ids \"$EP\" --output json)\necho \"$JSON\" | grep -q 'bedrock-runtime' && echo \"$JSON\" | grep -q 'bedrock:Converse' && echo \"$JSON\" | grep -q 'Deny' && echo \"$JSON\" | grep -q 'anthropic.claude-3-opus' && echo \"VPCE_MODEL_DENY_OK\"",
             "expectContains": "VPCE_MODEL_DENY_OK"
           },
-          "hint": "Interface endpoint hourly charges start immediately. Run teardown when you finish. A security group cannot express “deny this model id”."
+          "hint": "Interface endpoint hourly charges start immediately. Run teardown when you finish. A security group cannot express \u201cdeny this model id\u201d."
         },
         {
           "id": "aip-3.2-step-2",
           "title": "Turn on metadata-only invocation logging if none exists",
-          "explanation": "Model invocation logging can store full prompts. This step sets text, image, and embedding delivery to false so only metadata is logged. If the account already has a logging configuration, the command leaves it alone — overwriting a production logging destination is not part of the lab.",
+          "explanation": "Model invocation logging can store full prompts. This step sets text, image, and embedding delivery to false so only metadata is logged. If the account already has a logging configuration, the command leaves it alone \u2014 overwriting a production logging destination is not part of the lab.",
           "commands": [
             {
               "label": "Create a logging role and put a metadata-only logging configuration",
@@ -562,7 +563,7 @@
             "command": "CFG=$(aws bedrock get-model-invocation-logging-configuration --output json)\necho \"$CFG\" | grep -Eq 'logGroupName|s3Config' || exit 1\nOWNED=$(aws ssm get-parameter --name /aip-c01/invocation-logging-owned --query Parameter.Value --output text 2>/dev/null || true)\nif [ \"$OWNED\" = \"true\" ]; then\n  echo \"$CFG\" | grep -q '\"textDataDeliveryEnabled\": false' || exit 1\nfi\necho \"INVOCATION_LOGGING_OK\"",
             "expectContains": "INVOCATION_LOGGING_OK"
           },
-          "hint": "CloudTrail records that Converse was called. Only model invocation logging records the prompt body — and only when text delivery is enabled."
+          "hint": "CloudTrail records that Converse was called. Only model invocation logging records the prompt body \u2014 and only when text delivery is enabled."
         }
       ],
       "teardownNote": "Deletes the endpoint first. If subnet deletion fails because the endpoint ENI is still deleting, run teardown again. Logging is removed only when this lab created it.",
@@ -589,7 +590,7 @@
         "4.1.1",
         "4.2.1"
       ],
-      "architectureDiagram": "\n┌─────────────────────────────────────────────────────────────┐\n│  App Inference Profile (aip-c01-tenant-a-profile)           │\n│   ├── Cost Tags: Tenant=alpha, Project=aip-c01              │\n│   └── Wraps System Cross-Region Profile (us.amazon.nova-*)  │\n│  Prompt cache checkpoint after a >1536-token system prefix  │\n│   └── second Converse call reports cacheReadInputTokens > 0 │\n└─────────────────────────────────────────────────────────────┘",
+      "architectureDiagram": "\n\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502  App Inference Profile (aip-c01-tenant-a-profile)           \u2502\n\u2502   \u251c\u2500\u2500 Cost Tags: Tenant=alpha, Project=aip-c01              \u2502\n\u2502   \u2514\u2500\u2500 Wraps System Cross-Region Profile (us.amazon.nova-*)  \u2502\n\u2502  Prompt cache checkpoint after a >1536-token system prefix  \u2502\n\u2502   \u2514\u2500\u2500 second Converse call reports cacheReadInputTokens > 0 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518",
       "objectives": [
         "List system-defined Cross-Region Inference Profiles (`SYSTEM_DEFINED`) and inspect their destination Regions.",
         "Create a tagged Application Inference Profile (`APPLICATION`) for per-tenant cost allocation and chargeback.",
@@ -616,7 +617,7 @@
         {
           "id": "aip-4.1-step-2",
           "title": "Prove a prompt-cache read on the second Converse call",
-          "explanation": "Nova Micro only caches a prefix of at least about 1,536 tokens. The script repeats a static sentence past that threshold, puts a cachePoint after it, then calls Converse twice. A pass requires the first call to write cache tokens and the second call to read them. Batch Inference is the overnight 50% option and is not started here — a batch job outlives this 60-second command.",
+          "explanation": "Nova Micro only caches a prefix of at least about 1,536 tokens. The script repeats a static sentence past that threshold, puts a cachePoint after it, then calls Converse twice. A pass requires the first call to write cache tokens and the second call to read them. Batch Inference is the overnight 50% option and is not started here \u2014 a batch job outlives this 60-second command.",
           "commands": [
             {
               "label": "Write a long cached system prefix and call Nova Micro twice",
@@ -644,7 +645,7 @@
       "domainId": "aip-domain-5",
       "number": "5.1",
       "title": "GenAI Observability & LLM-as-a-Judge Scoring",
-      "summary": "Stage an evaluation JSONL dataset, keep a 7-day CloudWatch log group, and score a candidate answer with a temperature-0 judge prompt. A managed Model Evaluation job is not started — it runs for minutes after the command returns and keeps spending until it is stopped.",
+      "summary": "Stage an evaluation JSONL dataset, keep a 7-day CloudWatch log group, and score a candidate answer with a temperature-0 judge prompt. A managed Model Evaluation job is not started \u2014 it runs for minutes after the command returns and keeps spending until it is stopped.",
       "estimatedMinutes": 25,
       "estimatedCost": "<$0.02 (tiny S3 JSONL, CloudWatch log group, one Nova Micro judge call)",
       "taskIds": [
@@ -655,7 +656,7 @@
         "5.1.1",
         "5.2.1"
       ],
-      "architectureDiagram": "\n┌─────────────────────────────────────────────────────────────┐\n│  Bedrock Runtime Invocations                                │\n│   ├──► CloudWatch Metrics: InputTokenCount / OutputTokens / │\n│   │     InvocationLatency / InvocationThrottles             │\n│   ├──► CloudWatch Log Group (/aws/bedrock/aip-c01-eval)     │\n│   └──► S3 Eval Dataset (prompt/referenceResponse JSONL)     │\n└─────────────────────────────────────────────────────────────┘",
+      "architectureDiagram": "\n\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502  Bedrock Runtime Invocations                                \u2502\n\u2502   \u251c\u2500\u2500\u25ba CloudWatch Metrics: InputTokenCount / OutputTokens / \u2502\n\u2502   \u2502     InvocationLatency / InvocationThrottles             \u2502\n\u2502   \u251c\u2500\u2500\u25ba CloudWatch Log Group (/aws/bedrock/aip-c01-eval)     \u2502\n\u2502   \u2514\u2500\u2500\u25ba S3 Eval Dataset (prompt/referenceResponse JSONL)     \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518",
       "objectives": [
         "Create a structured JSONL evaluation dataset (`prompt`, `referenceResponse`, `category`) in S3.",
         "Create a CloudWatch Log Group with 7-day retention for invocation diagnostics.",
@@ -720,7 +721,7 @@
         "model-tier-routing",
         "canary-release"
       ],
-      "architectureDiagram": "┌──────────────────────────────────────────────────────────────┐\n│  Bedrock Prompt: aip-c01-triage-prompt                       │\n│    ├── DRAFT ──▶ publish ──▶ Version 1 (baseline)            │\n│    └── DRAFT (JSON schema) ──▶ Version 2 (canary candidate)  │\n│  Application routes 90% -> v1, 10% -> v2 & compares metrics  │\n└──────────────────────────────────────────────────────────────┘",
+      "architectureDiagram": "\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502  Bedrock Prompt: aip-c01-triage-prompt                       \u2502\n\u2502    \u251c\u2500\u2500 DRAFT \u2500\u2500\u25b6 publish \u2500\u2500\u25b6 Version 1 (baseline)            \u2502\n\u2502    \u2514\u2500\u2500 DRAFT (JSON schema) \u2500\u2500\u25b6 Version 2 (canary candidate)  \u2502\n\u2502  Application routes 90% -> v1, 10% -> v2 & compares metrics  \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518",
       "objectives": [
         "Create a Bedrock Prompt with parameterized template variables and publish immutable Version 1.",
         "Update the DRAFT variant to require strict JSON output and publish immutable Version 2 without mutating Version 1.",
@@ -773,7 +774,7 @@
         "prompt-attack-defense",
         "apply-guardrail"
       ],
-      "architectureDiagram": "┌──────────────────────────────────────────────────────────────┐\n│  ApplyGuardrail API (Decoupled from FM Invocation)           │\n│   • INPUT:  PROMPT_ATTACK=HIGH -> blocks injection probes    │\n│   • OUTPUT: GROUNDING>=0.85, RELEVANCE>=0.80                 │\n│       Grounded answer   ──▶ action: NONE (PASS)              │\n│       Hallucinated fact ──▶ action: GUARDRAIL_INTERVENED     │\n└──────────────────────────────────────────────────────────────┘",
+      "architectureDiagram": "\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502  ApplyGuardrail API (Decoupled from FM Invocation)           \u2502\n\u2502   \u2022 INPUT:  PROMPT_ATTACK=HIGH -> blocks injection probes    \u2502\n\u2502   \u2022 OUTPUT: GROUNDING>=0.85, RELEVANCE>=0.80                 \u2502\n\u2502       Grounded answer   \u2500\u2500\u25b6 action: NONE (PASS)              \u2502\n\u2502       Hallucinated fact \u2500\u2500\u25b6 action: GUARDRAIL_INTERVENED     \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518",
       "objectives": [
         "Create a Bedrock Guardrail configured with HIGH prompt-attack filters and Contextual Grounding thresholds (GROUNDING 0.85, RELEVANCE 0.80).",
         "Verify ApplyGuardrail returns NONE for a response strictly grounded in the retrieved source passage.",
@@ -827,7 +828,7 @@
         "custom-cloudwatch-genai-metrics",
         "regression-alarms"
       ],
-      "architectureDiagram": "┌──────────────────────────────────────────────────────────────┐\n│  S3 Eval Dataset (s3://aip-c01-eval-<acct>/eval.jsonl)       │\n│         │                                                    │\n│         ▼  Bedrock Converse + Automated Grader               │\n│  CloudWatch Custom Metric: Askesis/GenAI/SchemaPassRate      │\n│         │                                                    │\n│         ▼  Threshold < 100%                                  │\n│  CloudWatch Alarm: aip-c01-eval-regression-alarm             │\n└──────────────────────────────────────────────────────────────┘",
+      "architectureDiagram": "\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502  S3 Eval Dataset (s3://aip-c01-eval-<acct>/eval.jsonl)       \u2502\n\u2502         \u2502                                                    \u2502\n\u2502         \u25bc  Bedrock Converse + Automated Grader               \u2502\n\u2502  CloudWatch Custom Metric: Askesis/GenAI/SchemaPassRate      \u2502\n\u2502         \u2502                                                    \u2502\n\u2502         \u25bc  Threshold < 100%                                  \u2502\n\u2502  CloudWatch Alarm: aip-c01-eval-regression-alarm             \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518",
       "objectives": [
         "Create a versioned JSONL evaluation dataset in S3 containing prompts and expected structured output keys.",
         "Execute an automated evaluation pass via Bedrock Converse, compute SchemaPassRate, and publish custom metrics to CloudWatch.",
@@ -943,7 +944,7 @@
             "Managed Knowledge Base",
             "Bedrock owns embeddings and the index",
             "Default RAG when you do not need a custom vector store",
-            "Do not also create OpenSearch Serverless “just in case”"
+            "Do not also create OpenSearch Serverless \u201cjust in case\u201d"
           ],
           [
             "Customer-managed OpenSearch Serverless",
@@ -1039,7 +1040,7 @@
             },
             {
               "label": "A single synchronous AWS Lambda function sleeping until the manager approves.",
-              "explanation": "Lambda max timeout is 15 minutes — it cannot pause for 48 hours."
+              "explanation": "Lambda max timeout is 15 minutes \u2014 it cannot pause for 48 hours."
             },
             {
               "label": "AWS Step Functions (`waitForTaskToken` callback pattern) with native Bedrock integration and retry/backoff policies.",
@@ -1075,7 +1076,7 @@
             "RAG hallucinations",
             "Guardrails Contextual Grounding",
             "Post-FM output vs retrieved source",
-            "Scores `GROUNDING` and `RELEVANCE` (0.0–1.0)"
+            "Scores `GROUNDING` and `RELEVANCE` (0.0\u20131.0)"
           ],
           [
             "PII leakage in prompts/outputs",
@@ -1565,7 +1566,7 @@
         },
         {
           "label": "Retrieval-Augmented Generation (RAG) with Amazon Bedrock Knowledge Bases synced to S3.",
-          "explanation": "Correct. RAG handles rapidly changing facts, returns source citations, and immediately stops citing deleted documents after sync — unlike fine-tuning."
+          "explanation": "Correct. RAG handles rapidly changing facts, returns source citations, and immediately stops citing deleted documents after sync \u2014 unlike fine-tuning."
         },
         {
           "label": "Supervised Fine-Tuning (SFT) on the daily policy PDFs.",
@@ -1627,7 +1628,7 @@
         },
         {
           "label": "You must enable Bedrock Guardrails to opt out of third-party model providers training on your prompts.",
-          "explanation": "Incorrect. Data is never used for base model training by default — no opt-out flag is needed."
+          "explanation": "Incorrect. Data is never used for base model training by default \u2014 no opt-out flag is needed."
         }
       ],
       "correctIndex": 1,
@@ -1747,11 +1748,11 @@
         },
         {
           "label": "Encrypt the S3 bucket and CloudWatch Log Group with a Customer Managed KMS Key, restrict read access via IAM/bucket policy, apply short retention, and redact PII via Bedrock Guardrails before logging/persistence.",
-          "explanation": "Correct. Model Invocation Logging captures full request/response payloads — it must be encrypted with CMK, strictly access-controlled, lifecycle-expired, and paired with PII redaction."
+          "explanation": "Correct. Model Invocation Logging captures full request/response payloads \u2014 it must be encrypted with CMK, strictly access-controlled, lifecycle-expired, and paired with PII redaction."
         }
       ],
       "correctIndex": 3,
-      "takeaway": "Bedrock Model Invocation Logging stores raw prompts/completions — always protect destinations with **CMK encryption, least-privilege policies, short retention, and Guardrails PII redaction**."
+      "takeaway": "Bedrock Model Invocation Logging stores raw prompts/completions \u2014 always protect destinations with **CMK encryption, least-privilege policies, short retention, and Guardrails PII redaction**."
     },
     {
       "id": "aip-trap-d1-chunking-strategy",
