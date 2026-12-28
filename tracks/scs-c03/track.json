@@ -300,7 +300,7 @@
         {
           "id": "scs-1.1-step-1",
           "title": "Create Hardened Audit Bucket & Log-Validated CloudTrail",
-          "explanation": "Provision a dedicated S3 bucket with Block Public Access, attach the CloudTrail bucket policy, and enable log file validation.",
+          "explanation": "Before running commands, switch the AWS Profile in the top bar to your sandbox member account (`scs-lab` — not your `*-mgmt` management account). Provision a dedicated S3 bucket with Block Public Access, attach the CloudTrail bucket policy, and enable log file validation.",
           "commands": [
             {
               "label": "Create audit S3 bucket and validated trail",

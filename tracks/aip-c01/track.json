@@ -277,7 +277,7 @@
         {
           "id": "aip-1.1-step-1",
           "title": "Inspect Foundation Models & Invoke Bedrock Converse API",
-          "explanation": "The `Converse` API provides a single request/response schema across Amazon Nova, Anthropic Claude, Meta Llama, and Mistral models — eliminating provider-specific payload glue.",
+          "explanation": "Before running commands, switch the AWS Profile in the top bar to your sandbox member account (`aip-lab` — not your `*-mgmt` management account). The `Converse` API provides a single request/response schema across Amazon Nova, Anthropic Claude, Meta Llama, and Mistral models — eliminating provider-specific payload glue.",
           "commands": [
             {
               "label": "List active Nova models and run a Converse call",

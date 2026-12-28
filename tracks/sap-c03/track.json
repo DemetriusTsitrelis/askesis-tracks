@@ -347,7 +347,7 @@
         {
           "id": "1.1.1",
           "title": "Create the SQS FIFO Dead-Letter Queue and Main FIFO Queue",
-          "explanation": "FIFO queues must end with `.fifo` and support `ContentBasedDeduplication=true` so duplicate messages within the 5-minute deduplication window are automatically dropped. Attach a RedrivePolicy pointing failed messages to the DLQ after 3 receives.",
+          "explanation": "Before running commands, switch the AWS Profile in the top bar to your sandbox member account (`sap-lab` — not your `*-mgmt` management account). FIFO queues must end with `.fifo` and support `ContentBasedDeduplication=true` so duplicate messages within the 5-minute deduplication window are automatically dropped. Attach a RedrivePolicy pointing failed messages to the DLQ after 3 receives.",
           "consoleUrl": "https://us-east-1.console.aws.amazon.com/sqs/v3/home#/queues",
           "consoleLabel": "Open SQS Console",
           "commands": [
