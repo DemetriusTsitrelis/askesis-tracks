@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.23",
+  "version": "1.2.24",
   "id": "sap-c03",
   "code": "SAP-C03",
   "title": "AWS SAP-C03 Workbench",
   "examName": "AWS Certified Solutions Architect \u2013 Professional",
   "shortBadge": "SAP-C03 \u2022 Dec 2026",
-  "contentVersion": "2026-Q4 (v1.2.23)",
+  "contentVersion": "2026-Q4 (v1.2.24)",
   "reviewedDate": "2026-12-28",
   "provider": "container",
   "resourcePrefix": "sap-c03",
@@ -1248,7 +1248,7 @@
       "domainId": "domain-1",
       "number": "Lab 1.5",
       "title": "Containerized Microservices & Scaling: ECR, ECS Fargate & Application Auto Scaling",
-      "summary": "Provision an Amazon ECR repository with vulnerability scanning, an Amazon ECS Fargate cluster and task definition, and review EKS, Elastic Beanstalk, and Application Load Balancer (ALB) architectural tradeoffs.",
+      "summary": "Provision an immutable Amazon ECR repository with scan-on-push, create an Amazon ECS Fargate/Spot cluster with Container Insights, deploy a live ARM64 Fargate Nginx service (verifying HTTP 200), and attach an Application Auto Scaling CPU target-tracking policy.",
       "estimatedMinutes": 30,
       "estimatedCost": "< $0.05 (ECR + ECS cluster control plane are $0; delete any running Fargate tasks after lab)",
       "taskIds": [
@@ -1266,8 +1266,9 @@
       "architectureDiagram": "\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510     \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510     \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502  Amazon ECR \u2502\u2500\u2500\u2500\u2500>\u2502  ECS Fargate Cluster    \u2502<\u2500\u2500\u2500>\u2502  Application Auto Scaling     \u2502\n\u2502 (Scan+Immut)\u2502     \u2502  (awsvpc Task Defs)     \u2502     \u2502  (Target Tracking CPU / ALB)  \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518     \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518     \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518",
       "objectives": [
         "Create an immutable Amazon ECR repository with scan-on-push and lifecycle cleanup policies.",
-        "Register an ECS Fargate task definition using `awsvpc` networking and least-privilege task/execution roles.",
-        "Compare ECS Fargate vs. Amazon EKS vs. AWS Elastic Beanstalk and configure ALB/NLB target group design for SAP-C03."
+        "Create an ECS cluster with Fargate + Fargate Spot capacity providers and Container Insights enabled.",
+        "Register an ARM64 Graviton Fargate task definition using `awsvpc` networking and deploy a live ECS Service.",
+        "Attach an Application Auto Scaling Target Tracking policy (`ECSServiceAverageCPUUtilization`) and verify its CloudWatch alarms."
       ],
       "steps": [
         {
@@ -1328,26 +1329,31 @@
         },
         {
           "id": "1.5.4",
-          "title": "Enable CloudWatch Container Insights on the ECS Fargate Cluster",
-          "explanation": "Enable Container Insights at the ECS cluster level (Skill 5.3.2) to automatically collect CPU, memory, network, and storage metrics per cluster, service, and task without deploying sidecar agents \u2014 pairing with ECS Application Auto Scaling (Skill 1.1.9) for metric-driven target tracking.",
-          "consoleUrl": "https://console.aws.amazon.com/ecs/v2/clusters",
-          "consoleLabel": "Open Amazon ECS Console",
+          "title": "Deploy a Live Fargate Service & Attach Application Auto Scaling",
+          "explanation": "Launch `sap-c03-web-svc` (`desired-count 1`) in your default VPC, verify Nginx responds with HTTP 200, and register `ecs:service:DesiredCount` (`min=1`, `max=4`) with an Application Auto Scaling Target Tracking policy (`ECSServiceAverageCPUUtilization = 60%`) \u2014 which automatically creates scale-out and scale-in CloudWatch alarms paired with Container Insights (Skills 1.1.8, 1.1.9, 5.3.2).",
+          "consoleUrl": "https://us-east-1.console.aws.amazon.com/ecs/v2/clusters/sap-c03-fargate-cluster/services",
+          "consoleLabel": "Open ECS Services Console",
           "commands": [
             {
-              "label": "Enable Container Insights on sap-c03-fargate-cluster",
-              "command": "aws ecs update-cluster-settings --cluster sap-c03-fargate-cluster --settings name=containerInsights,value=enabled\naws ecs describe-clusters --clusters sap-c03-fargate-cluster --include SETTINGS --query \"clusters[0].settings\""
+              "label": "Deploy Fargate Nginx service and verify live HTTP 200",
+              "command": "DEF_VPC=$(aws ec2 describe-vpcs --filters Name=isDefault,Values=true --query \"Vpcs[0].VpcId\" --output text)\nSUBNET_ID=$(aws ec2 describe-subnets --filters Name=vpc-id,Values=\"$DEF_VPC\" Name=map-public-ip-on-launch,Values=true --query \"Subnets[0].SubnetId\" --output text)\nif [ -z \"$SUBNET_ID\" ] || [ \"$SUBNET_ID\" = \"None\" ]; then SUBNET_ID=$(aws ec2 describe-subnets --filters Name=vpc-id,Values=\"$DEF_VPC\" --query \"Subnets[0].SubnetId\" --output text); fi\nSG_ID=$(aws ec2 describe-security-groups --filters Name=vpc-id,Values=\"$DEF_VPC\" Name=group-name,Values=sap-c03-ecs-web-sg --query \"SecurityGroups[0].GroupId\" --output text)\nif [ -z \"$SG_ID\" ] || [ \"$SG_ID\" = \"None\" ]; then SG_ID=$(aws ec2 create-security-group --group-name sap-c03-ecs-web-sg --description \"SAP-C03 Lab 1.5 Fargate web SG\" --vpc-id \"$DEF_VPC\" --query GroupId --output text); fi\naws ec2 authorize-security-group-ingress --group-id \"$SG_ID\" --protocol tcp --port 80 --cidr 0.0.0.0/0 2>/dev/null || true\nSVC_STATUS=$(aws ecs describe-services --cluster sap-c03-fargate-cluster --services sap-c03-web-svc --query \"services[0].status\" --output text 2>/dev/null || echo NONE)\nif [ \"$SVC_STATUS\" != \"ACTIVE\" ]; then aws ecs create-service --cluster sap-c03-fargate-cluster --service-name sap-c03-web-svc --task-definition sap-c03-web-task --desired-count 1 --capacity-provider-strategy capacityProvider=FARGATE,base=1,weight=1 capacityProvider=FARGATE_SPOT,weight=4 --network-configuration \"awsvpcConfiguration={subnets=[$SUBNET_ID],securityGroups=[$SG_ID],assignPublicIp=ENABLED}\" --query \"service.{name:serviceName,status:status,desired:desiredCount}\" --output json; fi\necho \"Waiting for Fargate ARM64 task to pull nginx and reach RUNNING (typically 30-90s)...\" && aws ecs wait services-stable --cluster sap-c03-fargate-cluster --services sap-c03-web-svc\nTASK_ARN=$(aws ecs list-tasks --cluster sap-c03-fargate-cluster --service-name sap-c03-web-svc --desired-status RUNNING --query \"taskArns[0]\" --output text)\nENI_ID=$(aws ecs describe-tasks --cluster sap-c03-fargate-cluster --tasks \"$TASK_ARN\" --query \"tasks[0].attachments[0].details[?name=='networkInterfaceId'].value | [0]\" --output text)\nPUB_IP=$(aws ec2 describe-network-interfaces --network-interface-ids \"$ENI_ID\" --query \"NetworkInterfaces[0].Association.PublicIp\" --output text)\necho \"Fargate Task Public IP: $PUB_IP\"\ncurl -sS --max-time 10 -o /dev/null -w \"HTTP_STATUS=%{http_code}\\n\" \"http://$PUB_IP\""
+            },
+            {
+              "label": "Register Application Auto Scaling target and CPU Target Tracking policy",
+              "command": "aws application-autoscaling register-scalable-target --service-namespace ecs --resource-id service/sap-c03-fargate-cluster/sap-c03-web-svc --scalable-dimension ecs:service:DesiredCount --min-capacity 1 --max-capacity 4\naws application-autoscaling put-scaling-policy --service-namespace ecs --resource-id service/sap-c03-fargate-cluster/sap-c03-web-svc --scalable-dimension ecs:service:DesiredCount --policy-name sap-c03-cpu-target-tracking --policy-type TargetTrackingScaling --target-tracking-scaling-policy-configuration '{\"TargetValue\":60.0,\"PredefinedMetricSpecification\":{\"PredefinedMetricType\":\"ECSServiceAverageCPUUtilization\"},\"ScaleOutCooldown\":60,\"ScaleInCooldown\":120}' --query \"{PolicyARN:PolicyARN,Alarms:Alarms[].AlarmName}\" --output json"
             }
           ],
           "verification": {
-            "command": "VAL=$(aws ecs describe-clusters --clusters sap-c03-fargate-cluster --include SETTINGS --query \"clusters[0].settings[?name=='containerInsights'].value | [0]\" --output text)\n[ \"$VAL\" = \"enabled\" ] && echo \"CONTAINER_INSIGHTS_ENABLED\"",
-            "expectContains": "CONTAINER_INSIGHTS_ENABLED"
+            "description": "Verify Container Insights enabled, live Fargate task returning HTTP 200, and Application Auto Scaling Target Tracking policy with 2 CloudWatch alarms",
+            "command": "CI_VAL=$(aws ecs describe-clusters --clusters sap-c03-fargate-cluster --include SETTINGS --query \"clusters[0].settings[?name=='containerInsights'].value | [0]\" --output text)\nTASK_ARN=$(aws ecs list-tasks --cluster sap-c03-fargate-cluster --service-name sap-c03-web-svc --desired-status RUNNING --query \"taskArns[0]\" --output text)\nENI_ID=$(aws ecs describe-tasks --cluster sap-c03-fargate-cluster --tasks \"$TASK_ARN\" --query \"tasks[0].attachments[0].details[?name=='networkInterfaceId'].value | [0]\" --output text)\nPUB_IP=$(aws ec2 describe-network-interfaces --network-interface-ids \"$ENI_ID\" --query \"NetworkInterfaces[0].Association.PublicIp\" --output text)\nHTTP_CODE=$(curl -sS --max-time 10 -o /dev/null -w \"%{http_code}\" \"http://$PUB_IP\" || echo 000)\nALARM_COUNT=$(aws application-autoscaling describe-scaling-policies --service-namespace ecs --resource-id service/sap-c03-fargate-cluster/sap-c03-web-svc --policy-names sap-c03-cpu-target-tracking --query \"length(ScalingPolicies[0].Alarms)\" --output text 2>/dev/null || echo 0)\necho \"CONTAINER_INSIGHTS=$CI_VAL HTTP=$HTTP_CODE AUTOSCALING_ALARMS=$ALARM_COUNT\"\n[ \"$CI_VAL\" = \"enabled\" ] && [ \"$HTTP_CODE\" = \"200\" ] && [ \"${ALARM_COUNT:-0}\" -ge 2 ] && echo \"ECS_SERVICE_AND_AUTOSCALING_VERIFIED\"",
+            "expectContains": "ECS_SERVICE_AND_AUTOSCALING_VERIFIED"
           }
         }
       ],
       "teardownCommands": [
         {
-          "label": "Deregister task definition, delete ECS cluster, and delete ECR repository",
-          "command": "TD_ARN=$(aws ecs list-task-definitions --family-prefix sap-c03-web-task --query \"taskDefinitionArns[0]\" --output text)\n[ -n \"$TD_ARN\" ] && [ \"$TD_ARN\" != \"None\" ] && aws ecs deregister-task-definition --task-definition \"$TD_ARN\" || true\naws ecs delete-cluster --cluster sap-c03-fargate-cluster || true\naws ecr delete-repository --repository-name sap-c03-web-service --force || true\nrm -f ./sap-c03-ecr-lifecycle.json ./sap-c03-taskdef.json"
+          "label": "Delete Auto Scaling policy, ECS service, SG, task definition, cluster, and ECR repository",
+          "command": "aws application-autoscaling delete-scaling-policy --service-namespace ecs --resource-id service/sap-c03-fargate-cluster/sap-c03-web-svc --scalable-dimension ecs:service:DesiredCount --policy-name sap-c03-cpu-target-tracking 2>/dev/null || true\naws application-autoscaling deregister-scalable-target --service-namespace ecs --resource-id service/sap-c03-fargate-cluster/sap-c03-web-svc --scalable-dimension ecs:service:DesiredCount 2>/dev/null || true\naws ecs update-service --cluster sap-c03-fargate-cluster --service sap-c03-web-svc --desired-count 0 >/dev/null 2>&1 || true\naws ecs delete-service --cluster sap-c03-fargate-cluster --service sap-c03-web-svc --force >/dev/null 2>&1 || true\necho \"Waiting for Fargate service tasks & ENI to drain (typically 15-45s)...\" && aws ecs wait services-inactive --cluster sap-c03-fargate-cluster --services sap-c03-web-svc 2>/dev/null || true\nDEF_VPC=$(aws ec2 describe-vpcs --filters Name=isDefault,Values=true --query \"Vpcs[0].VpcId\" --output text 2>/dev/null || true)\nSG_ID=$(aws ec2 describe-security-groups --filters Name=vpc-id,Values=\"$DEF_VPC\" Name=group-name,Values=sap-c03-ecs-web-sg --query \"SecurityGroups[0].GroupId\" --output text 2>/dev/null || true)\n[ -n \"$SG_ID\" ] && [ \"$SG_ID\" != \"None\" ] && aws ec2 delete-security-group --group-id \"$SG_ID\" || true\nfor td in $(aws ecs list-task-definitions --family-prefix sap-c03-web-task --query \"taskDefinitionArns[]\" --output text 2>/dev/null); do aws ecs deregister-task-definition --task-definition \"$td\" >/dev/null || true; done\naws ecs delete-cluster --cluster sap-c03-fargate-cluster || true\naws ecr delete-repository --repository-name sap-c03-web-service --force || true\nrm -f ./sap-c03-ecr-lifecycle.json ./sap-c03-taskdef.json"
         }
       ]
     },
