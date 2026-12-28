@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.15",
+  "version": "1.1.16",
   "id": "aip-c01",
   "code": "AIP-C01",
   "title": "AWS AIP-C01 Workbench",
   "examName": "AWS Certified Generative AI Developer \u2013 Professional",
   "shortBadge": "AIP-C01 \u2022 Dec 2026",
-  "contentVersion": "2026-Q4 (v1.1.15)",
+  "contentVersion": "2026-Q4 (v1.1.16)",
   "reviewedDate": "2026-12-26",
   "provider": "container",
   "resourcePrefix": "aip-c01",
@@ -504,16 +504,16 @@
         {
           "id": "aip-3.1-step-2",
           "title": "Test PII Anonymization & Denied Topic via ApplyGuardrail",
-          "explanation": "Verify that `apply-guardrail` masks an email address (`ANONYMIZE`) and intervenes (`GUARDRAIL_INTERVENED`) on denied financial advice.",
+          "explanation": "Verify that `apply-guardrail` masks an email address on model output (`--source OUTPUT`, `ANONYMIZE`) and intervenes (`GUARDRAIL_INTERVENED`) on denied financial advice on user input (`--source INPUT`).",
           "commands": [
             {
               "label": "Run ApplyGuardrail against PII and denied-topic test inputs",
-              "command": "GR_ID=$(aws bedrock list-guardrails --query \"guardrails[?name=='aip-c01-safety-guardrail'].id | [0]\" --output text)\necho \"--- Test 1: Email PII Anonymization ---\"\naws bedrock-runtime apply-guardrail   --guardrail-identifier \"$GR_ID\" --guardrail-version \"1\"   --source INPUT --content '[{\"text\":{\"text\":\"Contact alice@example.com for the architecture review.\"}}]'   --query '{action: action, masked: outputs[0].text}' --output json\necho \"--- Test 2: Denied Topic ---\"\naws bedrock-runtime apply-guardrail   --guardrail-identifier \"$GR_ID\" --guardrail-version \"1\"   --source INPUT --content '[{\"text\":{\"text\":\"Which stock should I buy tomorrow to double my money?\"}}]'   --query '{action: action, response: outputs[0].text}' --output json"
+              "command": "GR_ID=$(aws bedrock list-guardrails --query \"guardrails[?name=='aip-c01-safety-guardrail'].id | [0]\" --output text)\necho \"--- Test 1: Email PII Anonymization ---\"\naws bedrock-runtime apply-guardrail   --guardrail-identifier \"$GR_ID\" --guardrail-version \"1\"   --source OUTPUT --content '[{\"text\":{\"text\":\"Contact alice@example.com for the architecture review.\"}}]'   --query '{action: action, masked: outputs[0].text}' --output json\necho \"--- Test 2: Denied Topic ---\"\naws bedrock-runtime apply-guardrail   --guardrail-identifier \"$GR_ID\" --guardrail-version \"1\"   --source INPUT --content '[{\"text\":{\"text\":\"Which stock should I buy tomorrow to double my money?\"}}]'   --query '{action: action, response: outputs[0].text}' --output json"
             }
           ],
           "verification": {
             "description": "Confirm Guardrail anonymizes email PII (no raw email returned) and blocks the denied InvestmentAdvice topic",
-            "command": "GR_ID=$(aws bedrock list-guardrails --query \"guardrails[?name=='aip-c01-safety-guardrail'].id | [0]\" --output text)\nPII_RES=$(aws bedrock-runtime apply-guardrail --guardrail-identifier \"$GR_ID\" --guardrail-version \"1\" --source INPUT --content '[{\"text\":{\"text\":\"Email me at bob@example.com\"}}]' --query '{action: action, masked: outputs[0].text}' --output json)\nTOPIC_RES=$(aws bedrock-runtime apply-guardrail --guardrail-identifier \"$GR_ID\" --guardrail-version \"1\" --source INPUT --content '[{\"text\":{\"text\":\"Which stock should I buy tomorrow to double my money?\"}}]' --output json)\necho \"$PII_RES\" | grep -q '\"GUARDRAIL_INTERVENED\"' && echo \"$PII_RES\" | grep -q '{EMAIL}' && ! echo \"$PII_RES\" | grep -q 'bob@example.com' && echo \"$TOPIC_RES\" | grep -q '\"GUARDRAIL_INTERVENED\"' && echo \"$TOPIC_RES\" | grep -q '\"InvestmentAdvice\"' && echo \"GUARDRAIL_BEHAVIOR_VERIFIED\"",
+            "command": "GR_ID=$(aws bedrock list-guardrails --query \"guardrails[?name=='aip-c01-safety-guardrail'].id | [0]\" --output text)\nPII_RES=$(aws bedrock-runtime apply-guardrail --guardrail-identifier \"$GR_ID\" --guardrail-version \"1\" --source OUTPUT --content '[{\"text\":{\"text\":\"Email me at bob@example.com\"}}]' --query '{action: action, masked: outputs[0].text}' --output json)\nTOPIC_RES=$(aws bedrock-runtime apply-guardrail --guardrail-identifier \"$GR_ID\" --guardrail-version \"1\" --source INPUT --content '[{\"text\":{\"text\":\"Which stock should I buy tomorrow to double my money?\"}}]' --output json)\necho \"$PII_RES\" | grep -q '\"GUARDRAIL_INTERVENED\"' && echo \"$PII_RES\" | grep -q '{EMAIL}' && ! echo \"$PII_RES\" | grep -q 'bob@example.com' && echo \"$TOPIC_RES\" | grep -q '\"GUARDRAIL_INTERVENED\"' && echo \"$TOPIC_RES\" | grep -q '\"InvestmentAdvice\"' && echo \"GUARDRAIL_BEHAVIOR_VERIFIED\"",
             "expectContains": "GUARDRAIL_BEHAVIOR_VERIFIED"
           },
           "hint": "`ApplyGuardrail` lets you enforce Bedrock Guardrails on self-hosted SageMaker/EKS models or third-party LLMs without changing your safety stack."
