@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "2.2.10",
+  "version": "2.2.11",
   "id": "security-plus",
   "code": "SY0-801",
   "title": "CompTIA Security+ (SY0-801) Workbench",
@@ -952,7 +952,7 @@
         "Governance hierarchy -> Policies (mandatory high-level) -> Standards (mandatory baselines) -> Procedures (step-by-step) -> Guidelines (recommended).",
         "Third-party risk management -> Require SOC 2 Type II / ISO 27001 attestation, breach notification SLAs, right-to-audit clauses, and data-destruction terms in MSAs/DPAs."
       ],
-      "architectureDiagram": "┌────────────────────┐   evaluate   ┌─────────────────────────┐   gate   ┌────────────────────┐\n│ Vendor Questionnaires│ ──────────► │ Governance Policy Engine │ ───────► │ Approved / Blocked │\n│ (SOC2/SLA/MFA/DPA) │              │ (Mandatory Baseline)    │          │ Onboarding Report  │\n└────────────────────┘              └─────────────────────────┘          └────────────────────┘",
+      "architectureDiagram": "┌───────────────────────┐  evaluate  ┌─────────────────────────┐   gate   ┌────────────────────┐\n│ Vendor Questionnaires │ ─────────► │ Governance Policy Engine│ ───────► │ Approved / Blocked │\n│ (SOC2/SLA/MFA/DPA)    │            │ (Mandatory Baseline)    │          │ Onboarding Report  │\n└───────────────────────┘            └─────────────────────────┘          └────────────────────┘",
       "steps": [
         {
           "id": "secplus-lab-5-2-step-1",

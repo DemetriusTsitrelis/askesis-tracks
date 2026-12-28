@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.3.10",
+  "version": "1.3.11",
   "id": "gitlab-cicd",
   "code": "GitLab CI/CD",
   "title": "GitLab Certified CI/CD & DevSecOps Workbench",
@@ -198,7 +198,7 @@
       "skillIds": [
         "0.1"
       ],
-      "architectureDiagram": "+-------------------------------+       HTTP (:8095)       +----------------------------------+\n|  workbench (Python 3.13+glab) | -----------------------> |  gitlab/gitlab-ce (linux/amd64)  |\n|  glab CLI, git, gitlab-secscan|      glab api / git      |  Web UI + Git HTTP + CI Lint API |\n+-------------------------------+                          +----------------------------------+\n                                                                           ^\n                                                           +----------------------------------+\n                                                           |  gitlab/gitlab-runner (multi-arch)|\n                                                           |  Polls http://gitlab:8095        |\n                                                           +----------------------------------+",
+      "architectureDiagram": "+-------------------------------+       HTTP (:8095)       +----------------------------------+\n|  workbench (Python 3.13+glab) | -----------------------> |  gitlab/gitlab-ce (linux/amd64)  |\n|  glab CLI, git, gitlab-secscan|      glab api / git      |  Web UI + Git HTTP + CI Lint API |\n+-------------------------------+                          +----------------------------------+\n                                                                           ^\n                                                           +----------------------------------+\n                                                           | gitlab/gitlab-runner (multi-arch)|\n                                                           |  Polls http://gitlab:8095        |\n                                                           +----------------------------------+",
       "objectives": [
         "Wait for GitLab CE Omnibus readiness at http://gitlab:8095/-/readiness",
         "Authenticate the official glab CLI against local GitLab CE (gitlab-token --glab) and verify with glab auth status",

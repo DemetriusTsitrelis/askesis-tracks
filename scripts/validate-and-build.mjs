@@ -132,6 +132,38 @@ function validateTrack(dirName, track, trackDir) {
   };
 
   for (const lab of track.labs || []) {
+    if (typeof lab.architectureDiagram === 'string' && lab.architectureDiagram.length > 0) {
+      const lines = lab.architectureDiagram.split('\n');
+      for (let i = 0; i < lines.length; i++) {
+        for (const [re, botStart, botEnd, midChars] of [
+          [/┌[─┬]+┐/g, '└', '┘', ['│', '├', '┤']],
+          [/\+[-+]+\+/g, '+', '+', ['|']],
+        ]) {
+          for (const m of lines[i].matchAll(re)) {
+            const start = m.index;
+            const end = m.index + m[0].length - 1;
+            for (let j = i + 1; j < lines.length; j++) {
+              const lj = lines[j];
+              if (lj[start] === botStart) {
+                assert(
+                  lj[end] === botEnd,
+                  `${dirName}: lab ${lab.id} architectureDiagram line ${j + 1} misaligned bottom border (expected ${botEnd} at col ${end})`
+                );
+                break;
+              }
+              if (midChars.includes(lj[start])) {
+                assert(
+                  midChars.includes(lj[end]),
+                  `${dirName}: lab ${lab.id} architectureDiagram line ${j + 1} misaligned right border (expected border at col ${end}): ${lj}`
+                );
+              } else {
+                break;
+              }
+            }
+          }
+        }
+      }
+    }
     for (const step of lab.steps || []) {
       if (step.verification) {
         assert(

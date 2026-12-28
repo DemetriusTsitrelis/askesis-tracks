@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.9",
+  "version": "1.2.10",
   "id": "terraform-004",
   "code": "Terraform 004",
   "title": "HashiCorp Terraform Associate (004) Workbench",
@@ -737,7 +737,7 @@
         "Prevent surprise breaking provider upgrades -> Pin pessimistic constraints (~> X.Y) in required_providers and commit .terraform.lock.hcl; use terraform init -upgrade only when intentionally updating.",
         "Visualize implicit vs. explicit resource ordering -> terraform graph outputs a DOT DAG where attribute references create implicit edges and depends_on creates explicit edges."
       ],
-      "architectureDiagram": "┌──────────────────┐   init    ┌────────────────────────┐   graph   ┌───────────────────────┐\n│ required_providers│ ────────► │ .terraform.lock.hcl    │ ────────► │ DAG (Implicit +       │\n│ (~> constraint)  │           │ (SHA-256 h1: Checksums)│           │  depends_on Edges)    │\n└──────────────────┘           └────────────────────────┘           └───────────────────────┘",
+      "architectureDiagram": "┌────────────────────┐   init   ┌────────────────────────┐   graph   ┌───────────────────────┐\n│ required_providers │ ───────► │ .terraform.lock.hcl    │ ────────► │ DAG (Implicit +       │\n│ (~> constraint)    │          │ (SHA-256 h1: Checksums)│           │  depends_on Edges)    │\n└────────────────────┘          └────────────────────────┘           └───────────────────────┘",
       "steps": [
         {
           "id": "tf004-lab-1-2-step-1",
