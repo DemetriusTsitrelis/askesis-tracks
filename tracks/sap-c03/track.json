@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.6",
+  "version": "1.2.7",
   "id": "sap-c03",
   "code": "SAP-C03",
   "title": "AWS SAP-C03 Workbench",
@@ -4602,8 +4602,8 @@
             }
           ],
           "verification": {
-            "description": "Confirm Access Analyzer reports 0 ERROR findings on the aws:PrincipalOrgID RCP policy, HTTP/anonymous regional requests return 403, and in-org TLS read succeeds",
-            "command": "ACCT=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region 2>/dev/null)}}\"\nREGION=\"${REGION:-us-east-1}\"\nBKT=\"sap-c03-rcp-perimeter-$ACCT\"\nERRS=$(aws accessanalyzer validate-policy --policy-type RESOURCE_POLICY --policy-document file://sap-c03-rcp-policy.json --output json | jq '[.findings[] | select(.findingType==\"ERROR\")] | length')\nHAS_ORG=$(jq -e '.Statement[] | select(.Condition.StringNotEqualsIfExists[\"aws:PrincipalOrgID\"]!=null)' ./sap-c03-rcp-policy.json >/dev/null && echo ok)\nHTTP_CODE=$(curl -s -o /dev/null -w \"%{http_code}\" \"http://$BKT.s3.$REGION.amazonaws.com/probe.txt\")\nANON_HTTPS=$(curl -sL -o /dev/null -w \"%{http_code}\" \"https://$BKT.s3.$REGION.amazonaws.com/probe.txt\")\necho \"AA_ERRORS=$ERRS HAS_ORG=$HAS_ORG HTTP_STATUS=$HTTP_CODE ANON_HTTPS=$ANON_HTTPS\"\n[ \"$ERRS\" -eq 0 ] && [ \"$HAS_ORG\" = \"ok\" ] && [ \"$HTTP_CODE\" = \"403\" ] && [ \"$ANON_HTTPS\" = \"403\" ] && aws s3api head-object --bucket \"$BKT\" --key probe.txt >/dev/null && echo \"RCP_DATA_PERIMETER_VERIFIED\"",
+            "description": "Confirm Access Analyzer reports 0 ERROR findings on the aws:PrincipalOrgID RCP policy, an authenticated plaintext HTTP S3 request is denied by aws:SecureTransport, and the same authenticated request succeeds over HTTPS",
+            "command": "ACCT=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region 2>/dev/null)}}\"\nREGION=\"${REGION:-us-east-1}\"\nBKT=\"sap-c03-rcp-perimeter-$ACCT\"\nERRS=$(aws accessanalyzer validate-policy --policy-type RESOURCE_POLICY --policy-document file://sap-c03-rcp-policy.json --output json | jq '[.findings[] | select(.findingType==\"ERROR\")] | length')\nHAS_ORG=$(jq -e '.Statement[] | select(.Condition.StringNotEqualsIfExists[\"aws:PrincipalOrgID\"]!=null)' ./sap-c03-rcp-policy.json >/dev/null && echo ok)\nHTTP_DENIED=$(aws s3api head-object --bucket \"$BKT\" --key probe.txt --endpoint-url \"http://s3.$REGION.amazonaws.com\" 2>&1 || true)\necho \"AA_ERRORS=$ERRS HAS_ORG=$HAS_ORG HTTP_DENIED=$HTTP_DENIED\"\n[ \"$ERRS\" -eq 0 ] && [ \"$HAS_ORG\" = \"ok\" ] && echo \"$HTTP_DENIED\" | grep -qiE \"403|Forbidden|AccessDenied\" && aws s3api head-object --bucket \"$BKT\" --key probe.txt >/dev/null && echo \"RCP_DATA_PERIMETER_VERIFIED\"",
             "expectContains": "RCP_DATA_PERIMETER_VERIFIED"
           }
         }
@@ -5050,7 +5050,7 @@
             },
             {
               "label": "Direct Connect + DX Gateway -> Transit Gateway (Prod/Dev route tables) with MACsec encryption and backup Site-to-Site VPN failover",
-              "explanation": "Correct. DX + DXGW + TGW scales to 40 VPCs with isolated route tables, while IPsec VPN (or MACsec + backup VPN) supplies encryption and automatic BGP failover."
+              "explanation": "Correct. DX + DXGW + TGW scales to 40 VPCs with isolated route tables, while MACsec encrypts Direct Connect traffic at Layer 2 and a backup Site-to-Site VPN provides automatic BGP failover."
             }
           ],
           "correctIndex": 2,
@@ -7832,8 +7832,8 @@
       "prompt": "A support platform needs an LLM agent that breaks down multi-step customer requests, invokes internal order-lookup and refund APIs securely, retains session memory, and enforces least-privilege tool execution without building a custom ReAct loop from scratch. Which AWS architecture fits BEST?",
       "options": [
         {
-          "label": "Host a static prompt in Amazon S3 and call `bedrock-runtime:InvokeModel` from a browser with hardcoded API credentials.",
-          "explanation": "Exposing credentials in the browser is insecure and provides no managed agent planning, memory, or tool orchestration."
+          "label": "Use Amazon Bedrock Agents / Bedrock AgentCore with Action Groups backed by scoped AWS Lambda functions (OpenAPI schemas), session memory, and IAM least-privilege execution roles.",
+          "explanation": "Correct. Bedrock Agents / AgentCore handle multi-step reasoning, tool invocation via Lambda Action Groups, session state, and IAM-scoped execution."
         },
         {
           "label": "Run a single Amazon Athena SQL query per user message to generate natural-language answers.",
@@ -7844,11 +7844,11 @@
           "explanation": "SQS + cron cannot perform dynamic multi-step reasoning or conversational tool orchestration."
         },
         {
-          "label": "Use Amazon Bedrock Agents / Bedrock AgentCore with Action Groups backed by scoped AWS Lambda functions (OpenAPI schemas), session memory, and IAM least-privilege execution roles.",
-          "explanation": "Correct. Bedrock Agents / AgentCore handle multi-step reasoning, tool invocation via Lambda Action Groups, session state, and IAM-scoped execution."
+          "label": "Host a static prompt in Amazon S3 and call `bedrock-runtime:InvokeModel` from a browser with hardcoded API credentials.",
+          "explanation": "Exposing credentials in the browser is insecure and provides no managed agent planning, memory, or tool orchestration."
         }
       ],
-      "correctIndex": 3,
+      "correctIndex": 0,
       "takeaway": "Managed multi-step LLM reasoning + secure API tool calls + session memory = **Amazon Bedrock Agents / AgentCore + Lambda Action Groups**."
     },
     {
@@ -7868,16 +7868,16 @@
           "explanation": "EventBridge is a serverless JSON event router, not a drop-in JMS/AMQP/STOMP broker."
         },
         {
-          "label": "Amazon Kinesis Data Firehose.",
-          "explanation": "Firehose is a streaming ingestion delivery service, not a transactional JMS/AMQP message broker."
+          "label": "Amazon MQ for ActiveMQ in an active/standby Multi-AZ deployment, paired with AWS Lambda event-source mappings for new microservices.",
+          "explanation": "Correct. Amazon MQ for ActiveMQ is a managed drop-in broker supporting JMS, AMQP, MQTT, and STOMP in an active/standby Multi-AZ topology without code rewrites, and integrates directly with Lambda as an event source."
         },
         {
-          "label": "Amazon MQ (ActiveMQ or RabbitMQ) in active/standby Multi-AZ deployment, paired with AWS Lambda event-source mappings for new microservices.",
-          "explanation": "Correct. Amazon MQ is a managed drop-in broker supporting JMS, AMQP, MQTT, and STOMP without code rewrites, and integrates directly with Lambda as an event source."
+          "label": "Amazon Kinesis Data Firehose.",
+          "explanation": "Firehose is a streaming ingestion delivery service, not a transactional JMS/AMQP message broker."
         }
       ],
-      "correctIndex": 3,
-      "takeaway": "Drop-in migration of legacy ActiveMQ/RabbitMQ (JMS/AMQP/STOMP) without rewriting code = **Amazon MQ** (prefer SQS/SNS/EventBridge for greenfield)."
+      "correctIndex": 2,
+      "takeaway": "Drop-in migration of legacy ActiveMQ (JMS/AMQP/STOMP) with active/standby Multi-AZ without rewriting code = **Amazon MQ for ActiveMQ** (use SQS/SNS/EventBridge for greenfield)."
     },
     {
       "id": "drill-d1-eks-ecs-anywhere-hybrid-containers",
@@ -7888,8 +7888,8 @@
       "prompt": "A manufacturing company must keep container workloads running on its own existing on-premises VMware and bare-metal servers (no new AWS rack hardware) due to factory-floor data residency, while standardizing Kubernetes operations and cluster visibility with its AWS cloud clusters. Which option fits BEST?",
       "options": [
         {
-          "label": "Order AWS Outposts racks for every factory floor.",
-          "explanation": "Outposts requires installing AWS-managed rack hardware on premises, violating the constraint to reuse existing customer VMware/bare-metal servers."
+          "label": "Run Amazon EKS Anywhere on the customer's existing VMware/bare-metal infrastructure (or ECS Anywhere with SSM external instances for ECS) and connect clusters to the EKS console via EKS Connector.",
+          "explanation": "Correct. EKS Anywhere (and ECS Anywhere for ECS) runs AWS-supported container orchestration on customer-owned on-premises hardware with unified visibility."
         },
         {
           "label": "Deploy workloads in AWS Local Zones and stream factory sensor data over the public internet.",
@@ -7900,11 +7900,11 @@
           "explanation": "AWS Fargate is a serverless AWS-managed compute engine that runs in AWS Regions, not on customer-owned bare-metal servers."
         },
         {
-          "label": "Run Amazon EKS Anywhere on the customer's existing VMware/bare-metal infrastructure (or ECS Anywhere with SSM external instances for ECS) and connect clusters to the EKS console via EKS Connector.",
-          "explanation": "Correct. EKS Anywhere (and ECS Anywhere for ECS) runs AWS-supported container orchestration on customer-owned on-premises hardware with unified visibility."
+          "label": "Order AWS Outposts racks for every factory floor.",
+          "explanation": "Outposts requires installing AWS-managed rack hardware on premises, violating the constraint to reuse existing customer VMware/bare-metal servers."
         }
       ],
-      "correctIndex": 3,
+      "correctIndex": 0,
       "takeaway": "Customer-owned on-prem hardware (no Outposts rack) + Kubernetes/ECS consistency = **EKS Anywhere / ECS Anywhere** (Outposts = AWS rack on prem; Local Zones = metro edge)."
     },
     {
@@ -7980,15 +7980,15 @@
           "explanation": "Plaintext HTTP provides zero encryption in transit and zero quantum-resistant digital signatures."
         },
         {
-          "label": "Use Base64 encoding for TLS payloads and S3 ETags as digital signatures.",
-          "explanation": "Base64 is encoding, not encryption, and S3 ETags are not cryptographic digital signatures."
-        },
-        {
           "label": "Enable hybrid post-quantum TLS key agreement (ML-KEM, e.g. X25519MLKEM768) on supported AWS endpoints/clients for in-transit protection, and use AWS KMS ML-DSA asymmetric keys for NIST-standardized post-quantum digital signatures.",
           "explanation": "Correct. Hybrid ML-KEM protects TLS key exchange against harvest-now-decrypt-later attacks, and AWS KMS ML-DSA keys provide NIST FIPS 204 post-quantum digital signatures."
+        },
+        {
+          "label": "Use Base64 encoding for TLS payloads and S3 ETags as digital signatures.",
+          "explanation": "Base64 is encoding, not encryption, and S3 ETags are not cryptographic digital signatures."
         }
       ],
-      "correctIndex": 3,
+      "correctIndex": 2,
       "takeaway": "Post-quantum in transit = **hybrid ML-KEM** TLS key exchange; post-quantum digital signatures = **AWS KMS ML-DSA** keys."
     },
     {
@@ -8000,8 +8000,8 @@
       "prompt": "External auditors request AWS's latest SOC 2 Type II report, PCI DSS Attestation of Compliance (AOC), and an executed HIPAA Business Associate Addendum (BAA) covering all accounts in an AWS Organization. Where do you obtain and manage these with the LEAST effort?",
       "options": [
         {
-          "label": "Export AWS CloudTrail logs to Amazon Athena and generate a custom SOC 2 report.",
-          "explanation": "CloudTrail logs your account API calls, not third-party-audited AWS infrastructure compliance attestations."
+          "label": "Download AWS's SOC 2 / PCI DSS reports and accept/manage the organization-wide HIPAA BAA directly in AWS Artifact.",
+          "explanation": "Correct. AWS Artifact is the self-service portal for AWS security/compliance audit reports (SOC, PCI, ISO) and online agreements (such as the HIPAA BAA)."
         },
         {
           "label": "Run an Amazon Inspector scan across all EC2 instances.",
@@ -8012,11 +8012,11 @@
           "explanation": "Config evaluates your resource compliance rules, not legal agreements or AWS infrastructure audit reports."
         },
         {
-          "label": "Download AWS's SOC 2 / PCI DSS reports and accept/manage the organization-wide HIPAA BAA directly in AWS Artifact.",
-          "explanation": "Correct. AWS Artifact is the self-service portal for AWS security/compliance audit reports (SOC, PCI, ISO) and online agreements (such as the HIPAA BAA)."
+          "label": "Export AWS CloudTrail logs to Amazon Athena and generate a custom SOC 2 report.",
+          "explanation": "CloudTrail logs your account API calls, not third-party-audited AWS infrastructure compliance attestations."
         }
       ],
-      "correctIndex": 3,
+      "correctIndex": 0,
       "takeaway": "Need AWS's own SOC 2 / PCI / ISO audit reports or to sign a HIPAA BAA = **AWS Artifact** (self-service, free)."
     },
     {
@@ -8036,15 +8036,15 @@
           "explanation": "NAT Gateways add per-GB processing and cross-Region transfer fees without increasing Bedrock model quota."
         },
         {
-          "label": "Disable S3 Gateway VPC Endpoints and send S3 traffic over the public internet.",
-          "explanation": "Removing the free S3 Gateway Endpoint increases NAT/egress data-transfer costs."
-        },
-        {
           "label": "Keep the RAG data store in `us-east-1` (accessed over free S3 Gateway / VPC endpoints) and invoke Amazon Bedrock via a geographic Cross-Region Inference Profile (`us.*`), which dynamically bursts inference across US Regions with no extra cross-Region token surcharge.",
           "explanation": "Correct. Bedrock Cross-Region Inference Profiles route inference bursts across Regions at the source-Region on-demand token price while keeping your S3/vector corpus local to avoid cross-Region data-transfer charges."
+        },
+        {
+          "label": "Disable S3 Gateway VPC Endpoints and send S3 traffic over the public internet.",
+          "explanation": "Removing the free S3 Gateway Endpoint increases NAT/egress data-transfer costs."
         }
       ],
-      "correctIndex": 3,
+      "correctIndex": 2,
       "takeaway": "Keep RAG data local (avoid cross-Region transfer fees) and use **Bedrock Cross-Region Inference Profiles** to burst throughput without paying extra cross-Region token surcharges."
     },
     {
@@ -8056,8 +8056,8 @@
       "prompt": "A monolithic e-commerce application running on EC2 cannot tolerate a risky 18-month Big-Bang rewrite, yet the business needs to modernize Checkout and Inventory into independent microservices first while keeping legacy Orders untouched. Which migration/modernization pattern minimizes cutover risk?",
       "options": [
         {
-          "label": "Freeze all feature work for 18 months, rewrite the entire monolith from scratch, and switch DNS in a single weekend.",
-          "explanation": "Big-Bang rewrites carry severe delivery, regression, and rollback risk."
+          "label": "Apply the Strangler-Fig pattern: place an ALB or Amazon API Gateway facade in front of the monolith, route `/checkout` and `/inventory` incrementally to new ECS/Lambda microservices (with weighted canary shifts and CDC sync if needed), and retire legacy modules over time.",
+          "explanation": "Correct. The Strangler-Fig pattern incrementally routes specific paths/domains to new microservices behind a routing facade while keeping the legacy monolith operational with fast rollback."
         },
         {
           "label": "Use AWS DataSync to copy the monolith's source code into AWS Lambda.",
@@ -8068,11 +8068,11 @@
           "explanation": "Vertical scaling (rehosting) does not achieve independent microservice modernization for Checkout and Inventory."
         },
         {
-          "label": "Apply the Strangler-Fig pattern: place an ALB or Amazon API Gateway facade in front of the monolith, route `/checkout` and `/inventory` incrementally to new ECS/Lambda microservices (with weighted canary shifts and CDC sync if needed), and retire legacy modules over time.",
-          "explanation": "Correct. The Strangler-Fig pattern incrementally routes specific paths/domains to new microservices behind a routing facade while keeping the legacy monolith operational with fast rollback."
+          "label": "Freeze all feature work for 18 months, rewrite the entire monolith from scratch, and switch DNS in a single weekend.",
+          "explanation": "Big-Bang rewrites carry severe delivery, regression, and rollback risk."
         }
       ],
-      "correctIndex": 3,
+      "correctIndex": 0,
       "takeaway": "Incrementally decompose a monolith with low cutover risk = **Strangler-Fig pattern** (API Gateway/ALB facade + path-based/weighted routing to new microservices)."
     },
     {
@@ -8092,15 +8092,15 @@
           "explanation": "Nightly Glacier backups have a 24-hour RPO and 12+ hour restore time, failing both RPO (seconds) and RTO (<15 min)."
         },
         {
-          "label": "Use AWS Backup cross-Region EBS snapshots scheduled every 6 hours.",
-          "explanation": "6-hour snapshots cannot meet an RPO measured in seconds."
-        },
-        {
           "label": "Use AWS Elastic Disaster Recovery (AWS DRS) with continuous block-level replication into a lightweight low-cost staging area, launching full EC2 instances automatically only during DR drills or failover.",
           "explanation": "Correct. AWS DRS replicates block changes continuously into low-cost staging EBS volumes/lightweight replication servers (seconds RPO, minutes RTO, non-disruptive drills, minimal steady-state compute)."
+        },
+        {
+          "label": "Use AWS Backup cross-Region EBS snapshots scheduled every 6 hours.",
+          "explanation": "6-hour snapshots cannot meet an RPO measured in seconds."
         }
       ],
-      "correctIndex": 3,
+      "correctIndex": 2,
       "takeaway": "On-prem/EC2 stateful servers + **seconds RPO** + **minutes RTO** + **low steady-state cost** + non-disruptive drills = **AWS Elastic Disaster Recovery (DRS)**."
     },
     {
