@@ -267,6 +267,13 @@
                     "reading",
                     "uncovered"
                   ]
+                },
+                "questionIds": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1
+                  }
                 }
               }
             }
@@ -483,8 +490,16 @@
                 "takeaway"
               ],
               "anyOf": [
-                { "required": ["correctIndex"] },
-                { "required": ["correctIndices"] }
+                {
+                  "required": [
+                    "correctIndex"
+                  ]
+                },
+                {
+                  "required": [
+                    "correctIndices"
+                  ]
+                }
               ],
               "properties": {
                 "id": {
@@ -551,8 +566,16 @@
           "takeaway"
         ],
         "anyOf": [
-          { "required": ["correctIndex"] },
-          { "required": ["correctIndices"] }
+          {
+            "required": [
+              "correctIndex"
+            ]
+          },
+          {
+            "required": [
+              "correctIndices"
+            ]
+          }
         ],
         "properties": {
           "id": {
@@ -620,19 +643,39 @@
       "additionalProperties": {
         "type": "object",
         "properties": {
-          "name": { "type": "string", "minLength": 1 },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
           "track": {
             "type": "object",
             "properties": {
-              "title": { "type": "string", "minLength": 1 },
-              "examName": { "type": "string", "minLength": 1 },
-              "shortBadge": { "type": "string", "minLength": 1 }
+              "title": {
+                "type": "string",
+                "minLength": 1
+              },
+              "examName": {
+                "type": "string",
+                "minLength": 1
+              },
+              "shortBadge": {
+                "type": "string",
+                "minLength": 1
+              }
             }
           },
-          "domains": { "type": "object" },
-          "labs": { "type": "object" },
-          "decisionPractice": { "type": "object" },
-          "diagnosticTrapQuestions": { "type": "object" }
+          "domains": {
+            "type": "object"
+          },
+          "labs": {
+            "type": "object"
+          },
+          "decisionPractice": {
+            "type": "object"
+          },
+          "diagnosticTrapQuestions": {
+            "type": "object"
+          }
         }
       }
     }

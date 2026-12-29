@@ -3,7 +3,7 @@
 
 - **Track:** Fundamentos de Microsoft Azure (AZ-900) — Español (`az-900-es`)
 - **Exam:** Microsoft Certified: Azure Fundamentals (AZ-900)
-- **Version:** `1.1.0` (2026-Q4 (v1.1.0), reviewed 2026-12-29)
+- **Version:** `1.1.1` (2026-Q4 (v1.1.0), reviewed 2026-12-29)
 - **Alignment:** `official-partial` (Microsoft Azure · AZ-900)
 - **Totals:** **12 skills** (**4 hands-on `lab`**, **5 `drill`**, 3 other) across **4 labs**
 

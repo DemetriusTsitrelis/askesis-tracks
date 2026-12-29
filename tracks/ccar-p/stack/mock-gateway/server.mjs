@@ -1326,7 +1326,16 @@ const server = http.createServer(async (req, res) => {
       const body = await readJsonBody(req);
       const appr = workflowApprovals.get(body.approval_id);
       const expected = appr ? signApprovalToken(appr.approval_id, appr.action, appr.amount) : null;
-      if (!appr || appr.status !== 'approved' || !body.approval_token || body.approval_token !== expected) {
+      const rejected =
+        !appr ||
+        appr.status !== 'approved' ||
+        !body.approval_token ||
+        body.approval_token !== expected ||
+        // Token is single-use and bound to the workflow it was approved for —
+        // replaying it against another workflow_id must not authorize.
+        appr.consumed === true ||
+        (body.workflow_id && body.workflow_id !== appr.workflow_id);
+      if (rejected) {
         appendAudit({
           tenant_id: 'tenant-acme',
           principal_id: body.workflow_id || 'agent',
@@ -1343,6 +1352,7 @@ const server = http.createServer(async (req, res) => {
         );
         return;
       }
+      appr.consumed = true;
       appendAudit({
         tenant_id: 'tenant-acme',
         principal_id: body.workflow_id || 'agent',

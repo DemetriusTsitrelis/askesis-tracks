@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.0",
+  "version": "1.1.1",
   "id": "az-104",
   "code": "AZ-104",
   "title": "Microsoft Azure Administrator (AZ-104) Workbench",
@@ -32,7 +32,10 @@
         {
           "id": "1.3",
           "title": "Set budgets and cost alerts; interpret cost analysis.",
-          "coverage": "drill"
+          "coverage": "drill",
+          "questionIds": [
+            "az104-tq-10"
+          ]
         },
         {
           "id": "1.4",
@@ -57,12 +60,20 @@
         {
           "id": "2.2",
           "title": "Choose redundancy (LRS/ZRS/GRS) and access tiers for data.",
-          "coverage": "drill"
+          "coverage": "drill",
+          "questionIds": [
+            "az104-tq-6",
+            "az104-dp-1"
+          ]
         },
         {
           "id": "2.3",
           "title": "Move data with AzCopy and Storage Explorer; lifecycle rules.",
-          "coverage": "drill"
+          "coverage": "drill",
+          "questionIds": [
+            "az104-tq-6",
+            "az104-dp-1"
+          ]
         },
         {
           "id": "2.4",
@@ -87,7 +98,11 @@
         {
           "id": "3.2",
           "title": "Choose between VMs, App Service, ACI, and AKS for a workload.",
-          "coverage": "drill"
+          "coverage": "drill",
+          "questionIds": [
+            "az104-tq-3",
+            "az104-dp-3"
+          ]
         },
         {
           "id": "3.3",
@@ -127,7 +142,10 @@
         {
           "id": "4.3",
           "title": "Configure VNet peering and Azure DNS private zones.",
-          "coverage": "drill"
+          "coverage": "drill",
+          "questionIds": [
+            "az104-tq-8"
+          ]
         },
         {
           "id": "4.4",
@@ -162,7 +180,10 @@
         {
           "id": "5.4",
           "title": "Understand soft-delete: why a vault with protected items cannot be deleted.",
-          "coverage": "drill"
+          "coverage": "drill",
+          "questionIds": [
+            "az104-tq-9"
+          ]
         }
       ]
     }
@@ -203,13 +224,13 @@
           "commands": [
             {
               "label": "Create the lab resource group",
-              "command": "export LOC=eastus\nexport RG=rg-az104-lab\naz group create --name $RG --location $LOC --tags track=az104 --output table",
+              "command": "export LOC=eastus\nexport RG=rg-az104-lab\naz${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} group create --name $RG --location $LOC --tags track=az104 --output table",
               "note": "Tagging with track=az104 lets the Scan Resources button find leftovers later."
             }
           ],
           "verification": {
             "description": "Confirm the resource group exists and reports provisioningState=Succeeded",
-            "command": "az group list --tag track=az104 --query \"[?name=='rg-az104-lab'].{name:name,state:provisioningState,loc:location}\" -o tsv | grep -q Succeeded && echo 'AZ104_VERIFIED: resource group rg-az104-lab is provisioned' || (echo 'resource group missing or not provisioned' && exit 1)",
+            "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} group list --tag track=az104 --query \"[?name=='rg-az104-lab'].{name:name,state:provisioningState,loc:location}\" -o tsv | grep -q Succeeded && echo 'AZ104_VERIFIED: resource group rg-az104-lab is provisioned' || (echo 'resource group missing or not provisioned' && exit 1)",
             "expectContains": "AZ104_VERIFIED"
           }
         },
@@ -220,13 +241,13 @@
           "commands": [
             {
               "label": "Create the storage account",
-              "command": "export ST=staz104$(openssl rand -hex 4)\naz storage account create --name $ST --resource-group $RG --location $LOC --sku Standard_LRS --kind StorageV2 --tags track=az104 --output table\necho \"Storage account: $ST\"",
+              "command": "export ST=staz104$(openssl rand -hex 4)\naz${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} storage account create --name $ST --resource-group $RG --location $LOC --sku Standard_LRS --kind StorageV2 --tags track=az104 --output table\necho \"Storage account: $ST\"",
               "note": "Jot down the printed name — the next steps reuse $ST."
             }
           ],
           "verification": {
             "description": "Confirm a track-tagged storage account exists in the lab resource group",
-            "command": "az storage account list --resource-group rg-az104-lab --query \"[?tags.track=='az104' && provisioningState=='Succeeded'].name\" -o tsv | grep -q . && echo 'AZ104_VERIFIED: storage account provisioned' || (echo 'no tagged storage account found' && exit 1)",
+            "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} storage account list --resource-group rg-az104-lab --query \"[?tags.track=='az104' && provisioningState=='Succeeded'].name\" -o tsv | grep -q . && echo 'AZ104_VERIFIED: storage account provisioned' || (echo 'no tagged storage account found' && exit 1)",
             "expectContains": "AZ104_VERIFIED"
           }
         },
@@ -237,13 +258,13 @@
           "commands": [
             {
               "label": "Create container and upload a blob",
-              "command": "echo 'hello from az-104 lab' > hello.txt\naz storage container create --name lab-data --account-name $ST --auth-mode login --output table\naz storage blob upload --container-name lab-data --file hello.txt --name hello.txt --account-name $ST --auth-mode login --output table",
+              "command": "echo 'hello from az-104 lab' > hello.txt\naz${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} storage container create --name lab-data --account-name $ST --auth-mode login --output table\naz${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} storage blob upload --container-name lab-data --file hello.txt --name hello.txt --account-name $ST --auth-mode login --output table",
               "note": "If upload fails with an authorization error, your account needs the 'Storage Blob Data Contributor' role — or fall back to --auth-mode key."
             }
           ],
           "verification": {
             "description": "Confirm the blob exists in the lab-data container",
-            "command": "ST=$(az storage account list -g rg-az104-lab --query \"[?tags.track=='az104'].name | [0]\" -o tsv)\naz storage blob list --container-name lab-data --account-name \"$ST\" --auth-mode login --query \"[].name\" -o tsv 2>/dev/null | grep -qx hello.txt && echo 'AZ104_VERIFIED: blob hello.txt present' || (echo 'blob not found' && exit 1)",
+            "command": "ST=$(az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} storage account list -g rg-az104-lab --query \"[?tags.track=='az104'].name | [0]\" -o tsv)\naz${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} storage blob list --container-name lab-data --account-name \"$ST\" --auth-mode login --query \"[].name\" -o tsv 2>/dev/null | grep -qx hello.txt && echo 'AZ104_VERIFIED: blob hello.txt present' || (echo 'blob not found' && exit 1)",
             "expectContains": "AZ104_VERIFIED"
           }
         },
@@ -254,7 +275,7 @@
           "commands": [
             {
               "label": "Show SKU, tier, and redundancy",
-              "command": "az storage account show --name $ST --resource-group $RG --query \"{sku:sku.name,accessTier:accessTier,httpsOnly:enableHttpsTrafficOnly}\" -o table\naz storage blob show --container-name lab-data --name hello.txt --account-name $ST --auth-mode login --query \"{tier:properties.blobTier,size:properties.contentLength}\" -o table"
+              "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} storage account show --name $ST --resource-group $RG --query \"{sku:sku.name,accessTier:accessTier,httpsOnly:enableHttpsTrafficOnly}\" -o table\naz${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} storage blob show --container-name lab-data --name hello.txt --account-name $ST --auth-mode login --query \"{tier:properties.blobTier,size:properties.contentLength}\" -o table"
             }
           ]
         }
@@ -262,11 +283,11 @@
       "teardownCommands": [
         {
           "label": "Delete the whole lab (resource group deletes every resource inside it)",
-          "command": "az group delete --name rg-az104-lab --yes --no-wait"
+          "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} group delete --name rg-az104-lab --yes --no-wait"
         },
         {
           "label": "Sweep any other az104-tagged resource groups",
-          "command": "for g in $(az group list --tag track=az104 --query '[].name' -o tsv); do az group delete -n \"$g\" --yes --no-wait; done"
+          "command": "for g in $(az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} group list --tag track=az104 --query '[].name' -o tsv); do az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} group delete -n \"$g\" --yes --no-wait; done"
         },
         {
           "label": "Remove the temporary blob file",
@@ -310,12 +331,12 @@
           "commands": [
             {
               "label": "Create RG, VNet, and subnet",
-              "command": "export LOC=eastus\nexport RG=rg-az104-net\naz group create -n $RG -l $LOC --tags track=az104 -o table\naz network vnet create -g $RG -n vnet-az104 --address-prefix 10.104.0.0/16 --subnet-name snet-az104 --subnet-prefix 10.104.1.0/24 --tags track=az104 -o table"
+              "command": "export LOC=eastus\nexport RG=rg-az104-net\naz${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} group create -n $RG -l $LOC --tags track=az104 -o table\naz${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} network vnet create -g $RG -n vnet-az104 --address-prefix 10.104.0.0/16 --subnet-name snet-az104 --subnet-prefix 10.104.1.0/24 --tags track=az104 -o table"
             }
           ],
           "verification": {
             "description": "Confirm the VNet and subnet exist in rg-az104-net",
-            "command": "az network vnet list -g rg-az104-net --query \"[?name=='vnet-az104'].{prefix:addressSpace.addressPrefixes[0],subnets:length(subnets)}\" -o tsv | grep -q '10.104.0.0/16' && echo 'AZ104_VERIFIED: vnet-az104 with /16 provisioned' || (echo 'vnet missing' && exit 1)",
+            "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} network vnet list -g rg-az104-net --query \"[?name=='vnet-az104'].{prefix:addressSpace.addressPrefixes[0],subnets:length(subnets)}\" -o tsv | grep -q '10.104.0.0/16' && echo 'AZ104_VERIFIED: vnet-az104 with /16 provisioned' || (echo 'vnet missing' && exit 1)",
             "expectContains": "AZ104_VERIFIED"
           }
         },
@@ -326,13 +347,13 @@
           "commands": [
             {
               "label": "Create NSG + SSH rule",
-              "command": "az network nsg create -g $RG -n nsg-az104 --tags track=az104 -o table\naz network nsg rule create -g $RG --nsg-name nsg-az104 -n allow-ssh --priority 100 --direction Inbound --access Allow --protocol Tcp --source-address-prefixes '*' --destination-port-ranges 22 -o table",
+              "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} network nsg create -g $RG -n nsg-az104 --tags track=az104 -o table\naz${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} network nsg rule create -g $RG --nsg-name nsg-az104 -n allow-ssh --priority 100 --direction Inbound --access Allow --protocol Tcp --source-address-prefixes '*' --destination-port-ranges 22 -o table",
               "note": "Source '*' is fine for a throwaway lab — restrict to your IP in real environments."
             }
           ],
           "verification": {
             "description": "Confirm the allow-ssh rule exists at priority 100",
-            "command": "az network nsg rule list -g rg-az104-net --nsg-name nsg-az104 --query \"[?name=='allow-ssh' && access=='Allow'].name\" -o tsv | grep -q allow-ssh && echo 'AZ104_VERIFIED: NSG rule allow-ssh active' || (echo 'rule missing' && exit 1)",
+            "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} network nsg rule list -g rg-az104-net --nsg-name nsg-az104 --query \"[?name=='allow-ssh' && access=='Allow'].name\" -o tsv | grep -q allow-ssh && echo 'AZ104_VERIFIED: NSG rule allow-ssh active' || (echo 'rule missing' && exit 1)",
             "expectContains": "AZ104_VERIFIED"
           }
         },
@@ -343,13 +364,13 @@
           "commands": [
             {
               "label": "Create the VM",
-              "command": "az vm create -g $RG -n vm-az104 --image Ubuntu2204 --size Standard_B1s --vnet-name vnet-az104 --subnet snet-az104 --nsg nsg-az104 --authentication-type ssh --generate-ssh-keys --tags track=az104 -o table",
+              "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} vm create -g $RG -n vm-az104 --image Ubuntu2204 --size Standard_B1s --vnet-name vnet-az104 --subnet snet-az104 --nsg nsg-az104 --authentication-type ssh --generate-ssh-keys --tags track=az104 -o table",
               "note": "Takes 1–2 minutes. The JSON output includes publicIpAddress — you could ssh azureuser@<ip> to poke around."
             }
           ],
           "verification": {
             "description": "Confirm the VM is provisioned and running",
-            "command": "az vm list -g rg-az104-net -d --query \"[?name=='vm-az104' && powerState=='VM running'].name\" -o tsv | grep -q vm-az104 && echo 'AZ104_VERIFIED: vm-az104 is running' || (echo 'vm not running yet — wait a minute and retry' && exit 1)",
+            "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} vm list -g rg-az104-net -d --query \"[?name=='vm-az104' && powerState=='VM running'].name\" -o tsv | grep -q vm-az104 && echo 'AZ104_VERIFIED: vm-az104 is running' || (echo 'vm not running yet — wait a minute and retry' && exit 1)",
             "expectContains": "AZ104_VERIFIED"
           }
         },
@@ -362,7 +383,7 @@
           "commands": [
             {
               "label": "CLI equivalent — list NSG associations",
-              "command": "az network nic list -g $RG --query '[].{nic:name,nsg:networkSecurityGroup.id,subnet:ipConfigurations[0].subnet.id}' -o table"
+              "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} network nic list -g $RG --query '[].{nic:name,nsg:networkSecurityGroup.id,subnet:ipConfigurations[0].subnet.id}' -o table"
             }
           ],
           "isChallenge": true
@@ -371,11 +392,11 @@
       "teardownCommands": [
         {
           "label": "Delete all lab networking + VM resources",
-          "command": "az group delete --name rg-az104-net --yes --no-wait"
+          "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} group delete --name rg-az104-net --yes --no-wait"
         },
         {
           "label": "Sweep any other az104-tagged groups",
-          "command": "for g in $(az group list --tag track=az104 --query '[].name' -o tsv); do az group delete -n \"$g\" --yes --no-wait; done"
+          "command": "for g in $(az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} group list --tag track=az104 --query '[].name' -o tsv); do az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} group delete -n \"$g\" --yes --no-wait; done"
         }
       ],
       "teardownNote": "The B1s VM bills ~$0.012/hr while it exists — always delete the resource group when finished."
@@ -447,12 +468,12 @@
             {
               "label": "Create the scoped role assignment",
               "note": "Assignments take a few minutes to propagate.",
-              "command": "az role assignment create --assignee $(az ad group show --group az104-storage-readers --query id -o tsv) --role \"Storage Blob Data Reader\" --resource-group rg-az104-lab --output table"
+              "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} role assignment create --assignee $(az ad group show --group az104-storage-readers --query id -o tsv) --role \"Storage Blob Data Reader\" --resource-group rg-az104-lab --output table"
             }
           ],
           "verification": {
             "description": "Confirm the role assignment exists at RG scope",
-            "command": "az role assignment list --resource-group rg-az104-lab --query \"[?roleDefinitionName=='Storage Blob Data Reader'].principalName\" -o tsv | grep -q . && echo 'AZ104_VERIFIED: role assigned at RG scope' || (echo 'no assignment found' && exit 1)",
+            "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} role assignment list --resource-group rg-az104-lab --query \"[?roleDefinitionName=='Storage Blob Data Reader'].principalName\" -o tsv | grep -q . && echo 'AZ104_VERIFIED: role assigned at RG scope' || (echo 'no assignment found' && exit 1)",
             "expectContains": "AZ104_VERIFIED"
           }
         }
@@ -460,7 +481,7 @@
       "teardownCommands": [
         {
           "label": "Delete the role assignment",
-          "command": "az role assignment delete --assignee $(az ad group show --group az104-storage-readers --query id -o tsv) --role \"Storage Blob Data Reader\" --resource-group rg-az104-lab"
+          "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} role assignment delete --assignee $(az ad group show --group az104-storage-readers --query id -o tsv) --role \"Storage Blob Data Reader\" --resource-group rg-az104-lab"
         },
         {
           "label": "Delete the group",
@@ -508,12 +529,12 @@
             {
               "label": "Create the plan",
               "note": "F1 is free — 60 CPU-minutes/day shared quota.",
-              "command": "export PLAN=plan-az104-$(openssl rand -hex 3)\naz appservice plan create --name $PLAN --resource-group rg-az104-lab --sku F1 --location ${LOC:-eastus} --output table\necho \"PLAN: $PLAN\""
+              "command": "export PLAN=plan-az104-$(openssl rand -hex 3)\naz${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} appservice plan create --name $PLAN --resource-group rg-az104-lab --sku F1 --location ${LOC:-eastus} --output table\necho \"PLAN: $PLAN\""
             }
           ],
           "verification": {
             "description": "Confirm the F1 plan exists",
-            "command": "az appservice plan list -g rg-az104-lab --query \"[?sku.tier=='Free'].name\" -o tsv | grep -q . && echo 'AZ104_VERIFIED: F1 plan created' || (echo 'no F1 plan' && exit 1)",
+            "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} appservice plan list -g rg-az104-lab --query \"[?sku.tier=='Free'].name\" -o tsv | grep -q . && echo 'AZ104_VERIFIED: F1 plan created' || (echo 'no F1 plan' && exit 1)",
             "expectContains": "AZ104_VERIFIED"
           }
         },
@@ -525,12 +546,12 @@
             {
               "label": "Create and probe the web app",
               "note": "",
-              "command": "export APP=webapp-az104-$(openssl rand -hex 3)\naz webapp create --name $APP --resource-group rg-az104-lab --plan $PLAN --output table\naz webapp show -n $APP -g rg-az104-lab --query defaultHostName -o tsv"
+              "command": "export APP=webapp-az104-$(openssl rand -hex 3)\naz${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} webapp create --name $APP --resource-group rg-az104-lab --plan $PLAN --output table\naz${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} webapp show -n $APP -g rg-az104-lab --query defaultHostName -o tsv"
             }
           ],
           "verification": {
             "description": "Confirm the web app is Running",
-            "command": "az webapp list -g rg-az104-lab --query \"[?state=='Running'].defaultHostName\" -o tsv | grep -q webapp-az104 && echo 'AZ104_VERIFIED: web app running' || (echo 'no running web app' && exit 1)",
+            "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} webapp list -g rg-az104-lab --query \"[?state=='Running'].defaultHostName\" -o tsv | grep -q webapp-az104 && echo 'AZ104_VERIFIED: web app running' || (echo 'no running web app' && exit 1)",
             "expectContains": "AZ104_VERIFIED"
           }
         },
@@ -542,12 +563,12 @@
             {
               "label": "Create the container instance",
               "note": "aci-helloworld is Microsoft's tiny demo image.",
-              "command": "az container create -g rg-az104-lab -n aci-az104 --image mcr.microsoft.com/azuredocs/aci-helloworld --dns-name-label aci-az104-$(openssl rand -hex 3) --ports 80 --location ${LOC:-eastus} --output table"
+              "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} container create -g rg-az104-lab -n aci-az104 --image mcr.microsoft.com/azuredocs/aci-helloworld --dns-name-label aci-az104-$(openssl rand -hex 3) --ports 80 --location ${LOC:-eastus} --output table"
             }
           ],
           "verification": {
             "description": "Confirm the container reached Succeeded/Running",
-            "command": "az container show -g rg-az104-lab -n aci-az104 --query \"instanceView.state\" -o tsv | grep -qiE \"running|succeeded\" && echo 'AZ104_VERIFIED: container running' || (echo 'container not running' && exit 1)",
+            "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} container show -g rg-az104-lab -n aci-az104 --query \"instanceView.state\" -o tsv | grep -qiE \"running|succeeded\" && echo 'AZ104_VERIFIED: container running' || (echo 'container not running' && exit 1)",
             "expectContains": "AZ104_VERIFIED"
           }
         }
@@ -555,11 +576,11 @@
       "teardownCommands": [
         {
           "label": "Delete the container instance",
-          "command": "az container delete -g rg-az104-lab -n aci-az104 --yes"
+          "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} container delete -g rg-az104-lab -n aci-az104 --yes"
         },
         {
           "label": "Delete the web app and plan",
-          "command": "az webapp delete -g rg-az104-lab -n $APP 2>/dev/null; az appservice plan delete -g rg-az104-lab -n $PLAN --yes 2>/dev/null"
+          "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} webapp delete -g rg-az104-lab -n $APP 2>/dev/null; az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} appservice plan delete -g rg-az104-lab -n $PLAN --yes 2>/dev/null"
         }
       ],
       "teardownNote": "ACI stops billing on delete; F1 plans are free but the web app name is held globally until deleted."
@@ -597,12 +618,12 @@
             {
               "label": "Create the action group with an email receiver",
               "note": "Use a throwaway address; nothing is actually sent in the lab.",
-              "command": "az monitor action-group create -g rg-az104-lab -n ag-az104 --short-name az104ag --action email demo demo@example.com --output table"
+              "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} monitor action-group create -g rg-az104-lab -n ag-az104 --short-name az104ag --action email demo demo@example.com --output table"
             }
           ],
           "verification": {
             "description": "Confirm the action group exists with one receiver",
-            "command": "az monitor action-group list -g rg-az104-lab --query \"[?name=='ag-az104'].emailReceivers[0]\" -o json | grep -q demo && echo 'AZ104_VERIFIED: action group ready' || (echo 'action group missing receiver' && exit 1)",
+            "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} monitor action-group list -g rg-az104-lab --query \"[?name=='ag-az104'].emailReceivers[0]\" -o json | grep -q demo && echo 'AZ104_VERIFIED: action group ready' || (echo 'action group missing receiver' && exit 1)",
             "expectContains": "AZ104_VERIFIED"
           }
         },
@@ -614,12 +635,12 @@
             {
               "label": "Resolve ids and create the alert",
               "note": "Fires on >5 total transactions in a 5-minute window.",
-              "command": "ST_ID=$(az storage account list -g rg-az104-lab --query \"[0].id\" -o tsv)\nAG_ID=$(az monitor action-group show -g rg-az104-lab -n ag-az104 --query id -o tsv)\naz monitor metrics alert create -n alert-az104-tx -g rg-az104-lab --scopes \"$ST_ID\" --condition \"total transactions > 5\" --window-size 5m --evaluation-frequency 1m --action \"$AG_ID\" --description \"Lab metric alert\" --output table"
+              "command": "ST_ID=$(az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} storage account list -g rg-az104-lab --query \"[0].id\" -o tsv)\nAG_ID=$(az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} monitor action-group show -g rg-az104-lab -n ag-az104 --query id -o tsv)\naz${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} monitor metrics alert create -n alert-az104-tx -g rg-az104-lab --scopes \"$ST_ID\" --condition \"total transactions > 5\" --window-size 5m --evaluation-frequency 1m --action \"$AG_ID\" --description \"Lab metric alert\" --output table"
             }
           ],
           "verification": {
             "description": "Confirm the alert rule exists and is enabled",
-            "command": "az monitor metrics alert list -g rg-az104-lab --query \"[?name=='alert-az104-tx' && enabled].name\" -o tsv | grep -q . && echo 'AZ104_VERIFIED: alert enabled' || (echo 'alert missing' && exit 1)",
+            "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} monitor metrics alert list -g rg-az104-lab --query \"[?name=='alert-az104-tx' && enabled].name\" -o tsv | grep -q . && echo 'AZ104_VERIFIED: alert enabled' || (echo 'alert missing' && exit 1)",
             "expectContains": "AZ104_VERIFIED"
           }
         },
@@ -631,12 +652,12 @@
             {
               "label": "Show the linked action group",
               "note": "",
-              "command": "az monitor metrics alert show -g rg-az104-lab -n alert-az104-tx --query \"actions\" -o json"
+              "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} monitor metrics alert show -g rg-az104-lab -n alert-az104-tx --query \"actions\" -o json"
             }
           ],
           "verification": {
             "description": "Confirm the alert links a non-empty actions list",
-            "command": "az monitor metrics alert show -g rg-az104-lab -n alert-az104-tx --query \"length(actions)\" -o tsv | grep -qx \"0\" && (echo 'no action group linked' && exit 1) || echo 'AZ104_VERIFIED: action group linked'",
+            "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} monitor metrics alert show -g rg-az104-lab -n alert-az104-tx --query \"length(actions)\" -o tsv | grep -qx \"0\" && (echo 'no action group linked' && exit 1) || echo 'AZ104_VERIFIED: action group linked'",
             "expectContains": "AZ104_VERIFIED"
           }
         }
@@ -644,11 +665,11 @@
       "teardownCommands": [
         {
           "label": "Delete the metric alert",
-          "command": "az monitor metrics alert delete -g rg-az104-lab -n alert-az104-tx 2>/dev/null; true"
+          "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} monitor metrics alert delete -g rg-az104-lab -n alert-az104-tx 2>/dev/null; true"
         },
         {
           "label": "Delete the action group",
-          "command": "az monitor action-group delete -g rg-az104-lab -n ag-az104 2>/dev/null; true"
+          "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} monitor action-group delete -g rg-az104-lab -n ag-az104 2>/dev/null; true"
         }
       ],
       "teardownNote": "Both resources are free-standing; deleting them leaves your subscription untouched."
@@ -686,12 +707,12 @@
             {
               "label": "Create the vault",
               "note": "",
-              "command": "az backup vault create -g rg-az104-lab -n rsv-az104 -l ${LOC:-eastus} --output table"
+              "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} backup vault create -g rg-az104-lab -n rsv-az104 -l ${LOC:-eastus} --output table"
             }
           ],
           "verification": {
             "description": "Confirm the vault exists",
-            "command": "az backup vault show -g rg-az104-lab -n rsv-az104 --query name -o tsv | grep -q rsv-az104 && echo 'AZ104_VERIFIED: vault created' || (echo 'no vault' && exit 1)",
+            "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} backup vault show -g rg-az104-lab -n rsv-az104 --query name -o tsv | grep -q rsv-az104 && echo 'AZ104_VERIFIED: vault created' || (echo 'no vault' && exit 1)",
             "expectContains": "AZ104_VERIFIED"
           }
         },
@@ -703,12 +724,12 @@
             {
               "label": "List the vault's backup policies",
               "note": "",
-              "command": "az backup policy list -g rg-az104-lab -v rsv-az104 --query \"[].{name:name,workload:workloadType}\" -o table\naz backup policy show -g rg-az104-lab -v rsv-az104 -n DefaultPolicy --query \"properties.{schedule:schedulePolicy.scheduleRunTimes,retention:retentionPolicy.dailySchedule.retentionDuration.count}\" -o json 2>/dev/null | head -20"
+              "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} backup policy list -g rg-az104-lab -v rsv-az104 --query \"[].{name:name,workload:workloadType}\" -o table\naz${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} backup policy show -g rg-az104-lab -v rsv-az104 -n DefaultPolicy --query \"properties.{schedule:schedulePolicy.scheduleRunTimes,retention:retentionPolicy.dailySchedule.retentionDuration.count}\" -o json 2>/dev/null | head -20"
             }
           ],
           "verification": {
             "description": "Confirm DefaultPolicy exists",
-            "command": "az backup policy list -g rg-az104-lab -v rsv-az104 --query \"[?name=='DefaultPolicy'].name\" -o tsv | grep -q . && echo 'AZ104_VERIFIED: DefaultPolicy present' || (echo 'no DefaultPolicy' && exit 1)",
+            "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} backup policy list -g rg-az104-lab -v rsv-az104 --query \"[?name=='DefaultPolicy'].name\" -o tsv | grep -q . && echo 'AZ104_VERIFIED: DefaultPolicy present' || (echo 'no DefaultPolicy' && exit 1)",
             "expectContains": "AZ104_VERIFIED"
           }
         },
@@ -720,12 +741,12 @@
             {
               "label": "Try deleting the vault",
               "note": "Expect success here — the vault is empty. The message changes once items are protected.",
-              "command": "az backup vault delete -g rg-az104-lab -n rsv-az104 -y && echo \"deleted (empty vault)\" || echo \"deletion refused — protected items inside\""
+              "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} backup vault delete -g rg-az104-lab -n rsv-az104 -y && echo \"deleted (empty vault)\" || echo \"deletion refused — protected items inside\""
             }
           ],
           "verification": {
             "description": "Confirm the vault is gone or protected",
-            "command": "az backup vault show -g rg-az104-lab -n rsv-az104 -o none 2>/dev/null && echo 'still present (protected)' || echo 'AZ104_VERIFIED: vault deleted or absent'",
+            "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} backup vault show -g rg-az104-lab -n rsv-az104 -o none 2>/dev/null && echo 'still present (protected)' || echo 'AZ104_VERIFIED: vault deleted or absent'",
             "expectContains": "AZ104_VERIFIED"
           }
         }
@@ -733,11 +754,11 @@
       "teardownCommands": [
         {
           "label": "Disable backup protection if enabled",
-          "command": "az backup protection disable -g rg-az104-net --vault-name rsv-az104 -c \"rg-az104-net;vnet-vm\" -i vnet-vm --backup-management-type AzureIaasVM --workload-type VM --delete-backup-data true 2>/dev/null; true"
+          "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} backup protection disable -g rg-az104-net --vault-name rsv-az104 -c \"rg-az104-net;vnet-vm\" -i vnet-vm --backup-management-type AzureIaasVM --workload-type VM --delete-backup-data true 2>/dev/null; true"
         },
         {
           "label": "Delete the vault (fails if items remain protected — by design!)",
-          "command": "az backup vault delete -g rg-az104-lab -n rsv-az104 --yes 2>/dev/null || az backup vault delete -g rg-az104-lab -n rsv-az104 2>/dev/null; true"
+          "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} backup vault delete -g rg-az104-lab -n rsv-az104 --yes 2>/dev/null || az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} backup vault delete -g rg-az104-lab -n rsv-az104 2>/dev/null; true"
         }
       ],
       "teardownNote": "The vault is empty, so it deletes for real. If you enabled protection in lab 2, disable it first (the teardown lists the disable command)."

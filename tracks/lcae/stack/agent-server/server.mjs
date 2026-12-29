@@ -834,17 +834,64 @@ const server = http.createServer(async (req, res) => {
         const assistant = getOrCreateDefaultAssistant(body.assistant_id);
         const runId = uid('run');
         const holdMs = Number(body.simulate_busy_ms || 0);
+        // FIFO queue of pending runs, drained when the busy lock expires.
+        thread.pendingRuns = thread.pendingRuns || [];
+        const drainQueue = () => {
+          if ((state.activeThreadLocks.get(tid) || 0) > Date.now()) return;
+          while (thread.pendingRuns.length > 0) {
+            const pending = thread.pendingRuns.shift();
+            const reply = {
+              role: 'assistant',
+              content: `[${assistant.name} v${assistant.version}] Run ${pending.runId} (success)`,
+            };
+            thread.values = {
+              ...thread.values,
+              messages: [...(thread.values.messages || []), ...pending.messages, reply],
+            };
+            thread.history.unshift({
+              checkpoint_id: uid('cp'),
+              thread_id: tid,
+              values: JSON.parse(JSON.stringify(thread.values)),
+              next: [],
+              metadata: { run_id: pending.runId, multitask_strategy: 'enqueue', run_status: 'success' },
+              created_at: nowIso(),
+            });
+            const rec = (state.threadRuns.get(tid) || []).find((r) => r.run_id === pending.runId);
+            if (rec) rec.status = 'success';
+          }
+          if (thread.pendingRuns.length === 0) thread.status = 'idle';
+          thread.updated_at = nowIso();
+        };
         if (holdMs > 0) {
           state.activeThreadLocks.set(tid, Date.now() + Math.min(holdMs, 10000));
           thread.status = 'busy';
           setTimeout(() => {
             if ((state.activeThreadLocks.get(tid) || 0) <= Date.now()) {
-              thread.status = 'idle';
+              drainQueue();
             }
           }, Math.min(holdMs, 10000) + 50);
         }
 
-        const runStatus = isBusy && strategy === 'enqueue' ? 'queued' : isBusy && strategy === 'interrupt' ? 'interrupted_prior' : 'success';
+        if (isBusy && strategy === 'enqueue') {
+          thread.pendingRuns.push({
+            runId,
+            messages: Array.isArray(body.input?.messages) ? body.input.messages : [],
+            created_at: nowIso(),
+          });
+          const runRecord = {
+            run_id: runId,
+            thread_id: tid,
+            assistant_id: assistant.assistant_id,
+            multitask_strategy: strategy,
+            status: 'queued',
+            checkpoint_id: null,
+            created_at: nowIso(),
+          };
+          state.threadRuns.get(tid).unshift(runRecord);
+          return sendJson(res, 202, runRecord);
+        }
+
+        const runStatus = isBusy && strategy === 'interrupt' ? 'interrupted_prior' : 'success';
         const incomingMessages = Array.isArray(body.input?.messages) ? body.input.messages : [];
         const reply = {
           role: 'assistant',

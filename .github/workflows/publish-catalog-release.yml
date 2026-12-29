@@ -25,6 +25,8 @@ jobs:
           CATALOG_REF: ${{ github.sha }}
         run: |
           node scripts/validate-and-build.mjs
+          npm install --no-save ajv@8
+          node scripts/validate-schema.mjs
           sha256sum registry.json > registry.json.sha256
 
       - name: Sign registry.json

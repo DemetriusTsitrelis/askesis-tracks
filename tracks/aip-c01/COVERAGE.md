@@ -3,7 +3,7 @@
 
 - **Track:** AWS AIP-C01 Workbench (`aip-c01`)
 - **Exam:** AWS Certified Generative AI Developer – Professional
-- **Version:** `1.2.0` (2026-Q4 (v1.2.0), reviewed 2026-12-29)
+- **Version:** `1.2.1` (2026-Q4 (v1.2.0), reviewed 2026-12-29)
 - **Alignment:** `official-aligned` (AWS · AIP-C01)
 - **Totals:** **99 skills** (**76 hands-on `lab`**, **23 `drill`**) across **16 labs**
 

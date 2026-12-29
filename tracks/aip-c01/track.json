@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.0",
+  "version": "1.2.1",
   "id": "aip-c01",
   "code": "AIP-C01",
   "title": "AWS AIP-C01 Workbench",
@@ -2450,10 +2450,9 @@
           "explanation": "Incorrect. Data is never used for base model training by default — no opt-out flag is needed."
         }
       ],
-      "correctIndex": 2,
       "correctIndices": [
         0,
-        1
+        2
       ],
       "takeaway": "Bedrock never trains base models on your data, and **`bedrock-runtime` Interface VPC Endpoint** keeps traffic 100% private."
     },

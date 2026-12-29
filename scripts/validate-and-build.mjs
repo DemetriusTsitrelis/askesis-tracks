@@ -55,7 +55,7 @@ function assertNoInlineLocaleMaps(node, dirName, path = '') {
   const keys = Object.keys(node);
   const localeKeys = keys.filter((k) => LOCALE_KEY.test(k));
   assert(
-    !(localeKeys.length >= 2 && localeKeys.length === keys.length && keys.includes('en')),
+    !(localeKeys.length >= 2 && localeKeys.length === keys.length),
     `${dirName}: inline locale map at ${path || '(root)'} — use a string in base content and localize via localizations`
   );
   for (const [k, v] of Object.entries(node)) {
@@ -116,12 +116,22 @@ function validateTrack(dirName, track, trackDir) {
   // coverage="drill" must have questions in that domain (diagnosticTrapQuestions or lab scenarios)
   const labDomainById = new Map(track.labs.map((l) => [l.id, l.domainId]));
   const domainQuestionCount = new Map();
+  const allQuestionIds = new Set();
   for (const q of track.diagnosticTrapQuestions || []) {
     domainQuestionCount.set(q.domainId, (domainQuestionCount.get(q.domainId) || 0) + 1);
+    allQuestionIds.add(q.id);
   }
   for (const [labId, dp] of Object.entries(track.decisionPractice || {})) {
     const dId = labDomainById.get(labId);
     if (dId) domainQuestionCount.set(dId, (domainQuestionCount.get(dId) || 0) + (dp?.scenarios?.length || 0));
+    for (const sc of dp?.scenarios || []) allQuestionIds.add(sc.id);
+  }
+  for (const d of track.domains) {
+    for (const task of d.tasks) {
+      for (const qid of task.questionIds || []) {
+        assert(allQuestionIds.has(qid), `${dirName}: task ${task.id} references unknown questionId ${qid}`);
+      }
+    }
   }
   for (const d of track.domains) {
     for (const task of d.tasks) {
@@ -135,6 +145,36 @@ function validateTrack(dirName, track, trackDir) {
   }
   const labIds = new Set();
   const stepIds = new Set();
+
+  // azure-host: az has no subscription env var, so every subscription-scoped
+  // `az` invocation must carry the conditional --subscription flag. Otherwise
+  // commands silently hit the CLI's default subscription while identity
+  // verification reports the selected one. Tenant/global groups are exempt.
+  if (track.provider === 'azure-host') {
+    const AZ_EXEMPT = /\baz\s+(login|logout|account\b|config\b|cloud\b|extension\b|feedback\b|survey\b|init\b|upgrade\b|version\b|rest\b|bicep\b|ad\b|--version|--help)/;
+    const checkAz = (command, where) => {
+      for (const m of String(command).matchAll(/(^|[^\w-])az\s+(\S+)/g)) {
+        const word = m[2];
+        const seg = String(command).slice(m.index);
+        if (word.startsWith('-') || AZ_EXEMPT.test(seg)) continue;
+        assert(
+          seg.includes('--subscription'),
+          `${dirName}: ${where} — az ${word} lacks --subscription pinning (use az\${AZURE_SUBSCRIPTION_ID:+ --subscription "$AZURE_SUBSCRIPTION_ID"} …)`
+        );
+      }
+    };
+    for (const lab of track.labs) {
+      for (const step of lab.steps || []) {
+        for (const [ci, c] of (step.commands || []).entries()) {
+          checkAz(c.command, `${lab.id}/${step.id}/commands[${ci}]`);
+        }
+        if (step.verification?.command) checkAz(step.verification.command, `${lab.id}/${step.id}/verification`);
+      }
+      for (const [ci, c] of (lab.teardownCommands || []).entries()) {
+        checkAz(c.command, `${lab.id}/teardownCommands[${ci}]`);
+      }
+    }
+  }
 
   for (const lab of track.labs) {
     assert(!labIds.has(lab.id), `${dirName}: duplicate lab id ${lab.id}`);
@@ -172,6 +212,10 @@ function validateTrack(dirName, track, trackDir) {
       q.correctIndices.length > 0 &&
       q.correctIndices.every((idx) => Number.isInteger(idx) && idx >= 0 && idx < q.options.length);
     assert(hasCi || hasCis, `${dirName}: ${loc} (${q.id}) missing valid correctIndex/correctIndices`);
+    assert(
+      !(hasCi && hasCis && !q.correctIndices.includes(q.correctIndex)),
+      `${dirName}: ${loc} (${q.id}) has conflicting correctIndex/correctIndices — the renderer grades by correctIndices`
+    );
     assert(typeof q.takeaway === 'string' && q.takeaway.trim().length > 0, `${dirName}: ${loc} (${q.id}) missing non-empty takeaway`);
     assert(!('examTakeaway' in q) && !('trapNote' in q), `${dirName}: ${loc} (${q.id}) must use takeaway instead of examTakeaway/trapNote`);
   };
