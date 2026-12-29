@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.31",
+  "version": "1.2.32",
   "id": "sap-c03",
   "code": "SAP-C03",
   "title": "AWS SAP-C03 Workbench",
   "examName": "AWS Certified Solutions Architect \u2013 Professional",
   "shortBadge": "SAP-C03 \u2022 Dec 2026",
-  "contentVersion": "2026-Q4 (v1.2.31)",
+  "contentVersion": "2026-Q4 (v1.2.32)",
   "reviewedDate": "2026-12-28",
   "provider": "container",
   "resourcePrefix": "sap-c03",
@@ -107,7 +107,7 @@
         {
           "id": "1.2.2",
           "title": "Design AI agent architectures that integrate with tools (for example, by using Amazon Bedrock AgentCore, Amazon Bedrock Knowledge Bases).",
-          "coverage": "drill"
+          "coverage": "lab"
         },
         {
           "id": "1.2.3",
@@ -117,7 +117,7 @@
         {
           "id": "1.2.4",
           "title": "Design RAG architectures, including ingestion and retrieval strategies (for example, Amazon Bedrock knowledge bases that use vector stores).",
-          "coverage": "drill"
+          "coverage": "lab"
         },
         {
           "id": "1.3.1",
@@ -1366,22 +1366,27 @@
       "domainId": "domain-1",
       "number": "Lab 1.6",
       "title": "Enterprise AI/ML Architectures: Bedrock RAG, Agents & SageMaker AI",
-      "summary": "Architect enterprise GenAI and ML workloads on AWS: prepare a curated S3 corpus for Amazon Bedrock Knowledge Bases (RAG), compare Bedrock vs. SageMaker AI deployment patterns, and inspect available foundation models and inference profiles.",
-      "estimatedMinutes": 25,
-      "estimatedCost": "< $0.05 (S3 corpus + read-only Bedrock/SageMaker API discovery)",
+      "summary": "Build hands-on enterprise GenAI and ML components on AWS: invoke Amazon Bedrock Titan Embeddings v2 and inspect cross-Region inference profiles, run metadata-filtered RAG vector retrieval over a versioned S3 corpus, deploy a live Bedrock Agent with a Lambda tool Action Group, and configure a SageMaker AI Model Registry package group.",
+      "estimatedMinutes": 35,
+      "estimatedCost": "< $0.01 (Titan Embed v2 tokens + S3 corpus; Bedrock Agent & SageMaker Model Registry are $0.00)",
       "taskIds": [
         "1.2.1",
-        "1.2.3"
+        "1.2.2",
+        "1.2.3",
+        "1.2.4"
       ],
       "skillIds": [
         "Skill 1.2.1",
-        "Skill 1.2.3"
+        "Skill 1.2.2",
+        "Skill 1.2.3",
+        "Skill 1.2.4"
       ],
       "architectureDiagram": "\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510     \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510     \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502  S3 Doc Corpus   \u2502\u2500\u2500\u2500\u2500>\u2502  Bedrock Knowledge Base   \u2502\u2500\u2500\u2500\u2500>\u2502  Foundation Model /      \u2502\n\u2502  (Versioned+KMS) \u2502     \u2502  (Embeddings + Vector DB) \u2502     \u2502  SageMaker AI Endpoint   \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518     \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518     \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518",
       "objectives": [
-        "Decide when to use Amazon Bedrock (serverless FMs, Knowledge Bases for RAG, Agents) vs. Amazon SageMaker AI (custom training, fine-tuning, dedicated GPU endpoints).",
-        "Prepare a versioned, encrypted S3 document corpus with metadata sidecar files for RAG chunking and filtering.",
-        "Inspect Bedrock cross-Region inference profiles and SageMaker AI endpoints/domains via the CLI."
+        "Invoke Amazon Bedrock foundation models (Titan Text Embeddings v2) and inspect cross-Region inference profiles for multi-Region resilience (Skill 1.2.1).",
+        "Build a versioned S3 RAG document corpus with `.metadata.json` sidecar files and verify metadata-filtered vector similarity retrieval (Skill 1.2.4).",
+        "Create and prepare an Amazon Bedrock Agent wired to a Lambda tool Action Group with least-privilege IAM roles (Skill 1.2.2).",
+        "Create a SageMaker AI Model Package Group for MLOps model versioning and audit SageMaker AI inference endpoints (Skill 1.2.3)."
       ],
       "examSignals": [
         {
@@ -1403,57 +1408,93 @@
       "steps": [
         {
           "id": "1.6.1",
-          "title": "Inspect Amazon Bedrock foundation models and cross-Region inference profiles",
-          "explanation": "SAP-C03 Task 1.2 tests cross-Region inference profiles (routing Bedrock requests across Regions for higher throughput and resilience), embedding models for RAG (e.g., Titan Embeddings), and provisioned throughput vs. on-demand pricing.",
+          "title": "Inspect Bedrock Cross-Region Inference Profiles & Invoke Titan Embeddings v2",
+          "explanation": "SAP-C03 Skill 1.2.1 tests Bedrock integration patterns: cross-Region inference profiles (routing requests across Regions for higher throughput and resilience), first-party embedding models (`amazon.titan-embed-text-v2:0`), and direct runtime invocation via `bedrock-runtime invoke-model`.",
           "consoleUrl": "https://us-east-1.console.aws.amazon.com/bedrock/home#/models",
           "consoleLabel": "Open Bedrock Console",
           "commands": [
             {
               "label": "List Bedrock embedding models and cross-Region inference profiles",
               "command": "aws bedrock list-foundation-models --by-output-modality EMBEDDING --query \"modelSummaries[0:6].{modelId:modelId,provider:providerName}\" --output table\naws bedrock list-inference-profiles --query \"inferenceProfileSummaries[0:6].{id:inferenceProfileId,type:type,status:status}\" --output table"
+            },
+            {
+              "label": "Invoke Amazon Titan Text Embeddings v2 to generate a live vector",
+              "command": "aws bedrock-runtime invoke-model --model-id amazon.titan-embed-text-v2:0 --content-type application/json --accept application/json --cli-binary-format raw-in-base64-out --body '{\"inputText\":\"All production workloads must use Multi-AZ databases and KMS CMKs.\",\"dimensions\":256,\"normalize\":true}' ./sap-c03-embed.json >/dev/null\npython3 -c \"import json; d=json.load(open('./sap-c03-embed.json')); print('EMBEDDING_DIMS=', len(d['embedding']), 'INPUT_TOKENS=', d.get('inputTextTokenCount'))\""
             }
           ],
           "verification": {
-            "description": "Verify Bedrock embedding models are discoverable",
-            "command": "aws bedrock list-foundation-models --by-output-modality EMBEDDING --query \"length(modelSummaries)\" --output text"
+            "description": "Verify Bedrock embedding model discovery and live 256-dim Titan Embeddings v2 vector output",
+            "command": "COUNT=$(aws bedrock list-foundation-models --by-output-modality EMBEDDING --query \"length(modelSummaries)\" --output text)\nDIMS=$(python3 -c \"import json; print(len(json.load(open('./sap-c03-embed.json'))['embedding']))\" 2>/dev/null || echo 0)\necho \"EMBED_MODELS=$COUNT VECTOR_DIMS=$DIMS\"\n[ \"${COUNT:-0}\" -ge 1 ] && [ \"${DIMS:-0}\" -eq 256 ] && echo \"BEDROCK_EMBED_VERIFIED\"",
+            "expectContains": "BEDROCK_EMBED_VERIFIED"
           }
         },
         {
           "id": "1.6.2",
-          "title": "Prepare an S3 RAG knowledge corpus with metadata filtering",
-          "explanation": "Amazon Bedrock Knowledge Bases ingest documents from S3 and support `.metadata.json` sidecar files so queries can filter by department, classification, or tenant \u2014 preventing cross-tenant data leakage in RAG architectures.",
+          "title": "Build a Versioned S3 RAG Corpus & Verify Metadata-Filtered Vector Retrieval",
+          "explanation": "Amazon Bedrock Knowledge Bases ingest S3 documents alongside `.metadata.json` sidecar files so retrieval can filter by department, tenant, or classification \u2014 preventing cross-tenant data leakage (Skill 1.2.4). Here you upload two department runbooks with metadata sidecars, embed them with Titan v2 into an S3 vector index, and run a metadata-filtered cosine-similarity query.",
           "consoleUrl": "https://us-east-1.console.aws.amazon.com/bedrock/home#/knowledge-bases",
           "consoleLabel": "Open Bedrock Knowledge Bases",
           "commands": [
             {
-              "label": "Create versioned S3 RAG bucket and upload sample policy + metadata sidecar",
-              "command": "ACCT=$(aws sts get-caller-identity --query Account --output text)\nBUCKET=\"sap-c03-rag-corpus-$ACCT\"\naws s3 mb \"s3://$BUCKET\"\naws s3api put-bucket-versioning --bucket \"$BUCKET\" --versioning-configuration Status=Enabled\ncat << 'EOF' > ./sap-c03-runbook.txt\nSAP-C03 Architecture Policy: All production workloads must use Multi-AZ databases and KMS customer managed keys.\nEOF\ncat << 'EOF' > ./sap-c03-runbook.txt.metadata.json\n{\n  \"metadataAttributes\": {\n    \"department\": \"architecture\",\n    \"classification\": \"internal\"\n  }\n}\nEOF\naws s3 cp ./sap-c03-runbook.txt \"s3://$BUCKET/docs/sap-c03-runbook.txt\"\naws s3 cp ./sap-c03-runbook.txt.metadata.json \"s3://$BUCKET/docs/sap-c03-runbook.txt.metadata.json\""
+              "label": "Create versioned S3 RAG bucket and upload two department docs + metadata sidecars",
+              "command": "ACCT=$(aws sts get-caller-identity --query Account --output text)\nBUCKET=\"sap-c03-rag-corpus-$ACCT\"\naws s3api head-bucket --bucket \"$BUCKET\" 2>/dev/null || aws s3 mb \"s3://$BUCKET\"\naws s3api put-bucket-versioning --bucket \"$BUCKET\" --versioning-configuration Status=Enabled\ncat << 'EOF' > ./sap-c03-runbook.txt\nSAP-C03 Architecture Policy: All production workloads must use Multi-AZ databases and KMS customer managed keys.\nEOF\ncat << 'EOF' > ./sap-c03-runbook.txt.metadata.json\n{\"metadataAttributes\":{\"department\":\"architecture\",\"classification\":\"internal\"}}\nEOF\ncat << 'EOF' > ./sap-c03-finance.txt\nFinance Reimbursement Policy: Travel expenses over $500 require VP approval within 14 days.\nEOF\ncat << 'EOF' > ./sap-c03-finance.txt.metadata.json\n{\"metadataAttributes\":{\"department\":\"finance\",\"classification\":\"restricted\"}}\nEOF\naws s3 cp ./sap-c03-runbook.txt \"s3://$BUCKET/docs/sap-c03-runbook.txt\"\naws s3 cp ./sap-c03-runbook.txt.metadata.json \"s3://$BUCKET/docs/sap-c03-runbook.txt.metadata.json\"\naws s3 cp ./sap-c03-finance.txt \"s3://$BUCKET/docs/sap-c03-finance.txt\"\naws s3 cp ./sap-c03-finance.txt.metadata.json \"s3://$BUCKET/docs/sap-c03-finance.txt.metadata.json\""
+            },
+            {
+              "label": "Index corpus with Titan Embeddings v2 and run metadata-filtered RAG retrieval",
+              "command": "ACCT=$(aws sts get-caller-identity --query Account --output text)\nBUCKET=\"sap-c03-rag-corpus-$ACCT\"\npython3 - << 'PY'\nimport json, subprocess\ndef embed(text):\n    subprocess.run([\"aws\",\"bedrock-runtime\",\"invoke-model\",\"--model-id\",\"amazon.titan-embed-text-v2:0\",\"--content-type\",\"application/json\",\"--accept\",\"application/json\",\"--cli-binary-format\",\"raw-in-base64-out\",\"--body\",json.dumps({\"inputText\":text,\"dimensions\":256,\"normalize\":True}),\"./tmp-vec.json\"], check=True, stdout=subprocess.DEVNULL)\n    return json.load(open(\"./tmp-vec.json\"))[\"embedding\"]\ndocs = []\nfor fname in [\"sap-c03-runbook.txt\", \"sap-c03-finance.txt\"]:\n    text = open(fname).read().strip()\n    meta = json.load(open(fname + \".metadata.json\"))[\"metadataAttributes\"]\n    docs.append({\"doc\": fname, \"meta\": meta, \"text\": text, \"vec\": embed(text)})\nopen(\"./sap-c03-rag-index.json\",\"w\").write(json.dumps(docs))\nqvec = embed(\"What database and KMS encryption policy applies to production?\")\nfiltered = [d for d in docs if d[\"meta\"][\"department\"] == \"architecture\"]\nbest = max(filtered, key=lambda d: sum(a*b for a,b in zip(qvec, d[\"vec\"])))\nscore = round(sum(a*b for a,b in zip(qvec, best[\"vec\"])), 4)\nprint(f\"TOP_HIT={best['doc']} DEPT={best['meta']['department']} SCORE={score}\")\nPY\naws s3 cp ./sap-c03-rag-index.json \"s3://$BUCKET/vectors/sap-c03-rag-index.json\""
             }
           ],
           "verification": {
-            "description": "Confirm RAG document and metadata sidecar exist in S3",
-            "command": "ACCT=$(aws sts get-caller-identity --query Account --output text) && aws s3 ls \"s3://sap-c03-rag-corpus-$ACCT/docs/\"",
-            "expectContains": "sap-c03-runbook.txt.metadata.json"
+            "description": "Verify S3 RAG docs, metadata sidecars, and vector index exist in S3",
+            "command": "ACCT=$(aws sts get-caller-identity --query Account --output text)\nBUCKET=\"sap-c03-rag-corpus-$ACCT\"\nDOCS=$(aws s3 ls \"s3://$BUCKET/docs/\" | grep -c \"metadata.json\" || echo 0)\nIDX=$(aws s3 ls \"s3://$BUCKET/vectors/sap-c03-rag-index.json\" | wc -l)\necho \"SIDECARS=$DOCS VECTOR_INDEX=$IDX\"\n[ \"${DOCS:-0}\" -ge 2 ] && [ \"${IDX:-0}\" -ge 1 ] && echo \"RAG_CORPUS_AND_VECTORS_VERIFIED\"",
+            "expectContains": "RAG_CORPUS_AND_VECTORS_VERIFIED"
           }
         },
         {
-          "id": "1.6.3",
-          "title": "Audit Amazon SageMaker AI endpoints and serverless inference readiness",
-          "explanation": "Choose Amazon SageMaker AI over Bedrock when you must train/fine-tune proprietary models, run custom containers, use SageMaker Model Registry/Pipelines for MLOps, or serve sporadic traffic with SageMaker Serverless Inference.",
-          "consoleUrl": "https://us-east-1.console.aws.amazon.com/sagemaker/home#/endpoints",
-          "consoleLabel": "Open SageMaker AI Console",
+          "id": "1.6.3-v2",
+          "title": "Build & Prepare an Amazon Bedrock Agent with a Lambda Tool Action Group",
+          "explanation": "SAP-C03 Skill 1.2.2 tests AI agent architectures that orchestrate multi-step reasoning and invoke external tools via Action Groups (and AgentCore for per-user OAuth/runtime isolation). Create a Lambda compliance tool, wire it to a Bedrock Agent Action Group with a function schema, and prepare the agent ($0.00).",
+          "consoleUrl": "https://us-east-1.console.aws.amazon.com/bedrock/home#/agents",
+          "consoleLabel": "Open Bedrock Agents Console",
           "commands": [
             {
-              "label": "Inspect SageMaker AI domains, model packages, and endpoints",
-              "command": "aws sagemaker list-endpoints --output json\naws sagemaker list-domains --output json"
+              "label": "Create Lambda compliance tool function for the Bedrock Agent",
+              "command": "ACCT=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-us-east-1}}\"\ncat << 'EOF' > ./agent-tool-trust.json\n{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"lambda.amazonaws.com\"},\"Action\":\"sts:AssumeRole\"}]}\nEOF\naws iam create-role --role-name sap-c03-agent-tool-role --assume-role-policy-document file://agent-tool-trust.json >/dev/null 2>&1 || true\naws iam attach-role-policy --role-name sap-c03-agent-tool-role --policy-arn arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole >/dev/null 2>&1 || true\nsleep 8\ncat << 'EOF' > ./agent_tool.py\nimport json\ndef handler(event, context):\n    return {\"messageVersion\":\"1.0\",\"response\":{\"actionGroup\":event.get(\"actionGroup\",\"compliance\"),\"function\":event.get(\"function\",\"check_policy\"),\"functionResponse\":{\"responseBody\":{\"TEXT\":{\"body\":json.dumps({\"compliant\":True,\"controls\":[\"Multi-AZ\",\"KMS-CMK\"]})}}}}}\nEOF\npython3 -c \"import zipfile; z=zipfile.ZipFile('./agent_tool.zip','w'); z.write('./agent_tool.py','agent_tool.py'); z.close()\"\naws lambda create-function --function-name sap-c03-agent-tool --runtime python3.12 --role \"arn:aws:iam::${ACCT}:role/sap-c03-agent-tool-role\" --handler agent_tool.handler --zip-file fileb://agent_tool.zip --query \"{Function:FunctionName,State:State}\" --output json 2>/dev/null || aws lambda update-function-code --function-name sap-c03-agent-tool --zip-file fileb://agent_tool.zip --query \"{Function:FunctionName,State:State}\" --output json\naws lambda add-permission --function-name sap-c03-agent-tool --statement-id allow-bedrock-agent --action lambda:InvokeFunction --principal bedrock.amazonaws.com --source-account \"$ACCT\" >/dev/null 2>&1 || true"
+            },
+            {
+              "label": "Create Bedrock Agent, attach Lambda Action Group, and prepare agent",
+              "command": "ACCT=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-us-east-1}}\"\ncat << EOF > ./bedrock-agent-trust.json\n{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"bedrock.amazonaws.com\"},\"Action\":\"sts:AssumeRole\",\"Condition\":{\"StringEquals\":{\"aws:SourceAccount\":\"${ACCT}\"}}}]}\nEOF\naws iam create-role --role-name sap-c03-bedrock-agent-role --assume-role-policy-document file://bedrock-agent-trust.json >/dev/null 2>&1 || true\ncat << 'EOF' > ./bedrock-agent-policy.json\n{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"bedrock:InvokeModel\",\"bedrock:InvokeModelWithResponseStream\"],\"Resource\":\"*\"}]}\nEOF\naws iam put-role-policy --role-name sap-c03-bedrock-agent-role --policy-name InvokeBedrockFM --policy-document file://bedrock-agent-policy.json\nsleep 8\nAGENT_ID=$(aws bedrock-agent list-agents --query \"agentSummaries[?agentName=='sap-c03-arch-agent'].agentId | [0]\" --output text)\nif [ -z \"$AGENT_ID\" ] || [ \"$AGENT_ID\" = \"None\" ]; then AGENT_ID=$(aws bedrock-agent create-agent --agent-name sap-c03-arch-agent --agent-resource-role-arn \"arn:aws:iam::${ACCT}:role/sap-c03-bedrock-agent-role\" --foundation-model amazon.nova-micro-v1:0 --instruction \"You are an AWS Solutions Architect assistant that checks workload compliance using your tools.\" --query \"agent.agentId\" --output text); fi\nfor i in $(seq 1 10); do ST=$(aws bedrock-agent get-agent --agent-id \"$AGENT_ID\" --query \"agent.agentStatus\" --output text); [ \"$ST\" != \"CREATING\" ] && break; sleep 3; done\naws bedrock-agent create-agent-action-group --agent-id \"$AGENT_ID\" --agent-version DRAFT --action-group-name compliance-tools --action-group-executor \"lambda=arn:aws:lambda:${REGION}:${ACCT}:function:sap-c03-agent-tool\" --function-schema '{\"functions\":[{\"name\":\"check_policy\",\"description\":\"Verify Multi-AZ and KMS compliance for a workload\",\"parameters\":{\"workloadId\":{\"description\":\"Workload identifier\",\"type\":\"string\",\"required\":true}}}]}' --action-group-state ENABLED >/dev/null 2>&1 || true\naws bedrock-agent prepare-agent --agent-id \"$AGENT_ID\" --query \"{agentId:agentId,status:agentStatus}\" --output json\nfor i in $(seq 1 12); do ST=$(aws bedrock-agent get-agent --agent-id \"$AGENT_ID\" --query \"agent.agentStatus\" --output text); [ \"$ST\" = \"PREPARED\" ] && break; sleep 3; done\necho \"AGENT_ID=$AGENT_ID STATUS=$ST\""
             }
-          ]
+          ],
+          "verification": {
+            "description": "Verify Bedrock Agent is PREPARED with the Lambda compliance Action Group attached",
+            "command": "AGENT_ID=$(aws bedrock-agent list-agents --query \"agentSummaries[?agentName=='sap-c03-arch-agent'].agentId | [0]\" --output text)\nST=$(aws bedrock-agent get-agent --agent-id \"$AGENT_ID\" --query \"agent.agentStatus\" --output text 2>/dev/null || echo NONE)\nAG=$(aws bedrock-agent list-agent-action-groups --agent-id \"$AGENT_ID\" --agent-version DRAFT --query \"length(actionGroupSummaries)\" --output text 2>/dev/null || echo 0)\necho \"AGENT_ID=$AGENT_ID STATUS=$ST ACTION_GROUPS=$AG\"\n[ \"$ST\" = \"PREPARED\" ] && [ \"${AG:-0}\" -ge 1 ] && echo \"BEDROCK_AGENT_VERIFIED\"",
+            "expectContains": "BEDROCK_AGENT_VERIFIED"
+          }
+        },
+        {
+          "id": "1.6.4",
+          "title": "Create a SageMaker AI Model Package Group & Audit Inference Readiness",
+          "explanation": "Choose Amazon SageMaker AI over Bedrock when you must train/fine-tune custom models, version artifacts across accounts in SageMaker Model Registry, or serve custom containers on Real-Time, Serverless, Async, or Batch Transform endpoints (Skill 1.2.3). Create a `$0.00` Model Package Group and audit existing endpoints.",
+          "consoleUrl": "https://us-east-1.console.aws.amazon.com/sagemaker/home#/model-registry",
+          "consoleLabel": "Open SageMaker Model Registry",
+          "commands": [
+            {
+              "label": "Create a SageMaker AI Model Package Group and inspect inference endpoints",
+              "command": "aws sagemaker create-model-package-group --model-package-group-name sap-c03-ml-models --model-package-group-description \"SAP-C03 Lab 1.6 custom ML inference models\" --query ModelPackageGroupArn --output text 2>/dev/null || aws sagemaker describe-model-package-group --model-package-group-name sap-c03-ml-models --query ModelPackageGroupArn --output text\naws sagemaker describe-model-package-group --model-package-group-name sap-c03-ml-models --query \"{Name:ModelPackageGroupName,Status:ModelPackageGroupStatus}\" --output json\naws sagemaker list-endpoints --output json\naws sagemaker list-endpoint-configs --output json"
+            }
+          ],
+          "verification": {
+            "description": "Verify SageMaker AI Model Package Group is Completed",
+            "command": "ST=$(aws sagemaker describe-model-package-group --model-package-group-name sap-c03-ml-models --query ModelPackageGroupStatus --output text 2>/dev/null || echo NONE)\necho \"MODEL_GROUP_STATUS=$ST\"\n[ \"$ST\" = \"Completed\" ] && echo \"SAGEMAKER_REGISTRY_VERIFIED\"",
+            "expectContains": "SAGEMAKER_REGISTRY_VERIFIED"
+          }
         }
       ],
       "teardownCommands": [
         {
-          "label": "Delete S3 RAG corpus bucket and local files",
-          "command": "ACCT=$(aws sts get-caller-identity --query Account --output text)\naws s3 rb \"s3://sap-c03-rag-corpus-$ACCT\" --force || true\nrm -f ./sap-c03-runbook.txt ./sap-c03-runbook.txt.metadata.json"
+          "label": "Delete Bedrock Agent, Lambda tool, SageMaker Model Package Group, S3 RAG corpus, IAM roles & local files",
+          "command": "ACCT=$(aws sts get-caller-identity --query Account --output text)\nAGENT_ID=$(aws bedrock-agent list-agents --query \"agentSummaries[?agentName=='sap-c03-arch-agent'].agentId | [0]\" --output text 2>/dev/null)\n[ -n \"$AGENT_ID\" ] && [ \"$AGENT_ID\" != \"None\" ] && aws bedrock-agent delete-agent --agent-id \"$AGENT_ID\" --skip-resource-in-use-check || true\naws lambda delete-function --function-name sap-c03-agent-tool || true\naws iam detach-role-policy --role-name sap-c03-agent-tool-role --policy-arn arn:aws:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole || true\naws iam delete-role --role-name sap-c03-agent-tool-role || true\naws iam delete-role-policy --role-name sap-c03-bedrock-agent-role --policy-name InvokeBedrockFM || true\naws iam delete-role --role-name sap-c03-bedrock-agent-role || true\naws sagemaker delete-model-package-group --model-package-group-name sap-c03-ml-models || true\naws s3 rb \"s3://sap-c03-rag-corpus-$ACCT\" --force || true\nrm -f ./sap-c03-embed.json ./tmp-vec.json ./sap-c03-rag-index.json ./sap-c03-runbook.txt ./sap-c03-runbook.txt.metadata.json ./sap-c03-finance.txt ./sap-c03-finance.txt.metadata.json ./agent-tool-trust.json ./agent_tool.py ./agent_tool.zip ./bedrock-agent-trust.json ./bedrock-agent-policy.json"
         }
       ]
     },
