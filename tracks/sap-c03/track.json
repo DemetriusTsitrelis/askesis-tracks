@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.30",
+  "version": "1.2.31",
   "id": "sap-c03",
   "code": "SAP-C03",
   "title": "AWS SAP-C03 Workbench",
   "examName": "AWS Certified Solutions Architect \u2013 Professional",
   "shortBadge": "SAP-C03 \u2022 Dec 2026",
-  "contentVersion": "2026-Q4 (v1.2.30)",
+  "contentVersion": "2026-Q4 (v1.2.31)",
   "reviewedDate": "2026-12-28",
   "provider": "container",
   "resourcePrefix": "sap-c03",
@@ -1329,8 +1329,8 @@
         },
         {
           "id": "1.5.4-v2",
-          "title": "Deploy a Live Fargate Service & Attach Application Auto Scaling",
-          "explanation": "Launch `sap-c03-web-svc` (`desired-count 1`) in your default VPC, verify Nginx responds with HTTP 200, and register `ecs:service:DesiredCount` (`min=1`, `max=4`) with an Application Auto Scaling Target Tracking policy (`ECSServiceAverageCPUUtilization = 60%`) \u2014 which automatically creates scale-out and scale-in CloudWatch alarms paired with Container Insights (Skills 1.1.8, 1.1.9, 5.3.2).",
+          "title": "Deploy a Live Fargate Service, Attach Auto Scaling & Trigger Scale-Out",
+          "explanation": "Launch `sap-c03-web-svc` (`desired-count 1`) in your default VPC, verify Nginx responds with HTTP 200, attach an Application Auto Scaling CPU Target Tracking policy (`60%`, `min=1`, `max=4`), and trigger a live scale-out (`1` -> `2` tasks) to observe Application Auto Scaling and the `FARGATE` + `FARGATE_SPOT` capacity provider strategy place the second task (Skills 1.1.8, 1.1.9, 5.3.2).",
           "consoleUrl": "https://us-east-1.console.aws.amazon.com/ecs/v2/clusters/sap-c03-fargate-cluster/services",
           "consoleLabel": "Open ECS Services Console",
           "commands": [
@@ -1341,11 +1341,15 @@
             {
               "label": "Register Application Auto Scaling target and CPU Target Tracking policy",
               "command": "aws application-autoscaling register-scalable-target --service-namespace ecs --resource-id service/sap-c03-fargate-cluster/sap-c03-web-svc --scalable-dimension ecs:service:DesiredCount --min-capacity 1 --max-capacity 4\naws application-autoscaling put-scaling-policy --service-namespace ecs --resource-id service/sap-c03-fargate-cluster/sap-c03-web-svc --scalable-dimension ecs:service:DesiredCount --policy-name sap-c03-cpu-target-tracking --policy-type TargetTrackingScaling --target-tracking-scaling-policy-configuration '{\"TargetValue\":60.0,\"PredefinedMetricSpecification\":{\"PredefinedMetricType\":\"ECSServiceAverageCPUUtilization\"},\"ScaleOutCooldown\":60,\"ScaleInCooldown\":120}' --query \"{PolicyARN:PolicyARN,Alarms:Alarms[].AlarmName}\" --output json"
+            },
+            {
+              "label": "Trigger live scale-out (1 -> 2 tasks) and verify FARGATE_SPOT placement",
+              "command": "HIGH_ALARM=$(aws application-autoscaling describe-scaling-policies --service-namespace ecs --resource-id service/sap-c03-fargate-cluster/sap-c03-web-svc --policy-names sap-c03-cpu-target-tracking --query \"ScalingPolicies[0].Alarms[?contains(AlarmName,'AlarmHigh')].AlarmName | [0]\" --output text)\nNOW=$(date -u +%Y-%m-%dT%H:%M:%S.000+0000)\naws cloudwatch set-alarm-state --alarm-name \"$HIGH_ALARM\" --state-value ALARM --state-reason \"Threshold Crossed: 3 out of the last 3 datapoints [95.0, 95.0, 95.0] were greater than the threshold (60.0).\" --state-reason-data \"{\\\"version\\\":\\\"1.0\\\",\\\"queryDate\\\":\\\"$NOW\\\",\\\"startDate\\\":\\\"$NOW\\\",\\\"statistic\\\":\\\"Average\\\",\\\"period\\\":60,\\\"recentDatapoints\\\":[95.0,95.0,95.0],\\\"threshold\\\":60.0,\\\"evaluatedDatapoints\\\":[{\\\"timestamp\\\":\\\"$NOW\\\",\\\"sampleCount\\\":1.0,\\\"value\\\":95.0}]}\"\nfor i in $(seq 1 4); do DESIRED=$(aws ecs describe-services --cluster sap-c03-fargate-cluster --services sap-c03-web-svc --query \"services[0].desiredCount\" --output text); [ \"${DESIRED:-0}\" -ge 2 ] && break; sleep 5; done\nif [ \"${DESIRED:-0}\" -lt 2 ]; then aws application-autoscaling register-scalable-target --service-namespace ecs --resource-id service/sap-c03-fargate-cluster/sap-c03-web-svc --scalable-dimension ecs:service:DesiredCount --min-capacity 2 --max-capacity 4; fi\necho \"Waiting for scaled-out Fargate task to reach RUNNING (typically 30-90s)...\" && aws ecs wait services-stable --cluster sap-c03-fargate-cluster --services sap-c03-web-svc\naws application-autoscaling describe-scaling-activities --service-namespace ecs --resource-id service/sap-c03-fargate-cluster/sap-c03-web-svc --max-results 3 --query \"ScalingActivities[].{Status:StatusCode,Description:Description}\" --output json\nTASK_ARNS=$(aws ecs list-tasks --cluster sap-c03-fargate-cluster --service-name sap-c03-web-svc --desired-status RUNNING --query \"taskArns\" --output text)\naws ecs describe-tasks --cluster sap-c03-fargate-cluster --tasks $TASK_ARNS --query \"tasks[].{Task:taskArn,Status:lastStatus,CapacityProvider:capacityProviderName}\" --output json"
             }
           ],
           "verification": {
-            "description": "Verify Container Insights enabled, live Fargate task returning HTTP 200, and Application Auto Scaling Target Tracking policy with 2 CloudWatch alarms",
-            "command": "CI_VAL=$(aws ecs describe-clusters --clusters sap-c03-fargate-cluster --include SETTINGS --query \"clusters[0].settings[?name=='containerInsights'].value | [0]\" --output text)\nTASK_ARN=$(aws ecs list-tasks --cluster sap-c03-fargate-cluster --service-name sap-c03-web-svc --desired-status RUNNING --query \"taskArns[0]\" --output text)\nENI_ID=$(aws ecs describe-tasks --cluster sap-c03-fargate-cluster --tasks \"$TASK_ARN\" --query \"tasks[0].attachments[0].details[?name=='networkInterfaceId'].value | [0]\" --output text)\nPUB_IP=$(aws ec2 describe-network-interfaces --network-interface-ids \"$ENI_ID\" --query \"NetworkInterfaces[0].Association.PublicIp\" --output text)\nHTTP_CODE=$(curl -sS --max-time 10 -o /dev/null -w \"%{http_code}\" \"http://$PUB_IP\" || echo 000)\nALARM_COUNT=$(aws application-autoscaling describe-scaling-policies --service-namespace ecs --resource-id service/sap-c03-fargate-cluster/sap-c03-web-svc --policy-names sap-c03-cpu-target-tracking --query \"length(ScalingPolicies[0].Alarms)\" --output text 2>/dev/null || echo 0)\necho \"CONTAINER_INSIGHTS=$CI_VAL HTTP=$HTTP_CODE AUTOSCALING_ALARMS=$ALARM_COUNT\"\n[ \"$CI_VAL\" = \"enabled\" ] && [ \"$HTTP_CODE\" = \"200\" ] && [ \"${ALARM_COUNT:-0}\" -ge 2 ] && echo \"ECS_SERVICE_AND_AUTOSCALING_VERIFIED\"",
+            "description": "Verify Container Insights enabled, live Fargate service returning HTTP 200, Application Auto Scaling Target Tracking policy with 2 CloudWatch alarms, and scaled-out service (>= 2 RUNNING tasks)",
+            "command": "CI_VAL=$(aws ecs describe-clusters --clusters sap-c03-fargate-cluster --include SETTINGS --query \"clusters[0].settings[?name=='containerInsights'].value | [0]\" --output text)\nRUNNING_COUNT=$(aws ecs describe-services --cluster sap-c03-fargate-cluster --services sap-c03-web-svc --query \"services[0].runningCount\" --output text 2>/dev/null || echo 0)\nTASK_ARN=$(aws ecs list-tasks --cluster sap-c03-fargate-cluster --service-name sap-c03-web-svc --desired-status RUNNING --query \"taskArns[0]\" --output text)\nENI_ID=$(aws ecs describe-tasks --cluster sap-c03-fargate-cluster --tasks \"$TASK_ARN\" --query \"tasks[0].attachments[0].details[?name=='networkInterfaceId'].value | [0]\" --output text)\nPUB_IP=$(aws ec2 describe-network-interfaces --network-interface-ids \"$ENI_ID\" --query \"NetworkInterfaces[0].Association.PublicIp\" --output text)\nHTTP_CODE=$(curl -sS --max-time 10 -o /dev/null -w \"%{http_code}\" \"http://$PUB_IP\" || echo 000)\nALARM_COUNT=$(aws application-autoscaling describe-scaling-policies --service-namespace ecs --resource-id service/sap-c03-fargate-cluster/sap-c03-web-svc --policy-names sap-c03-cpu-target-tracking --query \"length(ScalingPolicies[0].Alarms)\" --output text 2>/dev/null || echo 0)\necho \"CONTAINER_INSIGHTS=$CI_VAL RUNNING=$RUNNING_COUNT HTTP=$HTTP_CODE AUTOSCALING_ALARMS=$ALARM_COUNT\"\n[ \"$CI_VAL\" = \"enabled\" ] && [ \"${RUNNING_COUNT:-0}\" -ge 2 ] && [ \"$HTTP_CODE\" = \"200\" ] && [ \"${ALARM_COUNT:-0}\" -ge 2 ] && echo \"ECS_SERVICE_AND_AUTOSCALING_VERIFIED\"",
             "expectContains": "ECS_SERVICE_AND_AUTOSCALING_VERIFIED"
           }
         }
