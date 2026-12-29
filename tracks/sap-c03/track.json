@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.35",
+  "version": "1.2.36",
   "id": "sap-c03",
   "code": "SAP-C03",
   "title": "AWS SAP-C03 Workbench",
   "examName": "AWS Certified Solutions Architect \u2013 Professional",
   "shortBadge": "SAP-C03 \u2022 Dec 2026",
-  "contentVersion": "2026-Q4 (v1.2.35)",
+  "contentVersion": "2026-Q4 (v1.2.36)",
   "reviewedDate": "2026-12-28",
   "provider": "container",
   "resourcePrefix": "sap-c03",
@@ -4122,7 +4122,7 @@
       "teardownCommands": [
         {
           "label": "Delete both CloudFormation stacks, force-delete secret, and remove temp files",
-          "command": "aws cloudformation delete-stack --stack-name sap-c03-iac-stack || true\naws cloudformation delete-stack --stack-name sap-c03-imperative-stack || true\naws secretsmanager delete-secret --secret-id sap-c03/app/api-key --force-delete-without-recovery || true\nrm -f ./sap-c03-stack.yaml ./synth_imperative_stack.py ./sap-c03-imperative.json"
+          "command": "aws cloudformation delete-stack --stack-name sap-c03-iac-stack || true\naws cloudformation delete-stack --stack-name sap-c03-imperative-stack || true\necho \"Waiting for CloudFormation stacks to delete (typically 30-90s)...\"\naws cloudformation wait stack-delete-complete --stack-name sap-c03-iac-stack || true\naws cloudformation wait stack-delete-complete --stack-name sap-c03-imperative-stack || true\naws events delete-connection --name sap-c03-cfn-api-conn 2>/dev/null || true\naws secretsmanager delete-secret --secret-id sap-c03/app/api-key --force-delete-without-recovery || true\nrm -f ./sap-c03-stack.yaml ./synth_imperative_stack.py ./sap-c03-imperative.json"
         }
       ]
     },
