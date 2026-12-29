@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.34",
+  "version": "1.2.35",
   "id": "sap-c03",
   "code": "SAP-C03",
   "title": "AWS SAP-C03 Workbench",
   "examName": "AWS Certified Solutions Architect \u2013 Professional",
   "shortBadge": "SAP-C03 \u2022 Dec 2026",
-  "contentVersion": "2026-Q4 (v1.2.34)",
+  "contentVersion": "2026-Q4 (v1.2.35)",
   "reviewedDate": "2026-12-28",
   "provider": "container",
   "resourcePrefix": "sap-c03",
@@ -4529,7 +4529,7 @@
           "commands": [
             {
               "label": "Deploy and execute a Step Functions controlled-remediation workflow with Retry/Backoff + Catch circuit breaker",
-              "command": "ACCT=$(aws sts get-caller-identity --query Account --output text)\ncat << 'EOF' > ./sfn-remed-trust.json\n{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"states.amazonaws.com\"},\"Action\":\"sts:AssumeRole\"}]}\nEOF\naws iam create-role --role-name sap-c03-safe-remed-role --assume-role-policy-document file://sfn-remed-trust.json >/dev/null 2>&1 || true\nsleep 8\ncat << 'EOF' > ./sap-c03-safe-remed.asl.json\n{\"Comment\":\"Controlled remediation with bounded exponential backoff and circuit-breaker fallback\",\"StartAt\":\"AttemptRemediation\",\"States\":{\"AttemptRemediation\":{\"Type\":\"Pass\",\"Result\":{\"status\":\"REMEDIATED\",\"maxConcurrency\":\"10%\",\"maxErrors\":\"1\"},\"Retry\":[{\"ErrorEquals\":[\"States.TaskFailed\"],\"IntervalSeconds\":2,\"MaxAttempts\":3,\"BackoffRate\":2.0}],\"Catch\":[{\"ErrorEquals\":[\"States.ALL\"],\"Next\":\"CircuitBreakerTrip\"}],\"Next\":\"VerifyHealthy\"},\"VerifyHealthy\":{\"Type\":\"Succeed\"},\"CircuitBreakerTrip\":{\"Type\":\"Pass\",\"Result\":{\"status\":\"CIRCUIT_OPEN_ESCALATED\"},\"End\":true}}}\nEOF\nSM_ARN=$(aws stepfunctions list-state-machines --query \"stateMachines[?name=='sap-c03-safe-remediation'].stateMachineArn | [0]\" --output text)\nif [ -z \"$SM_ARN\" ] || [ \"$SM_ARN\" = \"None\" ]; then SM_ARN=$(aws stepfunctions create-state-machine --name sap-c03-safe-remediation --definition file://sap-c03-safe-remed.asl.json --role-arn \"arn:aws:iam::${ACCT}:role/sap-c03-safe-remed-role\" --query stateMachineArn --output text); fi\nEXEC_ARN=$(aws stepfunctions start-execution --state-machine-arn \"$SM_ARN\" --input '{\"target\":\"asg-web-01\"}' --query executionArn --output text)\nsleep 2\naws stepfunctions describe-execution --execution-arn \"$EXEC_ARN\" --query \"{Status:status,Output:output}\" --output json"
+              "command": "ACCT=$(aws sts get-caller-identity --query Account --output text)\ncat << 'EOF' > ./sfn-remed-trust.json\n{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"states.amazonaws.com\"},\"Action\":\"sts:AssumeRole\"}]}\nEOF\naws iam create-role --role-name sap-c03-safe-remed-role --assume-role-policy-document file://sfn-remed-trust.json >/dev/null 2>&1 || true\nsleep 8\ncat << 'EOF' > ./sap-c03-safe-remed.asl.json\n{\"Comment\":\"Controlled remediation with bounded exponential backoff and circuit-breaker fallback\",\"StartAt\":\"AttemptRemediation\",\"States\":{\"AttemptRemediation\":{\"Type\":\"Parallel\",\"Branches\":[{\"StartAt\":\"ExecuteBoundedAction\",\"States\":{\"ExecuteBoundedAction\":{\"Type\":\"Pass\",\"Result\":{\"status\":\"REMEDIATED\",\"maxConcurrency\":\"10%\",\"maxErrors\":\"1\"},\"End\":true}}}],\"Retry\":[{\"ErrorEquals\":[\"States.TaskFailed\"],\"IntervalSeconds\":2,\"MaxAttempts\":3,\"BackoffRate\":2.0}],\"Catch\":[{\"ErrorEquals\":[\"States.ALL\"],\"Next\":\"CircuitBreakerTrip\"}],\"Next\":\"VerifyHealthy\"},\"VerifyHealthy\":{\"Type\":\"Succeed\"},\"CircuitBreakerTrip\":{\"Type\":\"Pass\",\"Result\":{\"status\":\"CIRCUIT_OPEN_ESCALATED\"},\"End\":true}}}\nEOF\nSM_ARN=$(aws stepfunctions list-state-machines --query \"stateMachines[?name=='sap-c03-safe-remediation'].stateMachineArn | [0]\" --output text)\nif [ -z \"$SM_ARN\" ] || [ \"$SM_ARN\" = \"None\" ]; then SM_ARN=$(aws stepfunctions create-state-machine --name sap-c03-safe-remediation --definition file://sap-c03-safe-remed.asl.json --role-arn \"arn:aws:iam::${ACCT}:role/sap-c03-safe-remed-role\" --query stateMachineArn --output text); fi\nEXEC_ARN=$(aws stepfunctions start-execution --state-machine-arn \"$SM_ARN\" --input '{\"target\":\"asg-web-01\"}' --query executionArn --output text)\nsleep 2\naws stepfunctions describe-execution --execution-arn \"$EXEC_ARN\" --query \"{Status:status,Output:output}\" --output json"
             }
           ],
           "verification": {
