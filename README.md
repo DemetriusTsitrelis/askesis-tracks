@@ -39,7 +39,7 @@ schema/track.schema.json
 scripts/validate-and-build.mjs
 ```
 
-Askesis fetches the commit-pinned `registry.json` asset published on GitHub Releases (`catalog-vX.Y.Z`), compares installed vs. available track versions, verifies SHA-256 checksums, and installs or updates tracks into the user's local `userData/tracks/<id>/` directory without requiring an Electron reinstall.
+Askesis fetches `registry.json` published on GitHub Releases (`catalog-vX.Y.Z`), preferring the newest release whose `registry.json.sig` verifies against the ed25519 public key embedded in the app (see [SIGNING.md](./SIGNING.md)); it falls back to the SHA-256-pinned release baked into the app when no signed catalog verifies. It then compares installed vs. available track versions, verifies per-asset SHA-256 checksums, and installs or updates tracks into the user's local `userData/tracks/<id>/` directory without requiring an Electron reinstall.
 
 ## Updating or Adding a Track
 

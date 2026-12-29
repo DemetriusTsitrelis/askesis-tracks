@@ -49,7 +49,7 @@ function validateTrack(dirName, track, trackDir) {
   assert(typeof track.title === 'string' && track.title.length >= 3, `${dirName}: missing title`);
   assert(typeof track.examName === 'string' && track.examName.length >= 3, `${dirName}: missing examName`);
   assert(
-    ['aws-host', 'container', 'container-compose'].includes(track.provider),
+    ['aws-host', 'container', 'container-compose', 'azure-host', 'gcp-host'].includes(track.provider),
     `${dirName}: invalid provider ${track.provider}`
   );
   if (track.alignment !== undefined) {

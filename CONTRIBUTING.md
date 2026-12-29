@@ -106,6 +106,9 @@ See [`schema/track.schema.json`](./schema/track.schema.json) for the full formal
 4. **Providers:**
    - `container-compose`: Self-contained `$0` local stack under `tracks/<id>/stack/compose.yaml`. Must set `composeStack.id === track.id`, pick a unique loopback port (e.g. `8091+`) for any local UI, and include `composeStack.defaultEnv` for any shell env vars the learner terminal needs.
    - `container`: AWS CLI container workbench (uses the shared `aws-workbench` image).
+   - `aws-host`: AWS CLI on the learner's host shell (interactive fallback for AWS tracks).
+   - `azure-host`: Azure tracks — `az` CLI on the host; TopBar profile select lists subscriptions, region select lists locations.
+   - `gcp-host`: GCP tracks — `gcloud` CLI on the host; TopBar profile select lists named configurations, region select lists compute regions.
 5. **GHCR multi-arch images (for Compose stacks):**
    - Reference `ghcr.io/demetriustsitrelis/askesis-tracks/<image>:latest` in `compose.yaml` AND keep `build:` as an offline fallback.
    - Add the image entry to `.github/workflows/container-images.yml` so merges to `main` automatically publish multi-arch (`linux/amd64`, `linux/arm64`) images.
