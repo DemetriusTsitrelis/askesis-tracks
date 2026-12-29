@@ -27,12 +27,24 @@ jobs:
           node scripts/validate-and-build.mjs
           sha256sum registry.json > registry.json.sha256
 
+      - name: Sign registry.json
+        env:
+          CATALOG_SIGNING_KEY: ${{ secrets.CATALOG_SIGNING_KEY }}
+        run: |
+          if [ -n "$CATALOG_SIGNING_KEY" ]; then
+            node scripts/sign-registry.mjs
+          else
+            echo "CATALOG_SIGNING_KEY secret not set — publishing unsigned catalog (app falls back to pinned registry)"
+          fi
+
       - name: Publish GitHub Release with commit-pinned registry.json
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.ref_name }}
         run: |
-          gh release create "$TAG" registry.json registry.json.sha256 \
+          assets="registry.json registry.json.sha256"
+          [ -f registry.json.sig ] && assets="$assets registry.json.sig"
+          gh release create "$TAG" $assets \
             --title "Askesis Track Catalog ${TAG}" \
             --notes "Immutable commit-pinned track catalog built from commit \`${{ github.sha }}\`." \
             --verify-tag

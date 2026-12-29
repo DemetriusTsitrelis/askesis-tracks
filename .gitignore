@@ -1,2 +1,4 @@
 registry.json
 registry.json.sha256
+registry.json.sig
+catalog-signing-key.pem
