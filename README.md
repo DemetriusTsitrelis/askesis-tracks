@@ -19,6 +19,9 @@ Versioned certification track packs (curriculum, labs, decision practice, exam d
 | **GitLab CI/CD** | GitLab Certified CI/CD & DevSecOps | 6 domains (`100%`) | Local Compose (Real GitLab CE `linux/amd64` + GitLab Runner + Python 3.13 Workbench `:8095`) | `$0` (100% local containers) |
 | **Helm** | Helm & Kubernetes Packaging | 6 domains (`100%`) | Local Compose (`k3s` + `helm` v3 + Local OCI Registry & Status UI `:8096`) | `$0` (100% local containers) |
 | **Terraform 004** | HashiCorp Certified: Terraform Associate (`004`) | 5 domains (`100%`) | Local Compose (Terraform 1.17 + Floci AWS Emulator `:4566` + HTTP State Backend `:8097`) | `$0` (100% local containers) |
+| **AZ-104** | Microsoft Certified: Azure Administrator Associate | 5 domains (`20/20/25/20/15%`) | Host (`az` CLI) | Azure Sandbox subscription + small `$0.05` labs |
+| **ACE** | Google Cloud Certified: Associate Cloud Engineer | 4 domains (`20/30/20/30%`) | Host (`gcloud` CLI) | GCP project + free-tier-eligible `e2-micro` |
+| **AZ-900 ES** | Microsoft Certified: Azure Fundamentals (español) | 3 domains (`30/40/30%`) | Host (`az` CLI) | Azure Sandbox subscription + `$0`–`$0.02` labs |
 
 See **[ROADMAP_TRACKS.md](./ROADMAP_TRACKS.md)** for the backlog of candidate future certification tracks (AI Engineering, AI Security, Blue Team, CI/CD & DevSecOps, CNCF/Linux, and Multi-Cloud).
 
