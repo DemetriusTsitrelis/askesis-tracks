@@ -69,6 +69,13 @@
       "type": "string",
       "minLength": 2
     },
+    "scanRegions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$"
+      }
+    },
     "alignment": {
       "type": "object",
       "required": [
