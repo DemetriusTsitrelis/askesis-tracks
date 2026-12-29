@@ -1,0 +1,407 @@
+{
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "id": "az-104",
+  "code": "AZ-104",
+  "title": "Microsoft Azure Administrator (AZ-104) Workbench",
+  "examName": "Microsoft Certified: Azure Administrator Associate (AZ-104)",
+  "shortBadge": "AZ-104 • Dec 2026",
+  "contentVersion": "2026-Q4 (v1.0.0)",
+  "reviewedDate": "2026-12-29",
+  "provider": "azure-host",
+  "resourcePrefix": "az104",
+  "domains": [
+    {
+      "id": "az104-domain-1",
+      "number": 1,
+      "title": "Manage Azure Identities and Governance",
+      "shortTitle": "Identities & Governance",
+      "examWeight": 20,
+      "description": "Microsoft Entra ID, RBAC, subscriptions, management groups, resource groups, tags, and Azure Policy.",
+      "tasks": [
+        {
+          "id": "1.1",
+          "title": "Manage Microsoft Entra ID users, groups, and RBAC assignments.",
+          "coverage": "reading"
+        },
+        {
+          "id": "1.2",
+          "title": "Organize subscriptions and resources with resource groups and tags.",
+          "coverage": "lab"
+        }
+      ]
+    },
+    {
+      "id": "az104-domain-2",
+      "number": 2,
+      "title": "Implement and Manage Storage",
+      "shortTitle": "Storage",
+      "examWeight": 20,
+      "description": "Storage accounts, blob containers, access tiers, redundancy, and shared access signatures.",
+      "tasks": [
+        {
+          "id": "2.1",
+          "title": "Create and configure storage accounts and blob containers.",
+          "coverage": "lab"
+        },
+        {
+          "id": "2.2",
+          "title": "Choose redundancy (LRS/ZRS/GRS) and access tiers for data.",
+          "coverage": "drill"
+        }
+      ]
+    },
+    {
+      "id": "az104-domain-3",
+      "number": 3,
+      "title": "Deploy and Manage Azure Compute Resources",
+      "shortTitle": "Compute",
+      "examWeight": 25,
+      "description": "Virtual machines, availability options, Azure App Service, and container services.",
+      "tasks": [
+        {
+          "id": "3.1",
+          "title": "Provision and size virtual machines with SSH access.",
+          "coverage": "lab"
+        },
+        {
+          "id": "3.2",
+          "title": "Choose between VMs, App Service, ACI, and AKS for a workload.",
+          "coverage": "drill"
+        }
+      ]
+    },
+    {
+      "id": "az104-domain-4",
+      "number": 4,
+      "title": "Configure and Manage Virtual Networking",
+      "shortTitle": "Networking",
+      "examWeight": 20,
+      "description": "VNets, subnets, NSGs, peering, DNS, VPN Gateway, and ExpressRoute.",
+      "tasks": [
+        {
+          "id": "4.1",
+          "title": "Create VNets, subnets, and network security group rules.",
+          "coverage": "lab"
+        },
+        {
+          "id": "4.2",
+          "title": "Troubleshoot NSG effective rules and route tables.",
+          "coverage": "reading"
+        }
+      ]
+    },
+    {
+      "id": "az104-domain-5",
+      "number": 5,
+      "title": "Monitor and Maintain Azure Resources",
+      "shortTitle": "Monitor & Backup",
+      "examWeight": 15,
+      "description": "Azure Monitor, Log Analytics, alerts, Azure Backup, and Recovery Services vaults.",
+      "tasks": [
+        {
+          "id": "5.1",
+          "title": "Configure alerts and interpret Azure Monitor metrics.",
+          "coverage": "reading"
+        }
+      ]
+    }
+  ],
+  "labs": [
+    {
+      "id": "az104-lab-1-rg-storage",
+      "domainId": "az104-domain-2",
+      "number": "1",
+      "title": "Resource Groups, Storage Accounts & Blob Containers",
+      "summary": "Provision the foundational Azure management boundary (a resource group) and a tagged storage account, then create a blob container and upload an object — all with the Azure CLI and all resources tagged track=az104 so the Scan Resources audit can find leftovers.",
+      "estimatedMinutes": 25,
+      "estimatedCost": "$0.00–$0.02 USD (Standard_LRS storage is pennies per GB-month)",
+      "taskIds": [
+        "1.2",
+        "2.1"
+      ],
+      "skillIds": [
+        "Skill 1.2",
+        "Skill 2.1"
+      ],
+      "prerequisites": [
+        "Azure CLI installed (`az --version`)",
+        "An Azure subscription where you can create resource groups (`az login` complete)"
+      ],
+      "architectureDiagram": "Azure Subscription\n    └── Resource Group: rg-az104-lab   (tags: track=az104)\n        └── Storage Account: staz104<suffix>   (Standard_LRS)\n            └── Blob Container: lab-data\n                └── Object: hello.txt",
+      "objectives": [
+        "Create a resource group in a chosen Azure location",
+        "Provision a globally-unique Standard_LRS storage account with tags",
+        "Create a private blob container and upload/download a blob",
+        "Verify resources via `az` queries and clean them up"
+      ],
+      "steps": [
+        {
+          "id": "az104-1.1",
+          "title": "Set session variables and create the resource group",
+          "explanation": "Resource groups are the lifecycle boundary for everything in this lab — deleting the group deletes every resource inside, which is why teardown is a single command. Pick the location shown in the top bar, or keep eastus. `az group create` is idempotent, so re-running is safe.",
+          "commands": [
+            {
+              "label": "Create the lab resource group",
+              "command": "export LOC=eastus\nexport RG=rg-az104-lab\naz group create --name $RG --location $LOC --tags track=az104 --output table",
+              "note": "Tagging with track=az104 lets the Scan Resources button find leftovers later."
+            }
+          ],
+          "verification": {
+            "description": "Confirm the resource group exists and reports provisioningState=Succeeded",
+            "command": "az group list --tag track=az104 --query \"[?name=='rg-az104-lab'].{name:name,state:provisioningState,loc:location}\" -o tsv | grep -q Succeeded && echo 'AZ104_VERIFIED: resource group rg-az104-lab is provisioned' || (echo 'resource group missing or not provisioned' && exit 1)",
+            "expectContains": "AZ104_VERIFIED"
+          }
+        },
+        {
+          "id": "az104-1.2",
+          "title": "Create a globally-unique storage account",
+          "explanation": "Storage account names must be 3–24 chars, lowercase letters and digits only, and globally unique across all of Azure — the $RANDOM hex suffix handles that. Standard_LRS (locally redundant) is the cheapest tier and correct for throwaway lab data.",
+          "commands": [
+            {
+              "label": "Create the storage account",
+              "command": "export ST=staz104$(openssl rand -hex 4)\naz storage account create --name $ST --resource-group $RG --location $LOC --sku Standard_LRS --kind StorageV2 --tags track=az104 --output table\necho \"Storage account: $ST\"",
+              "note": "Jot down the printed name — the next steps reuse $ST."
+            }
+          ],
+          "verification": {
+            "description": "Confirm a track-tagged storage account exists in the lab resource group",
+            "command": "az storage account list --resource-group rg-az104-lab --query \"[?tags.track=='az104' && provisioningState=='Succeeded'].name\" -o tsv | grep -q . && echo 'AZ104_VERIFIED: storage account provisioned' || (echo 'no tagged storage account found' && exit 1)",
+            "expectContains": "AZ104_VERIFIED"
+          }
+        },
+        {
+          "id": "az104-1.3",
+          "title": "Create a blob container and upload an object",
+          "explanation": "Blob storage organizes objects into containers (like folders). `--auth-mode login` lets your signed-in `az` identity create the container and blob without an account key — the same RBAC-backed pattern the exam expects for production.",
+          "commands": [
+            {
+              "label": "Create container and upload a blob",
+              "command": "echo 'hello from az-104 lab' > hello.txt\naz storage container create --name lab-data --account-name $ST --auth-mode login --output table\naz storage blob upload --container-name lab-data --file hello.txt --name hello.txt --account-name $ST --auth-mode login --output table",
+              "note": "If upload fails with an authorization error, your account needs the 'Storage Blob Data Contributor' role — or fall back to --auth-mode key."
+            }
+          ],
+          "verification": {
+            "description": "Confirm the blob exists in the lab-data container",
+            "command": "ST=$(az storage account list -g rg-az104-lab --query \"[?tags.track=='az104'].name | [0]\" -o tsv)\naz storage blob list --container-name lab-data --account-name \"$ST\" --auth-mode login --query \"[].name\" -o tsv 2>/dev/null | grep -qx hello.txt && echo 'AZ104_VERIFIED: blob hello.txt present' || (echo 'blob not found' && exit 1)",
+            "expectContains": "AZ104_VERIFIED"
+          }
+        },
+        {
+          "id": "az104-1.4",
+          "title": "Inspect access tiers and redundancy options",
+          "explanation": "The exam probes when to pick Hot/Cool/Cold/Archive and LRS vs ZRS vs GRS. List the account's SKU and check the blob's tier — everything you created defaults to Hot + LRS.",
+          "commands": [
+            {
+              "label": "Show SKU, tier, and redundancy",
+              "command": "az storage account show --name $ST --resource-group $RG --query \"{sku:sku.name,accessTier:accessTier,httpsOnly:enableHttpsTrafficOnly}\" -o table\naz storage blob show --container-name lab-data --name hello.txt --account-name $ST --auth-mode login --query \"{tier:properties.blobTier,size:properties.contentLength}\" -o table"
+            }
+          ]
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Delete the whole lab (resource group deletes every resource inside it)",
+          "command": "az group delete --name rg-az104-lab --yes --no-wait"
+        },
+        {
+          "label": "Sweep any other az104-tagged resource groups",
+          "command": "for g in $(az group list --tag track=az104 --query '[].name' -o tsv); do az group delete -n \"$g\" --yes --no-wait; done"
+        },
+        {
+          "label": "Remove the temporary blob file",
+          "command": "rm -f ./hello.txt"
+        }
+      ],
+      "teardownNote": "Deletion is asynchronous with --no-wait; the group disappears within a minute. Storage has no standing charge once deleted."
+    },
+    {
+      "id": "az104-lab-2-vnet-vm",
+      "domainId": "az104-domain-4",
+      "number": "2",
+      "title": "Virtual Network, NSG Rule & a B1s Virtual Machine",
+      "summary": "Deploy the classic AZ-104 building block: a virtual network with one subnet, a network security group allowing SSH, and a tiny Standard_B1s Ubuntu VM. Cheap, fast, and the pattern behind most compute/networking exam questions.",
+      "estimatedMinutes": 30,
+      "estimatedCost": "$0.01–$0.05 USD (Standard_B1s ≈ $0.012/hr — delete the resource group when done)",
+      "taskIds": [
+        "3.1",
+        "4.1"
+      ],
+      "skillIds": [
+        "Skill 3.1",
+        "Skill 4.1"
+      ],
+      "prerequisites": [
+        "Azure CLI signed in (`az login`)",
+        "Lab 1 recommended but not required"
+      ],
+      "architectureDiagram": "Resource Group: rg-az104-net   (tags: track=az104)\n    ├── Virtual Network: vnet-az104  10.104.0.0/16\n    │   └── Subnet: snet-az104  10.104.1.0/24\n    │       └── VM: vm-az104  (Standard_B1s, Ubuntu 22.04)\n    └── NSG: nsg-az104\n        └── Rule 100: allow TCP/22 inbound",
+      "objectives": [
+        "Create a VNet with an address space and subnet",
+        "Attach an NSG and author an inbound allow rule",
+        "Deploy a B1s VM and confirm it reaches PowerState running",
+        "Tear everything down via the resource group"
+      ],
+      "steps": [
+        {
+          "id": "az104-2.1",
+          "title": "Create the network resource group and VNet",
+          "explanation": "Keep networking in its own resource group so teardown stays one command. `az network vnet create` makes the default subnet in the same call — the most common exam shorthand.",
+          "commands": [
+            {
+              "label": "Create RG, VNet, and subnet",
+              "command": "export LOC=eastus\nexport RG=rg-az104-net\naz group create -n $RG -l $LOC --tags track=az104 -o table\naz network vnet create -g $RG -n vnet-az104 --address-prefix 10.104.0.0/16 --subnet-name snet-az104 --subnet-prefix 10.104.1.0/24 --tags track=az104 -o table"
+            }
+          ],
+          "verification": {
+            "description": "Confirm the VNet and subnet exist in rg-az104-net",
+            "command": "az network vnet list -g rg-az104-net --query \"[?name=='vnet-az104'].{prefix:addressSpace.addressPrefixes[0],subnets:length(subnets)}\" -o tsv | grep -q '10.104.0.0/16' && echo 'AZ104_VERIFIED: vnet-az104 with /16 provisioned' || (echo 'vnet missing' && exit 1)",
+            "expectContains": "AZ104_VERIFIED"
+          }
+        },
+        {
+          "id": "az104-2.2",
+          "title": "Create an NSG and allow inbound SSH",
+          "explanation": "NSGs are stateful 5-tuple filters evaluated by priority (lower number wins). Azure's default rules already allow VNet-to-VNet and deny inbound internet — your rule only needs to open TCP/22 for SSH.",
+          "commands": [
+            {
+              "label": "Create NSG + SSH rule",
+              "command": "az network nsg create -g $RG -n nsg-az104 --tags track=az104 -o table\naz network nsg rule create -g $RG --nsg-name nsg-az104 -n allow-ssh --priority 100 --direction Inbound --access Allow --protocol Tcp --source-address-prefixes '*' --destination-port-ranges 22 -o table",
+              "note": "Source '*' is fine for a throwaway lab — restrict to your IP in real environments."
+            }
+          ],
+          "verification": {
+            "description": "Confirm the allow-ssh rule exists at priority 100",
+            "command": "az network nsg rule list -g rg-az104-net --nsg-name nsg-az104 --query \"[?name=='allow-ssh' && access=='Allow'].name\" -o tsv | grep -q allow-ssh && echo 'AZ104_VERIFIED: NSG rule allow-ssh active' || (echo 'rule missing' && exit 1)",
+            "expectContains": "AZ104_VERIFIED"
+          }
+        },
+        {
+          "id": "az104-2.3",
+          "title": "Deploy a Standard_B1s Ubuntu VM",
+          "explanation": "Standard_B1s is the cheapest burstable size (~$0.012/hr) and the workhorse of AZ-104 labs. `--generate-ssh-keys` drops a keypair in ~/.ssh; the VM lands in the lab subnet with a public IP.",
+          "commands": [
+            {
+              "label": "Create the VM",
+              "command": "az vm create -g $RG -n vm-az104 --image Ubuntu2204 --size Standard_B1s --vnet-name vnet-az104 --subnet snet-az104 --nsg nsg-az104 --authentication-type ssh --generate-ssh-keys --tags track=az104 -o table",
+              "note": "Takes 1–2 minutes. The JSON output includes publicIpAddress — you could ssh azureuser@<ip> to poke around."
+            }
+          ],
+          "verification": {
+            "description": "Confirm the VM is provisioned and running",
+            "command": "az vm list -g rg-az104-net -d --query \"[?name=='vm-az104' && powerState=='VM running'].name\" -o tsv | grep -q vm-az104 && echo 'AZ104_VERIFIED: vm-az104 is running' || (echo 'vm not running yet — wait a minute and retry' && exit 1)",
+            "expectContains": "AZ104_VERIFIED"
+          }
+        },
+        {
+          "id": "az104-2.4",
+          "title": "Challenge: check the VM's effective security rules",
+          "explanation": "In the portal, the VM's Networking blade shows 'effective security rules' — the merged view of subnet + NIC NSGs. The exam loves questions where a rule exists on the wrong NSG. Open the portal pane and find which NSG actually guards your VM's NIC.",
+          "consoleUrl": "https://portal.azure.com/#browse/Microsoft.Compute%2FVirtualMachines",
+          "consoleLabel": "Open VMs in Azure Portal",
+          "commands": [
+            {
+              "label": "CLI equivalent — list NSG associations",
+              "command": "az network nic list -g $RG --query '[].{nic:name,nsg:networkSecurityGroup.id,subnet:ipConfigurations[0].subnet.id}' -o table"
+            }
+          ],
+          "isChallenge": true
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Delete all lab networking + VM resources",
+          "command": "az group delete --name rg-az104-net --yes --no-wait"
+        },
+        {
+          "label": "Sweep any other az104-tagged groups",
+          "command": "for g in $(az group list --tag track=az104 --query '[].name' -o tsv); do az group delete -n \"$g\" --yes --no-wait; done"
+        }
+      ],
+      "teardownNote": "The B1s VM bills ~$0.012/hr while it exists — always delete the resource group when finished."
+    }
+  ],
+  "decisionPractice": {
+    "az104-lab-1-rg-storage": {
+      "scenarios": [
+        {
+          "id": "az104-dp-1",
+          "prompt": "A blob is accessed frequently for 30 days, then almost never for 2 years but must remain instantly retrievable within seconds when needed. Which tier + redundancy combo is the cheapest correct choice?",
+          "options": [
+            {
+              "label": "Hot tier + GRS for the whole retention period",
+              "explanation": "Hot + GRS is the most expensive combination; instant retrieval doesn't require Hot for rarely-read data."
+            },
+            {
+              "label": "Cool tier after 30 days + LRS",
+              "explanation": "Cool tier supports instant (millisecond) retrieval at a lower storage cost; LRS is the cheapest redundancy. Archive would fail the 'within seconds' requirement."
+            },
+            {
+              "label": "Archive tier after 30 days + LRS",
+              "explanation": "Archive is cheapest to store but rehydration takes hours — it violates the instant-retrieval requirement."
+            },
+            {
+              "label": "Cold tier after 30 days + ZRS",
+              "explanation": "Cold is valid but ZRS costs more than LRS for no stated durability need; Cool+LRS is the cheapest correct answer."
+            }
+          ],
+          "correctIndex": 1,
+          "takeaway": "Tier by retrieval latency, not just storage price: Hot/Cool/Cold read instantly; Archive rehydrates in hours. LRS unless the scenario states a durability or DR requirement."
+        }
+      ]
+    }
+  },
+  "diagnosticTrapQuestions": [
+    {
+      "id": "az104-tq-1",
+      "domainId": "az104-domain-4",
+      "topic": "NSG rule evaluation",
+      "prompt": "An NSG has rule 100 Allow TCP/22 and rule 110 Deny TCP/22 with identical source/destination. SSH still works. Why?",
+      "options": [
+        {
+          "label": "Allow always beats Deny regardless of priority",
+          "explanation": "Action type doesn't break ties — priority number does."
+        },
+        {
+          "label": "Lower priority number is evaluated first, so rule 100 matches and evaluation stops",
+          "explanation": "NSGs stop at the first matching rule. Priority 100 Allow matches before 110 Deny is ever evaluated."
+        },
+        {
+          "label": "The VM NIC ignores NSG rules",
+          "explanation": "NSGs absolutely apply to NICs and subnets; the deny rule is simply never reached."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "First match wins — lowest priority number. When SSH/RDP 'should be blocked' but isn't, look for a lower-numbered Allow shadowing the Deny."
+    },
+    {
+      "id": "az104-tq-2",
+      "domainId": "az104-domain-2",
+      "topic": "Storage account naming",
+      "prompt": "`az storage account create --name MyLab.Storage` fails instantly. What's wrong?",
+      "options": [
+        {
+          "label": "The name is already taken by another subscription",
+          "explanation": "Uniqueness failures are server-side and slower — this fails on client-side validation."
+        },
+        {
+          "label": "Storage names must be 3–24 lowercase letters/digits only — no capitals, dots, or dashes",
+          "explanation": "Naming constraints are enforced before any uniqueness check: lowercase alphanumeric only."
+        },
+        {
+          "label": "StorageV2 requires --kind explicitly",
+          "explanation": "StorageV2 is the default kind; the error is the name, not the flag."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Azure naming rules are instant-validation traps — memorize the storage account pattern (3–24, lowercase alnum, globally unique)."
+    }
+  ],
+  "alignment": {
+    "status": "official-partial",
+    "provider": "Microsoft Azure",
+    "blueprintVersion": "AZ-104",
+    "blueprintUrl": "https://learn.microsoft.com/en-us/credentials/certifications/azure-administrator/",
+    "reviewedDate": "2026-12-29"
+  }
+}

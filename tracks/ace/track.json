@@ -1,0 +1,359 @@
+{
+  "schemaVersion": 1,
+  "version": "1.0.0",
+  "id": "ace",
+  "code": "ACE",
+  "title": "Google Cloud Associate Cloud Engineer Workbench",
+  "examName": "Google Cloud Certified: Associate Cloud Engineer (ACE)",
+  "shortBadge": "ACE • Dec 2026",
+  "contentVersion": "2026-Q4 (v1.0.0)",
+  "reviewedDate": "2026-12-29",
+  "provider": "gcp-host",
+  "resourcePrefix": "ace",
+  "domains": [
+    {
+      "id": "ace-domain-1",
+      "number": 1,
+      "title": "Set Up a Cloud Solution Environment",
+      "shortTitle": "Setup & IAM",
+      "examWeight": 20,
+      "description": "Projects, billing, gcloud configuration, APIs, and IAM basics.",
+      "tasks": [
+        {
+          "id": "1.1",
+          "title": "Configure gcloud CLI, projects, and enabled APIs.",
+          "coverage": "lab"
+        },
+        {
+          "id": "1.2",
+          "title": "Apply least-privilege IAM roles to members and service accounts.",
+          "coverage": "reading"
+        }
+      ]
+    },
+    {
+      "id": "ace-domain-2",
+      "number": 2,
+      "title": "Plan and Deploy Compute & Networking",
+      "shortTitle": "Compute & Network",
+      "examWeight": 30,
+      "description": "Compute Engine, GKE, Cloud Run, VPCs, subnets, and firewall rules.",
+      "tasks": [
+        {
+          "id": "2.1",
+          "title": "Provision Compute Engine instances and VPC firewall rules.",
+          "coverage": "lab"
+        },
+        {
+          "id": "2.2",
+          "title": "Choose between Compute Engine, GKE, Cloud Run, and App Engine.",
+          "coverage": "drill"
+        }
+      ]
+    },
+    {
+      "id": "ace-domain-3",
+      "number": 3,
+      "title": "Deploy Storage and Data Solutions",
+      "shortTitle": "Storage & Data",
+      "examWeight": 20,
+      "description": "Cloud Storage buckets, storage classes, object lifecycle, and managed databases.",
+      "tasks": [
+        {
+          "id": "3.1",
+          "title": "Create Cloud Storage buckets and manage objects.",
+          "coverage": "lab"
+        },
+        {
+          "id": "3.2",
+          "title": "Pick storage classes and lifecycle rules for cost.",
+          "coverage": "drill"
+        }
+      ]
+    },
+    {
+      "id": "ace-domain-4",
+      "number": 4,
+      "title": "Manage Operations & Access",
+      "shortTitle": "Operations",
+      "examWeight": 30,
+      "description": "Cloud Monitoring, logging, quotas, service accounts, and cost controls.",
+      "tasks": [
+        {
+          "id": "4.1",
+          "title": "Inspect resources, logs, and usage with gcloud.",
+          "coverage": "lab"
+        },
+        {
+          "id": "4.2",
+          "title": "Interpret billing and quota constraints on deployments.",
+          "coverage": "reading"
+        }
+      ]
+    }
+  ],
+  "labs": [
+    {
+      "id": "ace-lab-1-project-bucket",
+      "domainId": "ace-domain-3",
+      "number": "1",
+      "title": "Project Setup & a Cloud Storage Bucket",
+      "summary": "Configure gcloud for the lab project and region, enable required APIs, then create a Cloud Storage bucket with labels and upload an object — everything labeled env=ace so the Scan Resources audit finds leftovers.",
+      "estimatedMinutes": 20,
+      "estimatedCost": "$0.00–$0.02 USD (Standard storage ~$0.02/GB-month)",
+      "taskIds": [
+        "1.1",
+        "3.1"
+      ],
+      "skillIds": [
+        "Skill 1.1",
+        "Skill 3.1"
+      ],
+      "prerequisites": [
+        "Google Cloud CLI installed (`gcloud --version`)",
+        "`gcloud auth login` + `gcloud auth application-default login` completed",
+        "A GCP project you own with billing enabled"
+      ],
+      "architectureDiagram": "GCP Project  (your active project)\n    ├── Enabled APIs: compute, storage\n    └── Cloud Storage bucket: gs://<project>-ace-lab\n        │   (labels: env=ace, location=us-east1)\n        └── Object: hello.txt",
+      "objectives": [
+        "Set the active gcloud configuration to a project and compute region",
+        "Enable the compute and storage service APIs",
+        "Create a labeled bucket and upload an object",
+        "Verify the bucket via `gcloud storage` and clean it up"
+      ],
+      "steps": [
+        {
+          "id": "ace-1.1",
+          "title": "Point gcloud at your project and enable APIs",
+          "explanation": "The top bar's configuration select mirrors CLOUDSDK_ACTIVE_CONFIG_NAME — these commands pin the *session* to the same project. `gcloud services enable` is idempotent and required before first use of each API.",
+          "commands": [
+            {
+              "label": "Show current config + enable APIs",
+              "command": "gcloud config list --format='text(core.account,core.project,compute.region)'\ngcloud services enable compute.googleapis.com storage.googleapis.com",
+              "note": "If core.project is empty: gcloud config set project YOUR_PROJECT_ID"
+            }
+          ],
+          "verification": {
+            "description": "Confirm the required APIs are enabled on the active project",
+            "command": "gcloud services list --enabled --filter='name:compute.googleapis.com OR name:storage.googleapis.com' --format='value(name)' | grep -c . | grep -q 2 && echo 'ACE_VERIFIED: compute + storage APIs enabled' || (echo 'missing APIs — check project/billing' && exit 1)",
+            "expectContains": "ACE_VERIFIED"
+          }
+        },
+        {
+          "id": "ace-1.2",
+          "title": "Create a labeled Cloud Storage bucket",
+          "explanation": "Bucket names are globally unique across all of GCP — suffixing your project id guarantees uniqueness. `--location` is a region name (not a zone); labels drive both billing reports and this track's resource scan.",
+          "commands": [
+            {
+              "label": "Create the bucket",
+              "command": "export BUCKET=$(gcloud config get-value project)-ace-lab\ngcloud storage buckets create gs://$BUCKET --location=us-east1 --uniform-bucket-level-access --labels=env=ace,track=ace\necho \"Bucket: gs://$BUCKET\"",
+              "note": "Uniform bucket-level access is the exam-recommended default — no per-object ACLs."
+            }
+          ],
+          "verification": {
+            "description": "Confirm the labeled bucket exists",
+            "command": "BUCKET=$(gcloud config get-value project)-ace-lab\ngcloud storage buckets describe gs://$BUCKET --format='value(labels.env)' 2>/dev/null | grep -q ace && echo 'ACE_VERIFIED: bucket labeled env=ace exists' || (echo 'bucket missing' && exit 1)",
+            "expectContains": "ACE_VERIFIED"
+          }
+        },
+        {
+          "id": "ace-1.3",
+          "title": "Upload an object and inspect its class",
+          "explanation": "Objects inherit the bucket's default storage class (Standard). Upload a file, then read back its storageClass and size — the same attributes lifecycle rules and the exam's cost questions key on.",
+          "commands": [
+            {
+              "label": "Upload + describe the object",
+              "command": "echo 'hello from ACE lab' > hello.txt\ngcloud storage cp hello.txt gs://$BUCKET/hello.txt\ngcloud storage objects describe gs://$BUCKET/hello.txt --format='table(name,storageClass,size,updated)'"
+            }
+          ],
+          "verification": {
+            "description": "Confirm hello.txt exists in the bucket",
+            "command": "BUCKET=$(gcloud config get-value project)-ace-lab\ngcloud storage ls gs://$BUCKET/hello.txt >/dev/null 2>&1 && echo 'ACE_VERIFIED: object hello.txt uploaded' || (echo 'object missing' && exit 1)",
+            "expectContains": "ACE_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Delete the bucket and its contents",
+          "command": "BUCKET=$(gcloud config get-value project)-ace-lab\ngcloud storage rm -r gs://$BUCKET"
+        },
+        {
+          "label": "Remove the temporary file",
+          "command": "rm -f ./hello.txt"
+        }
+      ],
+      "teardownNote": "Deleting the bucket removes all objects — no lingering storage charges."
+    },
+    {
+      "id": "ace-lab-2-vm-firewall",
+      "domainId": "ace-domain-2",
+      "number": "2",
+      "title": "Compute Engine VM + VPC Firewall Rule",
+      "summary": "Launch an e2-micro Compute Engine instance tagged env=ace in the lab VPC, then author a targeted firewall rule — the compute+networking pairing at the heart of the ACE exam.",
+      "estimatedMinutes": 25,
+      "estimatedCost": "$0.00–$0.05 USD (e2-micro is free-tier eligible in us regions; otherwise ~$0.007/hr)",
+      "taskIds": [
+        "2.1",
+        "4.1"
+      ],
+      "skillIds": [
+        "Skill 2.1",
+        "Skill 4.1"
+      ],
+      "prerequisites": [
+        "Lab 1 (project + APIs enabled)"
+      ],
+      "architectureDiagram": "VPC: default\n    ├── Firewall rule: ace-allow-http\n    │   └── ingress TCP/80 → target tag env=ace\n    └── VM: ace-vm-01  (e2-micro, zone us-east1-b)\n        └── network tag: env=ace",
+      "objectives": [
+        "Create a firewall rule scoped by network tag",
+        "Launch an e2-micro VM carrying that tag",
+        "Verify VM status and rule targeting with gcloud",
+        "Delete instance and rule"
+      ],
+      "steps": [
+        {
+          "id": "ace-2.1",
+          "title": "Create the tagged firewall rule first",
+          "explanation": "GCP firewall rules attach to targets via network tags — create the rule before the VM so the instance is reachable the moment it boots. `--target-tags=env=ace` scopes it to only the lab VM.",
+          "commands": [
+            {
+              "label": "Allow TCP/80 to env=ace targets",
+              "command": "gcloud compute firewall-rules create ace-allow-http --network=default --direction=INGRESS --action=ALLOW --rules=tcp:80 --target-tags=env=ace --source-ranges=0.0.0.0/0",
+              "note": "0.0.0.0/0 is lab-only — scope to your IP or IAP in production."
+            }
+          ],
+          "verification": {
+            "description": "Confirm the firewall rule exists and targets env=ace",
+            "command": "gcloud compute firewall-rules describe ace-allow-http --format='value(targetTags)' 2>/dev/null | grep -q 'env=ace' && echo 'ACE_VERIFIED: firewall rule targets env=ace' || (echo 'rule missing or mis-targeted' && exit 1)",
+            "expectContains": "ACE_VERIFIED"
+          }
+        },
+        {
+          "id": "ace-2.2",
+          "title": "Launch the e2-micro instance",
+          "explanation": "e2-micro is the free-tier-eligible shared-core type in us-* regions — the standard ACE answer for 'cheapest always-on VM'. `--tags=env=ace` binds it to the firewall rule from step 1.",
+          "commands": [
+            {
+              "label": "Create ace-vm-01",
+              "command": "export ZONE=us-east1-b\ngcloud compute instances create ace-vm-01 --zone=$ZONE --machine-type=e2-micro --tags=env=ace --labels=env=ace,track=ace --image-family=debian-12 --image-project=debian-cloud",
+              "note": "1–2 minutes to reach RUNNING."
+            }
+          ],
+          "verification": {
+            "description": "Confirm ace-vm-01 is RUNNING",
+            "command": "gcloud compute instances list --filter='name=ace-vm-01 AND status=RUNNING' --format='value(name)' | grep -q . && echo 'ACE_VERIFIED: ace-vm-01 running' || (echo 'vm not running yet — retry in a minute' && exit 1)",
+            "expectContains": "ACE_VERIFIED"
+          }
+        },
+        {
+          "id": "ace-2.3",
+          "title": "Verify the firewall actually applies",
+          "explanation": "The exam loves 'rule exists but doesn't apply' traps. `--source-ranges` + `--target-tags` both must match; list effective rules on the instance to prove the binding.",
+          "commands": [
+            {
+              "label": "Show effective firewall rules for the VM",
+              "command": "gcloud compute firewall-rules list --filter='targetTags:env=ace' --format='table(name,direction,priority,sourceRanges.list():label=SRC,allowed)'"
+            }
+          ],
+          "consoleUrl": "https://console.cloud.google.com/compute/instances",
+          "consoleLabel": "Open VM instances in Cloud Console"
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Delete the VM",
+          "command": "gcloud compute instances delete ace-vm-01 --zone=us-east1-b --quiet"
+        },
+        {
+          "label": "Delete the firewall rule",
+          "command": "gcloud compute firewall-rules delete ace-allow-http --quiet"
+        }
+      ],
+      "teardownNote": "e2-micro is free-tier eligible but only one per region per month — don't leave it running."
+    }
+  ],
+  "decisionPractice": {
+    "ace-lab-2-vm-firewall": {
+      "scenarios": [
+        {
+          "id": "ace-dp-1",
+          "prompt": "A team wants an always-on VM for a tiny internal tool at minimum cost, running in a US region. Which machine type is the best ACE answer?",
+          "options": [
+            {
+              "label": "e2-micro",
+              "explanation": "e2-micro is free-tier eligible in us-east1/us-west1/us-central1 and the standard 'cheapest always-on' answer."
+            },
+            {
+              "label": "n2-standard-2 with a 1-year CUD",
+              "explanation": "Committed-use discounts help but n2-standard-2 is massively oversized and still bills."
+            },
+            {
+              "label": "e2-medium preemptible/spot",
+              "explanation": "Spot VMs can be preempted — 'always-on' rules them out."
+            },
+            {
+              "label": "n1-standard-1",
+              "explanation": "Costs more than e2-micro for a tiny tool; not the minimum-cost answer."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Memorize the cheap-tier ladder: e2-micro (free-tier eligible in us regions) → e2-small → e2-medium. 'Always-on' disqualifies Spot/preemptible."
+        }
+      ]
+    }
+  },
+  "diagnosticTrapQuestions": [
+    {
+      "id": "ace-tq-1",
+      "domainId": "ace-domain-2",
+      "topic": "Firewall rule targeting",
+      "prompt": "A firewall rule allows tcp:80 on the default VPC but the VM still can't be reached. The rule's target is '--target-tags=web'. The VM has no tags. What's the fix?",
+      "options": [
+        {
+          "label": "Recreate the rule with --direction=EGRESS",
+          "explanation": "Inbound reachability is INGRESS; the rule direction was already correct."
+        },
+        {
+          "label": "Add the network tag 'web' to the VM (or change the rule's target)",
+          "explanation": "Targeted rules only apply to instances carrying the tag — without it, the VM sees no allow rule."
+        },
+        {
+          "label": "Delete the default deny rule",
+          "explanation": "There is no deletable default-deny; implied deny exists, but your allow just isn't binding to this VM."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Firewall rules bind via network tags or service accounts — 'rule exists' ≠ 'rule applies'. Check instance tags first."
+    },
+    {
+      "id": "ace-tq-2",
+      "domainId": "ace-domain-3",
+      "topic": "Bucket naming",
+      "prompt": "`gcloud storage buckets create gs://My_Project.Lab` fails immediately. Why?",
+      "options": [
+        {
+          "label": "Bucket names must be globally unique",
+          "explanation": "True but not the instant-failure cause — this name violates syntax rules before uniqueness is even checked."
+        },
+        {
+          "label": "Bucket names allow only lowercase letters, digits, dashes, underscores, and dots — no capitals",
+          "explanation": "Uppercase letters fail client-side naming validation."
+        },
+        {
+          "label": "Buckets require a --project flag",
+          "explanation": "The active gcloud project is used by default; the name is the problem."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Same class of trap as Azure storage naming — syntax validation precedes uniqueness."
+    }
+  ],
+  "alignment": {
+    "status": "official-partial",
+    "provider": "Google Cloud",
+    "blueprintVersion": "ACE",
+    "blueprintUrl": "https://cloud.google.com/learn/certification/cloud-engineer",
+    "reviewedDate": "2026-12-29"
+  }
+}
