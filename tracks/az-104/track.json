@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.3",
+  "version": "1.1.4",
   "id": "az-104",
   "code": "AZ-104",
   "title": "Microsoft Azure Administrator (AZ-104) Workbench",
@@ -745,8 +745,8 @@
             }
           ],
           "verification": {
-            "description": "Confirm the vault is gone or protected — both outcomes complete this step",
-            "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} backup vault show -g rg-az104-lab -n rsv-az104 -o none 2>/dev/null && echo 'AZ104_VERIFIED: vault still present (soft-delete protection refused deletion)' || echo 'AZ104_VERIFIED: vault deleted or absent'",
+            "description": "Confirm the vault is gone or protected — both outcomes complete this step; a failed lookup does not",
+            "command": "out=$(az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} backup vault show -g rg-az104-lab -n rsv-az104 2>&1); rc=$?\nif [ $rc -eq 0 ]; then echo 'AZ104_VERIFIED: vault still present (soft-delete protection refused deletion)';\nelif echo \"$out\" | grep -qiE 'not.?found|does not exist|ResourceNotFound'; then echo 'AZ104_VERIFIED: vault deleted or absent';\nelse printf '%s\\n' \"$out\"; echo 'vault check failed'; exit 1; fi",
             "expectContains": "AZ104_VERIFIED"
           }
         }
