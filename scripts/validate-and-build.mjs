@@ -148,12 +148,13 @@ function validateTrack(dirName, track, trackDir) {
   // questionIds, or a same-domain drill whose topic names the task (the app's
   // inference regex). A bare non-empty domain bank is NOT coverage — any correct
   // answer in the domain would count toward the task.
-  const allDrills = [
-    ...(track.diagnosticTrapQuestions || []).map((q) => ({ domainId: q.domainId, topic: q.topic })),
-    ...Object.entries(track.decisionPractice || {}).flatMap(([labId, dp]) =>
-      (dp?.scenarios || []).map((sc) => ({ domainId: labDomainById.get(labId), topic: sc.prompt }))
-    ),
-  ];
+  // The app's topic-name inference scans diagnosticTrapQuestions only — a
+  // scenario tagged with a task id is exercised through its lab's taskIds
+  // mapping, so it cannot satisfy a drill link here.
+  const allDrills = (track.diagnosticTrapQuestions || []).map((q) => ({
+    domainId: q.domainId,
+    topic: q.topic,
+  }));
   for (const d of track.domains) {
     for (const task of d.tasks) {
       if (task.coverage === 'drill') {
@@ -187,19 +188,62 @@ function validateTrack(dirName, track, trackDir) {
     // Exemption is per-invocation on the FIRST token after `az` — testing the
     // rest of the whole command lets `az group list; az ad user list` slide
     // through on the second (exempt) call.
-    const AZ_EXEMPT_WORD = /^(login|logout|account|config|cloud|extension|feedback|survey|init|upgrade|version|rest|bicep|ad|--version|--help)\b/;
+    const AZ_EXEMPT_WORD = /^(login|logout|config|cloud|extension|feedback|survey|init|upgrade|version|bicep|ad|--version|--help)\b/;
     const AZ_INVOKE = /\baz(?:\$\{AZURE_SUBSCRIPTION_ID:[^}]*\})?\s+(\S+)/g;
     const AZ_PIN = /\$\{AZURE_SUBSCRIPTION_ID:\+\s*--subscription[^}]*\}|--subscription\b/;
+    const cutInvocation = (cmd, start, end) => {
+      // The invocation's args end at the first `;`, `|`, `&`, or newline OUTSIDE
+      // quotes — quoted delimiters (JMESPath filters, echo text) must not
+      // truncate the segment, and an unquoted cut must not be missed.
+      let quote = null;
+      for (let i = start; i < end; i++) {
+        const ch = cmd[i];
+        if (quote) {
+          if (ch === quote) quote = null;
+          continue;
+        }
+        if (ch === '"' || ch === "'") {
+          quote = ch;
+          continue;
+        }
+        if (ch === ';' || ch === '|' || ch === '&' || ch === '\n' || ch === '\r') {
+          return cmd.slice(start, i);
+        }
+      }
+      return cmd.slice(start, end);
+    };
     const checkAz = (command, where) => {
       const cmd = String(command);
       const matches = [...cmd.matchAll(AZ_INVOKE)];
       for (const [i, m] of matches.entries()) {
         const word = m[1];
+        const seg = cutInvocation(cmd, m.index, matches[i + 1]?.index ?? cmd.length);
+        const toks = seg
+          .replace(/\$\{AZURE_SUBSCRIPTION_ID:[^}]*\}/g, ' ')
+          .split(/\s+/)
+          .filter(Boolean);
+        const sub = toks[2];
+        if (word === 'account') {
+          // `az account set` mutates the CLI default — not exempt; it must carry
+          // an explicit subscription argument. Read-only forms stay exempt.
+          if (sub === 'set') {
+            assert(
+              AZ_PIN.test(seg) || /(?:^|\s)-n\b/.test(seg),
+              `${dirName}: ${where} — az account set mutates the CLI default and must carry an explicit --subscription`
+            );
+          }
+          continue;
+        }
+        if (word === 'rest') {
+          // az rest calls ARM directly — exempt only when subscription-scoped
+          // via pin or an explicit /subscriptions/ URL.
+          assert(
+            AZ_PIN.test(seg) || /\/subscriptions\//i.test(seg),
+            `${dirName}: ${where} — az rest needs --subscription pinning or a /subscriptions/ URL`
+          );
+          continue;
+        }
         if (word.startsWith('-') || AZ_EXEMPT_WORD.test(word)) continue;
-        // The invocation's args end at the next az call or shell delimiter —
-        // a --subscription later in the line belongs to another invocation.
-        const end = matches[i + 1]?.index ?? cmd.length;
-        const seg = cmd.slice(m.index, end).split(/;|&&|\|\||\||\r?\n/, 1)[0];
         assert(
           AZ_PIN.test(seg),
           `${dirName}: ${where} — az ${word} lacks --subscription pinning (use az\${AZURE_SUBSCRIPTION_ID:+ --subscription "$AZURE_SUBSCRIPTION_ID"} …)`
