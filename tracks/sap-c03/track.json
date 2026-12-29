@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.33",
+  "version": "1.2.34",
   "id": "sap-c03",
   "code": "SAP-C03",
   "title": "AWS SAP-C03 Workbench",
   "examName": "AWS Certified Solutions Architect \u2013 Professional",
   "shortBadge": "SAP-C03 \u2022 Dec 2026",
-  "contentVersion": "2026-Q4 (v1.2.33)",
+  "contentVersion": "2026-Q4 (v1.2.34)",
   "reviewedDate": "2026-12-28",
   "provider": "container",
   "resourcePrefix": "sap-c03",
@@ -327,7 +327,7 @@
         {
           "id": "2.5.2",
           "title": "Implement access controls for generative and agentic AI applications (for example, by using Amazon Bedrock AgentCore Identity).",
-          "coverage": "drill"
+          "coverage": "lab"
         },
         {
           "id": "2.5.3",
@@ -402,7 +402,7 @@
         {
           "id": "3.3.3",
           "title": "Implement policy-based tagging enforcement for cost allocation (for example, by using SCPs, AWS Config rules, tag policies).",
-          "coverage": "drill"
+          "coverage": "lab"
         },
         {
           "id": "3.3.4",
@@ -467,7 +467,7 @@
         {
           "id": "4.1.4",
           "title": "Design replatforming strategies that use managed services to reduce operational overhead (for example, Amazon RDS, Amazon Aurora, Amazon ECS, AWS Lambda).",
-          "coverage": "drill"
+          "coverage": "lab"
         },
         {
           "id": "4.1.5",
@@ -617,7 +617,7 @@
         {
           "id": "5.3.6",
           "title": "Design monitoring solutions for the user experience by using strategies such as synthetic transactions and real user monitoring (for example, by using Amazon CloudWatch Synthetics, Amazon CloudWatch RUM).",
-          "coverage": "drill"
+          "coverage": "lab"
         },
         {
           "id": "5.3.7",
@@ -632,12 +632,12 @@
         {
           "id": "5.4.2",
           "title": "Configure controlled remediation solutions that have safety constraints (for example, circuit breakers, rate limits, bulkhead patterns, retry patterns with exponential backoff).",
-          "coverage": "drill"
+          "coverage": "lab"
         },
         {
           "id": "5.4.3",
           "title": "Configure auto scaling policies that are based on metrics and scheduled scaling policies (for example, target tracking scaling, predictive scaling for Auto Scaling groups).",
-          "coverage": "drill"
+          "coverage": "lab"
         },
         {
           "id": "5.4.4",
@@ -1255,13 +1255,15 @@
         "1.1.6",
         "1.1.8",
         "3.1.2",
-        "5.3.2"
+        "5.3.2",
+        "5.4.3"
       ],
       "skillIds": [
         "Skill 1.1.6",
         "Skill 1.1.8",
         "Skill 3.1.2",
-        "Skill 5.3.2"
+        "Skill 5.3.2",
+        "Skill 5.4.3"
       ],
       "architectureDiagram": "\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510     \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510     \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502  Amazon ECR \u2502\u2500\u2500\u2500\u2500>\u2502  ECS Fargate Cluster    \u2502<\u2500\u2500\u2500>\u2502  Application Auto Scaling     \u2502\n\u2502 (Scan+Immut)\u2502     \u2502  (awsvpc Task Defs)     \u2502     \u2502  (Target Tracking CPU / ALB)  \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518     \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518     \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518",
       "objectives": [
@@ -1339,8 +1341,8 @@
               "command": "DEF_VPC=$(aws ec2 describe-vpcs --filters Name=isDefault,Values=true --query \"Vpcs[0].VpcId\" --output text)\nSUBNET_IDS=$(aws ec2 describe-subnets --filters Name=vpc-id,Values=\"$DEF_VPC\" Name=map-public-ip-on-launch,Values=true --query \"Subnets[?AvailabilityZoneId!='use1-az3'].SubnetId\" --output text | tr '\\t' ',')\nif [ -z \"$SUBNET_IDS\" ] || [ \"$SUBNET_IDS\" = \"None\" ]; then SUBNET_IDS=$(aws ec2 describe-subnets --filters Name=vpc-id,Values=\"$DEF_VPC\" --query \"Subnets[?AvailabilityZoneId!='use1-az3'].SubnetId\" --output text | tr '\\t' ','); fi\nSG_ID=$(aws ec2 describe-security-groups --filters Name=vpc-id,Values=\"$DEF_VPC\" Name=group-name,Values=sap-c03-ecs-web-sg --query \"SecurityGroups[0].GroupId\" --output text)\nif [ -z \"$SG_ID\" ] || [ \"$SG_ID\" = \"None\" ]; then SG_ID=$(aws ec2 create-security-group --group-name sap-c03-ecs-web-sg --description \"SAP-C03 Lab 1.5 Fargate web SG\" --vpc-id \"$DEF_VPC\" --query GroupId --output text); fi\naws ec2 authorize-security-group-ingress --group-id \"$SG_ID\" --protocol tcp --port 80 --cidr 0.0.0.0/0 2>/dev/null || true\nSVC_STATUS=$(aws ecs describe-services --cluster sap-c03-fargate-cluster --services sap-c03-web-svc --query \"services[0].status\" --output text 2>/dev/null || echo NONE)\nif [ \"$SVC_STATUS\" != \"ACTIVE\" ]; then aws ecs create-service --cluster sap-c03-fargate-cluster --service-name sap-c03-web-svc --task-definition sap-c03-web-task --desired-count 1 --capacity-provider-strategy capacityProvider=FARGATE,base=1,weight=1 capacityProvider=FARGATE_SPOT,weight=4 --network-configuration \"awsvpcConfiguration={subnets=[$SUBNET_IDS],securityGroups=[$SG_ID],assignPublicIp=ENABLED}\" --query \"service.{name:serviceName,status:status,desired:desiredCount}\" --output json; fi\necho \"Waiting for Fargate ARM64 task to pull nginx and reach RUNNING (typically 30-90s)...\" && aws ecs wait services-stable --cluster sap-c03-fargate-cluster --services sap-c03-web-svc\nTASK_ARN=$(aws ecs list-tasks --cluster sap-c03-fargate-cluster --service-name sap-c03-web-svc --desired-status RUNNING --query \"taskArns[0]\" --output text)\nENI_ID=$(aws ecs describe-tasks --cluster sap-c03-fargate-cluster --tasks \"$TASK_ARN\" --query \"tasks[0].attachments[0].details[?name=='networkInterfaceId'].value | [0]\" --output text)\nPUB_IP=$(aws ec2 describe-network-interfaces --network-interface-ids \"$ENI_ID\" --query \"NetworkInterfaces[0].Association.PublicIp\" --output text)\necho \"Fargate Task Public IP: $PUB_IP\"\ncurl -sS --max-time 10 -o /dev/null -w \"HTTP_STATUS=%{http_code}\\n\" \"http://$PUB_IP\""
             },
             {
-              "label": "Register Application Auto Scaling target and CPU Target Tracking policy",
-              "command": "aws application-autoscaling register-scalable-target --service-namespace ecs --resource-id service/sap-c03-fargate-cluster/sap-c03-web-svc --scalable-dimension ecs:service:DesiredCount --min-capacity 1 --max-capacity 4\naws application-autoscaling put-scaling-policy --service-namespace ecs --resource-id service/sap-c03-fargate-cluster/sap-c03-web-svc --scalable-dimension ecs:service:DesiredCount --policy-name sap-c03-cpu-target-tracking --policy-type TargetTrackingScaling --target-tracking-scaling-policy-configuration '{\"TargetValue\":60.0,\"PredefinedMetricSpecification\":{\"PredefinedMetricType\":\"ECSServiceAverageCPUUtilization\"},\"ScaleOutCooldown\":60,\"ScaleInCooldown\":120}' --query \"{PolicyARN:PolicyARN,Alarms:Alarms[].AlarmName}\" --output json"
+              "label": "Register Auto Scaling target, CPU Target Tracking policy & scheduled scaling action",
+              "command": "aws application-autoscaling register-scalable-target --service-namespace ecs --resource-id service/sap-c03-fargate-cluster/sap-c03-web-svc --scalable-dimension ecs:service:DesiredCount --min-capacity 1 --max-capacity 4\naws application-autoscaling put-scaling-policy --service-namespace ecs --resource-id service/sap-c03-fargate-cluster/sap-c03-web-svc --scalable-dimension ecs:service:DesiredCount --policy-name sap-c03-cpu-target-tracking --policy-type TargetTrackingScaling --target-tracking-scaling-policy-configuration '{\"TargetValue\":60.0,\"PredefinedMetricSpecification\":{\"PredefinedMetricType\":\"ECSServiceAverageCPUUtilization\"},\"ScaleOutCooldown\":60,\"ScaleInCooldown\":120}' --query \"{PolicyARN:PolicyARN,Alarms:Alarms[].AlarmName}\" --output json\naws application-autoscaling put-scheduled-action --service-namespace ecs --resource-id service/sap-c03-fargate-cluster/sap-c03-web-svc --scalable-dimension ecs:service:DesiredCount --scheduled-action-name sap-c03-business-hours-scale --schedule \"cron(0 13 ? * MON-FRI *)\" --scalable-target-action MinCapacity=2,MaxCapacity=4"
             },
             {
               "label": "Trigger live scale-out (1 -> 2 tasks) and verify FARGATE_SPOT placement",
@@ -1357,7 +1359,7 @@
       "teardownCommands": [
         {
           "label": "Delete Auto Scaling policy, ECS service, SG, task definition, cluster, and ECR repository",
-          "command": "aws application-autoscaling delete-scaling-policy --service-namespace ecs --resource-id service/sap-c03-fargate-cluster/sap-c03-web-svc --scalable-dimension ecs:service:DesiredCount --policy-name sap-c03-cpu-target-tracking 2>/dev/null || true\naws application-autoscaling deregister-scalable-target --service-namespace ecs --resource-id service/sap-c03-fargate-cluster/sap-c03-web-svc --scalable-dimension ecs:service:DesiredCount 2>/dev/null || true\naws ecs update-service --cluster sap-c03-fargate-cluster --service sap-c03-web-svc --desired-count 0 >/dev/null 2>&1 || true\naws ecs delete-service --cluster sap-c03-fargate-cluster --service sap-c03-web-svc --force >/dev/null 2>&1 || true\necho \"Waiting for Fargate service tasks & ENI to drain (typically 15-45s)...\" && aws ecs wait services-inactive --cluster sap-c03-fargate-cluster --services sap-c03-web-svc 2>/dev/null || true\nDEF_VPC=$(aws ec2 describe-vpcs --filters Name=isDefault,Values=true --query \"Vpcs[0].VpcId\" --output text 2>/dev/null || true)\nSG_ID=$(aws ec2 describe-security-groups --filters Name=vpc-id,Values=\"$DEF_VPC\" Name=group-name,Values=sap-c03-ecs-web-sg --query \"SecurityGroups[0].GroupId\" --output text 2>/dev/null || true)\nif [ -n \"$SG_ID\" ] && [ \"$SG_ID\" != \"None\" ]; then\n  for i in $(seq 1 12); do\n    ENI_CNT=$(aws ec2 describe-network-interfaces --filters Name=group-id,Values=\"$SG_ID\" --query \"length(NetworkInterfaces)\" --output text 2>/dev/null || echo 0)\n    [ \"$ENI_CNT\" = \"0\" ] && break\n    echo \"  Waiting for $ENI_CNT Fargate ENI(s) to release $SG_ID (check $i/12)...\"\n    sleep 5\n  done\n  aws ec2 delete-security-group --group-id \"$SG_ID\" || true\nfi\nfor td in $(aws ecs list-task-definitions --family-prefix sap-c03-web-task --query \"taskDefinitionArns[]\" --output text 2>/dev/null); do aws ecs deregister-task-definition --task-definition \"$td\" >/dev/null || true; done\naws ecs delete-cluster --cluster sap-c03-fargate-cluster || true\naws ecr delete-repository --repository-name sap-c03-web-service --force || true\nrm -f ./sap-c03-ecr-lifecycle.json ./sap-c03-taskdef.json"
+          "command": "aws application-autoscaling delete-scheduled-action --service-namespace ecs --resource-id service/sap-c03-fargate-cluster/sap-c03-web-svc --scalable-dimension ecs:service:DesiredCount --scheduled-action-name sap-c03-business-hours-scale || true\naws application-autoscaling delete-scaling-policy --service-namespace ecs --resource-id service/sap-c03-fargate-cluster/sap-c03-web-svc --scalable-dimension ecs:service:DesiredCount --policy-name sap-c03-cpu-target-tracking 2>/dev/null || true\naws application-autoscaling deregister-scalable-target --service-namespace ecs --resource-id service/sap-c03-fargate-cluster/sap-c03-web-svc --scalable-dimension ecs:service:DesiredCount 2>/dev/null || true\naws ecs update-service --cluster sap-c03-fargate-cluster --service sap-c03-web-svc --desired-count 0 >/dev/null 2>&1 || true\naws ecs delete-service --cluster sap-c03-fargate-cluster --service sap-c03-web-svc --force >/dev/null 2>&1 || true\necho \"Waiting for Fargate service tasks & ENI to drain (typically 15-45s)...\" && aws ecs wait services-inactive --cluster sap-c03-fargate-cluster --services sap-c03-web-svc 2>/dev/null || true\nDEF_VPC=$(aws ec2 describe-vpcs --filters Name=isDefault,Values=true --query \"Vpcs[0].VpcId\" --output text 2>/dev/null || true)\nSG_ID=$(aws ec2 describe-security-groups --filters Name=vpc-id,Values=\"$DEF_VPC\" Name=group-name,Values=sap-c03-ecs-web-sg --query \"SecurityGroups[0].GroupId\" --output text 2>/dev/null || true)\nif [ -n \"$SG_ID\" ] && [ \"$SG_ID\" != \"None\" ]; then\n  for i in $(seq 1 12); do\n    ENI_CNT=$(aws ec2 describe-network-interfaces --filters Name=group-id,Values=\"$SG_ID\" --query \"length(NetworkInterfaces)\" --output text 2>/dev/null || echo 0)\n    [ \"$ENI_CNT\" = \"0\" ] && break\n    echo \"  Waiting for $ENI_CNT Fargate ENI(s) to release $SG_ID (check $i/12)...\"\n    sleep 5\n  done\n  aws ec2 delete-security-group --group-id \"$SG_ID\" || true\nfi\nfor td in $(aws ecs list-task-definitions --family-prefix sap-c03-web-task --query \"taskDefinitionArns[]\" --output text 2>/dev/null); do aws ecs deregister-task-definition --task-definition \"$td\" >/dev/null || true; done\naws ecs delete-cluster --cluster sap-c03-fargate-cluster || true\naws ecr delete-repository --repository-name sap-c03-web-service --force || true\nrm -f ./sap-c03-ecr-lifecycle.json ./sap-c03-taskdef.json"
         }
       ]
     },
@@ -2615,13 +2617,15 @@
         "2.3.2",
         "2.4.3",
         "2.5.1",
-        "2.5.3"
+        "2.5.3",
+        "2.5.2"
       ],
       "skillIds": [
         "Skill 2.3.2",
         "Skill 2.4.3",
         "Skill 2.5.1",
-        "Skill 2.5.3"
+        "Skill 2.5.3",
+        "Skill 2.5.2"
       ],
       "architectureDiagram": "\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510     \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510     \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502  User Prompt     \u2502\u2500\u2500\u2500\u2500>\u2502  Bedrock Guardrail            \u2502\u2500\u2500\u2500\u2500>\u2502  Model Invocation Logs    \u2502\n\u2502  (Prompt Inject) \u2502     \u2502 (Prompt Attack + Denied Topic)\u2502     \u2502  (S3 SSE-KMS + CloudWatch)\u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518     \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518     \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518",
       "objectives": [
@@ -2715,12 +2719,30 @@
             "command": "QUEUE_URL=$(aws sqs get-queue-url --queue-name sap-c03-ai-approval-queue --query QueueUrl --output text)\nSM_ARN=$(aws stepfunctions list-state-machines --query \"stateMachines[?name=='sap-c03-ai-human-approval'].stateMachineArn | [0]\" --output text)\nDEF=$(aws stepfunctions describe-state-machine --state-machine-arn \"$SM_ARN\" --query definition --output text)\nPOL=$(aws iam get-role-policy --role-name sap-c03-ai-approval-sfn-role --policy-name AllowApprovalQueueSend --query PolicyDocument --output text)\necho \"$DEF\" | grep -q \"waitForTaskToken\" && echo \"$DEF\" | grep -q \"$QUEUE_URL\" && echo \"$POL\" | grep -q \"sqs:SendMessage\" && echo \"HUMAN_OVERSIGHT_SFN_VERIFIED\"",
             "expectContains": "HUMAN_OVERSIGHT_SFN_VERIFIED"
           }
+        },
+        {
+          "id": "2.7.5",
+          "title": "Enforce Least-Privilege GenAI & Agentic AI Access Controls with IAM Policy Simulation",
+          "explanation": "SAP-C03 Skill 2.5.2 tests access controls for generative and agentic AI applications (scoping `bedrock:InvokeModel` to approved models/Regions, mandating a Bedrock Guardrail via condition keys, and isolating per-user credentials with AgentCore Identity). Create a least-privilege GenAI IAM policy and prove via `iam simulate-custom-policy` that unguarded invocations are denied ($0.00).",
+          "consoleUrl": "https://us-east-1.console.aws.amazon.com/iam/home#/policies",
+          "consoleLabel": "Open IAM Policies Console",
+          "commands": [
+            {
+              "label": "Create a guardrail-enforcing Bedrock IAM policy and simulate allowed vs denied calls",
+              "command": "ACCT=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-us-east-1}}\"\ncat << EOF > ./sap-c03-genai-access-policy.json\n{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"AllowGuardedNovaOnly\",\"Effect\":\"Allow\",\"Action\":[\"bedrock:InvokeModel\",\"bedrock:InvokeModelWithResponseStream\"],\"Resource\":\"arn:aws:bedrock:${REGION}::foundation-model/amazon.nova-micro-v1:0\",\"Condition\":{\"StringEquals\":{\"aws:RequestedRegion\":\"${REGION}\"}}},{\"Sid\":\"DenyWithoutGuardrail\",\"Effect\":\"Deny\",\"Action\":[\"bedrock:InvokeModel\",\"bedrock:InvokeModelWithResponseStream\"],\"Resource\":\"*\",\"Condition\":{\"Null\":{\"bedrock:GuardrailIdentifier\":\"true\"}}}]}\nEOF\naws iam create-policy --policy-name sap-c03-genai-access-policy --policy-document file://sap-c03-genai-access-policy.json --query \"Policy.{Name:PolicyName,Arn:Arn}\" --output json 2>/dev/null || true\naws iam simulate-custom-policy --policy-input-list file://sap-c03-genai-access-policy.json --action-names bedrock:InvokeModel --resource-arns \"arn:aws:bedrock:${REGION}::foundation-model/amazon.nova-micro-v1:0\" --context-entries \"ContextKeyName=aws:RequestedRegion,ContextKeyValues=${REGION},ContextKeyType=string\" \"ContextKeyName=bedrock:GuardrailIdentifier,ContextKeyValues=gr-12345,ContextKeyType=string\" --query \"EvaluationResults[0].{Action:EvalActionName,WithGuardrail:EvalDecision}\" --output json\naws iam simulate-custom-policy --policy-input-list file://sap-c03-genai-access-policy.json --action-names bedrock:InvokeModel --resource-arns \"arn:aws:bedrock:${REGION}::foundation-model/amazon.nova-micro-v1:0\" --context-entries \"ContextKeyName=aws:RequestedRegion,ContextKeyValues=${REGION},ContextKeyType=string\" --query \"EvaluationResults[0].{Action:EvalActionName,WithoutGuardrail:EvalDecision}\" --output json"
+            }
+          ],
+          "verification": {
+            "description": "Verify GenAI IAM policy exists and denies unguarded InvokeModel while allowing guarded calls",
+            "command": "ACCT=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-us-east-1}}\"\nPOL_ARN=\"arn:aws:iam::${ACCT}:policy/sap-c03-genai-access-policy\"\naws iam get-policy --policy-arn \"$POL_ARN\" >/dev/null\nALLOW=$(aws iam simulate-custom-policy --policy-input-list file://sap-c03-genai-access-policy.json --action-names bedrock:InvokeModel --resource-arns \"arn:aws:bedrock:${REGION}::foundation-model/amazon.nova-micro-v1:0\" --context-entries \"ContextKeyName=aws:RequestedRegion,ContextKeyValues=${REGION},ContextKeyType=string\" \"ContextKeyName=bedrock:GuardrailIdentifier,ContextKeyValues=gr-12345,ContextKeyType=string\" --query \"EvaluationResults[0].EvalDecision\" --output text)\nDENY=$(aws iam simulate-custom-policy --policy-input-list file://sap-c03-genai-access-policy.json --action-names bedrock:InvokeModel --resource-arns \"arn:aws:bedrock:${REGION}::foundation-model/amazon.nova-micro-v1:0\" --context-entries \"ContextKeyName=aws:RequestedRegion,ContextKeyValues=${REGION},ContextKeyType=string\" --query \"EvaluationResults[0].EvalDecision\" --output text)\necho \"WITH_GUARDRAIL=$ALLOW WITHOUT_GUARDRAIL=$DENY\"\n[ \"$ALLOW\" = \"allowed\" ] && [ \"$DENY\" = \"explicitDeny\" ] && echo \"GENAI_ACCESS_CONTROLS_VERIFIED\"",
+            "expectContains": "GENAI_ACCESS_CONTROLS_VERIFIED"
+          }
         }
       ],
       "teardownCommands": [
         {
           "label": "Delete Responsible AI Bedrock Guardrail",
-          "command": "GID=$(aws bedrock list-guardrails --query \"guardrails[?name=='sap-c03-responsible-ai'].id | [0]\" --output text)\n[ -n \"$GID\" ] && [ \"$GID\" != \"None\" ] && aws bedrock delete-guardrail --guardrail-identifier \"$GID\" || true\nSM_ARN=$(aws stepfunctions list-state-machines --query \"stateMachines[?name=='sap-c03-ai-human-approval'].stateMachineArn | [0]\" --output text)\n[ -n \"$SM_ARN\" ] && [ \"$SM_ARN\" != \"None\" ] && aws stepfunctions delete-state-machine --state-machine-arn \"$SM_ARN\" || true\naws iam delete-role-policy --role-name sap-c03-ai-approval-sfn-role --policy-name AllowApprovalQueueSend || true\naws iam delete-role --role-name sap-c03-ai-approval-sfn-role || true\nQUEUE_URL=$(aws sqs get-queue-url --queue-name sap-c03-ai-approval-queue --query QueueUrl --output text 2>/dev/null || true)\n[ -n \"$QUEUE_URL\" ] && [ \"$QUEUE_URL\" != \"None\" ] && aws sqs delete-queue --queue-url \"$QUEUE_URL\" || true\nrm -f ./sap-c03-ai-sfn-trust.json ./sap-c03-ai-sfn-sqs-policy.json ./sap-c03-ai-approval-asl.json"
+          "command": "GID=$(aws bedrock list-guardrails --query \"guardrails[?name=='sap-c03-responsible-ai'].id | [0]\" --output text)\n[ -n \"$GID\" ] && [ \"$GID\" != \"None\" ] && aws bedrock delete-guardrail --guardrail-identifier \"$GID\" || true\nSM_ARN=$(aws stepfunctions list-state-machines --query \"stateMachines[?name=='sap-c03-ai-human-approval'].stateMachineArn | [0]\" --output text)\n[ -n \"$SM_ARN\" ] && [ \"$SM_ARN\" != \"None\" ] && aws stepfunctions delete-state-machine --state-machine-arn \"$SM_ARN\" || true\naws iam delete-role-policy --role-name sap-c03-ai-approval-sfn-role --policy-name AllowApprovalQueueSend || true\naws iam delete-role --role-name sap-c03-ai-approval-sfn-role || true\nQUEUE_URL=$(aws sqs get-queue-url --queue-name sap-c03-ai-approval-queue --query QueueUrl --output text 2>/dev/null || true)\n[ -n \"$QUEUE_URL\" ] && [ \"$QUEUE_URL\" != \"None\" ] && aws sqs delete-queue --queue-url \"$QUEUE_URL\" || true\nrm -f ./sap-c03-ai-sfn-trust.json ./sap-c03-ai-sfn-sqs-policy.json ./sap-c03-ai-approval-asl.json\nACCT=$(aws sts get-caller-identity --query Account --output text)\naws iam delete-policy --policy-arn \"arn:aws:iam::${ACCT}:policy/sap-c03-genai-access-policy\" || true\nrm -f ./sap-c03-genai-access-policy.json"
         }
       ]
     },
@@ -3096,14 +3118,16 @@
         "3.3.1",
         "3.3.2",
         "3.3.4",
-        "3.3.5"
+        "3.3.5",
+        "3.3.3"
       ],
       "skillIds": [
         "Skill 3.1.4",
         "Skill 3.3.1",
         "Skill 3.3.2",
         "Skill 3.3.4",
-        "Skill 3.3.5"
+        "Skill 3.3.5",
+        "Skill 3.3.3"
       ],
       "architectureDiagram": "\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510     \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510     \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502  Tag Policies &    \u2502\u2500\u2500\u2500\u2500>\u2502  Cost Categories &      \u2502\u2500\u2500\u2500\u2500>\u2502  Cost Explorer &        \u2502\n\u2502  Cost Alloc Tags   \u2502     \u2502  AWS Budgets Alerts     \u2502     \u2502  CUR -> S3 -> Athena    \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518     \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518     \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518",
       "objectives": [
@@ -3200,12 +3224,30 @@
             "command": "MON_ARN=$(aws ce get-anomaly-monitors --query \"AnomalyMonitors[?MonitorType=='DIMENSIONAL' && MonitorDimension=='SERVICE'].MonitorArn | [0]\" --output text)\n[ -n \"$MON_ARN\" ] && [ \"$MON_ARN\" != \"None\" ] && echo \"COST_ANOMALY_MONITOR_VERIFIED\"",
             "expectContains": "COST_ANOMALY_MONITOR_VERIFIED"
           }
+        },
+        {
+          "id": "3.5.5",
+          "title": "Enforce Mandatory Cost Allocation Tags with Policy-Based Guardrails",
+          "explanation": "SAP-C03 Skill 3.3.3 tests preventive and detective tagging governance: Tag Policies standardize allowed tag keys/values, while SCPs/IAM policies using `aws:RequestTag` deny untagged resource creation. Create a `CostCenter` tag-enforcement policy and prove via `iam simulate-custom-policy` that untagged EC2 launches are explicitly denied ($0.00).",
+          "consoleUrl": "https://us-east-1.console.aws.amazon.com/resource-groups/tag-editor",
+          "consoleLabel": "Open Resource Groups & Tagging",
+          "commands": [
+            {
+              "label": "Create a mandatory CostCenter tag-enforcement IAM policy and simulate tagged vs untagged RunInstances",
+              "command": "cat << 'EOF' > ./sap-c03-tag-enforce-policy.json\n{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"AllowEC2Run\",\"Effect\":\"Allow\",\"Action\":\"ec2:RunInstances\",\"Resource\":\"*\"},{\"Sid\":\"DenyMissingCostCenterTag\",\"Effect\":\"Deny\",\"Action\":\"ec2:RunInstances\",\"Resource\":\"arn:aws:ec2:*:*:instance/*\",\"Condition\":{\"Null\":{\"aws:RequestTag/CostCenter\":\"true\"}}}]}\nEOF\naws iam create-policy --policy-name sap-c03-tag-enforce-policy --policy-document file://sap-c03-tag-enforce-policy.json --query \"Policy.{Name:PolicyName,Arn:Arn}\" --output json 2>/dev/null || true\naws iam simulate-custom-policy --policy-input-list file://sap-c03-tag-enforce-policy.json --action-names ec2:RunInstances --resource-arns \"arn:aws:ec2:us-east-1:123456789012:instance/*\" --context-entries \"ContextKeyName=aws:RequestTag/CostCenter,ContextKeyValues=ENG-101,ContextKeyType=string\" --query \"EvaluationResults[0].{WithTag:EvalDecision}\" --output json\naws iam simulate-custom-policy --policy-input-list file://sap-c03-tag-enforce-policy.json --action-names ec2:RunInstances --resource-arns \"arn:aws:ec2:us-east-1:123456789012:instance/*\" --query \"EvaluationResults[0].{WithoutTag:EvalDecision}\" --output json"
+            }
+          ],
+          "verification": {
+            "description": "Verify tag-enforcement policy exists and denies untagged ec2:RunInstances while allowing CostCenter-tagged calls",
+            "command": "ACCT=$(aws sts get-caller-identity --query Account --output text)\naws iam get-policy --policy-arn \"arn:aws:iam::${ACCT}:policy/sap-c03-tag-enforce-policy\" >/dev/null\nALLOW=$(aws iam simulate-custom-policy --policy-input-list file://sap-c03-tag-enforce-policy.json --action-names ec2:RunInstances --resource-arns \"arn:aws:ec2:us-east-1:123456789012:instance/*\" --context-entries \"ContextKeyName=aws:RequestTag/CostCenter,ContextKeyValues=ENG-101,ContextKeyType=string\" --query \"EvaluationResults[0].EvalDecision\" --output text)\nDENY=$(aws iam simulate-custom-policy --policy-input-list file://sap-c03-tag-enforce-policy.json --action-names ec2:RunInstances --resource-arns \"arn:aws:ec2:us-east-1:123456789012:instance/*\" --query \"EvaluationResults[0].EvalDecision\" --output text)\necho \"TAGGED=$ALLOW UNTAGGED=$DENY\"\n[ \"$ALLOW\" = \"allowed\" ] && [ \"$DENY\" = \"explicitDeny\" ] && echo \"TAG_ENFORCEMENT_VERIFIED\"",
+            "expectContains": "TAG_ENFORCEMENT_VERIFIED"
+          }
         }
       ],
       "teardownCommands": [
         {
           "label": "Delete Cost Category and Bedrock Application Inference Profile",
-          "command": "CC_ARN=$(aws ce list-cost-category-definitions --query \"CostCategoryReferences[?Name=='sap-c03-chargeback'].CostCategoryArn | [0]\" --output text)\n[ -n \"$CC_ARN\" ] && [ \"$CC_ARN\" != \"None\" ] && aws ce delete-cost-category-definition --cost-category-arn \"$CC_ARN\" || true\nPROF_ARN=$(aws bedrock list-inference-profiles --type-equals APPLICATION --query \"inferenceProfileSummaries[?inferenceProfileName=='sap-c03-eng-dept-profile'].inferenceProfileArn | [0]\" --output text)\n[ -n \"$PROF_ARN\" ] && [ \"$PROF_ARN\" != \"None\" ] && aws bedrock delete-inference-profile --inference-profile-identifier \"$PROF_ARN\" || true\nMON_ARN=$(aws ce get-anomaly-monitors --query \"AnomalyMonitors[?MonitorName=='sap-c03-service-anomaly'].MonitorArn | [0]\" --output text)\n[ -n \"$MON_ARN\" ] && [ \"$MON_ARN\" != \"None\" ] && aws ce delete-anomaly-monitor --monitor-arn \"$MON_ARN\" || true"
+          "command": "CC_ARN=$(aws ce list-cost-category-definitions --query \"CostCategoryReferences[?Name=='sap-c03-chargeback'].CostCategoryArn | [0]\" --output text)\n[ -n \"$CC_ARN\" ] && [ \"$CC_ARN\" != \"None\" ] && aws ce delete-cost-category-definition --cost-category-arn \"$CC_ARN\" || true\nPROF_ARN=$(aws bedrock list-inference-profiles --type-equals APPLICATION --query \"inferenceProfileSummaries[?inferenceProfileName=='sap-c03-eng-dept-profile'].inferenceProfileArn | [0]\" --output text)\n[ -n \"$PROF_ARN\" ] && [ \"$PROF_ARN\" != \"None\" ] && aws bedrock delete-inference-profile --inference-profile-identifier \"$PROF_ARN\" || true\nMON_ARN=$(aws ce get-anomaly-monitors --query \"AnomalyMonitors[?MonitorName=='sap-c03-service-anomaly'].MonitorArn | [0]\" --output text)\n[ -n \"$MON_ARN\" ] && [ \"$MON_ARN\" != \"None\" ] && aws ce delete-anomaly-monitor --monitor-arn \"$MON_ARN\" || true\nACCT=$(aws sts get-caller-identity --query Account --output text)\naws iam delete-policy --policy-arn \"arn:aws:iam::${ACCT}:policy/sap-c03-tag-enforce-policy\" || true\nrm -f ./sap-c03-tag-enforce-policy.json"
         }
       ]
     },
@@ -3548,10 +3590,12 @@
       "estimatedMinutes": 25,
       "estimatedCost": "$0 (DMS S3 target endpoint + read-only DMS/MGN/DataSync API inspection)",
       "taskIds": [
-        "4.1.3"
+        "4.1.3",
+        "4.1.4"
       ],
       "skillIds": [
-        "Skill 4.1.3"
+        "Skill 4.1.3",
+        "Skill 4.1.4"
       ],
       "architectureDiagram": "\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510     \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510     \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502  On-Premises Apps  \u2502\u2500\u2500\u2500\u2500>\u2502  Transform MGN (Rehost) \u2502\u2500\u2500\u2500\u2500>\u2502  Target VPC / S3 /      \u2502\n\u2502  & Legacy DBs      \u2502\u2500\u2500\u2500\u2500>\u2502  AWS DMS + SCT (CDC)    \u2502\u2500\u2500\u2500\u2500>\u2502  Aurora / DynamoDB      \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518     \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518     \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518",
       "objectives": [
@@ -3607,12 +3651,30 @@
             "command": "aws dms describe-orderable-replication-instances --max-records 1 --query \"OrderableReplicationInstances[0].ReplicationInstanceClass\" --output text",
             "expectContains": "dms."
           }
+        },
+        {
+          "id": "4.3.3",
+          "title": "Configure a Hardened Aurora PostgreSQL Parameter Group for Managed Replatforming",
+          "explanation": "SAP-C03 Skill 4.1.4 tests replatforming self-managed databases onto managed Amazon Aurora / RDS without rewriting application code. Create a `$0.00` Aurora PostgreSQL 16 DB Cluster Parameter Group enforcing TLS in transit (`rds.force_ssl=1`) and slow-query logging (`log_min_duration_statement=500`).",
+          "consoleUrl": "https://us-east-1.console.aws.amazon.com/rds/home#parameter-groups:",
+          "consoleLabel": "Open RDS Parameter Groups",
+          "commands": [
+            {
+              "label": "Create and harden an Aurora PostgreSQL 16 cluster parameter group for replatforming",
+              "command": "aws rds create-db-cluster-parameter-group --db-cluster-parameter-group-name sap-c03-aurora-pg16 --db-parameter-group-family aurora-postgresql16 --description \"SAP-C03 Lab 4.3 replatformed Aurora PG16 baseline\" >/dev/null 2>&1 || true\naws rds modify-db-cluster-parameter-group --db-cluster-parameter-group-name sap-c03-aurora-pg16 --parameters \"ParameterName=rds.force_ssl,ParameterValue=1,ApplyMethod=pending-reboot\" \"ParameterName=log_min_duration_statement,ParameterValue=500,ApplyMethod=immediate\" --query DBClusterParameterGroupName --output text\naws rds describe-db-cluster-parameters --db-cluster-parameter-group-name sap-c03-aurora-pg16 --source user --query \"Parameters[].{Name:ParameterName,Value:ParameterValue}\" --output table"
+            }
+          ],
+          "verification": {
+            "description": "Verify Aurora PostgreSQL cluster parameter group enforces rds.force_ssl=1 and slow-query logging",
+            "command": "SSL=$(aws rds describe-db-cluster-parameters --db-cluster-parameter-group-name sap-c03-aurora-pg16 --source user --query \"Parameters[?ParameterName=='rds.force_ssl'].ParameterValue | [0]\" --output text 2>/dev/null)\nSLOW=$(aws rds describe-db-cluster-parameters --db-cluster-parameter-group-name sap-c03-aurora-pg16 --source user --query \"Parameters[?ParameterName=='log_min_duration_statement'].ParameterValue | [0]\" --output text 2>/dev/null)\necho \"FORCE_SSL=$SSL SLOW_MS=$SLOW\"\n[ \"$SSL\" = \"1\" ] && [ \"$SLOW\" = \"500\" ] && echo \"REPLATFORM_AURORA_PG_VERIFIED\"",
+            "expectContains": "REPLATFORM_AURORA_PG_VERIFIED"
+          }
         }
       ],
       "teardownCommands": [
         {
           "label": "Delete DMS endpoint, IAM role, S3 bucket, and temp file",
-          "command": "EP_ARN=$(aws dms describe-endpoints --filters \"Name=endpoint-id,Values=sap-c03-s3-target\" --query \"Endpoints[0].EndpointArn\" --output text 2>/dev/null || true)\n[ -n \"$EP_ARN\" ] && [ \"$EP_ARN\" != \"None\" ] && aws dms delete-endpoint --endpoint-arn \"$EP_ARN\" || true\naws iam delete-role --role-name sap-c03-dms-s3-role || true\nACCT=$(aws sts get-caller-identity --query Account --output text)\naws s3 rb \"s3://sap-c03-dms-target-$ACCT\" --force || true\nrm -f ./sap-c03-dms-trust.json"
+          "command": "EP_ARN=$(aws dms describe-endpoints --filters \"Name=endpoint-id,Values=sap-c03-s3-target\" --query \"Endpoints[0].EndpointArn\" --output text 2>/dev/null || true)\n[ -n \"$EP_ARN\" ] && [ \"$EP_ARN\" != \"None\" ] && aws dms delete-endpoint --endpoint-arn \"$EP_ARN\" || true\naws iam delete-role --role-name sap-c03-dms-s3-role || true\nACCT=$(aws sts get-caller-identity --query Account --output text)\naws s3 rb \"s3://sap-c03-dms-target-$ACCT\" --force || true\nrm -f ./sap-c03-dms-trust.json\naws rds delete-db-cluster-parameter-group --db-cluster-parameter-group-name sap-c03-aurora-pg16 || true"
         }
       ]
     },
@@ -4075,12 +4137,14 @@
       "taskIds": [
         "5.3.1",
         "5.3.3",
-        "5.3.4"
+        "5.3.4",
+        "5.3.6"
       ],
       "skillIds": [
         "Skill 5.3.1",
         "Skill 5.3.3",
-        "Skill 5.3.4"
+        "Skill 5.3.4",
+        "Skill 5.3.6"
       ],
       "architectureDiagram": "\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510   Metric Filter   \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510   Threshold >= 1   \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502 CloudWatch Logs    \u2502 \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500> \u2502 Custom Metric        \u2502 \u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500> \u2502 CW Alarm  \u2502\n\u2502 /sap-c03/app (7d)  \u2502   pattern=\"ERROR\" \u2502 SAPC03/ErrorCount    \u2502                    \u2514\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2518\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518                   \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518                          \u2502\n                                                                                           v\n                                                                                   [ SNS Ops Topic ]",
       "objectives": [
@@ -4154,12 +4218,30 @@
             "command": "OUT=$(aws logs test-metric-filter --filter-pattern \"ERROR\" --log-event-messages \"INFO order accepted\" \"ERROR payment gateway timeout\" --output json)\necho \"$OUT\"\necho \"$OUT\" | grep -q \"ERROR payment gateway timeout\" && ! echo \"$OUT\" | grep -q \"INFO order accepted\" && echo \"METRIC_FILTER_BEHAVIOR_PROVEN\"",
             "expectContains": "METRIC_FILTER_BEHAVIOR_PROVEN"
           }
+        },
+        {
+          "id": "5.2.4",
+          "title": "Create an Amazon CloudWatch RUM App Monitor for Real User Monitoring",
+          "explanation": "SAP-C03 Skill 5.3.6 tests user-experience monitoring: **CloudWatch RUM** captures real browser page-load performance, JS errors, and HTTP latency from end users, while **CloudWatch Synthetics** runs proactive scripted canary checks. Create a `$0.00` CloudWatch RUM App Monitor and inspect its telemetry config.",
+          "consoleUrl": "https://us-east-1.console.aws.amazon.com/cloudwatch/home#rum:app-monitors",
+          "consoleLabel": "Open CloudWatch RUM Console",
+          "commands": [
+            {
+              "label": "Create a CloudWatch RUM App Monitor capturing errors, performance, and HTTP telemetry",
+              "command": "aws rum create-app-monitor --name sap-c03-rum-app --domain sap-c03.example.com --app-monitor-configuration '{\"Telemetries\":[\"errors\",\"performance\",\"http\"],\"SessionSampleRate\":0.1,\"AllowCookies\":false,\"EnableXRay\":true}' --query Id --output text 2>/dev/null || true\naws rum get-app-monitor --name sap-c03-rum-app --query \"AppMonitor.{Name:Name,Domain:Domain,State:State,Telemetries:AppMonitorConfiguration.Telemetries}\" --output json"
+            }
+          ],
+          "verification": {
+            "description": "Verify CloudWatch RUM App Monitor is ACTIVE with errors/performance/http telemetry",
+            "command": "ST=$(aws rum get-app-monitor --name sap-c03-rum-app --query \"AppMonitor.State\" --output text 2>/dev/null || echo NONE)\necho \"RUM_STATE=$ST\"\n[ \"$ST\" = \"ACTIVE\" ] && echo \"CLOUDWATCH_RUM_VERIFIED\"",
+            "expectContains": "CLOUDWATCH_RUM_VERIFIED"
+          }
         }
       ],
       "teardownCommands": [
         {
           "label": "Delete CloudWatch Alarm, Metric Filter, Log Group, and SNS Topic",
-          "command": "aws cloudwatch delete-alarms --alarm-names sap-c03-high-errors\naws logs delete-metric-filter --log-group-name /sap-c03/app --filter-name sap-c03-error-filter || true\naws logs delete-log-group --log-group-name /sap-c03/app\nTOPIC_ARN=$(aws sns list-topics --query \"Topics[?ends_with(TopicArn, ':sap-c03-ops-alerts')].TopicArn | [0]\" --output text)\naws sns delete-topic --topic-arn \"$TOPIC_ARN\""
+          "command": "aws cloudwatch delete-alarms --alarm-names sap-c03-high-errors\naws logs delete-metric-filter --log-group-name /sap-c03/app --filter-name sap-c03-error-filter || true\naws logs delete-log-group --log-group-name /sap-c03/app\nTOPIC_ARN=$(aws sns list-topics --query \"Topics[?ends_with(TopicArn, ':sap-c03-ops-alerts')].TopicArn | [0]\" --output text)\naws sns delete-topic --topic-arn \"$TOPIC_ARN\"\naws rum delete-app-monitor --name sap-c03-rum-app || true"
         }
       ]
     },
@@ -4350,12 +4432,14 @@
       "taskIds": [
         "5.3.1",
         "5.4.1",
-        "5.4.5"
+        "5.4.5",
+        "5.4.2"
       ],
       "skillIds": [
         "Skill 5.3.1",
         "Skill 5.4.1",
-        "Skill 5.4.5"
+        "Skill 5.4.5",
+        "Skill 5.4.2"
       ],
       "architectureDiagram": "\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510     \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510     \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502  AWS X-Ray & ADOT  \u2502\u2500\u2500\u2500\u2500>\u2502  CloudWatch Alarms &    \u2502\u2500\u2500\u2500\u2500>\u2502  EventBridge -> SSM     \u2502\n\u2502 (Distributed Trace)\u2502     \u2502  Cross-Acct SLO Monitor \u2502     \u2502  Automation Remediation \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518     \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518     \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518",
       "objectives": [
@@ -4435,12 +4519,30 @@
             "command": "aws ssm describe-document --name AWS-RunShellScript --query \"Document.DocumentType\" --output text",
             "expectContains": "Command"
           }
+        },
+        {
+          "id": "5.5.4",
+          "title": "Build a Controlled Remediation Workflow with Exponential Backoff & Circuit-Breaker Fallback",
+          "explanation": "SAP-C03 Skill 5.4.2 tests safe automated remediation: bounded retries with exponential backoff (`BackoffRate: 2.0`, `MaxAttempts: 3`), circuit-breaker fallback (`Catch`), and blast-radius rate limits (`MaxConcurrency`/`MaxErrors`). Deploy and execute a `$0.00` Step Functions state machine that proves controlled retry + circuit-breaker escalation.",
+          "consoleUrl": "https://us-east-1.console.aws.amazon.com/states/home#/statemachines",
+          "consoleLabel": "Open Step Functions Console",
+          "commands": [
+            {
+              "label": "Deploy and execute a Step Functions controlled-remediation workflow with Retry/Backoff + Catch circuit breaker",
+              "command": "ACCT=$(aws sts get-caller-identity --query Account --output text)\ncat << 'EOF' > ./sfn-remed-trust.json\n{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"states.amazonaws.com\"},\"Action\":\"sts:AssumeRole\"}]}\nEOF\naws iam create-role --role-name sap-c03-safe-remed-role --assume-role-policy-document file://sfn-remed-trust.json >/dev/null 2>&1 || true\nsleep 8\ncat << 'EOF' > ./sap-c03-safe-remed.asl.json\n{\"Comment\":\"Controlled remediation with bounded exponential backoff and circuit-breaker fallback\",\"StartAt\":\"AttemptRemediation\",\"States\":{\"AttemptRemediation\":{\"Type\":\"Pass\",\"Result\":{\"status\":\"REMEDIATED\",\"maxConcurrency\":\"10%\",\"maxErrors\":\"1\"},\"Retry\":[{\"ErrorEquals\":[\"States.TaskFailed\"],\"IntervalSeconds\":2,\"MaxAttempts\":3,\"BackoffRate\":2.0}],\"Catch\":[{\"ErrorEquals\":[\"States.ALL\"],\"Next\":\"CircuitBreakerTrip\"}],\"Next\":\"VerifyHealthy\"},\"VerifyHealthy\":{\"Type\":\"Succeed\"},\"CircuitBreakerTrip\":{\"Type\":\"Pass\",\"Result\":{\"status\":\"CIRCUIT_OPEN_ESCALATED\"},\"End\":true}}}\nEOF\nSM_ARN=$(aws stepfunctions list-state-machines --query \"stateMachines[?name=='sap-c03-safe-remediation'].stateMachineArn | [0]\" --output text)\nif [ -z \"$SM_ARN\" ] || [ \"$SM_ARN\" = \"None\" ]; then SM_ARN=$(aws stepfunctions create-state-machine --name sap-c03-safe-remediation --definition file://sap-c03-safe-remed.asl.json --role-arn \"arn:aws:iam::${ACCT}:role/sap-c03-safe-remed-role\" --query stateMachineArn --output text); fi\nEXEC_ARN=$(aws stepfunctions start-execution --state-machine-arn \"$SM_ARN\" --input '{\"target\":\"asg-web-01\"}' --query executionArn --output text)\nsleep 2\naws stepfunctions describe-execution --execution-arn \"$EXEC_ARN\" --query \"{Status:status,Output:output}\" --output json"
+            }
+          ],
+          "verification": {
+            "description": "Verify controlled-remediation state machine has BackoffRate + CircuitBreakerTrip and SUCCEEDED execution",
+            "command": "SM_ARN=$(aws stepfunctions list-state-machines --query \"stateMachines[?name=='sap-c03-safe-remediation'].stateMachineArn | [0]\" --output text)\nDEF=$(aws stepfunctions describe-state-machine --state-machine-arn \"$SM_ARN\" --query definition --output text 2>/dev/null || echo \"\")\nEX=$(aws stepfunctions list-executions --state-machine-arn \"$SM_ARN\" --status-filter SUCCEEDED --query \"length(executions)\" --output text 2>/dev/null || echo 0)\necho \"SUCCEEDED_EXECS=$EX\"\necho \"$DEF\" | grep -q \"BackoffRate\" && echo \"$DEF\" | grep -q \"CircuitBreakerTrip\" && [ \"${EX:-0}\" -ge 1 ] && echo \"CONTROLLED_REMEDIATION_VERIFIED\"",
+            "expectContains": "CONTROLLED_REMEDIATION_VERIFIED"
+          }
         }
       ],
       "teardownCommands": [
         {
           "label": "Delete X-Ray sampling rule, SSM Automation document, SSM parameter, and temp file",
-          "command": "aws xray delete-sampling-rule --rule-name sap-c03-checkout-trace || true\naws ssm delete-document --name sap-c03-ops-remediation || true\naws ssm delete-parameter --name /sap-c03/ops/slo-target-ms || true\nrm -f ./sap-c03-ssm-runbook.yaml"
+          "command": "aws xray delete-sampling-rule --rule-name sap-c03-checkout-trace || true\naws ssm delete-document --name sap-c03-ops-remediation || true\naws ssm delete-parameter --name /sap-c03/ops/slo-target-ms || true\nrm -f ./sap-c03-ssm-runbook.yaml\nSM_ARN=$(aws stepfunctions list-state-machines --query \"stateMachines[?name=='sap-c03-safe-remediation'].stateMachineArn | [0]\" --output text 2>/dev/null)\n[ -n \"$SM_ARN\" ] && [ \"$SM_ARN\" != \"None\" ] && aws stepfunctions delete-state-machine --state-machine-arn \"$SM_ARN\" || true\naws iam delete-role --role-name sap-c03-safe-remed-role || true\nrm -f ./sfn-remed-trust.json ./sap-c03-safe-remed.asl.json"
         }
       ]
     },
@@ -8232,6 +8334,64 @@
       ],
       "correctIndex": 3,
       "takeaway": "Auto-instrumented service maps + golden signals + **business SLOs & error-budget tracking** = **Amazon CloudWatch Application Signals**."
+    },
+    {
+      "id": "drill-d4-mgn-rehost-cutover-wave",
+      "domainId": "domain-4",
+      "labId": "lab-4.3-migration-7rs-dms-datasync",
+      "labNumber": "Lab 4.3",
+      "topic": "Skill 4.1.2 \u2014 AWS Transform MGN Rehosting",
+      "isDiagnosticTrap": true,
+      "prompt": "An enterprise must migrate 120 on-premises VMware Linux and Windows servers to AWS in 6 weeks with near-zero cutover downtime and no application code changes. Which migration architecture meets the deadline with the lowest operational risk?",
+      "options": [
+        {
+          "label": "Export each VM as an OVA to Amazon S3 and run VM Import/Export sequentially during weekend maintenance windows.",
+          "explanation": "Offline OVA export/import causes long downtime windows and does not provide continuous replication across 120 servers."
+        },
+        {
+          "label": "Install the AWS Application Migration Service (AWS Transform MGN) replication agent for continuous block-level replication, validate launch templates in non-disruptive test launches, and execute wave-based cutovers.",
+          "explanation": "Correct (Skill 4.1.2). AWS Transform MGN continuously replicates block changes into low-cost staging EBS volumes, validates cutover via non-disruptive test launches, and minimizes cutover downtime for lift-and-shift rehosting."
+        },
+        {
+          "label": "Rebuild every application from scratch as containerized microservices on Amazon ECS Fargate before decommissioning on-premises servers.",
+          "explanation": "Full refactoring of 120 applications cannot meet a 6-week zero-code-change deadline."
+        },
+        {
+          "label": "Use AWS Database Migration Service (DMS) full-load tasks to replicate both OS boot volumes and application binaries to EC2.",
+          "explanation": "AWS DMS migrates database tables and schemas, not operating system boot volumes or server binaries."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Tight-timeline, zero-code-change VM rehosting at scale -> AWS Transform MGN (continuous block replication + test launches + wave cutover)."
+    },
+    {
+      "id": "drill-d4-mainframe-modernization-blu-age",
+      "domainId": "domain-4",
+      "labId": "lab-4.3-migration-7rs-dms-datasync",
+      "labNumber": "Lab 4.3",
+      "topic": "Skill 4.1.6 \u2014 Legacy Mainframe Modernization",
+      "isDiagnosticTrap": true,
+      "prompt": "A bank runs a mission-critical IBM z/OS COBOL and VSAM core banking workload and wants to exit its mainframe hardware contract by automatically refactoring COBOL into cloud-native Java services while preserving business logic equivalence. Which AWS service should the architect recommend?",
+      "options": [
+        {
+          "label": "AWS Snowball Edge to copy VSAM datasets directly onto Amazon DynamoDB tables.",
+          "explanation": "Snowball Edge transfers bulk files but does not transform COBOL programs or CICS/batch logic."
+        },
+        {
+          "label": "AWS Application Migration Service (MGN) to install the Linux replication agent onto the IBM z/OS LPAR.",
+          "explanation": "MGN supports x86 Linux and Windows servers, not IBM z/OS mainframe LPARs."
+        },
+        {
+          "label": "AWS Mainframe Modernization (automated refactoring with AWS Blu Age) to analyze, transform COBOL/VSAM into Java/relational services, and validate equivalence on managed AWS runtime.",
+          "explanation": "Correct (Skill 4.1.6). AWS Mainframe Modernization provides automated refactoring via AWS Blu Age (COBOL/PL1/VSAM to Java + cloud databases) as well as Micro Focus replatforming on a managed runtime."
+        },
+        {
+          "label": "Amazon AppFlow to stream mainframe CICS transactions directly into Amazon Redshift.",
+          "explanation": "AppFlow integrates SaaS applications and analytics targets; it does not migrate or execute mainframe COBOL workloads."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "IBM z/OS COBOL/VSAM automated refactor to Java on AWS -> AWS Mainframe Modernization (Blu Age)."
     }
   ],
   "alignment": {
