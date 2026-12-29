@@ -3,7 +3,7 @@
 
 - **Track:** Microsoft Azure Administrator (AZ-104) Workbench (`az-104`)
 - **Exam:** Microsoft Certified: Azure Administrator Associate (AZ-104)
-- **Version:** `1.1.5` (2026-Q4 (v1.1.0), reviewed 2026-12-29)
+- **Version:** `1.1.6` (2026-Q4 (v1.1.0), reviewed 2026-12-29)
 - **Alignment:** `official-partial` (Microsoft Azure · AZ-104)
 - **Totals:** **21 skills** (**8 hands-on `lab`**, **6 `drill`**, 7 other) across **6 labs**
 
