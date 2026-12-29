@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.32",
+  "version": "1.2.33",
   "id": "sap-c03",
   "code": "SAP-C03",
   "title": "AWS SAP-C03 Workbench",
   "examName": "AWS Certified Solutions Architect \u2013 Professional",
   "shortBadge": "SAP-C03 \u2022 Dec 2026",
-  "contentVersion": "2026-Q4 (v1.2.32)",
+  "contentVersion": "2026-Q4 (v1.2.33)",
   "reviewedDate": "2026-12-28",
   "provider": "container",
   "resourcePrefix": "sap-c03",
@@ -1407,7 +1407,7 @@
       ],
       "steps": [
         {
-          "id": "1.6.1",
+          "id": "1.6.1-v2",
           "title": "Inspect Bedrock Cross-Region Inference Profiles & Invoke Titan Embeddings v2",
           "explanation": "SAP-C03 Skill 1.2.1 tests Bedrock integration patterns: cross-Region inference profiles (routing requests across Regions for higher throughput and resilience), first-party embedding models (`amazon.titan-embed-text-v2:0`), and direct runtime invocation via `bedrock-runtime invoke-model`.",
           "consoleUrl": "https://us-east-1.console.aws.amazon.com/bedrock/home#/models",
@@ -1429,7 +1429,7 @@
           }
         },
         {
-          "id": "1.6.2",
+          "id": "1.6.2-v2",
           "title": "Build a Versioned S3 RAG Corpus & Verify Metadata-Filtered Vector Retrieval",
           "explanation": "Amazon Bedrock Knowledge Bases ingest S3 documents alongside `.metadata.json` sidecar files so retrieval can filter by department, tenant, or classification \u2014 preventing cross-tenant data leakage (Skill 1.2.4). Here you upload two department runbooks with metadata sidecars, embed them with Titan v2 into an S3 vector index, and run a metadata-filtered cosine-similarity query.",
           "consoleUrl": "https://us-east-1.console.aws.amazon.com/bedrock/home#/knowledge-bases",
