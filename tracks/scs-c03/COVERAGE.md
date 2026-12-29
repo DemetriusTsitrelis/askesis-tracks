@@ -3,21 +3,21 @@
 
 - **Track:** AWS SCS-C03 Workbench (`scs-c03`)
 - **Exam:** AWS Certified Security – Specialty
-- **Version:** `1.1.14` (2026-Q4 (v1.1.14), reviewed 2026-12-26)
-- **Alignment:** `official-partial` (AWS · SCS-C03)
-- **Totals:** **13 skills** (**13 hands-on `lab`**, **0 `drill`**) across **12 labs**
+- **Version:** `1.2.0` (2026-Q4 (v1.2.0), reviewed 2026-12-29)
+- **Alignment:** `official-aligned` (AWS · SCS-C03)
+- **Totals:** **71 skills** (**57 hands-on `lab`**, **14 `drill`**) across **18 labs**
 
 ## Domain Summary
 
 | Domain | Weight | Skills | Hands-on (`lab`) | Drill (`drill`) | Labs |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Sandbox Foundation & Cost Guardrails | Setup | 1 | 1 | 0 | 1 |
-| Detection | 16% | 2 | 2 | 0 | 2 |
-| Incident Response | 14% | 2 | 2 | 0 | 1 |
-| Infrastructure Security | 18% | 2 | 2 | 0 | 2 |
-| Identity and Access Management | 20% | 2 | 2 | 0 | 2 |
-| Data Protection | 18% | 2 | 2 | 0 | 1 |
-| Security Foundations and Governance | 14% | 2 | 2 | 0 | 3 |
+| Detection | 16% | 13 | 12 | 1 | 3 |
+| Incident Response | 14% | 9 | 7 | 2 | 2 |
+| Infrastructure Security | 18% | 16 | 12 | 4 | 3 |
+| Identity and Access Management | 20% | 8 | 8 | 0 | 3 |
+| Data Protection | 18% | 12 | 9 | 3 | 2 |
+| Security Foundations and Governance | 14% | 12 | 8 | 4 | 4 |
 
 ## Sandbox Foundation & Cost Guardrails
 
@@ -25,58 +25,116 @@ _Foundation setup · 1 skills (1 `lab`, 0 `drill`)_
 
 | Skill | Objective | Type | Covered In |
 | --- | --- | --- | --- |
-| `0.1` | Isolate Sandbox Account, SSO & $50 Budget Guardrail | `lab` | **Lab 0.1**: AWS Sandbox Foundation: Organizations, SSO, SCPs & Budgets |
+| `0.1` | Establish a multi-account AWS Organizations sandbox with SSO and cost guardrails. | `lab` | **Lab 0.1**: AWS Sandbox Foundation: Organizations, SSO, SCPs & Budgets |
 
 ## Detection
 
-_16% weight · 2 skills (2 `lab`, 0 `drill`)_
+_16% weight · 13 skills (12 `lab`, 1 `drill`)_
 
 | Skill | Objective | Type | Covered In |
 | --- | --- | --- | --- |
-| `1.1` | Design & Implement Centralized Security Logging | `lab` | **Lab 1.1**: Tamper-Evident CloudTrail, GuardDuty & EventBridge Alerts; **Lab 1.2**: OCSF Security Log Normalization, CloudWatch Logs Insights & Anomaly Alerting |
-| `1.2` | Automate Threat Detection & Alerting | `lab` | **Lab 1.1**: Tamper-Evident CloudTrail, GuardDuty & EventBridge Alerts; **Lab 1.2**: OCSF Security Log Normalization, CloudWatch Logs Insights & Anomaly Alerting |
+| `1.1.1` | Analyze workloads to determine monitoring requirements. | `lab` | **Lab 1.1**: Tamper-Evident CloudTrail, GuardDuty & EventBridge Alerts |
+| `1.1.2` | Design and implement workload monitoring strategies (for example, by configuring resource health checks). | `lab` | **Lab 1.3**: VPC Flow Logs, Route 53 Query Logging & Log Delivery Troubleshooting |
+| `1.1.3` | Aggregate security and monitoring events. | `lab` | **Lab 1.1**: Tamper-Evident CloudTrail, GuardDuty & EventBridge Alerts |
+| `1.1.4` | Create metrics, alerts, and dashboards to detect anomalous data and events (for example, Amazon GuardDuty, Amazon Security Lake, AWS Security Hub, Amazon Macie). | `lab` | **Lab 1.1**: Tamper-Evident CloudTrail, GuardDuty & EventBridge Alerts; **Lab 6.3**: Security Hub CSPM Standards, Custom Insights & Automated EventBridge Routing |
+| `1.1.5` | Create and manage automations to perform regular assessments and investigations (for example, by deploying AWS Config conformance packs, Security Hub, AWS Systems Manager State Manager). | `lab` | **Lab 6.2**: AWS Config Recorder & One-Rule S3 Conformance Pack |
+| `1.2.1` | Identify sources for log ingestion and storage based on requirements. | `lab` | **Lab 1.1**: Tamper-Evident CloudTrail, GuardDuty & EventBridge Alerts |
+| `1.2.2` | Configure logging for AWS services and applications (for example, by configuring an AWS CloudTrail trail for an organization, by creating a dedicated Amazon CloudWatch logging account, by configuring the Amazon CloudWatch Logs agent). | `lab` | **Lab 1.1**: Tamper-Evident CloudTrail, GuardDuty & EventBridge Alerts |
+| `1.2.3` | Implement log storage and log data lakes (for example, Security Lake) and integrate with third-party security tools. | `drill` | Drill: `scs-drill-1.2.3-security-lake` |
+| `1.2.4` | Use AWS services to analyze logs (for example, CloudWatch Logs Insights, Amazon Athena, Security Hub findings). | `lab` | **Lab 1.2**: OCSF Security Log Normalization, CloudWatch Logs Insights & Anomaly Alerting |
+| `1.2.5` | Use AWS services to normalize, parse, and correlate logs (for example, Amazon OpenSearch Service, AWS Lambda, Amazon Managed Grafana). | `lab` | **Lab 1.2**: OCSF Security Log Normalization, CloudWatch Logs Insights & Anomaly Alerting |
+| `1.2.6` | Determine and configure appropriate log sources based on network design, threats, and attacks (for example, VPC Flow Logs, transit gateway flow logs, Amazon Route 53 Resolver logs). | `lab` | **Lab 1.3**: VPC Flow Logs, Route 53 Query Logging & Log Delivery Troubleshooting |
+| `1.3.1` | Analyze the functionality, permissions, and configuration of resources (for example, Lambda function logging, Amazon API Gateway logging, health checks, Amazon CloudFront logging). | `lab` | **Lab 1.3**: VPC Flow Logs, Route 53 Query Logging & Log Delivery Troubleshooting |
+| `1.3.2` | Remediate misconfiguration of resources (for example, by troubleshooting CloudWatch Agent configurations, troubleshooting missing logs). | `lab` | **Lab 1.3**: VPC Flow Logs, Route 53 Query Logging & Log Delivery Troubleshooting |
 
 ## Incident Response
 
-_14% weight · 2 skills (2 `lab`, 0 `drill`)_
+_14% weight · 9 skills (7 `lab`, 2 `drill`)_
 
 | Skill | Objective | Type | Covered In |
 | --- | --- | --- | --- |
-| `2.1` | Contain Compromised Compute and Preserve a Private Forensic Snapshot | `lab` | **Lab 2.1**: Incident Response: Isolation, Session Revocation & Forensic Snapshot |
-| `2.2` | Revoke Compromised Identity Sessions | `lab` | **Lab 2.1**: Incident Response: Isolation, Session Revocation & Forensic Snapshot |
+| `2.1.1` | Design and implement response plans and runbooks to respond to security incidents (for example, Systems Manager OpsCenter, Amazon SageMaker AI notebooks). | `lab` | **Lab 2.2**: Automated IR Containment Runbook & CloudTrail Event Correlation |
+| `2.1.2` | Use AWS service features and capabilities to configure services to be prepared for incidents (for example, by provisioning access, deploying security tools, minimizing the blast radius, configuring AWS Shield Advanced protections). | `lab` | **Lab 2.1**: Incident Response: Isolation, Session Revocation & Forensic Snapshot |
+| `2.1.3` | Recommend procedures to test and validate the effectiveness of an incident response plan (for example, AWS Fault Injection Service, AWS Resilience Hub). | `drill` | Drill: `scs-drill-2.1.3-ir-testing-fis` |
+| `2.1.4` | Use AWS services to automatically remediate incidents (for example, Systems Manager, Automated Forensics Orchestrator for Amazon EC2, AWS Step Functions, Amazon Application Recovery Controller, Lambda functions). | `lab` | **Lab 2.2**: Automated IR Containment Runbook & CloudTrail Event Correlation |
+| `2.2.1` | Capture and store relevant system and application logs as forensic artifacts. | `lab` | **Lab 2.1**: Incident Response: Isolation, Session Revocation & Forensic Snapshot |
+| `2.2.2` | Search and correlate logs for security events across applications and AWS services. | `lab` | **Lab 2.2**: Automated IR Containment Runbook & CloudTrail Event Correlation |
+| `2.2.3` | Validate findings from AWS security services to assess the scope and impact of an event. | `lab` | **Lab 2.2**: Automated IR Containment Runbook & CloudTrail Event Correlation |
+| `2.2.4` | Respond to affected resources by containing and eradicating threats, and recover resources (for example, by implementing network containment controls, restoring backups). | `lab` | **Lab 2.1**: Incident Response: Isolation, Session Revocation & Forensic Snapshot |
+| `2.2.5` | Describe methods to conduct root cause analysis (for example, Amazon Detective). | `drill` | Drill: `scs-drill-2.2.5-amazon-detective-rca` |
 
 ## Infrastructure Security
 
-_18% weight · 2 skills (2 `lab`, 0 `drill`)_
+_18% weight · 16 skills (12 `lab`, 4 `drill`)_
 
 | Skill | Objective | Type | Covered In |
 | --- | --- | --- | --- |
-| `3.1` | Implement Edge & Network Protection | `lab` | **Lab 3.1**: AWS WAFv2 Rate-Based Protection & EC2 IMDSv2 Enforcement; **Lab 3.2**: AWS Network Firewall: Stateless/Stateful Domain Inspection & StrictOrder Policy |
-| `3.3` | Harden Compute Workloads | `lab` | **Lab 3.1**: AWS WAFv2 Rate-Based Protection & EC2 IMDSv2 Enforcement |
+| `3.1.1` | Define and select edge security strategies based on anticipated threats and attacks. | `lab` | **Lab 3.1**: AWS WAFv2 Rate-Based Protection & EC2 IMDSv2 Enforcement |
+| `3.1.2` | Implement appropriate network edge protection (for example, CloudFront headers, AWS WAF, AWS IoT policies, protecting against OWASP Top 10 threats, Amazon S3 cross-origin resource sharing [CORS], Shield Advanced). | `lab` | **Lab 3.1**: AWS WAFv2 Rate-Based Protection & EC2 IMDSv2 Enforcement |
+| `3.1.3` | Design and implement AWS edge controls and rules based on requirements (for example, geography, geolocation, rate limiting, client fingerprinting). | `lab` | **Lab 3.1**: AWS WAFv2 Rate-Based Protection & EC2 IMDSv2 Enforcement |
+| `3.1.4` | Configure integrations with AWS edge services and third-party services (for example, by ingesting data in Open Cybersecurity Schema Framework [OCSF] format, by using third-party WAF rules). | `lab` | **Lab 3.2**: AWS Network Firewall: Stateless/Stateful Domain Inspection & StrictOrder Policy |
+| `3.2.1` | Design and implement hardened Amazon EC2 AMIs and container images to secure compute workloads and embed security controls (for example, Systems Manager, EC2 Image Builder). | `lab` | **Lab 3.1**: AWS WAFv2 Rate-Based Protection & EC2 IMDSv2 Enforcement |
+| `3.2.2` | Apply instance profiles, service roles, and execution roles appropriately to authorize compute workloads. | `lab` | **Lab 3.3**: Compute Profiles, ECR Image Scanning, GenAI Guardrails & Network Segmentation |
+| `3.2.3` | Scan compute resources for known vulnerabilities (for example, scan container images and Lambda functions by using Amazon Inspector, monitor compute runtimes by using GuardDuty). | `lab` | **Lab 3.3**: Compute Profiles, ECR Image Scanning, GenAI Guardrails & Network Segmentation |
+| `3.2.4` | Deploy patches across compute resources to maintain secure and compliant environments by automating update processes and by integrating continuous validation (for example, Systems Manager Patch Manager, Amazon Inspector). | `drill` | Drill: `scs-drill-3.2.4-ssm-patch-manager` |
+| `3.2.5` | Configure secure administrative access to compute resources (for example, Systems Manager Session Manager, EC2 Instance Connect). | `lab` | **Lab 3.3**: Compute Profiles, ECR Image Scanning, GenAI Guardrails & Network Segmentation |
+| `3.2.6` | Configure security tools to discover and remediate vulnerabilities within a pipeline (for example, Amazon Q Developer, Amazon CodeGuru Security). | `drill` | Drill: `scs-drill-3.2.6-pipeline-sast-codeguru` |
+| `3.2.7` | Implement protections and guardrails for generative AI applications (for example, by applying GenAI OWASP Top 10 for LLM Applications protections). | `lab` | **Lab 3.3**: Compute Profiles, ECR Image Scanning, GenAI Guardrails & Network Segmentation |
+| `3.3.1` | Design and troubleshoot appropriate network controls to permit or prevent network traffic as required (for example, security groups, network ACLs, AWS Network Firewall). | `lab` | **Lab 3.2**: AWS Network Firewall: Stateless/Stateful Domain Inspection & StrictOrder Policy |
+| `3.3.2` | Design secure connectivity between hybrid and multi-cloud networks (for example, AWS Site-to-Site VPN, AWS Direct Connect, MAC Security [MACsec]). | `drill` | Drill: `scs-drill-3.3.2-hybrid-dx-macsec-vpn` |
+| `3.3.3` | Determine and configure security workload requirements for communication between hybrid environments and AWS (for example, by using AWS Verified Access). | `drill` | Drill: `scs-drill-3.3.3-verified-access-hybrid` |
+| `3.3.4` | Design network segmentation based on security requirements (for example, north/south and east/west traffic protections, isolated subnets). | `lab` | **Lab 3.3**: Compute Profiles, ECR Image Scanning, GenAI Guardrails & Network Segmentation |
+| `3.3.5` | Identify unnecessary network access (for example, AWS Verified Access, Network Access Analyzer, Amazon Inspector network reachability findings). | `lab` | **Lab 3.3**: Compute Profiles, ECR Image Scanning, GenAI Guardrails & Network Segmentation |
 
 ## Identity and Access Management
 
-_20% weight · 2 skills (2 `lab`, 0 `drill`)_
+_20% weight · 8 skills (8 `lab`, 0 `drill`)_
 
 | Skill | Objective | Type | Covered In |
 | --- | --- | --- | --- |
-| `4.1` | Audit External & Unused Access Continuously | `lab` | **Lab 4.1**: IAM Access Analyzer & Permission Boundaries Guardrail |
-| `4.2` | Enforce Least-Privilege Guardrails at Scale | `lab` | **Lab 4.1**: IAM Access Analyzer & Permission Boundaries Guardrail; **Lab 4.2**: IAM Roles Anywhere: Configure & Verify X.509 Trust Anchor, Profile & Guardrails |
+| `4.1.1` | Design and establish identity solutions for human, application, and system authentication (for example, AWS IAM Identity Center, Amazon Cognito, multi-factor authentication [MFA], identity provider [IdP] integration). | `lab` | **Lab 4.2**: IAM Roles Anywhere: Configure & Verify X.509 Trust Anchor, Profile & Guardrails |
+| `4.1.2` | Configure mechanisms to issue temporary credentials (for example, AWS STS, Amazon S3 presigned URLs). | `lab` | **Lab 4.3**: STS Temporary Credentials, ABAC Tag Policies & IAM Policy Simulator |
+| `4.1.3` | Troubleshooting authentication issues (for example, CloudTrail, Amazon Cognito, IAM Identity Center permission sets, AWS Directory Service). | `lab` | **Lab 4.3**: STS Temporary Credentials, ABAC Tag Policies & IAM Policy Simulator |
+| `4.2.1` | Design and evaluate authorization controls for human, application, and system access (for example, Amazon Verified Permissions, IAM paths, IAM Roles Anywhere, resource policies for cross-account access, IAM role trust policies). | `lab` | **Lab 4.2**: IAM Roles Anywhere: Configure & Verify X.509 Trust Anchor, Profile & Guardrails |
+| `4.2.2` | Design attribute-based access control (ABAC) and role-based access control (RBAC) strategies (for example, by configuring resource access based on tags or attributes). | `lab` | **Lab 4.3**: STS Temporary Credentials, ABAC Tag Policies & IAM Policy Simulator |
+| `4.2.3` | Design, interpret, and implement IAM policies by following the principle of least privilege (for example, permission boundaries, session policies). | `lab` | **Lab 4.1**: IAM Access Analyzer & Permission Boundaries Guardrail |
+| `4.2.4` | Analyze authorization failures to determine causes or effects (for example, IAM Policy Simulator, IAM Access Analyzer). | `lab` | **Lab 4.3**: STS Temporary Credentials, ABAC Tag Policies & IAM Policy Simulator |
+| `4.2.5` | Investigate and correct unintended permissions, authorizations, or privileges granted to a resource, service, or entity (for example, IAM Access Analyzer). | `lab` | **Lab 4.1**: IAM Access Analyzer & Permission Boundaries Guardrail |
 
 ## Data Protection
 
-_18% weight · 2 skills (2 `lab`, 0 `drill`)_
+_18% weight · 12 skills (9 `lab`, 3 `drill`)_
 
 | Skill | Objective | Type | Covered In |
 | --- | --- | --- | --- |
-| `5.1` | Manage Cryptographic Keys & Rotation | `lab` | **Lab 5.1**: AWS KMS Key Policies, Envelope Encryption & Scoped Grants |
-| `5.2` | Protect Data at Rest & in Transit | `lab` | **Lab 5.1**: AWS KMS Key Policies, Envelope Encryption & Scoped Grants |
+| `5.1.1` | Design and configure mechanisms to require encryption when connecting to connect to resources (for example, by configuring Elastic Load Balancing [ELB] security policies, by enforcing TLS configurations). | `lab` | **Lab 5.2**: TLS-Only In-Transit Policy, CloudWatch PII Masking & S3 Lifecycle/Backup |
+| `5.1.2` | Design and configure mechanisms for secure and private access to resources (for example, AWS PrivateLink, VPC endpoints, AWS Client VPN, AWS Verified Access). | `lab` | **Lab 5.2**: TLS-Only In-Transit Policy, CloudWatch PII Masking & S3 Lifecycle/Backup |
+| `5.1.3` | Design and configure inter-resource encryption in transit (for example, inter-node encryption configurations for Amazon EMR, Amazon EKS, SageMaker AI, Nitro encryption). | `drill` | Drill: `scs-drill-5.1.3-inter-resource-encryption` |
+| `5.2.1` | Design, implement, and configure data encryption at rest based on specific requirements (for example, by selecting the appropriate encryption key service such as AWS CloudHSM or AWS KMS or by selecting the appropriate encryption type such as client-side encryption or server-side encryption). | `lab` | **Lab 5.1**: AWS KMS Key Policies, Envelope Encryption & Scoped Grants |
+| `5.2.2` | Design and configure mechanisms to protect data integrity (for example, S3 Object Lock, S3 Glacier Vault Lock, versioning, digital code signing, file validation). | `lab` | **Lab 6.1**: Immutable Audit Retention (S3 Object Lock) & Secrets Manager Storage |
+| `5.2.3` | Design automatic lifecycle management and retention solutions for data (for example, S3 Lifecycle policies, S3 Object Lock, Amazon EFS Lifecycle policies, Amazon FSx for Lustre backup policies). | `lab` | **Lab 5.2**: TLS-Only In-Transit Policy, CloudWatch PII Masking & S3 Lifecycle/Backup |
+| `5.2.4` | Design and configure secure data replication and backup solutions (for example, Amazon Data Lifecycle Manager, AWS Backup, ransomware protection, AWS DataSync). | `lab` | **Lab 5.2**: TLS-Only In-Transit Policy, CloudWatch PII Masking & S3 Lifecycle/Backup |
+| `5.3.1` | Design management and rotation of credentials and secrets (for example, AWS Secrets Manager). | `lab` | **Lab 6.1**: Immutable Audit Retention (S3 Object Lock) & Secrets Manager Storage |
+| `5.3.2` | Manage and use imported key material (for example, by managing and rotating imported key material, by managing and configuring external key stores). | `drill` | Drill: `scs-drill-5.3.2-kms-imported-xks` |
+| `5.3.3` | Describe the differences between imported key material and AWS generated key material. | `drill` | Drill: `scs-drill-5.3.3-imported-vs-aws-kms` |
+| `5.3.4` | Mask sensitive data (for example, CloudWatch Logs data protection policies, Amazon SNS message data protection). | `lab` | **Lab 5.2**: TLS-Only In-Transit Policy, CloudWatch PII Masking & S3 Lifecycle/Backup |
+| `5.3.5` | Create and manage encryption keys and certificates across a single AWS Region or multiple Regions (for example, AWS KMS customer managed AWS KMS keys, AWS Private Certificate Authority). | `lab` | **Lab 5.1**: AWS KMS Key Policies, Envelope Encryption & Scoped Grants |
 
 ## Security Foundations and Governance
 
-_14% weight · 2 skills (2 `lab`, 0 `drill`)_
+_14% weight · 12 skills (8 `lab`, 4 `drill`)_
 
 | Skill | Objective | Type | Covered In |
 | --- | --- | --- | --- |
-| `6.1` | Enforce Immutable Compliance Retention (S3 Object Lock) | `lab` | **Lab 6.1**: Immutable Audit Retention (S3 Object Lock) & Secrets Manager Storage |
-| `6.2` | Govern Multi-Account Compliance with AWS Config & Conformance Packs | `lab` | **Lab 6.2**: AWS Config Recorder & One-Rule S3 Conformance Pack; **Lab 6.3**: Security Hub CSPM Standards, Custom Insights & Automated EventBridge Routing |
+| `6.1.1` | Deploy and configure organizations by using AWS Organizations. | `lab` | **Lab 0.1**: AWS Sandbox Foundation: Organizations, SSO, SCPs & Budgets |
+| `6.1.2` | Implement and manage AWS Control Tower in new and existing environments, and deploy optional and custom controls. | `drill` | Drill: `scs-drill-6.1.2-control-tower-controls` |
+| `6.1.3` | Implement organization policies to manage permissions (for example, SCPs, RCPs, AI service opt-out policies, declarative policies). | `lab` | **Lab 0.1**: AWS Sandbox Foundation: Organizations, SSO, SCPs & Budgets |
+| `6.1.4` | Centrally manage security services (for example, delegated administrator accounts). | `lab` | **Lab 6.3**: Security Hub CSPM Standards, Custom Insights & Automated EventBridge Routing |
+| `6.1.5` | Manage AWS account root user credentials (for example, by centralizing root access for member accounts, managing MFA, designing break-glass procedures). | `lab` | **Lab 0.1**: AWS Sandbox Foundation: Organizations, SSO, SCPs & Budgets |
+| `6.2.1` | Use infrastructure as code (IaC) to deploy cloud resources consistently and securely across accounts (for example, CloudFormation stack sets, third-party IaC tools, CloudFormation Guard, cfn-lint). | `lab` | **Lab 6.4**: Security IaC (CloudFormation), Mandatory Tag Governance & AWS RAM |
+| `6.2.2` | Use tags to organize AWS resources into groups for management (for example, by grouping by department, cost center, environment). | `lab` | **Lab 6.4**: Security IaC (CloudFormation), Mandatory Tag Governance & AWS RAM |
+| `6.2.3` | Deploy and enforce policies and configurations from a central source (for example, AWS Firewall Manager). | `drill` | Drill: `scs-drill-6.2.3-firewall-manager` |
+| `6.2.4` | Securely share resources across AWS accounts (for example, AWS Service Catalog, AWS Resource Access Manager [AWS RAM]). | `lab` | **Lab 6.4**: Security IaC (CloudFormation), Mandatory Tag Governance & AWS RAM |
+| `6.3.1` | Create or enable rules to detect and remediate noncompliant AWS resources and to send notifications (for example, by using AWS Config to aggregate alerts and remediate non-compliant resources, Security Hub). | `lab` | **Lab 6.2**: AWS Config Recorder & One-Rule S3 Conformance Pack; **Lab 6.3**: Security Hub CSPM Standards, Custom Insights & Automated EventBridge Routing |
+| `6.3.2` | Use AWS audit services to collect and organize evidence (for example, AWS Audit Manager, AWS Artifact). | `drill` | Drill: `scs-drill-6.3.2-audit-manager-artifact` |
+| `6.3.3` | Use AWS services to evaluate architecture for compliance with AWS security best practices (for example, AWS Well-Architected Framework tool). | `drill` | Drill: `scs-drill-6.3.3-well-architected-security` |

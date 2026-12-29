@@ -216,9 +216,14 @@ function formatLabRef(lab) {
   return `**${escapeMdCell(label)}**: ${escapeMdCell(lab.title)}`;
 }
 
-function findSkillTaggedDrills(track, taskId) {
-  const re = new RegExp(`\\b(?:Skill|Task|Objective)\\s+${escapeRegExp(taskId)}(?![\\w.-])`, 'i');
-  return (track.diagnosticTrapQuestions || []).filter((q) => typeof q.topic === 'string' && re.test(q.topic));
+function findSkillTaggedDrills(track, domainId, taskId) {
+  const re = new RegExp(
+    `\\b(?:Skill|Task|Objective|Drill-Only|${escapeRegExp(track.code)}|SY0-\\d+)\\s+${escapeRegExp(taskId)}(?![\\w.-])`,
+    'i'
+  );
+  return (track.diagnosticTrapQuestions || []).filter(
+    (q) => q.domainId === domainId && typeof q.topic === 'string' && re.test(q.topic)
+  );
 }
 
 function countDomainDrills(track, domainId) {
@@ -287,7 +292,7 @@ function renderTrackCoverageMarkdown(track) {
     for (const task of tasks) {
       const coverage = task.coverage || 'lab';
       const mappedLabs = track.labs.filter((l) => (l.taskIds || []).includes(task.id));
-      const taggedDrills = findSkillTaggedDrills(track, task.id);
+      const taggedDrills = findSkillTaggedDrills(track, domain.id, task.id);
       const parts = [];
       if (mappedLabs.length > 0) {
         parts.push(mappedLabs.map(formatLabRef).join('; '));

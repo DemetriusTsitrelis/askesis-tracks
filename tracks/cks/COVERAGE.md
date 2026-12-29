@@ -67,7 +67,7 @@ _20% weight · 4 skills (3 `lab`, 1 `drill`)_
 | `cks-4.1` | Use appropriate pod security standards (Pod Security Admission) | `lab` | **Lab 4.1**: Pod Security Admission (Restricted), CEL ValidatingAdmissionPolicy & Volume Secrets |
 | `cks-4.2` | Manage Kubernetes secrets securely | `lab` | **Lab 4.1**: Pod Security Admission (Restricted), CEL ValidatingAdmissionPolicy & Volume Secrets |
 | `cks-4.3` | Enforce admission guardrails with ValidatingAdmissionPolicy / OPA | `lab` | **Lab 4.1**: Pod Security Admission (Restricted), CEL ValidatingAdmissionPolicy & Volume Secrets |
-| `cks-4.4` | Use container runtime sandboxes in multi-tenant environments | `drill` | Domain drill bank (6 questions) |
+| `cks-4.4` | Use container runtime sandboxes in multi-tenant environments | `drill` | Drill: `cks-trap-14-runtimeclass-gvisor` |
 
 ## Domain 5: Supply Chain Security
 
@@ -86,6 +86,6 @@ _20% weight · 3 skills (2 `lab`, 1 `drill`)_
 
 | Skill | Objective | Type | Covered In |
 | --- | --- | --- | --- |
-| `cks-6.1` | Perform behavioral analytics of syscall process and file activities (Falco) | `drill` | Domain drill bank (6 questions) |
+| `cks-6.1` | Perform behavioral analytics of syscall process and file activities (Falco) | `drill` | Drill: `cks-trap-15-falco-syscalls` |
 | `cks-6.2` | Ensure immutability of containers at runtime | `lab` | **Lab 3.1**: Pod & Container Kernel Hardening (Seccomp, Capabilities, Read-Only RootFS); **Lab 6.2**: Live Runtime Incident Investigation, Evidence Capture & Pod Quarantine |
 | `cks-6.3` | Use Audit Logs to monitor access and detect threats | `lab` | **Lab 6.1**: Kubernetes API Audit Log Forensics & Secret Metadata Verification; **Lab 6.2**: Live Runtime Incident Investigation, Evidence Capture & Pod Quarantine |

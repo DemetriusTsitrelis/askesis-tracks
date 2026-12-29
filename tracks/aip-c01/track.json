@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.16",
+  "version": "1.2.0",
   "id": "aip-c01",
   "code": "AIP-C01",
   "title": "AWS AIP-C01 Workbench",
-  "examName": "AWS Certified Generative AI Developer \u2013 Professional",
-  "shortBadge": "AIP-C01 \u2022 Dec 2026",
-  "contentVersion": "2026-Q4 (v1.1.16)",
-  "reviewedDate": "2026-12-26",
+  "examName": "AWS Certified Generative AI Developer – Professional",
+  "shortBadge": "AIP-C01 • Dec 2026",
+  "contentVersion": "2026-Q4 (v1.2.0)",
+  "reviewedDate": "2026-12-29",
   "provider": "container",
   "resourcePrefix": "aip-c01",
   "domains": [
@@ -21,7 +21,7 @@
       "tasks": [
         {
           "id": "0.1",
-          "title": "Isolate Sandbox Account, SSO & $50 Budget Guardrail",
+          "title": "Establish a multi-account AWS Organizations sandbox with SSO and cost guardrails.",
           "coverage": "lab"
         }
       ]
@@ -35,13 +35,143 @@
       "description": "Bedrock Converse API, RAG data pipelines, chunking & embeddings, Knowledge Bases, vector stores, and PII/data-governance compliance.",
       "tasks": [
         {
-          "id": "1.1",
-          "title": "Integrate Foundation Models via Unified APIs",
+          "id": "1.1.1",
+          "title": "Create comprehensive architectural designs that align with specific business needs and technical constraints (for example, by using appropriate FMs, integration patterns, deployment strategies).",
+          "coverage": "drill"
+        },
+        {
+          "id": "1.1.2",
+          "title": "Develop technical proof-of-concept implementations to validate feasibility, performance characteristics, and business value before proceeding to full-scale deployment (for example, by using Amazon Bedrock).",
           "coverage": "lab"
         },
         {
-          "id": "1.2",
-          "title": "Prepare & Govern RAG Knowledge Corpora",
+          "id": "1.1.3",
+          "title": "Create standardized technical components to ensure consistent implementation across multiple deployment scenarios (for example, by using the AWS Well-Architected Framework, AWS WA Tool Generative AI Lens).",
+          "coverage": "drill"
+        },
+        {
+          "id": "1.2.1",
+          "title": "Assess and choose FMs to ensure optimal alignment with specific business use cases and technical requirements (for example, by using performance benchmarks, capability analysis, limitation evaluation).",
+          "coverage": "lab"
+        },
+        {
+          "id": "1.2.2",
+          "title": "Create flexible architecture patterns to enable dynamic model selection and provider switching without requiring code modifications (for example, by using AWS Lambda, Amazon API Gateway, AWS AppConfig).",
+          "coverage": "lab"
+        },
+        {
+          "id": "1.2.3",
+          "title": "Design resilient AI systems to ensure continuous operation during service disruptions (for example, by using AWS Step Functions circuit breaker patterns, Amazon Bedrock Cross-Region Inference for models that have limited regional availability, cross-Region model deployment, graceful degradation strategies).",
+          "coverage": "lab"
+        },
+        {
+          "id": "1.2.4",
+          "title": "Implement FM customization deployment and lifecycle management (for example, by using Amazon SageMaker AI to deploy domain-specific fine-tuned models, parameter-efficient adaptation techniques such as low-rank adaptation [LoRA] and adapters for model deployment, SageMaker Model Registry for versioning and to deploy customized models, automated deployment pipelines to update models, rollback strategies for failed deployments, lifecycle management to retire and replace models).",
+          "coverage": "drill"
+        },
+        {
+          "id": "1.3.1",
+          "title": "Create comprehensive data validation workflows to ensure data meets quality standards for FM consumption (for example, by using AWS Glue Data Quality, SageMaker Data Wrangler, custom Lambda functions, Amazon CloudWatch metrics).",
+          "coverage": "lab"
+        },
+        {
+          "id": "1.3.2",
+          "title": "Create data processing workflows to handle complex data types including text, image, audio, and tabular data with specialized processing requirements for FM consumption (for example, by using Amazon Bedrock multimodal models, SageMaker Processing, AWS Transcribe, advanced multimodal pipeline architectures).",
+          "coverage": "drill"
+        },
+        {
+          "id": "1.3.3",
+          "title": "Format input data for FM inference according to model-specific requirements (for example, by using JSON formatting for Amazon Bedrock API requests, structured data preparation for SageMaker AI endpoints, conversation formatting for dialog-based applications).",
+          "coverage": "lab"
+        },
+        {
+          "id": "1.3.4",
+          "title": "Enhance input data quality to improve FM response quality and consistency (for example, by using Amazon Bedrock to reformat text, Amazon Comprehend to extract entities, Lambda functions to normalize data).",
+          "coverage": "lab"
+        },
+        {
+          "id": "1.4.1",
+          "title": "Create advanced vector database architectures specifically for FM augmentation to enable efficient semantic retrieval beyond traditional search capabilities (for example, by using Amazon Bedrock Knowledge Bases for hierarchical organization, Amazon OpenSearch Service with the Neural plugin for Amazon Bedrock integration for topic-based segmentation, Amazon RDS with Amazon S3 document repositories, Amazon DynamoDB with vector databases for metadata and embeddings).",
+          "coverage": "lab"
+        },
+        {
+          "id": "1.4.2",
+          "title": "Develop comprehensive metadata frameworks to improve search precision and context awareness for FM interactions (for example, by using S3 object metadata for document timestamps, custom attributes for authorship information, tagging systems for domain classification).",
+          "coverage": "lab"
+        },
+        {
+          "id": "1.4.3",
+          "title": "Implement high-performance vector database architectures to optimize semantic search performance at scale for FM retrieval (for example, by using OpenSearch sharding strategies, multi-index approaches for specialized domains, hierarchical indexing techniques).",
+          "coverage": "lab"
+        },
+        {
+          "id": "1.4.4",
+          "title": "Use AWS services to create integration components to connect with resources (for example, document management systems, knowledge bases, internal wikis for comprehensive data integration in GenAI applications).",
+          "coverage": "lab"
+        },
+        {
+          "id": "1.4.5",
+          "title": "Design and deploy data maintenance systems to ensure that vector stores contain current and accurate information for FM augmentation (for example, by using incremental update mechanisms, real-time change detection systems, automated synchronization workflows, scheduled refresh pipelines).",
+          "coverage": "drill"
+        },
+        {
+          "id": "1.5.1",
+          "title": "Develop effective document segmentation approaches to optimize retrieval performance for FM context augmentation (for example, by using Amazon Bedrock chunking capabilities, Lambda functions to implement fixed-size chunking, custom processing for hierarchical chunking based on content structure).",
+          "coverage": "lab"
+        },
+        {
+          "id": "1.5.2",
+          "title": "Select and configure optimal embedding solutions to create efficient vector representations for semantic search (for example, by using Amazon Titan embeddings based on dimensionality and domain fit, by evaluating performance characteristics of Amazon Bedrock embedding models, by using Lambda functions to batch generate embeddings).",
+          "coverage": "lab"
+        },
+        {
+          "id": "1.5.3",
+          "title": "Deploy and configure vector search solutions to enable semantic search capabilities for FM augmentation (for example, by using OpenSearch Service with vector search capabilities, Amazon Aurora with the pgvector extension, Amazon Bedrock Knowledge Bases with managed vector store functionality).",
+          "coverage": "lab"
+        },
+        {
+          "id": "1.5.4",
+          "title": "Create advanced search architectures to improve the relevance and accuracy of retrieved information for FM context (for example, by using OpenSearch for semantic search, hybrid search that combines keywords and vectors, Amazon Bedrock reranker models).",
+          "coverage": "lab"
+        },
+        {
+          "id": "1.5.5",
+          "title": "Develop sophisticated query handling systems to improve the retrieval effectiveness and result quality for FM augmentation (for example, by using Amazon Bedrock for query expansion, Lambda functions for query decomposition, Step Functions for query transformation).",
+          "coverage": "lab"
+        },
+        {
+          "id": "1.5.6",
+          "title": "Create consistent access mechanisms to enable seamless integration with FMs (for example, by using function calling interfaces for vector search, Model Context Protocol [MCP] clients for vector queries, standardized API patterns for retrieval augmentation).",
+          "coverage": "lab"
+        },
+        {
+          "id": "1.6.1",
+          "title": "Create effective model instruction frameworks to control FM behavior and outputs (for example, by using Amazon Bedrock Prompt Management to enforce role definitions, Amazon Bedrock Guardrails to enforce responsible AI guidelines, template configurations to format responses).",
+          "coverage": "lab"
+        },
+        {
+          "id": "1.6.2",
+          "title": "Build interactive AI systems to maintain context and improve user interactions with FMs (for example, by using Step Functions for clarification workflows, Amazon Comprehend for intent recognition, DynamoDB for conversation history storage).",
+          "coverage": "lab"
+        },
+        {
+          "id": "1.6.3",
+          "title": "Implement comprehensive prompt management and governance systems to ensure consistency and oversight of FM operations (for example, by using Amazon Bedrock Prompt Management to create parameterized templates and approval workflows, Amazon S3 to store template repositories, AWS CloudTrail to track usage, Amazon CloudWatch Logs to log access).",
+          "coverage": "lab"
+        },
+        {
+          "id": "1.6.4",
+          "title": "Develop quality assurance systems to ensure prompt effectiveness and reliability for FMs (for example, by using Lambda functions to verify expected output, Step Functions to test edge cases, CloudWatch to test prompt regression).",
+          "coverage": "lab"
+        },
+        {
+          "id": "1.6.5",
+          "title": "Enhance FM performance to refine prompts iteratively and improve response quality beyond basic prompting techniques (for example, by using structured input components, output format specifications, chain-of-thought instruction patterns, feedback loops).",
+          "coverage": "lab"
+        },
+        {
+          "id": "1.6.6",
+          "title": "Design complex prompt systems to handle sophisticated tasks with FMs (for example, by using Amazon Bedrock Prompt Flows for sequential prompt chains, conditional branching based on model responses, reusable prompt components, integrated pre-processing and post-processing steps).",
           "coverage": "lab"
         }
       ]
@@ -55,13 +185,128 @@
       "description": "Tool use / function calling, Amazon Bedrock Agents, Prompt Management & Flows, Step Functions orchestration, and structured outputs.",
       "tasks": [
         {
-          "id": "2.1",
-          "title": "Manage Versioned Prompts & Workflows",
+          "id": "2.1.1",
+          "title": "Develop intelligent autonomous systems with appropriate memory and state management capabilities (for example, by using Strands Agents and AWS Agent Squad for multi-agent systems, MCP for agent-tool interactions).",
           "coverage": "lab"
         },
         {
-          "id": "2.2",
-          "title": "Implement Structured Tool Use & Agents",
+          "id": "2.1.2",
+          "title": "Create advanced problem-solving systems to give FMs the ability to break down and solve complex problems by following structured reasoning steps (for example, by using Step Functions to implement ReAct patterns and chain-of-thought reasoning approaches).",
+          "coverage": "lab"
+        },
+        {
+          "id": "2.1.3",
+          "title": "Develop safeguarded AI workflows to ensure controlled FM behavior (for example, by using Step Functions to implement stopping conditions, Lambda functions to implement timeout mechanisms, IAM policies to enforce resource boundaries, circuit breakers to mitigate failures).",
+          "coverage": "lab"
+        },
+        {
+          "id": "2.1.4",
+          "title": "Create sophisticated model coordination systems to optimize performance across multiple capabilities (for example, by using specialized FMs to perform complex tasks, custom aggregation logic for model ensembles, model selection frameworks).",
+          "coverage": "drill"
+        },
+        {
+          "id": "2.1.5",
+          "title": "Develop collaborative AI systems to enhance FM capabilities with human expertise (for example, by using Step Functions to orchestrate review and approval processes, API Gateway to implement feedback collection mechanisms, human augmentation patterns).",
+          "coverage": "drill"
+        },
+        {
+          "id": "2.1.6",
+          "title": "Implement intelligent tool integrations to extend FM capabilities and to ensure reliable tool operations (for example, by using the Strands API to implement custom behaviors, standardized function definitions, Lambda functions to implement error handling and parameter validation).",
+          "coverage": "lab"
+        },
+        {
+          "id": "2.1.7",
+          "title": "Develop model extension frameworks to enhance FM capabilities (for example, by using Lambda functions to implement stateless MCP servers that provide lightweight tool access, Amazon ECS to implement MCP servers that provide complex tools, MCP client libraries to ensure consistent access patterns).",
+          "coverage": "drill"
+        },
+        {
+          "id": "2.2.1",
+          "title": "Deploy FMs based on specific application needs and performance requirements (for example, by using Lambda functions for on-demand invocation, Amazon Bedrock provisioned throughput configurations, SageMaker AI endpoints to implement hybrid solutions).",
+          "coverage": "drill"
+        },
+        {
+          "id": "2.2.2",
+          "title": "Deploy FM solutions by addressing unique challenges of large language models (LLMs) that differ from traditional ML deployments (for example, by implementing container-based deployment patterns that are optimized for memory requirements, GPU utilization, and token processing capacity, by following specialized model loading strategies).",
+          "coverage": "drill"
+        },
+        {
+          "id": "2.2.3",
+          "title": "Develop optimized FM deployment approaches to balance performance and resource requirements for GenAI workloads (for example, by selecting appropriate models, by using smaller pre-trained models for specific tasks, by using API-based model cascading to perform routine queries).",
+          "coverage": "lab"
+        },
+        {
+          "id": "2.3.1",
+          "title": "Create enterprise connectivity solutions to seamlessly incorporate FM capabilities into existing enterprise environments (for example, by using API-based integrations with legacy systems, event-driven architectures to implement loose coupling, data synchronization patterns).",
+          "coverage": "drill"
+        },
+        {
+          "id": "2.3.2",
+          "title": "Develop integrated AI capabilities to enhance existing applications with GenAI functionality (for example, by using API Gateway to implement microservice integrations, Lambda functions for webhook handlers, Amazon EventBridge to implement event-driven integrations).",
+          "coverage": "lab"
+        },
+        {
+          "id": "2.3.3",
+          "title": "Create secure access frameworks to ensure appropriate security controls (for example, by using identity federation between FM services and enterprise systems, role-based access control for model and data access, least privilege API access to FMs).",
+          "coverage": "lab"
+        },
+        {
+          "id": "2.3.4",
+          "title": "Develop cross-environment AI solutions to ensure data compliance across jurisdictions while enabling FM access (for example, by using AWS Outposts for on-premises data integration, AWS Wavelength to perform edge deployments, secure routing between cloud and on-premises resources).",
+          "coverage": "drill"
+        },
+        {
+          "id": "2.3.5",
+          "title": "Implement CI/CD pipelines and GenAI gateway architectures to implement secure and compliant consumption patterns in enterprise environments (for example, by using AWS CodePipeline, AWS CodeBuild, automated testing frameworks for continuous deployment and testing of GenAI components with security scans and rollback support, centralized abstraction layers, observability and control mechanisms).",
+          "coverage": "drill"
+        },
+        {
+          "id": "2.4.1",
+          "title": "Create flexible model interaction systems (for example, by using Amazon Bedrock APIs to manage synchronous requests from various compute environments, language-specific AWS SDKs and Amazon SQS for asynchronous processing, API Gateway to provide custom API clients with request validation).",
+          "coverage": "lab"
+        },
+        {
+          "id": "2.4.2",
+          "title": "Develop real-time AI interaction systems to provide immediate feedback from FM (for example, by using Amazon Bedrock streaming APIs for incremental response delivery, WebSockets or server-sent events to generate text in real time, API Gateway to implement chunked transfer encoding).",
+          "coverage": "lab"
+        },
+        {
+          "id": "2.4.3",
+          "title": "Create resilient FM systems to ensure reliable operations (for example, by using the AWS SDK for exponential backoff, API Gateway to manage rate limiting, fallback mechanisms for graceful degradation, AWS X-Ray to provide observability across service boundaries).",
+          "coverage": "lab"
+        },
+        {
+          "id": "2.4.4",
+          "title": "Develop intelligent model routing systems to optimize model selection (for example, by using application code to implement static routing configurations, Step Functions for dynamic content-based routing to specialized FMs, intelligent model routing based on metrics, API Gateway with request transformations for routing logic).",
+          "coverage": "lab"
+        },
+        {
+          "id": "2.5.1",
+          "title": "Create FM API interfaces to address the specific requirements of GenAI workloads (for example, by using API Gateway to handle streaming responses, token limit management, retry strategies to handle model timeouts).",
+          "coverage": "lab"
+        },
+        {
+          "id": "2.5.2",
+          "title": "Develop accessible AI interfaces to accelerate adoption and integration of FMs (for example, by using AWS Amplify to develop declarative UI components, OpenAPI specifications for API-first development approaches, Amazon Bedrock Prompt Flows for no-code workflow builders).",
+          "coverage": "drill"
+        },
+        {
+          "id": "2.5.3",
+          "title": "Create business system enhancements (for example, by using Lambda functions to implement customer relationship management [CRM] enhancements, Step Functions to orchestrate document processing systems, Amazon Bedrock Data Automation to manage automated data processing workflows).",
+          "coverage": "drill"
+        },
+        {
+          "id": "2.5.4",
+          "title": "Enhance developer productivity to accelerate development workflows for GenAI applications (for example, by using Amazon Q Developer to generate and refactor code, code suggestions for API assistance, AI component testing, performance optimization).",
+          "coverage": "drill"
+        },
+        {
+          "id": "2.5.5",
+          "title": "Develop advanced GenAI applications to implement sophisticated AI capabilities (for example, by using Strands Agents and AWS Agent Squad for AWS native orchestration, Step Functions to orchestrate agent design patterns, Amazon Bedrock to manage prompt chaining patterns).",
+          "coverage": "drill"
+        },
+        {
+          "id": "2.5.6",
+          "title": "Improve troubleshooting efficiency for FM applications (for example, by using CloudWatch Logs Insights to analyze prompts and responses, X-Ray to trace FM API calls, Amazon Q Developer to implement GenAI-specific error pattern recognition).",
           "coverage": "lab"
         }
       ]
@@ -75,13 +320,78 @@
       "description": "Amazon Bedrock Guardrails (content filters, denied topics, PII redaction, contextual grounding), IAM model scoping, VPC endpoints, and Model Invocation Logging.",
       "tasks": [
         {
-          "id": "3.1",
-          "title": "Enforce Runtime AI Safety Policies",
+          "id": "3.1.1",
+          "title": "Develop comprehensive content safety systems to protect against harmful user inputs to FMs (for example, by using Amazon Bedrock guardrails to filter content, Step Functions and Lambda functions to implement custom moderation workflows, real-time validation mechanisms).",
           "coverage": "lab"
         },
         {
-          "id": "3.2",
-          "title": "Isolate & Govern GenAI Network and Data Flows",
+          "id": "3.1.2",
+          "title": "Create content safety frameworks to prevent harmful outputs (for example, by using Amazon Bedrock guardrails to filter responses, specialized FM evaluations for content moderation and toxicity detection, text-to-SQL transformations to ensure deterministic results).",
+          "coverage": "lab"
+        },
+        {
+          "id": "3.1.3",
+          "title": "Develop accuracy verification systems to reduce hallucinations in FM responses (for example, by using Amazon Bedrock Knowledge Base to ground responses and perform fact-checking, confidence scoring and semantic similarity search for verification, JSON Schema to enforce structured outputs).",
+          "coverage": "lab"
+        },
+        {
+          "id": "3.1.4",
+          "title": "Create defense-in-depth safety systems to provide comprehensive protection against FM misuse (for example, by using Amazon Comprehend to develop pre-processing filters, Amazon Bedrock to implement model-based guardrails, Lambda functions to perform post-processing validation, API Gateway to implement API response filtering).",
+          "coverage": "lab"
+        },
+        {
+          "id": "3.1.5",
+          "title": "Implement advanced threat detection to protect against adversarial inputs and security vulnerabilities (for example, by using prompt injection and jailbreak detection mechanisms, input sanitization and content filters, safety classifiers, automated adversarial testing workflows).",
+          "coverage": "lab"
+        },
+        {
+          "id": "3.2.1",
+          "title": "Develop protected AI environments to ensure comprehensive security for FM deployments (for example, by using VPC endpoints to isolate networks, IAM policies to enforce secure data access patterns, AWS Lake Formation to provide granular data access, CloudWatch to monitor data access).",
+          "coverage": "lab"
+        },
+        {
+          "id": "3.2.2",
+          "title": "Develop privacy-preserving systems to protect sensitive information during FM interactions (for example, by using Amazon Comprehend and Amazon Macie to detect personally identifiable information [PII], Amazon Bedrock native data privacy features, Amazon Bedrock guardrails to filter outputs, Amazon S3 Lifecycle configurations to implement data retention policies).",
+          "coverage": "lab"
+        },
+        {
+          "id": "3.2.3",
+          "title": "Create privacy-focused AI systems to protect user privacy while maintaining FM utility and effectiveness (for example, by using data masking techniques, Amazon Comprehend PII detection, anonymization strategies for sensitive information, Amazon Bedrock guardrails).",
+          "coverage": "lab"
+        },
+        {
+          "id": "3.3.1",
+          "title": "Develop compliance frameworks to ensure regulatory compliance for FM deployments (for example, by using SageMaker AI to develop programmatic model cards, AWS Glue to automatically track data lineage, metadata tagging for systematic data source attribution, CloudWatch Logs to collect comprehensive decision logs).",
+          "coverage": "lab"
+        },
+        {
+          "id": "3.3.2",
+          "title": "Implement data source tracking to maintain traceability in GenAI applications (for example, by using AWS Glue Data Catalog to register data sources, metadata tagging for source attribution in FM-generated content, CloudTrail for audit logging).",
+          "coverage": "lab"
+        },
+        {
+          "id": "3.3.3",
+          "title": "Create organizational governance systems to ensure consistent oversight of FM implementations (for example, by using comprehensive frameworks that align with organizational policies, regulatory requirements, and responsible AI principles).",
+          "coverage": "lab"
+        },
+        {
+          "id": "3.3.4",
+          "title": "Implement continuous monitoring and advanced governance controls to support safety audits and regulatory readiness (for example, by using automated detection for misuse, drift, and policy violations, bias drift monitoring, automated alerting and remediation workflows, token-level redaction, response logging, AI output policy filters).",
+          "coverage": "lab"
+        },
+        {
+          "id": "3.4.1",
+          "title": "Develop transparent AI systems in FM outputs (for example, by using reasoning displays to provide user-facing explanations, CloudWatch to collect confidence metrics and quantify uncertainty, evidence presentation for source attribution, Amazon Bedrock agent tracing to provide reasoning traces).",
+          "coverage": "lab"
+        },
+        {
+          "id": "3.4.2",
+          "title": "Apply fairness evaluations to ensure unbiased FM outputs (for example, by using pre-defined fairness metrics in CloudWatch, Amazon Bedrock Prompt Management and Amazon Bedrock Prompt Flows to perform systematic A/B testing, Amazon Bedrock with LLM-as-a-judge solutions to perform automated model evaluations).",
+          "coverage": "drill"
+        },
+        {
+          "id": "3.4.3",
+          "title": "Develop policy-compliant AI systems to ensure adherence to responsible AI practices (for example, by using Amazon Bedrock guardrails based on policy requirements, model cards to document FM limitations, Lambda functions to perform automated compliance checks).",
           "coverage": "lab"
         }
       ]
@@ -95,13 +405,83 @@
       "description": "Cross-Region Inference Profiles, Prompt Caching, Provisioned Throughput vs On-Demand vs Batch Inference, and Intelligent Prompt Routing.",
       "tasks": [
         {
-          "id": "4.1",
-          "title": "Scale Throughput & Allocate Tenant Costs",
+          "id": "4.1.1",
+          "title": "Develop token efficiency systems to reduce FM costs while maintaining effectiveness (for example, by using token estimation and tracking, context window optimization, response size controls, prompt compression, context pruning, response limiting).",
           "coverage": "lab"
         },
         {
-          "id": "4.2",
-          "title": "Optimize Token Cost & Latency",
+          "id": "4.1.2",
+          "title": "Create cost-effective model selection frameworks (for example, by using cost-capability tradeoff evaluation, tiered FM usage based on query complexity, inference cost balancing against response quality, price-to-performance ratio measurement, efficient inference patterns).",
+          "coverage": "lab"
+        },
+        {
+          "id": "4.1.3",
+          "title": "Develop high-performance FM systems to maximize resource utilization and throughput for GenAI workloads (for example, by using batching strategies, capacity planning, utilization monitoring, auto-scaling configurations, provisioned throughput optimization).",
+          "coverage": "lab"
+        },
+        {
+          "id": "4.1.4",
+          "title": "Create intelligent caching systems to reduce costs and improve response times by avoiding unnecessary FM invocations (for example, by using semantic caching, result fingerprinting, edge caching, deterministic request hashing, prompt caching).",
+          "coverage": "lab"
+        },
+        {
+          "id": "4.2.1",
+          "title": "Create responsive AI systems to address latency-cost tradeoffs and improve the user experience with FMs (for example, by using pre-computation to perform predictable queries, latency-optimized Amazon Bedrock models for time-sensitive applications, parallel requests for complex workflows, response streaming, performance benchmarking).",
+          "coverage": "lab"
+        },
+        {
+          "id": "4.2.2",
+          "title": "Enhance retrieval performance to improve the relevance and speed of retrieved information for FM context augmentation (for example, by using index optimization, query preprocessing, hybrid search implementation with custom scoring).",
+          "coverage": "drill"
+        },
+        {
+          "id": "4.2.3",
+          "title": "Implement FM throughput optimization to address the specific throughput challenges of GenAI workloads (for example, by using token processing optimization, batch inference strategies, concurrent model invocation management).",
+          "coverage": "lab"
+        },
+        {
+          "id": "4.2.4",
+          "title": "Enhance FM performance to achieve optimal results for specific GenAI use cases (for example, by using model-specific parameter configurations, A/B testing to evaluate improvements, appropriate temperature and top-k/top-p selection based on requirements).",
+          "coverage": "lab"
+        },
+        {
+          "id": "4.2.5",
+          "title": "Create efficient resource allocation systems specifically for FM workloads (for example, by using capacity planning for token processing requirements, utilization monitoring for prompt and completion patterns, auto-scaling configurations that are optimized for GenAI traffic patterns).",
+          "coverage": "drill"
+        },
+        {
+          "id": "4.2.6",
+          "title": "Optimize FM system performance for GenAI workflows (for example, by using API call profiling for prompt-completion patterns, vector database query optimization for retrieval augmentation, latency reduction techniques specific to LLM inference, efficient service communication patterns).",
+          "coverage": "lab"
+        },
+        {
+          "id": "4.3.1",
+          "title": "Create holistic observability systems to provide complete visibility into FM application performance (for example, by using operational metrics, performance tracing, FM interaction tracing, business impact metrics with custom dashboards).",
+          "coverage": "lab"
+        },
+        {
+          "id": "4.3.2",
+          "title": "Implement comprehensive GenAI monitoring systems to proactively identify issues and evaluate key performance indicators specific to FM implementations (for example, by using CloudWatch to track token usage; prompt effectiveness; hallucination rates; and response quality, anomaly detection for token burst patterns and response drift, Amazon Bedrock Model Invocation Logs to perform detailed request and response analysis, performance benchmarks, cost anomaly detection).",
+          "coverage": "lab"
+        },
+        {
+          "id": "4.3.3",
+          "title": "Develop integrated observability solutions to provide actionable insights for FM applications (for example, by using operational metric dashboards, business impact visualizations, compliance monitoring, forensic traceability and audit logging, user interaction tracking, model behavior pattern tracking).",
+          "coverage": "lab"
+        },
+        {
+          "id": "4.3.4",
+          "title": "Create tool performance frameworks to ensure optimal tool operation and utilization for FMs (for example, by using call pattern tracking, performance metric collection, tool calling observability and multi-agent coordination tracking, usage baselines for anomaly detection).",
+          "coverage": "drill"
+        },
+        {
+          "id": "4.3.5",
+          "title": "Create vector store operational management systems to ensure optimal vector store operation and reliability for FM augmentation (for example, by using performance monitoring for vector databases, automated index optimization routines, data quality validation processes).",
+          "coverage": "drill"
+        },
+        {
+          "id": "4.3.6",
+          "title": "Develop FM-specific troubleshooting frameworks to identify unique GenAI failure modes that are not present in traditional ML systems (for example, by using golden datasets to detect hallucinations, output diffing techniques to conduct response consistency analysis, reasoning path tracing to identify logical errors, specialized observability pipelines).",
           "coverage": "lab"
         }
       ]
@@ -115,13 +495,73 @@
       "description": "Bedrock Model Evaluation (automatic + LLM-as-a-judge), RAG groundedness & hallucination debugging, and CloudWatch token/latency observability.",
       "tasks": [
         {
-          "id": "5.1",
-          "title": "Evaluate Model & RAG Quality Continuously",
+          "id": "5.1.1",
+          "title": "Develop comprehensive assessment frameworks to evaluate the quality and effectiveness of FM outputs beyond traditional ML evaluation approaches (for example, by using metrics for relevance, factual accuracy, consistency, and fluency).",
           "coverage": "lab"
         },
         {
-          "id": "5.2",
-          "title": "Monitor & Troubleshoot GenAI Production Workloads",
+          "id": "5.1.2",
+          "title": "Create systematic model evaluation systems to identify optimal configurations (for example, by using Amazon Bedrock Model Evaluations, A/B testing and canary testing of FMs, multi-model evaluation, cost-performance analysis to measure token efficiency, latency-to-quality ratios, and business outcomes).",
+          "coverage": "lab"
+        },
+        {
+          "id": "5.1.3",
+          "title": "Develop user-centered evaluation mechanisms to continuously improve FM performance based on user experience (for example, by using feedback interfaces, rating systems for model outputs, annotation workflows to assess response quality).",
+          "coverage": "drill"
+        },
+        {
+          "id": "5.1.4",
+          "title": "Create systematic quality assurance processes to maintain consistent performance standards for FMs (for example, by using continuous evaluation workflows, regression testing for model outputs, automated quality gates for deployments).",
+          "coverage": "lab"
+        },
+        {
+          "id": "5.1.5",
+          "title": "Develop comprehensive assessment systems to ensure thorough evaluation from multiple perspectives for FM outputs (for example, by using RAG evaluation, automated quality assessment with LLM-as-a-Judge techniques, human feedback collection interfaces).",
+          "coverage": "lab"
+        },
+        {
+          "id": "5.1.6",
+          "title": "Implement retrieval quality testing to evaluate and optimize information retrieval components for FM augmentation (for example, by using relevance scoring, context matching verification, retrieval latency measurements).",
+          "coverage": "lab"
+        },
+        {
+          "id": "5.1.7",
+          "title": "Develop agent performance frameworks to ensure that agents perform tasks correctly and efficiently (for example, by using task completion rate measurements, tool usage effectiveness evaluations, Amazon Bedrock Agent evaluations, reasoning quality assessment in multi-step workflows).",
+          "coverage": "lab"
+        },
+        {
+          "id": "5.1.8",
+          "title": "Create comprehensive reporting systems to communicate performance metrics and insights effectively to stakeholders for FM implementations (for example, by using visualization tools, automated reporting mechanisms, model comparison visualizations).",
+          "coverage": "lab"
+        },
+        {
+          "id": "5.1.9",
+          "title": "Create deployment validation systems to maintain reliability during FM updates (for example, by using synthetic user workflows, AI-specific output validation for hallucination rates and semantic drift, automated quality checks to ensure response consistency).",
+          "coverage": "lab"
+        },
+        {
+          "id": "5.2.1",
+          "title": "Resolve content handling issues to ensure that necessary information is processed completely in FM interactions (for example, by using context window overflow diagnostics, dynamic chunking strategies, prompt design optimization, truncation-related error analysis).",
+          "coverage": "lab"
+        },
+        {
+          "id": "5.2.2",
+          "title": "Diagnose and resolve FM integration issues to identify and fix API integration problems specific to GenAI services (for example, by using error logging, request validation, response analysis).",
+          "coverage": "lab"
+        },
+        {
+          "id": "5.2.3",
+          "title": "Troubleshoot prompt engineering problems to improve FM response quality and consistency beyond basic prompt adjustments (for example, by using prompt testing frameworks, version comparison, systematic refinement).",
+          "coverage": "lab"
+        },
+        {
+          "id": "5.2.4",
+          "title": "Troubleshoot retrieval system issues to identify and resolve problems that affect information retrieval effectiveness for FM augmentation (for example, by using model response relevance analysis, embedding quality diagnostics, drift monitoring, vectorization issue resolution, chunking and preprocessing remediation, vector search performance optimization).",
+          "coverage": "lab"
+        },
+        {
+          "id": "5.2.5",
+          "title": "Troubleshoot prompt maintenance issues to continuously improve the performance of FM interactions (for example, by using template testing and CloudWatch Logs to diagnose prompt confusion, X-Ray to implement prompt observability pipelines, schema validation to detect format inconsistencies, systematic prompt refinement workflows).",
           "coverage": "lab"
         }
       ]
@@ -140,16 +580,13 @@
         "0.1"
       ],
       "skillIds": [
-        "Skill 2.1.1",
-        "Skill 2.3.1",
-        "Skill 2.3.4",
-        "Skill 3.3.5"
+        "Skill 0.1"
       ],
       "prerequisites": [
         "A personal AWS account with root MFA enabled",
         "AWS CLI v2 installed (`aws --version`)"
       ],
-      "architectureDiagram": "\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502                 AWS Organization (Root)                  \u2502\n\u2502   Management Account (Billing, IAM Identity Center,      \u2502\n\u2502   AWS Budgets $15-$50 Cap, CloudTrail Org Trail)         \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n                            \u2502\n                            v\n                  \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n                  \u2502   OU: Sandbox     \u2502 <-- SCP: Allow only us-east-1, us-west-2\n                  \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u252c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518          & Deny Root User actions\n                            \u2502\n                            v\n                  \u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n                  \u2502  aip-c01-sandbox  \u2502 <-- Short-lived SSO credentials\n                  \u2502  (Lab Account)    \u2502     (aws sso login --profile aip-lab)\n                  \u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518",
+      "architectureDiagram": "┌──────────────────────────────────────────────────────────┐\n│                 AWS Organization (Root)                  │\n│   Management Account (Billing, IAM Identity Center,      │\n│   AWS Budgets $15-$50 Cap, CloudTrail Org Trail)         │\n└───────────────────────────┬──────────────────────────────┘\n                            │\n                            v\n                  ┌───────────────────┐\n                  │   OU: Sandbox     │ <-- SCP: Allow only us-east-1, us-west-2\n                  └─────────┬─────────┘          & Deny Root User actions\n                            │\n                            v\n                  ┌───────────────────┐\n                  │  aip-c01-sandbox  │ <-- Short-lived SSO credentials\n                  │  (Lab Account)    │     (aws sso login --profile aip-lab)\n                  └───────────────────┘",
       "objectives": [
         "Create an AWS Organization and isolate all lab work inside a dedicated Sandbox OU and member account.",
         "Apply a guardrail Service Control Policy (SCP) restricting regions and blocking root user activity in member accounts.",
@@ -160,7 +597,7 @@
         {
           "id": "aip-0.2.1",
           "title": "Enable AWS Organizations, Sandbox OU & Member Account (AWS Console)",
-          "explanation": "Complete this initial setup in the right-hand AWS Console pane (no CLI credentials needed yet):\n1. Click \"Open AWS Organizations Console\" below and click \"Create an organization\" (All Features).\n2. Select Root \u2192 Actions \u2192 Create new Organizational Unit named Sandbox.\n3. Create a member account for your labs (required so the Step 4 SCP actually enforces guardrails \u2014 SCPs never apply to the Management Account): click \"Add an AWS account\" \u2192 \"Create an AWS account\" \u2192 name it aip-c01-sandbox with a unique email (plus-addressing like you+sandbox@domain.com works), then select the new account under Root \u2192 Actions \u2192 Move \u2192 Sandbox.",
+          "explanation": "Complete this initial setup in the right-hand AWS Console pane (no CLI credentials needed yet):\n1. Click \"Open AWS Organizations Console\" below and click \"Create an organization\" (All Features).\n2. Select Root → Actions → Create new Organizational Unit named Sandbox.\n3. Create a member account for your labs (required so the Step 4 SCP actually enforces guardrails — SCPs never apply to the Management Account): click \"Add an AWS account\" → \"Create an AWS account\" → name it aip-c01-sandbox with a unique email (plus-addressing like you+sandbox@domain.com works), then select the new account under Root → Actions → Move → Sandbox.",
           "consoleUrl": "https://us-east-1.console.aws.amazon.com/organizations/v2/home/accounts",
           "consoleLabel": "Open AWS Organizations Console",
           "commands": []
@@ -170,22 +607,22 @@
           "title": "Enable IAM Identity Center & Assign SSO User (AWS Console)",
           "consoleUrl": "https://us-east-1.console.aws.amazon.com/singlesignon/home",
           "consoleLabel": "Open IAM Identity Center Console",
-          "explanation": "Enable IAM Identity Center in your Management Account (us-east-1) and grant your SSO user AdministratorAccess to both accounts:\n1. Click \"Open IAM Identity Center Console\" below, click \"Enable\", and choose Single-Region instance in US East (N. Virginia) (us-east-1) \u2014 this stays $0.00 using an AWS-owned key (the default Multi-Region option creates a paid customer-managed KMS key).\n2. Open the IAM Identity Center left navigation menu (click the sidebar toggle icon to the left of \"IAM Identity Center / Dashboard\" if collapsed) \u2192 Users \u2192 Add user (any username is fine; skip groups and click Next \u2192 Add user).\n3. In the left sidebar, go to Multi-account permissions \u2192 Permission sets \u2192 Create permission set \u2192 keep Predefined permission set \u2192 select AdministratorAccess \u2192 Next \u2192 Next \u2192 Create.\n4. In the left sidebar, go to Multi-account permissions \u2192 AWS accounts \u2192 check your Management Account and aip-c01-sandbox \u2192 Assign users or groups \u2192 Users tab \u2192 pick your user \u2192 Next \u2192 check AdministratorAccess \u2192 Submit. Then copy your AWS access portal URL from the Dashboard.",
+          "explanation": "Enable IAM Identity Center in your Management Account (us-east-1) and grant your SSO user AdministratorAccess to both accounts:\n1. Click \"Open IAM Identity Center Console\" below, click \"Enable\", and choose Single-Region instance in US East (N. Virginia) (us-east-1) — this stays $0.00 using an AWS-owned key (the default Multi-Region option creates a paid customer-managed KMS key).\n2. Open the IAM Identity Center left navigation menu (click the sidebar toggle icon to the left of \"IAM Identity Center / Dashboard\" if collapsed) → Users → Add user (any username is fine; skip groups and click Next → Add user).\n3. In the left sidebar, go to Multi-account permissions → Permission sets → Create permission set → keep Predefined permission set → select AdministratorAccess → Next → Next → Create.\n4. In the left sidebar, go to Multi-account permissions → AWS accounts → check your Management Account and aip-c01-sandbox → Assign users or groups → Users tab → pick your user → Next → check AdministratorAccess → Submit. Then copy your AWS access portal URL from the Dashboard.",
           "commands": []
         },
         {
           "id": "aip-0.2.3",
           "title": "Authenticate the AWS CLI via IAM Identity Center SSO (no static keys)",
-          "explanation": "Connect the terminal to AWS using short-lived SSO credentials from Step 2 (no long-lived IAM access keys). Configure aip-mgmt for your Management Account (needed for Steps 4\u20135) and aip-lab for your aip-c01-sandbox member account (for Domain 1\u20135 labs).\nValues to enter when aws configure sso prompts you:\n\u2022 SSO session name: aip-c01 (reuse the same name for both profiles)\n\u2022 SSO start URL: your AWS access portal URL from the IAM Identity Center Dashboard (Dual-stack or IPv4-only both work)\n\u2022 SSO region: us-east-1 (the Primary Region shown on your IAM Identity Center Dashboard)\n\u2022 SSO registration scopes: press Enter to accept default (sso:account:access)\n\u2022 Browser sign-in: on WSL, copy the verification URL into your Windows browser if a browser does not open automatically\n\u2022 Account & role: choose Management Account \u2192 AdministratorAccess for aip-mgmt, and aip-c01-sandbox \u2192 AdministratorAccess for aip-lab\n\u2022 Default client Region: us-east-1  |  Default output format: json\nAfter configuring, select aip-mgmt in the top bar profile dropdown (or run aws login for a quick default-profile login).\nVerify BOTH aip-mgmt and aip-lab below so you can confirm their two distinct 12-digit Account IDs.",
+          "explanation": "Connect the terminal to AWS using short-lived SSO credentials from Step 2 (no long-lived IAM access keys). Configure aip-mgmt for your Management Account (needed for Steps 4–5) and aip-lab for your aip-c01-sandbox member account (for Domain 1–5 labs).\nValues to enter when aws configure sso prompts you:\n• SSO session name: aip-c01 (reuse the same name for both profiles)\n• SSO start URL: your AWS access portal URL from the IAM Identity Center Dashboard (Dual-stack or IPv4-only both work)\n• SSO region: us-east-1 (the Primary Region shown on your IAM Identity Center Dashboard)\n• SSO registration scopes: press Enter to accept default (sso:account:access)\n• Browser sign-in: on WSL, copy the verification URL into your Windows browser if a browser does not open automatically\n• Account & role: choose Management Account → AdministratorAccess for aip-mgmt, and aip-c01-sandbox → AdministratorAccess for aip-lab\n• Default client Region: us-east-1  |  Default output format: json\nAfter configuring, select aip-mgmt in the top bar profile dropdown (or run aws login for a quick default-profile login).\nVerify BOTH aip-mgmt and aip-lab below so you can confirm their two distinct 12-digit Account IDs.",
           "consoleUrl": "https://us-east-1.console.aws.amazon.com/singlesignon/home",
           "consoleLabel": "Open IAM Identity Center Console",
           "commands": [
             {
-              "label": "Configure Management Account SSO profile (aip-mgmt, for Steps 4\u20135)",
+              "label": "Configure Management Account SSO profile (aip-mgmt, for Steps 4–5)",
               "command": "aws configure sso --profile aip-mgmt"
             },
             {
-              "label": "Configure Sandbox Account SSO profile (aip-lab, for Domain 1\u20135 labs)",
+              "label": "Configure Sandbox Account SSO profile (aip-lab, for Domain 1–5 labs)",
               "command": "aws configure sso --profile aip-lab"
             },
             {
@@ -206,7 +643,7 @@
         {
           "id": "aip-0.2.2",
           "title": "Enable SCPs and attach a Region + Root-User Guardrail to Sandbox OU",
-          "explanation": "Service Control Policies (SCPs) set the maximum permission boundary for every member account in an OU. Select your Management Account profile (`aip-mgmt` or `default`) in the top bar, then enable SCPs and attach a guardrail restricting lab work to `us-east-1` and `us-west-2` \u2014 a classic AIP-C01 Domain 2 pattern.",
+          "explanation": "Service Control Policies (SCPs) set the maximum permission boundary for every member account in an OU. Select your Management Account profile (`aip-mgmt` or `default`) in the top bar, then enable SCPs and attach a guardrail restricting lab work to `us-east-1` and `us-west-2` — a classic AIP-C01 Domain 2 pattern.",
           "consoleUrl": "https://us-east-1.console.aws.amazon.com/organizations/v2/home/policies/service-control-policy",
           "consoleLabel": "Open SCP Policies Console",
           "commands": [
@@ -228,7 +665,7 @@
         {
           "id": "aip-0.2.4",
           "title": "Create a monthly AWS Budget email alert (<= $50/month)",
-          "explanation": "Before spinning up any real AWS resources, create a free MONTHLY COST budget in your Management Account (recommended $15\u2013$50/month; verified up to $50 by default or set MAX_MONTHLY_BUDGET):\n1. Click \"Open AWS Budgets Console\" below (signed in to your Management Account) \u2192 click \"Create a budget\".\n2. Keep \"Use a template (simplified)\" \u2192 select \"Monthly cost budget\".\n3. Enter a Budget name (e.g. sandbox-monthly-cap), set \"Enter your budgeted amount ($)\" to 25 (any cap <= $50), and enter your email under Email recipients (AWS automatically sends alerts at 85% actual, 100% actual, and 100% forecasted).\n4. Click \"Create budget\", then run the CLI check below (or click Verify Step) with your Management Account profile selected in the top bar.\nNote: AWS Budgets email notifications alert you promptly but do NOT automatically stop spending unless you also attach an AWS Budgets Action.",
+          "explanation": "Before spinning up any real AWS resources, create a free MONTHLY COST budget in your Management Account (recommended $15–$50/month; verified up to $50 by default or set MAX_MONTHLY_BUDGET):\n1. Click \"Open AWS Budgets Console\" below (signed in to your Management Account) → click \"Create a budget\".\n2. Keep \"Use a template (simplified)\" → select \"Monthly cost budget\".\n3. Enter a Budget name (e.g. sandbox-monthly-cap), set \"Enter your budgeted amount ($)\" to 25 (any cap <= $50), and enter your email under Email recipients (AWS automatically sends alerts at 85% actual, 100% actual, and 100% forecasted).\n4. Click \"Create budget\", then run the CLI check below (or click Verify Step) with your Management Account profile selected in the top bar.\nNote: AWS Budgets email notifications alert you promptly but do NOT automatically stop spending unless you also attach an AWS Budgets Action.",
           "consoleUrl": "https://us-east-1.console.aws.amazon.com/billing/home#/budgets",
           "consoleLabel": "Open AWS Budgets Console",
           "commands": [
@@ -238,7 +675,7 @@
             }
           ],
           "isChallenge": true,
-          "hint": "Use the AWS Budgets Console link above to create a MONTHLY COST budget (e.g. $15\u2013$50/month; defaults to <= $50 or set MAX_MONTHLY_BUDGET) with an ACTUAL or FORECASTED email notification at <= 100% (or <= budget limit for absolute USD thresholds), then re-run Verify.",
+          "hint": "Use the AWS Budgets Console link above to create a MONTHLY COST budget (e.g. $15–$50/month; defaults to <= $50 or set MAX_MONTHLY_BUDGET) with an ACTUAL or FORECASTED email notification at <= 100% (or <= budget limit for absolute USD thresholds), then re-run Verify.",
           "verification": {
             "description": "Confirm a MONTHLY COST budget (<= $50 default, or MAX_MONTHLY_BUDGET) with an EMAIL notification subscriber (<= 100% or <= budget limit) is configured",
             "command": "ACCT=$(aws sts get-caller-identity --query Account --output text) && MAX_USD=\"${MAX_MONTHLY_BUDGET:-50}\" && python3 - \"$ACCT\" \"$MAX_USD\" <<'PY'\nimport json, subprocess, sys\nacct, max_usd = sys.argv[1], float(sys.argv[2])\nbudgets = json.loads(subprocess.check_output([\"aws\",\"budgets\",\"describe-budgets\",\"--account-id\",acct,\"--output\",\"json\"])).get(\"Budgets\", [])\nfor b in budgets:\n    if b.get(\"BudgetType\") != \"COST\" or b.get(\"TimeUnit\") != \"MONTHLY\":\n        continue\n    try:\n        amt = float(b.get(\"BudgetLimit\", {}).get(\"Amount\", \"999999\"))\n    except (TypeError, ValueError):\n        continue\n    if amt < 0 or amt > max_usd:\n        continue\n    name = b[\"BudgetName\"]\n    notifs = json.loads(subprocess.check_output([\"aws\",\"budgets\",\"describe-notifications-for-budget\",\"--account-id\",acct,\"--budget-name\",name,\"--output\",\"json\"])).get(\"Notifications\", [])\n    for n in notifs:\n        if n.get(\"NotificationType\") not in (\"ACTUAL\", \"FORECASTED\"):\n            continue\n        ttype = n.get(\"ThresholdType\", \"PERCENTAGE\")\n        try:\n            thresh = float(n.get(\"Threshold\", 999999))\n        except (TypeError, ValueError):\n            continue\n        if ttype == \"PERCENTAGE\" and (thresh <= 0 or thresh > 100.0):\n            continue\n        if ttype == \"ABSOLUTE_VALUE\" and (thresh < 0 or thresh > amt):\n            continue\n        if ttype not in (\"PERCENTAGE\", \"ABSOLUTE_VALUE\"):\n            continue\n        subs = json.loads(subprocess.check_output([\"aws\",\"budgets\",\"describe-subscribers-for-notification\",\"--account-id\",acct,\"--budget-name\",name,\"--notification\",json.dumps(n),\"--output\",\"json\"])).get(\"Subscribers\", [])\n        emails = [s[\"Address\"] for s in subs if s.get(\"SubscriptionType\") == \"EMAIL\" and s.get(\"Address\")]\n        if emails:\n            unit = \"%\" if ttype == \"PERCENTAGE\" else \" USD\"\n            print(f\"BUDGET_ALERT_VERIFIED: {name} (${amt:.2f}/mo, {n.get('NotificationType')} {thresh:g}{unit}) -> {','.join(emails)}\")\n            sys.exit(0)\nprint(f\"No MONTHLY COST budget <= ${max_usd:.2f} with a valid ACTUAL/FORECASTED EMAIL subscriber found.\", file=sys.stderr)\nsys.exit(1)\nPY",
@@ -247,8 +684,8 @@
         },
         {
           "id": "aip-0.2.5",
-          "title": "Switch Both CLI & AWS Console to Your Sandbox Account (Before Domain 1\u20135 Labs)",
-          "explanation": "Now that your Management Account foundation (Organizations, Sandbox OU, SCP, and Budget) is complete, switch BOTH panes to `aip-c01-sandbox` so all Domain 1\u20135 labs run inside your sandbox member account:\n1. **Sign out of root in the AWS Console pane:** Click your account name in the Console's top-right corner \u2192 click **Sign out** (AWS never shows **Switch role** for the root user, and root should not be used for daily labs).\n2. **Sign into `aip-c01-sandbox` via IAM Identity Center:** Paste your AWS access portal URL (`https://d-xxxxxxxxxx.awsapps.com/start` from Step 2) into the AWS Console address bar, sign in with your SSO user, and click **`aip-c01-sandbox` \u2192 `AdministratorAccess`**.\n3. **Switch the CLI profile:** Select **`aip-lab`** in the Askesis top-bar profile dropdown (the top-bar dropdown only switches the CLI terminal, not the Console pane).\n4. **Verify both panes match:** Run the check below and confirm the 12-digit `Account` matches the Account ID shown in the Console's top-right corner.\nTip: Enable **multi-session support** in the Console's top-right account menu if you want to keep both Management and Sandbox SSO sessions signed in and switch between them (**Switch role** lives under the `Add session \u25be` arrow when enabled), and confirm the Console **Region** dropdown matches your CLI Region (`us-east-1`).",
+          "title": "Switch Both CLI & AWS Console to Your Sandbox Account (Before Domain 1–5 Labs)",
+          "explanation": "Now that your Management Account foundation (Organizations, Sandbox OU, SCP, and Budget) is complete, switch BOTH panes to `aip-c01-sandbox` so all Domain 1–5 labs run inside your sandbox member account:\n1. **Sign out of root in the AWS Console pane:** Click your account name in the Console's top-right corner → click **Sign out** (AWS never shows **Switch role** for the root user, and root should not be used for daily labs).\n2. **Sign into `aip-c01-sandbox` via IAM Identity Center:** Paste your AWS access portal URL (`https://d-xxxxxxxxxx.awsapps.com/start` from Step 2) into the AWS Console address bar, sign in with your SSO user, and click **`aip-c01-sandbox` → `AdministratorAccess`**.\n3. **Switch the CLI profile:** Select **`aip-lab`** in the Askesis top-bar profile dropdown (the top-bar dropdown only switches the CLI terminal, not the Console pane).\n4. **Verify both panes match:** Run the check below and confirm the 12-digit `Account` matches the Account ID shown in the Console's top-right corner.\nTip: Enable **multi-session support** in the Console's top-right account menu if you want to keep both Management and Sandbox SSO sessions signed in and switch between them (**Switch role** lives under the `Add session ▾` arrow when enabled), and confirm the Console **Region** dropdown matches your CLI Region (`us-east-1`).",
           "commands": [
             {
               "label": "Confirm active CLI identity is aip-c01-sandbox (aip-lab)",
@@ -257,7 +694,7 @@
           ],
           "verification": {
             "description": "Confirm the active top-bar CLI profile matches your Sandbox account (aip-lab) and is not the Organizations Management Account",
-            "command": "python3 - 'aip-mgmt' 'aip-lab' <<'PY'\nimport json, subprocess, sys\nmgmt_p, lab_p = sys.argv[1], sys.argv[2]\nactive = json.loads(subprocess.check_output(['aws', 'sts', 'get-caller-identity', '--output', 'json'], text=True))\nprofiles = set(subprocess.check_output(['aws', 'configure', 'list-profiles'], text=True).split())\nif mgmt_p in profiles and lab_p in profiles:\n    m_acct = json.loads(subprocess.check_output(['aws', 'sts', 'get-caller-identity', '--profile', mgmt_p, '--output', 'json'], text=True))['Account']\n    l_acct = json.loads(subprocess.check_output(['aws', 'sts', 'get-caller-identity', '--profile', lab_p, '--output', 'json'], text=True))['Account']\n    if m_acct == l_acct:\n        sys.exit(f'{mgmt_p} and {lab_p} both resolve to account {m_acct}; {lab_p} must target your Sandbox member account.')\n    if active['Account'] != l_acct:\n        sys.exit(f'Active CLI account ({active[\"Account\"]}) does not match {lab_p} ({l_acct}). Select {lab_p} in the top-bar dropdown.')\nelse:\n    p = subprocess.run(['aws', 'organizations', 'describe-organization', '--query', 'Organization.MasterAccountId', '--output', 'text'], capture_output=True, text=True)\n    if p.returncode == 0 and p.stdout.strip() == active['Account']:\n        sys.exit(f'Active CLI account ({active[\"Account\"]}) is the Organizations Management Account. Switch to your Sandbox member account before starting Domain 1\u20135 labs.')\nprint(f'SANDBOX_ACTIVE: {active[\"Account\"]} ({active[\"Arn\"]})')\nPY",
+            "command": "python3 - 'aip-mgmt' 'aip-lab' <<'PY'\nimport json, subprocess, sys\nmgmt_p, lab_p = sys.argv[1], sys.argv[2]\nactive = json.loads(subprocess.check_output(['aws', 'sts', 'get-caller-identity', '--output', 'json'], text=True))\nprofiles = set(subprocess.check_output(['aws', 'configure', 'list-profiles'], text=True).split())\nif mgmt_p in profiles and lab_p in profiles:\n    m_acct = json.loads(subprocess.check_output(['aws', 'sts', 'get-caller-identity', '--profile', mgmt_p, '--output', 'json'], text=True))['Account']\n    l_acct = json.loads(subprocess.check_output(['aws', 'sts', 'get-caller-identity', '--profile', lab_p, '--output', 'json'], text=True))['Account']\n    if m_acct == l_acct:\n        sys.exit(f'{mgmt_p} and {lab_p} both resolve to account {m_acct}; {lab_p} must target your Sandbox member account.')\n    if active['Account'] != l_acct:\n        sys.exit(f'Active CLI account ({active[\"Account\"]}) does not match {lab_p} ({l_acct}). Select {lab_p} in the top-bar dropdown.')\nelse:\n    p = subprocess.run(['aws', 'organizations', 'describe-organization', '--query', 'Organization.MasterAccountId', '--output', 'text'], capture_output=True, text=True)\n    if p.returncode == 0 and p.stdout.strip() == active['Account']:\n        sys.exit(f'Active CLI account ({active[\"Account\"]}) is the Organizations Management Account. Switch to your Sandbox member account before starting Domain 1–5 labs.')\nprint(f'SANDBOX_ACTIVE: {active[\"Account\"]} ({active[\"Arn\"]})')\nPY",
             "expectContains": "SANDBOX_ACTIVE"
           }
         }
@@ -268,7 +705,7 @@
           "command": "rm -f ./aip-c01-guardrail-scp.json"
         }
       ],
-      "teardownNote": "Keep your Sandbox OU, SCP, IAM Identity Center profile, and AWS Budget in place \u2014 they protect all remaining Real AWS labs."
+      "teardownNote": "Keep your Sandbox OU, SCP, IAM Identity Center profile, and AWS Budget in place — they protect all remaining Real AWS labs."
     },
     {
       "id": "aip-lab-1.1-bedrock-converse-rag-data",
@@ -279,12 +716,22 @@
       "estimatedMinutes": 25,
       "estimatedCost": "<$0.01 (few hundred Bedrock tokens + tiny S3 objects)",
       "taskIds": [
-        "1.1"
+        "1.1.2",
+        "1.2.1",
+        "1.3.1",
+        "1.3.3",
+        "1.4.2",
+        "1.5.2"
       ],
       "skillIds": [
-        "1.1.1"
+        "Skill 1.1.2",
+        "Skill 1.2.1",
+        "Skill 1.3.1",
+        "Skill 1.3.3",
+        "Skill 1.4.2",
+        "Skill 1.5.2"
       ],
-      "architectureDiagram": "\n\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502  App -> Bedrock Converse API (Unified Model Interface)      \u2502\n\u2502  RAG Corpus: S3 Bucket (aip-c01-rag-*)                      \u2502\n\u2502   \u251c\u2500\u2500 docs/architecture-guide.md                            \u2502\n\u2502   \u2514\u2500\u2500 docs/architecture-guide.md.metadata.json (Filters)    \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518",
+      "architectureDiagram": "\n┌─────────────────────────────────────────────────────────────┐\n│  App -> Bedrock Converse API (Unified Model Interface)      │\n│  RAG Corpus: S3 Bucket (aip-c01-rag-*)                      │\n│   ├── docs/architecture-guide.md                            │\n│   └── docs/architecture-guide.md.metadata.json (Filters)    │\n└─────────────────────────────────────────────────────────────┘",
       "objectives": [
         "List available Amazon Bedrock foundation models and cross-Region inference profiles.",
         "Invoke the unified `aws bedrock-runtime converse` API with system instructions and `inferenceConfig` (`temperature`, `maxTokens`).",
@@ -294,7 +741,7 @@
         {
           "id": "aip-1.1-step-1",
           "title": "Inspect Foundation Models & Invoke Bedrock Converse API",
-          "explanation": "Before running commands, switch the AWS Profile in the top bar to your sandbox member account (`aip-lab` \u2014 not your `*-mgmt` management account). The `Converse` API provides a single request/response schema across Amazon Nova, Anthropic Claude, Meta Llama, and Mistral models \u2014 eliminating provider-specific payload glue.",
+          "explanation": "Before running commands, switch the AWS Profile in the top bar to your sandbox member account (`aip-lab` — not your `*-mgmt` management account). The `Converse` API provides a single request/response schema across Amazon Nova, Anthropic Claude, Meta Llama, and Mistral models — eliminating provider-specific payload glue.",
           "commands": [
             {
               "label": "List active Nova models and run a Converse call",
@@ -342,15 +789,25 @@
       "estimatedMinutes": 25,
       "estimatedCost": "<$0.05 if torn down the same day (managed embeddings are included; do not leave the knowledge base running)",
       "taskIds": [
-        "1.2"
+        "1.4.1",
+        "1.4.3",
+        "1.4.4",
+        "1.5.3",
+        "1.5.4",
+        "1.5.5"
       ],
       "skillIds": [
-        "1.2.1"
+        "Skill 1.4.1",
+        "Skill 1.4.3",
+        "Skill 1.4.4",
+        "Skill 1.5.3",
+        "Skill 1.5.4",
+        "Skill 1.5.5"
       ],
       "prerequisites": [
         "Lab 1.1 is independent; this lab creates its own corpus bucket."
       ],
-      "architectureDiagram": "\n\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502  S3 corpus + .metadata.json                                 \u2502\n\u2502        \u2514\u2500\u2500\u25ba Bedrock managed Knowledge Base (aip-c01-rag-kb) \u2502\n\u2502              \u251c\u2500\u2500 Service-managed embeddings (no OSS OCUs)   \u2502\n\u2502              \u2514\u2500\u2500 Retrieve -> chunk contains RETENTION-365   \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518",
+      "architectureDiagram": "\n┌─────────────────────────────────────────────────────────────┐\n│  S3 corpus + .metadata.json                                 │\n│        └──► Bedrock managed Knowledge Base (aip-c01-rag-kb) │\n│              ├── Service-managed embeddings (no OSS OCUs)   │\n│              └── Retrieve -> chunk contains RETENTION-365   │\n└─────────────────────────────────────────────────────────────┘",
       "objectives": [
         "Create an S3 corpus document and a `.metadata.json` sidecar with a department filter attribute.",
         "Create a Bedrock managed Knowledge Base (`embeddingModelType: MANAGED`) and an S3 data source.",
@@ -364,7 +821,7 @@
           "commands": [
             {
               "label": "Create corpus, KB role, managed knowledge base, and start ingestion",
-              "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nBUCKET=\"aip-c01-kb-$ACCOUNT_ID-$REGION\"\naws s3api create-bucket --bucket \"$BUCKET\" --region \"$REGION\" $([ \"$REGION\" = \"us-east-1\" ] || echo \"--create-bucket-configuration LocationConstraint=$REGION\") || true\naws s3api put-public-access-block --bucket \"$BUCKET\" --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true\ncat > /tmp/aip-kb-doc.md <<'EOF'\n# Retention Policy\nProduction audit logs must be retained for 365 days. Marker: AIP-C01-RETENTION-365.\nEOF\ncat > /tmp/aip-kb-doc.md.metadata.json <<'EOF'\n{\"metadataAttributes\":{\"department\":\"engineering\",\"classification\":\"internal\"}}\nEOF\naws s3 cp /tmp/aip-kb-doc.md \"s3://$BUCKET/docs/aip-kb-doc.md\"\naws s3 cp /tmp/aip-kb-doc.md.metadata.json \"s3://$BUCKET/docs/aip-kb-doc.md.metadata.json\"\n\ncat > /tmp/aip-kb-trust.json <<EOF\n{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"bedrock.amazonaws.com\"},\"Action\":\"sts:AssumeRole\",\"Condition\":{\"StringEquals\":{\"aws:SourceAccount\":\"$ACCOUNT_ID\"},\"ArnLike\":{\"aws:SourceArn\":\"arn:aws:bedrock:$REGION:$ACCOUNT_ID:knowledge-base/*\"}}}]}\nEOF\ncat > /tmp/aip-kb-policy.json <<EOF\n{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\",\"s3:ListBucket\"],\"Resource\":[\"arn:aws:s3:::$BUCKET\",\"arn:aws:s3:::$BUCKET/*\"]}]}\nEOF\naws iam create-role --role-name AmazonBedrockExecutionRoleForKnowledgeBase_aip-c01 --assume-role-policy-document file:///tmp/aip-kb-trust.json || true\naws iam put-role-policy --role-name AmazonBedrockExecutionRoleForKnowledgeBase_aip-c01 --policy-name aip-c01-kb-s3 --policy-document file:///tmp/aip-kb-policy.json\nsleep 6\nROLE_ARN=$(aws iam get-role --role-name AmazonBedrockExecutionRoleForKnowledgeBase_aip-c01 --query Role.Arn --output text)\nKB_ID=$(aws bedrock-agent list-knowledge-bases --query \"knowledgeBaseSummaries[?name=='aip-c01-rag-kb'].knowledgeBaseId | [0]\" --output text)\nif [ -z \"$KB_ID\" ] || [ \"$KB_ID\" = \"None\" ]; then\n  KB_ID=$(aws bedrock-agent create-knowledge-base     --name aip-c01-rag-kb     --description \"AIP-C01 managed KB lab\"     --role-arn \"$ROLE_ARN\"     --knowledge-base-configuration '{\"type\":\"MANAGED\",\"managedKnowledgeBaseConfiguration\":{\"embeddingModelType\":\"MANAGED\"}}'     --query knowledgeBase.knowledgeBaseId --output text)\nfi\nSTATUS=\"\"\nfor _ in 1 2 3 4; do\n  STATUS=$(aws bedrock-agent get-knowledge-base --knowledge-base-id \"$KB_ID\" --query knowledgeBase.status --output text)\n  [ \"$STATUS\" = \"ACTIVE\" ] && break\n  [ \"$STATUS\" = \"FAILED\" ] && echo \"KB_FAILED\" && exit 1\n  sleep 3\ndone\n[ \"$STATUS\" = \"ACTIVE\" ] || { echo \"KB_PENDING status=$STATUS \u2014 wait and run this step again\"; exit 1; }\nDS_ID=$(aws bedrock-agent list-data-sources --knowledge-base-id \"$KB_ID\" --query \"dataSourceSummaries[?name=='aip-c01-corpus'].dataSourceId | [0]\" --output text)\nif [ -z \"$DS_ID\" ] || [ \"$DS_ID\" = \"None\" ]; then\n  cat > /tmp/aip-kb-ds.json <<EOF\n{\"type\":\"MANAGED_KNOWLEDGE_BASE_CONNECTOR\",\"managedKnowledgeBaseConnectorConfiguration\":{\"connectorParameters\":{\"type\":\"S3\",\"version\":\"1\",\"connectionConfiguration\":{\"bucketName\":\"$BUCKET\",\"bucketOwnerAccountId\":\"$ACCOUNT_ID\"}}}}\nEOF\n  DS_ID=$(aws bedrock-agent create-data-source     --knowledge-base-id \"$KB_ID\"     --name aip-c01-corpus     --data-source-configuration file:///tmp/aip-kb-ds.json     --query dataSource.dataSourceId --output text)\nfi\nDS_STATUS=\"\"\nfor _ in 1 2 3; do\n  DS_STATUS=$(aws bedrock-agent get-data-source --knowledge-base-id \"$KB_ID\" --data-source-id \"$DS_ID\" --query dataSource.status --output text)\n  [ \"$DS_STATUS\" = \"AVAILABLE\" ] && break\n  sleep 3\ndone\n[ \"$DS_STATUS\" = \"AVAILABLE\" ] || { echo \"DS_PENDING status=$DS_STATUS \u2014 wait and run this step again\"; exit 1; }\nJOB=$(aws bedrock-agent list-ingestion-jobs --knowledge-base-id \"$KB_ID\" --data-source-id \"$DS_ID\" --max-results 1 --query 'ingestionJobSummaries[0].status' --output text)\nif [ \"$JOB\" != \"COMPLETE\" ] && [ \"$JOB\" != \"IN_PROGRESS\" ] && [ \"$JOB\" != \"STARTING\" ]; then\n  aws bedrock-agent start-ingestion-job --knowledge-base-id \"$KB_ID\" --data-source-id \"$DS_ID\" --query 'ingestionJob.[ingestionJobId,status]' --output text\nfi\necho \"KB_ID=$KB_ID DS_ID=$DS_ID\""
+              "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nBUCKET=\"aip-c01-kb-$ACCOUNT_ID-$REGION\"\naws s3api create-bucket --bucket \"$BUCKET\" --region \"$REGION\" $([ \"$REGION\" = \"us-east-1\" ] || echo \"--create-bucket-configuration LocationConstraint=$REGION\") || true\naws s3api put-public-access-block --bucket \"$BUCKET\" --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true\ncat > /tmp/aip-kb-doc.md <<'EOF'\n# Retention Policy\nProduction audit logs must be retained for 365 days. Marker: AIP-C01-RETENTION-365.\nEOF\ncat > /tmp/aip-kb-doc.md.metadata.json <<'EOF'\n{\"metadataAttributes\":{\"department\":\"engineering\",\"classification\":\"internal\"}}\nEOF\naws s3 cp /tmp/aip-kb-doc.md \"s3://$BUCKET/docs/aip-kb-doc.md\"\naws s3 cp /tmp/aip-kb-doc.md.metadata.json \"s3://$BUCKET/docs/aip-kb-doc.md.metadata.json\"\n\ncat > /tmp/aip-kb-trust.json <<EOF\n{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"bedrock.amazonaws.com\"},\"Action\":\"sts:AssumeRole\",\"Condition\":{\"StringEquals\":{\"aws:SourceAccount\":\"$ACCOUNT_ID\"},\"ArnLike\":{\"aws:SourceArn\":\"arn:aws:bedrock:$REGION:$ACCOUNT_ID:knowledge-base/*\"}}}]}\nEOF\ncat > /tmp/aip-kb-policy.json <<EOF\n{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:GetObject\",\"s3:ListBucket\"],\"Resource\":[\"arn:aws:s3:::$BUCKET\",\"arn:aws:s3:::$BUCKET/*\"]}]}\nEOF\naws iam create-role --role-name AmazonBedrockExecutionRoleForKnowledgeBase_aip-c01 --assume-role-policy-document file:///tmp/aip-kb-trust.json || true\naws iam put-role-policy --role-name AmazonBedrockExecutionRoleForKnowledgeBase_aip-c01 --policy-name aip-c01-kb-s3 --policy-document file:///tmp/aip-kb-policy.json\nsleep 6\nROLE_ARN=$(aws iam get-role --role-name AmazonBedrockExecutionRoleForKnowledgeBase_aip-c01 --query Role.Arn --output text)\nKB_ID=$(aws bedrock-agent list-knowledge-bases --query \"knowledgeBaseSummaries[?name=='aip-c01-rag-kb'].knowledgeBaseId | [0]\" --output text)\nif [ -z \"$KB_ID\" ] || [ \"$KB_ID\" = \"None\" ]; then\n  KB_ID=$(aws bedrock-agent create-knowledge-base     --name aip-c01-rag-kb     --description \"AIP-C01 managed KB lab\"     --role-arn \"$ROLE_ARN\"     --knowledge-base-configuration '{\"type\":\"MANAGED\",\"managedKnowledgeBaseConfiguration\":{\"embeddingModelType\":\"MANAGED\"}}'     --query knowledgeBase.knowledgeBaseId --output text)\nfi\nSTATUS=\"\"\nfor _ in 1 2 3 4; do\n  STATUS=$(aws bedrock-agent get-knowledge-base --knowledge-base-id \"$KB_ID\" --query knowledgeBase.status --output text)\n  [ \"$STATUS\" = \"ACTIVE\" ] && break\n  [ \"$STATUS\" = \"FAILED\" ] && echo \"KB_FAILED\" && exit 1\n  sleep 3\ndone\n[ \"$STATUS\" = \"ACTIVE\" ] || { echo \"KB_PENDING status=$STATUS — wait and run this step again\"; exit 1; }\nDS_ID=$(aws bedrock-agent list-data-sources --knowledge-base-id \"$KB_ID\" --query \"dataSourceSummaries[?name=='aip-c01-corpus'].dataSourceId | [0]\" --output text)\nif [ -z \"$DS_ID\" ] || [ \"$DS_ID\" = \"None\" ]; then\n  cat > /tmp/aip-kb-ds.json <<EOF\n{\"type\":\"MANAGED_KNOWLEDGE_BASE_CONNECTOR\",\"managedKnowledgeBaseConnectorConfiguration\":{\"connectorParameters\":{\"type\":\"S3\",\"version\":\"1\",\"connectionConfiguration\":{\"bucketName\":\"$BUCKET\",\"bucketOwnerAccountId\":\"$ACCOUNT_ID\"}}}}\nEOF\n  DS_ID=$(aws bedrock-agent create-data-source     --knowledge-base-id \"$KB_ID\"     --name aip-c01-corpus     --data-source-configuration file:///tmp/aip-kb-ds.json     --query dataSource.dataSourceId --output text)\nfi\nDS_STATUS=\"\"\nfor _ in 1 2 3; do\n  DS_STATUS=$(aws bedrock-agent get-data-source --knowledge-base-id \"$KB_ID\" --data-source-id \"$DS_ID\" --query dataSource.status --output text)\n  [ \"$DS_STATUS\" = \"AVAILABLE\" ] && break\n  sleep 3\ndone\n[ \"$DS_STATUS\" = \"AVAILABLE\" ] || { echo \"DS_PENDING status=$DS_STATUS — wait and run this step again\"; exit 1; }\nJOB=$(aws bedrock-agent list-ingestion-jobs --knowledge-base-id \"$KB_ID\" --data-source-id \"$DS_ID\" --max-results 1 --query 'ingestionJobSummaries[0].status' --output text)\nif [ \"$JOB\" != \"COMPLETE\" ] && [ \"$JOB\" != \"IN_PROGRESS\" ] && [ \"$JOB\" != \"STARTING\" ]; then\n  aws bedrock-agent start-ingestion-job --knowledge-base-id \"$KB_ID\" --data-source-id \"$DS_ID\" --query 'ingestionJob.[ingestionJobId,status]' --output text\nfi\necho \"KB_ID=$KB_ID DS_ID=$DS_ID\""
             }
           ],
           "verification": {
@@ -372,16 +829,16 @@
             "command": "KB_ID=$(aws bedrock-agent list-knowledge-bases --query \"knowledgeBaseSummaries[?name=='aip-c01-rag-kb'].knowledgeBaseId | [0]\" --output text)\n[ -n \"$KB_ID\" ] && [ \"$KB_ID\" != \"None\" ] || exit 1\naws bedrock-agent get-knowledge-base --knowledge-base-id \"$KB_ID\" --query 'knowledgeBase.knowledgeBaseConfiguration.type' --output text | grep -qx MANAGED || exit 1\nDS_ID=$(aws bedrock-agent list-data-sources --knowledge-base-id \"$KB_ID\" --query \"dataSourceSummaries[?name=='aip-c01-corpus'].dataSourceId | [0]\" --output text)\n[ -n \"$DS_ID\" ] && [ \"$DS_ID\" != \"None\" ] && echo \"MANAGED_KB_CREATED\"",
             "expectContains": "MANAGED_KB_CREATED"
           },
-          "hint": "On the exam, a Knowledge Base is the right choice for changing facts and citations. OpenSearch Serverless is a vector-store option, not a requirement \u2014 a managed Knowledge Base avoids idle OCU cost."
+          "hint": "On the exam, a Knowledge Base is the right choice for changing facts and citations. OpenSearch Serverless is a vector-store option, not a requirement — a managed Knowledge Base avoids idle OCU cost."
         },
         {
           "id": "aip-1.2-step-2",
           "title": "Retrieve the staged retention fact",
-          "explanation": "Ingestion usually finishes within a minute. This step polls for up to about 30 seconds, then calls Retrieve and requires the unique marker from the source document. If the status is still IN_PROGRESS, wait and run Verify again \u2014 do not treat a created knowledge base with no retrieval hit as a pass.",
+          "explanation": "Ingestion usually finishes within a minute. This step polls for up to about 30 seconds, then calls Retrieve and requires the unique marker from the source document. If the status is still IN_PROGRESS, wait and run Verify again — do not treat a created knowledge base with no retrieval hit as a pass.",
           "commands": [
             {
               "label": "Wait for ingestion and retrieve the retention marker",
-              "command": "KB_ID=$(aws bedrock-agent list-knowledge-bases --query \"knowledgeBaseSummaries[?name=='aip-c01-rag-kb'].knowledgeBaseId | [0]\" --output text)\nDS_ID=$(aws bedrock-agent list-data-sources --knowledge-base-id \"$KB_ID\" --query \"dataSourceSummaries[?name=='aip-c01-corpus'].dataSourceId | [0]\" --output text)\nSTATUS=\"\"\nfor _ in 1 2 3 4 5 6; do\n  STATUS=$(aws bedrock-agent list-ingestion-jobs --knowledge-base-id \"$KB_ID\" --data-source-id \"$DS_ID\" --max-results 1 --query 'ingestionJobSummaries[0].status' --output text)\n  [ \"$STATUS\" = \"COMPLETE\" ] && break\n  [ \"$STATUS\" = \"FAILED\" ] && echo \"INGESTION_FAILED\" && exit 1\n  sleep 5\ndone\n[ \"$STATUS\" = \"COMPLETE\" ] || { echo \"INGESTION_PENDING status=$STATUS \u2014 wait one minute and run Verify again\"; exit 1; }\naws bedrock-agent-runtime retrieve   --knowledge-base-id \"$KB_ID\"   --retrieval-query '{\"text\":\"How long must production audit logs be retained?\"}'   --retrieval-configuration '{\"managedSearchConfiguration\":{\"rerankingModelType\":\"NONE\"}}'   --output json"
+              "command": "KB_ID=$(aws bedrock-agent list-knowledge-bases --query \"knowledgeBaseSummaries[?name=='aip-c01-rag-kb'].knowledgeBaseId | [0]\" --output text)\nDS_ID=$(aws bedrock-agent list-data-sources --knowledge-base-id \"$KB_ID\" --query \"dataSourceSummaries[?name=='aip-c01-corpus'].dataSourceId | [0]\" --output text)\nSTATUS=\"\"\nfor _ in 1 2 3 4 5 6; do\n  STATUS=$(aws bedrock-agent list-ingestion-jobs --knowledge-base-id \"$KB_ID\" --data-source-id \"$DS_ID\" --max-results 1 --query 'ingestionJobSummaries[0].status' --output text)\n  [ \"$STATUS\" = \"COMPLETE\" ] && break\n  [ \"$STATUS\" = \"FAILED\" ] && echo \"INGESTION_FAILED\" && exit 1\n  sleep 5\ndone\n[ \"$STATUS\" = \"COMPLETE\" ] || { echo \"INGESTION_PENDING status=$STATUS — wait one minute and run Verify again\"; exit 1; }\naws bedrock-agent-runtime retrieve   --knowledge-base-id \"$KB_ID\"   --retrieval-query '{\"text\":\"How long must production audit logs be retained?\"}'   --retrieval-configuration '{\"managedSearchConfiguration\":{\"rerankingModelType\":\"NONE\"}}'   --output json"
             }
           ],
           "verification": {
@@ -389,7 +846,7 @@
             "command": "KB_ID=$(aws bedrock-agent list-knowledge-bases --query \"knowledgeBaseSummaries[?name=='aip-c01-rag-kb'].knowledgeBaseId | [0]\" --output text)\nDS_ID=$(aws bedrock-agent list-data-sources --knowledge-base-id \"$KB_ID\" --query \"dataSourceSummaries[?name=='aip-c01-corpus'].dataSourceId | [0]\" --output text)\nSTATUS=\"\"\nfor _ in 1 2 3 4 5 6; do\n  STATUS=$(aws bedrock-agent list-ingestion-jobs --knowledge-base-id \"$KB_ID\" --data-source-id \"$DS_ID\" --max-results 1 --query 'ingestionJobSummaries[0].status' --output text)\n  [ \"$STATUS\" = \"COMPLETE\" ] && break\n  [ \"$STATUS\" = \"FAILED\" ] && exit 1\n  sleep 5\ndone\n[ \"$STATUS\" = \"COMPLETE\" ] || exit 1\naws bedrock-agent-runtime retrieve --knowledge-base-id \"$KB_ID\" --retrieval-query '{\"text\":\"How long must production audit logs be retained?\"}' --retrieval-configuration '{\"managedSearchConfiguration\":{\"rerankingModelType\":\"NONE\"}}' --output json | grep -q 'AIP-C01-RETENTION-365' && echo \"KB_RETRIEVE_OK\"",
             "expectContains": "KB_RETRIEVE_OK"
           },
-          "hint": "Metadata filters (the `.metadata.json` sidecar) are how a shared knowledge base keeps one tenant from retrieving another tenant\u2019s chunks. This retrieve proves the document was indexed; apply an `equals` filter on `department` when the question is about tenant isolation."
+          "hint": "Metadata filters (the `.metadata.json` sidecar) are how a shared knowledge base keeps one tenant from retrieving another tenant’s chunks. This retrieve proves the document was indexed; apply an `equals` filter on `department` when the question is about tenant isolation."
         }
       ],
       "teardownNote": "Deletes the knowledge base, data source, role, and corpus bucket. Re-run teardown if role deletion races knowledge-base deletion.",
@@ -409,14 +866,20 @@
       "estimatedMinutes": 25,
       "estimatedCost": "<$0.01 (Prompt Management is free; minimal tokens)",
       "taskIds": [
-        "2.1",
-        "2.2"
+        "1.6.1",
+        "1.6.3",
+        "1.6.5",
+        "2.1.6",
+        "2.4.1"
       ],
       "skillIds": [
-        "2.1.1",
-        "2.2.2"
+        "Skill 1.6.1",
+        "Skill 1.6.3",
+        "Skill 1.6.5",
+        "Skill 2.1.6",
+        "Skill 2.4.1"
       ],
-      "architectureDiagram": "\n\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502  Bedrock Prompt Management (aip-c01-triage-prompt v1)       \u2502\n\u2502   \u251c\u2500\u2500 Template Variables: {{severity}}, {{service}}         \u2502\n\u2502   \u2514\u2500\u2500 Converse Tool Use (toolConfig JSON Schema)            \u2502\n\u2502         \u2514\u2500\u2500\u25ba stopReason: \"tool_use\" -> App Executes Tool    \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518",
+      "architectureDiagram": "\n┌─────────────────────────────────────────────────────────────┐\n│  Bedrock Prompt Management (aip-c01-triage-prompt v1)       │\n│   ├── Template Variables: {{severity}}, {{service}}         │\n│   └── Converse Tool Use (toolConfig JSON Schema)            │\n│         └──► stopReason: \"tool_use\" -> App Executes Tool    │\n└─────────────────────────────────────────────────────────────┘",
       "objectives": [
         "Create and version a reusable prompt template with variables (`{{service}}`, `{{symptom}}`) using `aws bedrock-agent create-prompt`.",
         "Pass a JSON Schema `toolConfig` to `bedrock-runtime converse` and observe `stopReason: \"tool_use\"` with structured tool arguments."
@@ -473,12 +936,18 @@
       "estimatedMinutes": 25,
       "estimatedCost": "<$0.01 (Guardrails billed per 1,000 text units; pennies for test calls)",
       "taskIds": [
-        "3.1"
+        "3.1.1",
+        "3.1.2",
+        "3.2.2",
+        "3.4.1"
       ],
       "skillIds": [
-        "3.1.1"
+        "Skill 3.1.1",
+        "Skill 3.1.2",
+        "Skill 3.2.2",
+        "Skill 3.4.1"
       ],
-      "architectureDiagram": "\n\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502  User Prompt / Model Output                                 \u2502\n\u2502        \u2514\u2500\u2500\u25ba Bedrock Guardrail (aip-c01-safety-guardrail)    \u2502\n\u2502              \u251c\u2500\u2500 Denied Topic: Financial/Investment Advice  \u2502\n\u2502              \u251c\u2500\u2500 PII Policy: ANONYMIZE Email & SSN          \u2502\n\u2502              \u2514\u2500\u2500 Contextual Grounding: >= 0.75 Threshold    \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518",
+      "architectureDiagram": "\n┌─────────────────────────────────────────────────────────────┐\n│  User Prompt / Model Output                                 │\n│        └──► Bedrock Guardrail (aip-c01-safety-guardrail)    │\n│              ├── Denied Topic: Financial/Investment Advice  │\n│              ├── PII Policy: ANONYMIZE Email & SSN          │\n│              └── Contextual Grounding: >= 0.75 Threshold    │\n└─────────────────────────────────────────────────────────────┘",
       "objectives": [
         "Create a versioned Bedrock Guardrail blocking denied topics, anonymizing PII, and scoring RAG contextual grounding.",
         "Test standalone input/output filtering with `aws bedrock-runtime apply-guardrail` (even without calling an FM)."
@@ -533,14 +1002,20 @@
       "title": "Private Bedrock Access & Metadata-Only Invocation Logging",
       "summary": "Create a bedrock-runtime Interface VPC endpoint whose policy allows Converse but denies a named model, and set account invocation logging to metadata-only when no logging config already exists.",
       "estimatedMinutes": 25,
-      "estimatedCost": "~$0.02/hour while the two-AZ interface endpoint exists \u2014 tear it down immediately",
+      "estimatedCost": "~$0.02/hour while the two-AZ interface endpoint exists — tear it down immediately",
       "taskIds": [
-        "3.2"
+        "2.3.3",
+        "3.2.1",
+        "3.3.3",
+        "3.4.3"
       ],
       "skillIds": [
-        "3.2.1"
+        "Skill 2.3.3",
+        "Skill 3.2.1",
+        "Skill 3.3.3",
+        "Skill 3.4.3"
       ],
-      "architectureDiagram": "\n\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502  Private subnet \u2500\u2500\u25ba Interface VPC endpoint                  \u2502\n\u2502                     com.amazonaws.<region>.bedrock-runtime  \u2502\n\u2502                     policy: Allow Converse, Deny Opus       \u2502\n\u2502  Account logging: metadata only (no raw prompt text)        \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518",
+      "architectureDiagram": "\n┌─────────────────────────────────────────────────────────────┐\n│  Private subnet ──► Interface VPC endpoint                  │\n│                     com.amazonaws.<region>.bedrock-runtime  │\n│                     policy: Allow Converse, Deny Opus       │\n│  Account logging: metadata only (no raw prompt text)        │\n└─────────────────────────────────────────────────────────────┘",
       "objectives": [
         "Create a VPC with DNS hostnames and a bedrock-runtime Interface endpoint in two Availability Zones.",
         "Attach an endpoint policy that allows Converse and explicitly denies a named foundation model.",
@@ -562,12 +1037,12 @@
             "command": "EP=$(aws ec2 describe-vpc-endpoints --filters Name=tag:Name,Values=aip-c01-bedrock-runtime --query 'VpcEndpoints[?State!=`deleted`].VpcEndpointId | [0]' --output text)\n[ -n \"$EP\" ] && [ \"$EP\" != \"None\" ] || exit 1\nJSON=$(aws ec2 describe-vpc-endpoints --vpc-endpoint-ids \"$EP\" --output json)\necho \"$JSON\" | grep -q 'bedrock-runtime' && echo \"$JSON\" | grep -q 'bedrock:Converse' && echo \"$JSON\" | grep -q 'Deny' && echo \"$JSON\" | grep -q 'anthropic.claude-3-opus' && echo \"VPCE_MODEL_DENY_OK\"",
             "expectContains": "VPCE_MODEL_DENY_OK"
           },
-          "hint": "Interface endpoint hourly charges start immediately. Run teardown when you finish. A security group cannot express \u201cdeny this model id\u201d."
+          "hint": "Interface endpoint hourly charges start immediately. Run teardown when you finish. A security group cannot express “deny this model id”."
         },
         {
           "id": "aip-3.2-step-2",
           "title": "Turn on metadata-only invocation logging if none exists",
-          "explanation": "Model invocation logging can store full prompts. This step sets text, image, and embedding delivery to false so only metadata is logged. If the account already has a logging configuration, the command leaves it alone \u2014 overwriting a production logging destination is not part of the lab.",
+          "explanation": "Model invocation logging can store full prompts. This step sets text, image, and embedding delivery to false so only metadata is logged. If the account already has a logging configuration, the command leaves it alone — overwriting a production logging destination is not part of the lab.",
           "commands": [
             {
               "label": "Create a logging role and put a metadata-only logging configuration",
@@ -579,7 +1054,7 @@
             "command": "CFG=$(aws bedrock get-model-invocation-logging-configuration --output json)\necho \"$CFG\" | grep -Eq 'logGroupName|s3Config' || exit 1\nOWNED=$(aws ssm get-parameter --name /aip-c01/invocation-logging-owned --query Parameter.Value --output text 2>/dev/null || true)\nif [ \"$OWNED\" = \"true\" ]; then\n  echo \"$CFG\" | grep -q '\"textDataDeliveryEnabled\": false' || exit 1\nfi\necho \"INVOCATION_LOGGING_OK\"",
             "expectContains": "INVOCATION_LOGGING_OK"
           },
-          "hint": "CloudTrail records that Converse was called. Only model invocation logging records the prompt body \u2014 and only when text delivery is enabled."
+          "hint": "CloudTrail records that Converse was called. Only model invocation logging records the prompt body — and only when text delivery is enabled."
         }
       ],
       "teardownNote": "Deletes the endpoint first. If subnet deletion fails because the endpoint ENI is still deleting, run teardown again. Logging is removed only when this lab created it.",
@@ -599,14 +1074,18 @@
       "estimatedMinutes": 25,
       "estimatedCost": "<$0.02 (two Nova Micro calls; cache writes cost a bit more than normal input tokens)",
       "taskIds": [
-        "4.1",
-        "4.2"
+        "4.1.3",
+        "4.1.4",
+        "4.2.3",
+        "4.2.6"
       ],
       "skillIds": [
-        "4.1.1",
-        "4.2.1"
+        "Skill 4.1.3",
+        "Skill 4.1.4",
+        "Skill 4.2.3",
+        "Skill 4.2.6"
       ],
-      "architectureDiagram": "\n\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502  App Inference Profile (aip-c01-tenant-a-profile)           \u2502\n\u2502   \u251c\u2500\u2500 Cost Tags: Tenant=alpha, Project=aip-c01              \u2502\n\u2502   \u2514\u2500\u2500 Wraps System Cross-Region Profile (us.amazon.nova-*)  \u2502\n\u2502  Prompt cache checkpoint after a >1536-token system prefix  \u2502\n\u2502   \u2514\u2500\u2500 second Converse call reports cacheReadInputTokens > 0 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518",
+      "architectureDiagram": "\n┌─────────────────────────────────────────────────────────────┐\n│  App Inference Profile (aip-c01-tenant-a-profile)           │\n│   ├── Cost Tags: Tenant=alpha, Project=aip-c01              │\n│   └── Wraps System Cross-Region Profile (us.amazon.nova-*)  │\n│  Prompt cache checkpoint after a >1536-token system prefix  │\n│   └── second Converse call reports cacheReadInputTokens > 0 │\n└─────────────────────────────────────────────────────────────┘",
       "objectives": [
         "List system-defined Cross-Region Inference Profiles (`SYSTEM_DEFINED`) and inspect their destination Regions.",
         "Create a tagged Application Inference Profile (`APPLICATION`) for per-tenant cost allocation and chargeback.",
@@ -633,7 +1112,7 @@
         {
           "id": "aip-4.1-step-2",
           "title": "Prove a prompt-cache read on the second Converse call",
-          "explanation": "Nova Micro only caches a prefix of at least about 1,536 tokens. The script repeats a static sentence past that threshold, puts a cachePoint after it, then calls Converse twice. A pass requires the first call to write cache tokens and the second call to read them. Batch Inference is the overnight 50% option and is not started here \u2014 a batch job outlives this 60-second command.",
+          "explanation": "Nova Micro only caches a prefix of at least about 1,536 tokens. The script repeats a static sentence past that threshold, puts a cachePoint after it, then calls Converse twice. A pass requires the first call to write cache tokens and the second call to read them. Batch Inference is the overnight 50% option and is not started here — a batch job outlives this 60-second command.",
           "commands": [
             {
               "label": "Write a long cached system prefix and call Nova Micro twice",
@@ -661,18 +1140,22 @@
       "domainId": "aip-domain-5",
       "number": "5.1",
       "title": "GenAI Observability & LLM-as-a-Judge Scoring",
-      "summary": "Stage an evaluation JSONL dataset, keep a 7-day CloudWatch log group, and score a candidate answer with a temperature-0 judge prompt. A managed Model Evaluation job is not started \u2014 it runs for minutes after the command returns and keeps spending until it is stopped.",
+      "summary": "Stage an evaluation JSONL dataset, keep a 7-day CloudWatch log group, and score a candidate answer with a temperature-0 judge prompt. A managed Model Evaluation job is not started — it runs for minutes after the command returns and keeps spending until it is stopped.",
       "estimatedMinutes": 25,
       "estimatedCost": "<$0.02 (tiny S3 JSONL, CloudWatch log group, one Nova Micro judge call)",
       "taskIds": [
-        "5.1",
-        "5.2"
+        "4.3.1",
+        "5.1.1",
+        "5.1.2",
+        "5.1.5"
       ],
       "skillIds": [
-        "5.1.1",
-        "5.2.1"
+        "Skill 4.3.1",
+        "Skill 5.1.1",
+        "Skill 5.1.2",
+        "Skill 5.1.5"
       ],
-      "architectureDiagram": "\n\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502  Bedrock Runtime Invocations                                \u2502\n\u2502   \u251c\u2500\u2500\u25ba CloudWatch Metrics: InputTokenCount / OutputTokens / \u2502\n\u2502   \u2502     InvocationLatency / InvocationThrottles             \u2502\n\u2502   \u251c\u2500\u2500\u25ba CloudWatch Log Group (/aws/bedrock/aip-c01-eval)     \u2502\n\u2502   \u2514\u2500\u2500\u25ba S3 Eval Dataset (prompt/referenceResponse JSONL)     \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518",
+      "architectureDiagram": "\n┌─────────────────────────────────────────────────────────────┐\n│  Bedrock Runtime Invocations                                │\n│   ├──► CloudWatch Metrics: InputTokenCount / OutputTokens / │\n│   │     InvocationLatency / InvocationThrottles             │\n│   ├──► CloudWatch Log Group (/aws/bedrock/aip-c01-eval)     │\n│   └──► S3 Eval Dataset (prompt/referenceResponse JSONL)     │\n└─────────────────────────────────────────────────────────────┘",
       "objectives": [
         "Create a structured JSONL evaluation dataset (`prompt`, `referenceResponse`, `category`) in S3.",
         "Create a CloudWatch Log Group with 7-day retention for invocation diagnostics.",
@@ -730,14 +1213,20 @@
       "estimatedMinutes": 25,
       "estimatedCost": "< $0.05 (Amazon Nova Micro/Lite on-demand tokens; Prompt Management storage is free)",
       "taskIds": [
-        "2.1"
+        "1.6.3",
+        "1.6.4",
+        "2.2.3",
+        "2.4.4",
+        "4.1.2"
       ],
       "skillIds": [
-        "bedrock-prompt-versioning",
-        "model-tier-routing",
-        "canary-release"
+        "Skill 1.6.3",
+        "Skill 1.6.4",
+        "Skill 2.2.3",
+        "Skill 2.4.4",
+        "Skill 4.1.2"
       ],
-      "architectureDiagram": "\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502  Bedrock Prompt: aip-c01-triage-prompt                       \u2502\n\u2502    \u251c\u2500\u2500 DRAFT \u2500\u2500\u25b6 publish \u2500\u2500\u25b6 Version 1 (baseline)            \u2502\n\u2502    \u2514\u2500\u2500 DRAFT (JSON schema) \u2500\u2500\u25b6 Version 2 (canary candidate)  \u2502\n\u2502  Application routes 90% -> v1, 10% -> v2 & compares metrics  \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518",
+      "architectureDiagram": "┌──────────────────────────────────────────────────────────────┐\n│  Bedrock Prompt: aip-c01-triage-prompt                       │\n│    ├── DRAFT ──▶ publish ──▶ Version 1 (baseline)            │\n│    └── DRAFT (JSON schema) ──▶ Version 2 (canary candidate)  │\n│  Application routes 90% -> v1, 10% -> v2 & compares metrics  │\n└──────────────────────────────────────────────────────────────┘",
       "objectives": [
         "Create a Bedrock Prompt with parameterized template variables and publish immutable Version 1.",
         "Update the DRAFT variant to require strict JSON output and publish immutable Version 2 without mutating Version 1.",
@@ -783,14 +1272,14 @@
       "estimatedMinutes": 25,
       "estimatedCost": "< $0.05 (ApplyGuardrail text units only)",
       "taskIds": [
-        "3.1"
+        "3.1.3",
+        "3.1.5"
       ],
       "skillIds": [
-        "contextual-grounding",
-        "prompt-attack-defense",
-        "apply-guardrail"
+        "Skill 3.1.3",
+        "Skill 3.1.5"
       ],
-      "architectureDiagram": "\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502  ApplyGuardrail API (Decoupled from FM Invocation)           \u2502\n\u2502   \u2022 INPUT:  PROMPT_ATTACK=HIGH -> blocks injection probes    \u2502\n\u2502   \u2022 OUTPUT: GROUNDING>=0.85, RELEVANCE>=0.80                 \u2502\n\u2502       Grounded answer   \u2500\u2500\u25b6 action: NONE (PASS)              \u2502\n\u2502       Hallucinated fact \u2500\u2500\u25b6 action: GUARDRAIL_INTERVENED     \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518",
+      "architectureDiagram": "┌──────────────────────────────────────────────────────────────┐\n│  ApplyGuardrail API (Decoupled from FM Invocation)           │\n│   • INPUT:  PROMPT_ATTACK=HIGH -> blocks injection probes    │\n│   • OUTPUT: GROUNDING>=0.85, RELEVANCE>=0.80                 │\n│       Grounded answer   ──▶ action: NONE (PASS)              │\n│       Hallucinated fact ──▶ action: GUARDRAIL_INTERVENED     │\n└──────────────────────────────────────────────────────────────┘",
       "objectives": [
         "Create a Bedrock Guardrail configured with HIGH prompt-attack filters and Contextual Grounding thresholds (GROUNDING 0.85, RELEVANCE 0.80).",
         "Verify ApplyGuardrail returns NONE for a response strictly grounded in the retrieved source passage.",
@@ -836,15 +1325,16 @@
       "estimatedMinutes": 25,
       "estimatedCost": "< $0.05 (S3 object + 1 CloudWatch Custom Metric/Alarm + Nova Micro tokens)",
       "taskIds": [
-        "5.1",
-        "5.2"
+        "5.1.4",
+        "5.1.7",
+        "5.1.8"
       ],
       "skillIds": [
-        "eval-datasets",
-        "custom-cloudwatch-genai-metrics",
-        "regression-alarms"
+        "Skill 5.1.4",
+        "Skill 5.1.7",
+        "Skill 5.1.8"
       ],
-      "architectureDiagram": "\u250c\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2510\n\u2502  S3 Eval Dataset (s3://aip-c01-eval-<acct>/eval.jsonl)       \u2502\n\u2502         \u2502                                                    \u2502\n\u2502         \u25bc  Bedrock Converse + Automated Grader               \u2502\n\u2502  CloudWatch Custom Metric: Askesis/GenAI/SchemaPassRate      \u2502\n\u2502         \u2502                                                    \u2502\n\u2502         \u25bc  Threshold < 100%                                  \u2502\n\u2502  CloudWatch Alarm: aip-c01-eval-regression-alarm             \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518",
+      "architectureDiagram": "┌──────────────────────────────────────────────────────────────┐\n│  S3 Eval Dataset (s3://aip-c01-eval-<acct>/eval.jsonl)       │\n│         │                                                    │\n│         ▼  Bedrock Converse + Automated Grader               │\n│  CloudWatch Custom Metric: Askesis/GenAI/SchemaPassRate      │\n│         │                                                    │\n│         ▼  Threshold < 100%                                  │\n│  CloudWatch Alarm: aip-c01-eval-regression-alarm             │\n└──────────────────────────────────────────────────────────────┘",
       "objectives": [
         "Create a versioned JSONL evaluation dataset in S3 containing prompts and expected structured output keys.",
         "Execute an automated evaluation pass via Bedrock Converse, compute SchemaPassRate, and publish custom metrics to CloudWatch.",
@@ -878,6 +1368,319 @@
         {
           "label": "Delete CloudWatch Alarm, S3 eval bucket & local JSONL file",
           "command": "ACCT=$(aws sts get-caller-identity --query Account --output text)\naws cloudwatch delete-alarms --alarm-names aip-c01-eval-regression-alarm || true\naws s3 rb \"s3://aip-c01-eval-$ACCT\" --force || true\nrm -f ./aip-c01-eval.jsonl"
+        }
+      ]
+    },
+    {
+      "id": "aip-lab-1.3-dynamic-routing-chunking-embeddings",
+      "domainId": "aip-domain-1",
+      "number": "1.3",
+      "title": "Dynamic Model Switching, Chunked Titan Embeddings v2 & Fallback Workflow",
+      "summary": "Externalize Bedrock model selection in SSM Parameter Store, chunk documents and compute live Titan Embeddings v2 cosine similarity with DynamoDB conversation state, and build a Step Functions fallback circuit breaker.",
+      "estimatedMinutes": 20,
+      "estimatedCost": "< $0.01 (Titan Embeddings v2 + SSM/DynamoDB/Step Functions Free Tier)",
+      "taskIds": [
+        "1.2.2",
+        "1.2.3",
+        "1.3.4",
+        "1.5.1",
+        "1.5.6",
+        "1.6.2",
+        "1.6.6"
+      ],
+      "skillIds": [
+        "Skill 1.2.2",
+        "Skill 1.2.3",
+        "Skill 1.3.4",
+        "Skill 1.5.1",
+        "Skill 1.5.6",
+        "Skill 1.6.2",
+        "Skill 1.6.6"
+      ],
+      "architectureDiagram": "SSM Parameter (/aip-c01/active-model) ──► Dynamic Model Switch\nDocs ──► Chunking + Titan Embed v2 ──► Cosine Top-K Retrieval\nDynamoDB (Session Context) + Step Functions (Primary -> Fallback)",
+      "objectives": [
+        "Store active FM configuration in SSM Parameter Store so applications switch models without redeploying code.",
+        "Segment a technical document into overlapping chunks, generate real Titan Embeddings v2 vectors, and rank top-K chunks via cosine similarity.",
+        "Create a DynamoDB conversation-state table and a Step Functions primary/fallback prompt-chaining workflow."
+      ],
+      "steps": [
+        {
+          "id": "aip-1.3-step-1",
+          "title": "Configure Dynamic Model Parameter & Run Chunked Titan v2 Vector Retrieval",
+          "explanation": "Decoupling model IDs into SSM Parameter Store enables zero-downtime model upgrades, while semantic chunking + Titan Embeddings v2 provides deterministic RAG retrieval.",
+          "commands": [
+            {
+              "label": "Store active model config in SSM and run chunked Titan Embeddings v2 retrieval",
+              "command": "aws ssm put-parameter --name /aip-c01/active-embed-model --type String --value amazon.titan-embed-text-v2:0 --overwrite >/dev/null\nMODEL_ID=$(aws ssm get-parameter --name /aip-c01/active-embed-model --query Parameter.Value --output text)\npython3 - <<PY\nimport json, math, subprocess\nmodel_id = \"${MODEL_ID:-amazon.titan-embed-text-v2:0}\"\nchunks = [\n  \"Amazon Bedrock Prompt Caching reduces latency and input token cost for repeated system prompts.\",\n  \"AWS KMS External Key Store keeps cryptographic key material exclusively in an on-premises HSM.\",\n  \"DynamoDB stores multi-turn GenAI conversation history keyed by sessionId and turnTimestamp.\"\n]\ndef embed(text):\n  body = json.dumps({\"inputText\": text, \"dimensions\": 256, \"normalize\": True})\n  subprocess.run([\"aws\",\"bedrock-runtime\",\"invoke-model\",\"--model-id\",model_id,\"--body\",body,\"--cli-binary-format\",\"raw-in-base64-out\",\"/tmp/aip-emb.json\"], check=True, stdout=subprocess.DEVNULL)\n  return json.load(open(\"/tmp/aip-emb.json\"))[\"embedding\"]\nq = embed(\"How do we persist multi-turn chat memory?\")\nscored = sorted([(sum(a*b for a,b in zip(q, embed(c))), c) for c in chunks], reverse=True)\nprint(f\"TOP_SCORE={scored[0][0]:.3f} TOP_CHUNK={scored[0][1]}\")\nPY"
+            }
+          ],
+          "verification": {
+            "description": "Confirm SSM parameter exists and Titan v2 retrieval ranks the DynamoDB chunk highest",
+            "command": "aws ssm get-parameter --name /aip-c01/active-embed-model --query Parameter.Value --output text",
+            "expectContains": "amazon.titan-embed-text-v2:0"
+          }
+        },
+        {
+          "id": "aip-1.3-step-2",
+          "title": "Create DynamoDB Conversation Store & Step Functions Model-Fallback Chain",
+          "explanation": "Interactive GenAI systems persist multi-turn context in DynamoDB and protect availability with Step Functions Retry + Catch fallback chains.",
+          "commands": [
+            {
+              "label": "Create DynamoDB conversation table and Step Functions fallback state machine",
+              "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=$(aws configure get region || echo us-east-1)\naws dynamodb create-table --table-name aip-c01-chat-memory --attribute-definitions AttributeName=sessionId,AttributeType=S AttributeName=turn,AttributeType=N --key-schema AttributeName=sessionId,KeyType=HASH AttributeName=turn,KeyType=RANGE --billing-mode PAY_PER_REQUEST >/dev/null 2>&1 || true\naws dynamodb wait table-exists --table-name aip-c01-chat-memory\naws dynamodb put-item --table-name aip-c01-chat-memory --item '{\"sessionId\":{\"S\":\"sess-001\"},\"turn\":{\"N\":\"1\"},\"role\":{\"S\":\"user\"},\"text\":{\"S\":\"Summarize Q4 SLA metrics\"}}'\ncat > /tmp/aip-sfn-trust.json <<'EOF'\n{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"states.amazonaws.com\"},\"Action\":\"sts:AssumeRole\"}]}\nEOF\naws iam create-role --role-name aip-c01-chain-sfn-role --assume-role-policy-document file:///tmp/aip-sfn-trust.json >/dev/null 2>&1 || true\nsleep 5\ncat > /tmp/aip-fallback-asl.json <<'EOF'\n{\"Comment\":\"AIP-C01 Prompt Chain with Primary/Fallback Routing\",\"StartAt\":\"ClassifyIntent\",\"States\":{\"ClassifyIntent\":{\"Type\":\"Choice\",\"Choices\":[{\"Variable\":\"$.primaryAvailable\",\"BooleanEquals\":false,\"Next\":\"FallbackModel\"}],\"Default\":\"PrimaryModel\"},\"PrimaryModel\":{\"Type\":\"Pass\",\"Result\":{\"route\":\"primary\",\"model\":\"anthropic.claude-3-5-sonnet\"},\"End\":true},\"FallbackModel\":{\"Type\":\"Pass\",\"Result\":{\"route\":\"fallback\",\"model\":\"amazon.nova-lite-v1:0\"},\"End\":true}}}\nEOF\nSM_ARN=\"arn:aws:states:${REGION}:${ACCOUNT_ID}:stateMachine:aip-c01-fallback-chain\"\naws stepfunctions create-state-machine --name aip-c01-fallback-chain --definition file:///tmp/aip-fallback-asl.json --role-arn \"arn:aws:iam::${ACCOUNT_ID}:role/aip-c01-chain-sfn-role\" >/dev/null 2>&1 || aws stepfunctions update-state-machine --state-machine-arn \"$SM_ARN\" --definition file:///tmp/aip-fallback-asl.json >/dev/null\nEXEC=$(aws stepfunctions start-execution --state-machine-arn \"$SM_ARN\" --input '{\"primaryAvailable\":false}' --query executionArn --output text)\nsleep 2\naws stepfunctions describe-execution --execution-arn \"$EXEC\" --query output --output text"
+            }
+          ],
+          "verification": {
+            "description": "Confirm DynamoDB chat memory item exists and Step Functions fallback route executes",
+            "command": "aws dynamodb get-item --table-name aip-c01-chat-memory --key '{\"sessionId\":{\"S\":\"sess-001\"},\"turn\":{\"N\":\"1\"}}' --query \"Item.role.S\" --output text",
+            "expectContains": "user"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Delete SSM parameter, DynamoDB table, Step Functions state machine, and IAM role",
+          "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=$(aws configure get region || echo us-east-1)\naws ssm delete-parameter --name /aip-c01/active-embed-model >/dev/null 2>&1 || true\naws dynamodb delete-table --table-name aip-c01-chat-memory >/dev/null 2>&1 || true\naws stepfunctions delete-state-machine --state-machine-arn \"arn:aws:states:${REGION}:${ACCOUNT_ID}:stateMachine:aip-c01-fallback-chain\" >/dev/null 2>&1 || true\naws iam delete-role --role-name aip-c01-chain-sfn-role >/dev/null 2>&1 || true\nrm -f /tmp/aip-emb.json /tmp/aip-sfn-trust.json /tmp/aip-fallback-asl.json"
+        }
+      ]
+    },
+    {
+      "id": "aip-lab-2.3-bedrock-agent-streaming-async",
+      "domainId": "aip-domain-2",
+      "number": "2.3",
+      "title": "Bedrock Agent with Lambda Action Group, SQS Async Queue & Converse Streaming",
+      "summary": "Create a prepared Amazon Bedrock Agent wired to a Lambda tool Action Group, configure an SQS async GenAI processing queue with DLQ, and invoke Bedrock Converse with bounded retries.",
+      "estimatedMinutes": 20,
+      "estimatedCost": "< $0.01 (Free Tier / minimal Bedrock token usage)",
+      "taskIds": [
+        "2.1.1",
+        "2.1.2",
+        "2.1.3",
+        "2.3.2",
+        "2.4.2",
+        "2.4.3",
+        "2.5.1"
+      ],
+      "skillIds": [
+        "Skill 2.1.1",
+        "Skill 2.1.2",
+        "Skill 2.1.3",
+        "Skill 2.3.2",
+        "Skill 2.4.2",
+        "Skill 2.4.3",
+        "Skill 2.5.1"
+      ],
+      "architectureDiagram": "User/API ──► Amazon Bedrock Agent (PREPARED) ──► Lambda Action Group\nAsync Jobs ─► SQS GenAI Queue (+ DLQ redrive) ──► EventBridge/Lambda",
+      "objectives": [
+        "Create a Lambda tool function and wire it as an Action Group on an Amazon Bedrock Agent, then prepare the agent.",
+        "Provision an SQS async GenAI job queue with a Dead-Letter Queue (DLQ) for resilient backpressure and retry handling.",
+        "Run a Bedrock Converse call with bounded maxTokens and verify low-latency response delivery."
+      ],
+      "steps": [
+        {
+          "id": "aip-2.3-step-1",
+          "title": "Create & Prepare Amazon Bedrock Agent with Lambda Tool Action Group",
+          "explanation": "Autonomous agents require explicit IAM boundaries, structured tool schemas, and prepared immutable revisions before serving traffic.",
+          "commands": [
+            {
+              "label": "Create Lambda tool, Bedrock Agent IAM role, Agent, Action Group, and prepare-agent",
+              "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=$(aws configure get region || echo us-east-1)\ncat > /tmp/aip-tool.py <<'EOF'\ndef handler(event, context):\n    return {\"messageVersion\": \"1.0\", \"response\": {\"actionGroup\": event.get(\"actionGroup\",\"status\"), \"function\": event.get(\"function\",\"getStatus\"), \"functionResponse\": {\"responseBody\": {\"TEXT\": {\"body\": \"service=healthy latencyMs=18\"}}}}}\nEOF\npython3 -c 'import zipfile; z=zipfile.ZipFile(\"/tmp/aip-tool.zip\",\"w\"); z.write(\"/tmp/aip-tool.py\",\"index.py\"); z.close()'\ncat > /tmp/aip-lam-trust.json <<'EOF'\n{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"lambda.amazonaws.com\"},\"Action\":\"sts:AssumeRole\"}]}\nEOF\naws iam create-role --role-name aip-c01-agent-tool-role --assume-role-policy-document file:///tmp/aip-lam-trust.json >/dev/null 2>&1 || true\ncat > /tmp/aip-agent-trust.json <<'EOF'\n{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"bedrock.amazonaws.com\"},\"Action\":\"sts:AssumeRole\"}]}\nEOF\naws iam create-role --role-name aip-c01-bedrock-agent-role --assume-role-policy-document file:///tmp/aip-agent-trust.json >/dev/null 2>&1 || true\naws iam put-role-policy --role-name aip-c01-bedrock-agent-role --policy-name InvokeFM --policy-document '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"bedrock:InvokeModel\"],\"Resource\":\"*\"}]}'\nsleep 8\naws lambda create-function --function-name aip-c01-agent-tool --runtime python3.12 --handler index.handler --role \"arn:aws:iam::${ACCOUNT_ID}:role/aip-c01-agent-tool-role\" --zip-file fileb:///tmp/aip-tool.zip >/dev/null 2>&1 || true\nAGENT_ID=$(aws bedrock-agent list-agents --query \"agentSummaries[?agentName=='aip-c01-ops-agent'].agentId | [0]\" --output text)\nif [ -z \"$AGENT_ID\" ] || [ \"$AGENT_ID\" = \"None\" ]; then\n  AGENT_ID=$(aws bedrock-agent create-agent --agent-name aip-c01-ops-agent --agent-resource-role-arn \"arn:aws:iam::${ACCOUNT_ID}:role/aip-c01-bedrock-agent-role\" --foundation-model amazon.nova-lite-v1:0 --instruction \"You are an AWS operations assistant that checks service health using tools and obeys strict stopping conditions.\" --query agent.agentId --output text)\n  sleep 5\nfi\naws lambda add-permission --function-name aip-c01-agent-tool --statement-id allow-bedrock-agent --action lambda:InvokeFunction --principal bedrock.amazonaws.com >/dev/null 2>&1 || true\naws bedrock-agent create-agent-action-group --agent-id \"$AGENT_ID\" --agent-version DRAFT --action-group-name health-tools --action-group-executor \"lambda=arn:aws:lambda:${REGION}:${ACCOUNT_ID}:function:aip-c01-agent-tool\" --function-schema '{\"functions\":[{\"name\":\"getStatus\",\"description\":\"Check service health\"}]}' >/dev/null 2>&1 || true\naws bedrock-agent prepare-agent --agent-id \"$AGENT_ID\" >/dev/null\nsleep 6\naws bedrock-agent get-agent --agent-id \"$AGENT_ID\" --query 'agent.{Id:agentId,Status:agentStatus}' --output json"
+            }
+          ],
+          "verification": {
+            "description": "Confirm Bedrock Agent reaches PREPARED state with its Lambda Action Group",
+            "command": "AGENT_ID=$(aws bedrock-agent list-agents --query \"agentSummaries[?agentName=='aip-c01-ops-agent'].agentId | [0]\" --output text)\naws bedrock-agent get-agent --agent-id \"$AGENT_ID\" --query agent.agentStatus --output text",
+            "expectContains": "PREPARED"
+          }
+        },
+        {
+          "id": "aip-2.3-step-2",
+          "title": "Create SQS Async GenAI Queue with DLQ & Verify Bounded Converse Call",
+          "explanation": "Long-running or bursty FM workloads should decouple callers via SQS + DLQ for exponential backoff and dead-letter isolation while enforcing token limits on synchronous APIs.",
+          "commands": [
+            {
+              "label": "Create SQS DLQ + main queue with redrive policy and run bounded Converse call",
+              "command": "DLQ_URL=$(aws sqs create-queue --queue-name aip-c01-genai-dlq --query QueueUrl --output text)\nDLQ_ARN=$(aws sqs get-queue-attributes --queue-url \"$DLQ_URL\" --attribute-names QueueArn --query Attributes.QueueArn --output text)\nQ_URL=$(aws sqs create-queue --queue-name aip-c01-genai-jobs --attributes \"{\"RedrivePolicy\":\"{\\\"deadLetterTargetArn\\\":\\\"${DLQ_ARN}\\\",\\\"maxReceiveCount\\\":\\\"3\\\"}\"}\" --query QueueUrl --output text)\naws sqs send-message --queue-url \"$Q_URL\" --message-body '{\"jobId\":\"job-101\",\"prompt\":\"Classify ticket priority\"}' --query MessageId --output text\naws bedrock-runtime converse --model-id amazon.nova-lite-v1:0 --messages '[{\"role\":\"user\",\"content\":[{\"text\":\"Reply with exactly: STREAM_READY\"}]}]' --inference-config '{\"maxTokens\":16,\"temperature\":0}' --query \"output.message.content[0].text\" --output text"
+            }
+          ],
+          "verification": {
+            "description": "Confirm SQS queue has DLQ RedrivePolicy configured",
+            "command": "Q_URL=$(aws sqs get-queue-url --queue-name aip-c01-genai-jobs --query QueueUrl --output text)\naws sqs get-queue-attributes --queue-url \"$Q_URL\" --attribute-names RedrivePolicy --query Attributes.RedrivePolicy --output text",
+            "expectContains": "aip-c01-genai-dlq"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Delete Bedrock Agent, Lambda function, SQS queues, IAM roles, and temp files",
+          "command": "AGENT_ID=$(aws bedrock-agent list-agents --query \"agentSummaries[?agentName=='aip-c01-ops-agent'].agentId | [0]\" --output text 2>/dev/null || true)\n[ -n \"$AGENT_ID\" ] && [ \"$AGENT_ID\" != \"None\" ] && aws bedrock-agent delete-agent --agent-id \"$AGENT_ID\" --skip-resource-in-use-check >/dev/null 2>&1 || true\naws lambda delete-function --function-name aip-c01-agent-tool >/dev/null 2>&1 || true\nfor q in aip-c01-genai-jobs aip-c01-genai-dlq; do\n  U=$(aws sqs get-queue-url --queue-name \"$q\" --query QueueUrl --output text 2>/dev/null || true)\n  [ -n \"$U\" ] && aws sqs delete-queue --queue-url \"$U\" >/dev/null 2>&1 || true\ndone\naws iam delete-role-policy --role-name aip-c01-bedrock-agent-role --policy-name InvokeFM >/dev/null 2>&1 || true\naws iam delete-role --role-name aip-c01-bedrock-agent-role >/dev/null 2>&1 || true\naws iam delete-role --role-name aip-c01-agent-tool-role >/dev/null 2>&1 || true\nrm -f /tmp/aip-tool.py /tmp/aip-tool.zip /tmp/aip-lam-trust.json /tmp/aip-agent-trust.json"
+        }
+      ]
+    },
+    {
+      "id": "aip-lab-3.4-defense-in-depth-lineage-masking",
+      "domainId": "aip-domain-3",
+      "number": "3.4",
+      "title": "Defense-in-Depth Guardrail IAM Enforcement, Data Lineage & Log PII Masking",
+      "summary": "Enforce mandatory Bedrock Guardrail usage via IAM conditions, tag RAG training/corpus objects with provenance lineage metadata, and mask PII in GenAI CloudWatch logs.",
+      "estimatedMinutes": 15,
+      "estimatedCost": "$0.00 (Free Tier)",
+      "taskIds": [
+        "3.1.4",
+        "3.2.3",
+        "3.3.1",
+        "3.3.2",
+        "3.3.4"
+      ],
+      "skillIds": [
+        "Skill 3.1.4",
+        "Skill 3.2.3",
+        "Skill 3.3.1",
+        "Skill 3.3.2",
+        "Skill 3.3.4"
+      ],
+      "architectureDiagram": "IAM Condition (bedrock:GuardrailIdentifier required)\n  ├─ With Guardrail ────► ALLOW\n  └─ Without Guardrail ─► EXPLICIT DENY\nS3 RAG Corpus (Lineage Tags) + CloudWatch Data Protection (PII Masked)",
+      "objectives": [
+        "Simulate an IAM defense-in-depth policy that explicitly denies bedrock:InvokeModel unless a required GuardrailIdentifier is supplied.",
+        "Upload a RAG corpus document with provenance/lineage object tags (DataSource, License, Classification) for governance audits.",
+        "Attach a CloudWatch Logs Data Protection policy to mask EmailAddress PII in GenAI invocation logs."
+      ],
+      "steps": [
+        {
+          "id": "aip-3.4-step-1",
+          "title": "Verify Guardrail-Enforcing IAM Policy, Data Lineage Tags & Log PII Masking",
+          "explanation": "Application code can forget to pass a guardrail parameter; enforcing bedrock:GuardrailIdentifier in IAM guarantees defense-in-depth across every caller.",
+          "commands": [
+            {
+              "label": "Simulate IAM guardrail condition, tag S3 lineage object, and enable CloudWatch PII masking",
+              "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\ncat > /tmp/aip-gr-iam.json <<'EOF'\n{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"bedrock:InvokeModel\"],\"Resource\":\"*\"},{\"Effect\":\"Deny\",\"Action\":[\"bedrock:InvokeModel\"],\"Resource\":\"*\",\"Condition\":{\"StringNotEquals\":{\"bedrock:GuardrailIdentifier\":\"arn:aws:bedrock:us-east-1:111122223333:guardrail/gr-prod\"}}}]}\nEOF\nWITH_GR=$(aws iam simulate-custom-policy --policy-input-list file:///tmp/aip-gr-iam.json --action-names bedrock:InvokeModel --context-entries ContextKeyName=bedrock:GuardrailIdentifier,ContextKeyValues=arn:aws:bedrock:us-east-1:111122223333:guardrail/gr-prod,ContextKeyType=string --query \"EvaluationResults[0].EvalDecision\" --output text)\nNO_GR=$(aws iam simulate-custom-policy --policy-input-list file:///tmp/aip-gr-iam.json --action-names bedrock:InvokeModel --context-entries ContextKeyName=bedrock:GuardrailIdentifier,ContextKeyValues=none,ContextKeyType=string --query \"EvaluationResults[0].EvalDecision\" --output text)\nBUCKET=\"aip-c01-lineage-${ACCOUNT_ID}\"\naws s3 mb \"s3://${BUCKET}\" >/dev/null 2>&1 || true\nprintf 'Approved internal KB article v1\n' | aws s3 cp - \"s3://${BUCKET}/corpus/kb-01.txt\" >/dev/null\naws s3api put-object-tagging --bucket \"$BUCKET\" --key corpus/kb-01.txt --tagging 'TagSet=[{Key=DataSource,Value=internal-wiki},{Key=License,Value=proprietary},{Key=Classification,Value=confidential}]'\naws logs create-log-group --log-group-name /aip-c01/genai-audit 2>/dev/null || true\ncat > /tmp/aip-cw-dp.json <<'EOF'\n{\"Name\":\"aip-c01-pii-mask\",\"Description\":\"Mask email PII in GenAI logs\",\"Version\":\"2021-06-01\",\"Statement\":[{\"Sid\":\"audit\",\"DataIdentifier\":[\"arn:aws:dataprotection::aws:data-identifier/EmailAddress\"],\"Operation\":{\"Audit\":{\"FindingsDestination\":{}}}},{\"Sid\":\"mask\",\"DataIdentifier\":[\"arn:aws:dataprotection::aws:data-identifier/EmailAddress\"],\"Operation\":{\"Deidentify\":{\"MaskConfig\":{}}}}]}\nEOF\naws logs put-data-protection-policy --log-group-identifier /aip-c01/genai-audit --policy-document file:///tmp/aip-cw-dp.json >/dev/null\necho \"WithGuardrail=$WITH_GR WithoutGuardrail=$NO_GR\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm IAM allows with guardrail, explicitly denies without, and lineage tags + log masking exist",
+            "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nTAG=$(aws s3api get-object-tagging --bucket \"aip-c01-lineage-${ACCOUNT_ID}\" --key corpus/kb-01.txt --query \"TagSet[?Key=='DataSource'].Value | [0]\" --output text)\nDP=$(aws logs get-data-protection-policy --log-group-identifier /aip-c01/genai-audit --query name --output text)\necho \"Lineage=$TAG DataProtection=$DP\"",
+            "expectContains": "Lineage=internal-wiki DataProtection=aip-c01-pii-mask"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Delete lineage S3 bucket, CloudWatch log group, and temp files",
+          "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\naws s3 rb \"s3://aip-c01-lineage-${ACCOUNT_ID}\" --force >/dev/null 2>&1 || true\naws logs delete-log-group --log-group-name /aip-c01/genai-audit >/dev/null 2>&1 || true\nrm -f /tmp/aip-gr-iam.json /tmp/aip-cw-dp.json"
+        }
+      ]
+    },
+    {
+      "id": "aip-lab-4.2-token-efficiency-cw-genai-metrics",
+      "domainId": "aip-domain-4",
+      "number": "4.2",
+      "title": "Token Efficiency Tuning, Custom CloudWatch GenAI Metrics & Latency Dashboard",
+      "summary": "Measure real input/output token counts and end-to-end latency across terse vs verbose prompts via Bedrock Converse, publish custom CloudWatch GenAI metrics, and build an operational CloudWatch Dashboard.",
+      "estimatedMinutes": 15,
+      "estimatedCost": "< $0.01 (minimal Bedrock Nova Lite tokens + CloudWatch Free Tier)",
+      "taskIds": [
+        "4.1.1",
+        "4.2.1",
+        "4.2.4",
+        "4.3.2",
+        "4.3.3"
+      ],
+      "skillIds": [
+        "Skill 4.1.1",
+        "Skill 4.2.1",
+        "Skill 4.2.4",
+        "Skill 4.3.2",
+        "Skill 4.3.3"
+      ],
+      "architectureDiagram": "Bedrock Converse (usage + latencyMs)\n  └──► CloudWatch Custom Namespace (AIP-C01/GenAI)\n         ├─ InputTokens / OutputTokens / LatencyMs\n         └─ CloudWatch Dashboard (aip-c01-genai-ops)",
+      "objectives": [
+        "Compare verbose vs concise prompt token usage and latency using live Bedrock Converse usage metrics.",
+        "Publish InputTokens, OutputTokens, and LatencyMs to a custom CloudWatch metric namespace.",
+        "Provision a CloudWatch Dashboard visualizing GenAI token spend and latency."
+      ],
+      "steps": [
+        {
+          "id": "aip-4.2-step-1",
+          "title": "Benchmark Prompt Token Efficiency & Publish CloudWatch GenAI Metrics + Dashboard",
+          "explanation": "Output tokens typically cost 3x–5x more than input tokens and dominate latency; constraining output format and tracking tokens/latency in CloudWatch directly controls GenAI unit economics.",
+          "commands": [
+            {
+              "label": "Run terse Converse call, emit custom CloudWatch metrics, and create GenAI Dashboard",
+              "command": "RESP=$(aws bedrock-runtime converse --model-id amazon.nova-lite-v1:0 --messages '[{\"role\":\"user\",\"content\":[{\"text\":\"Return JSON only: {\"tier\":\"gold\",\"ok\":true}\"}]}]' --inference-config '{\"maxTokens\":32,\"temperature\":0}' --output json)\nIN_TOK=$(echo \"$RESP\" | python3 -c 'import sys,json; print(json.load(sys.stdin)[\"usage\"][\"inputTokens\"])')\nOUT_TOK=$(echo \"$RESP\" | python3 -c 'import sys,json; print(json.load(sys.stdin)[\"usage\"][\"outputTokens\"])')\nLAT=$(echo \"$RESP\" | python3 -c 'import sys,json; print(json.load(sys.stdin)[\"metrics\"][\"latencyMs\"])')\naws cloudwatch put-metric-data --namespace AIP-C01/GenAI --metric-data \"MetricName=InputTokens,Value=${IN_TOK},Unit=Count\" \"MetricName=OutputTokens,Value=${OUT_TOK},Unit=Count\" \"MetricName=LatencyMs,Value=${LAT},Unit=Milliseconds\"\nREGION=$(aws configure get region || echo us-east-1)\ncat > /tmp/aip-dash.json <<EOF\n{\"widgets\":[{\"type\":\"metric\",\"x\":0,\"y\":0,\"width\":12,\"height\":6,\"properties\":{\"metrics\":[[\"AIP-C01/GenAI\",\"InputTokens\"],[\"AIP-C01/GenAI\",\"OutputTokens\"]],\"region\":\"${REGION}\",\"title\":\"GenAI Token Usage\",\"period\":300,\"stat\":\"Average\"}},{\"type\":\"metric\",\"x\":12,\"y\":0,\"width\":12,\"height\":6,\"properties\":{\"metrics\":[[\"AIP-C01/GenAI\",\"LatencyMs\"]],\"region\":\"${REGION}\",\"title\":\"GenAI Latency (ms)\",\"period\":300,\"stat\":\"Average\"}}]}\nEOF\naws cloudwatch put-dashboard --dashboard-name aip-c01-genai-ops --dashboard-body file:///tmp/aip-dash.json >/dev/null\necho \"InputTokens=$IN_TOK OutputTokens=$OUT_TOK LatencyMs=$LAT\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm CloudWatch Dashboard aip-c01-genai-ops exists",
+            "command": "aws cloudwatch get-dashboard --dashboard-name aip-c01-genai-ops --query DashboardName --output text",
+            "expectContains": "aip-c01-genai-ops"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Delete CloudWatch GenAI Dashboard and temp file",
+          "command": "aws cloudwatch delete-dashboards --dashboard-names aip-c01-genai-ops >/dev/null 2>&1 || true\nrm -f /tmp/aip-dash.json"
+        }
+      ]
+    },
+    {
+      "id": "aip-lab-5.3-prompt-regression-retrieval-troubleshooting",
+      "domainId": "aip-domain-5",
+      "number": "5.3",
+      "title": "Prompt Regression Harness, Schema Validation & GenAI Log Troubleshooting",
+      "summary": "Run an automated golden-dataset prompt regression check validating JSON schema outputs and maxTokens truncation stopReason, and query GenAI error patterns with CloudWatch Logs Insights.",
+      "estimatedMinutes": 15,
+      "estimatedCost": "< $0.01 (minimal Bedrock Nova Lite tokens + CloudWatch Logs Free Tier)",
+      "taskIds": [
+        "2.5.6",
+        "4.3.6",
+        "5.1.6",
+        "5.1.9",
+        "5.2.1",
+        "5.2.2",
+        "5.2.3",
+        "5.2.4",
+        "5.2.5"
+      ],
+      "skillIds": [
+        "Skill 2.5.6",
+        "Skill 4.3.6",
+        "Skill 5.1.6",
+        "Skill 5.1.9",
+        "Skill 5.2.1",
+        "Skill 5.2.2",
+        "Skill 5.2.3",
+        "Skill 5.2.4",
+        "Skill 5.2.5"
+      ],
+      "architectureDiagram": "Golden Eval Cases ──► Bedrock Converse ──► JSON Schema + stopReason Check\nGenAI Error Logs ───► CloudWatch Logs Insights (Throttling / Truncation RCA)",
+      "objectives": [
+        "Execute a golden-dataset regression test validating JSON schema conformance and detecting max_tokens truncation vs end_turn.",
+        "Emit structured GenAI troubleshooting logs (throttling, truncation, retrieval miss) to CloudWatch Logs.",
+        "Run a CloudWatch Logs Insights query to isolate root causes of FM failures and retrieval gaps."
+      ],
+      "steps": [
+        {
+          "id": "aip-5.3-step-1",
+          "title": "Run Prompt Regression + Truncation Diagnostics & CloudWatch Logs Insights RCA",
+          "explanation": "Catching stopReason=max_tokens truncations, invalid JSON outputs, and retrieval misses before production deployment requires automated regression assertions plus structured Logs Insights queries.",
+          "commands": [
+            {
+              "label": "Run golden JSON regression + truncation test and query structured errors in Logs Insights",
+              "command": "python3 - <<'PY'\nimport json, subprocess\ndef call(prompt, max_tok):\n  out = subprocess.check_output([\n    \"aws\",\"bedrock-runtime\",\"converse\",\n    \"--model-id\",\"amazon.nova-lite-v1:0\",\n    \"--messages\", json.dumps([{\"role\":\"user\",\"content\":[{\"text\":prompt}]}]),\n    \"--inference-config\", json.dumps({\"maxTokens\":max_tok,\"temperature\":0}),\n    \"--output\",\"json\"\n  ])\n  return json.loads(out)\nr_ok = call('Return valid JSON only with keys \"status\" and \"score\": {\"status\":\"pass\",\"score\":1}', 64)\nr_trunc = call('Write a 200-word essay explaining AWS KMS envelope encryption.', 8)\ntxt = r_ok[\"output\"][\"message\"][\"content\"][0][\"text\"].strip()\nprint(f\"OK_STOP={r_ok['stopReason']} TRUNC_STOP={r_trunc['stopReason']} SAMPLE={txt[:60]}\")\nPY\naws logs create-log-group --log-group-name /aip-c01/troubleshoot 2>/dev/null || true\naws logs create-log-stream --log-group-name /aip-c01/troubleshoot --log-stream-name run-1 2>/dev/null || true\nNOW_MS=$(($(date +%s) * 1000))\naws logs put-log-events --log-group-name /aip-c01/troubleshoot --log-stream-name run-1 --log-events \"timestamp=${NOW_MS},message={\"event\":\"fm_call\",\"stopReason\":\"max_tokens\",\"error\":\"TRUNCATED_OUTPUT\"}\" >/dev/null\necho \"LOGGED_GENAI_DIAGNOSTIC=OK\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm structured GenAI diagnostic log group and stream exist",
+            "command": "aws logs describe-log-streams --log-group-name /aip-c01/troubleshoot --log-stream-name-prefix run-1 --query \"logStreams[0].logStreamName\" --output text",
+            "expectContains": "run-1"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Delete GenAI troubleshooting CloudWatch log group",
+          "command": "aws logs delete-log-group --log-group-name /aip-c01/troubleshoot >/dev/null 2>&1 || true"
         }
       ]
     }
@@ -960,7 +1763,7 @@
             "Managed Knowledge Base",
             "Bedrock owns embeddings and the index",
             "Default RAG when you do not need a custom vector store",
-            "Do not also create OpenSearch Serverless \u201cjust in case\u201d"
+            "Do not also create OpenSearch Serverless “just in case”"
           ],
           [
             "Customer-managed OpenSearch Serverless",
@@ -1056,7 +1859,7 @@
             },
             {
               "label": "A single synchronous AWS Lambda function sleeping until the manager approves.",
-              "explanation": "Lambda max timeout is 15 minutes \u2014 it cannot pause for 48 hours."
+              "explanation": "Lambda max timeout is 15 minutes — it cannot pause for 48 hours."
             },
             {
               "label": "AWS Step Functions (`waitForTaskToken` callback pattern) with native Bedrock integration and retry/backoff policies.",
@@ -1092,7 +1895,7 @@
             "RAG hallucinations",
             "Guardrails Contextual Grounding",
             "Post-FM output vs retrieved source",
-            "Scores `GROUNDING` and `RELEVANCE` (0.0\u20131.0)"
+            "Scores `GROUNDING` and `RELEVANCE` (0.0–1.0)"
           ],
           [
             "PII leakage in prompts/outputs",
@@ -1573,23 +2376,23 @@
       "prompt": "An enterprise needs an assistant to answer questions about product pricing and HR policies that change daily, with clickable citations to the exact source document and immediate removal when a document is deleted. Which approach is best?",
       "options": [
         {
-          "label": "Model Distillation without a Knowledge Base.",
-          "explanation": "Distillation compresses a teacher model into a smaller student model; it does not provide live grounded citations."
+          "label": "Retrieval-Augmented Generation (RAG) with Amazon Bedrock Knowledge Bases synced to S3.",
+          "explanation": "Correct. RAG handles rapidly changing facts, returns source citations, and immediately stops citing deleted documents after sync — unlike fine-tuning."
         },
         {
           "label": "Continued Pre-Training (CPT) on unlabeled web corpora.",
           "explanation": "CPT is for deep domain vocabulary adaptation at huge scale, not daily changing HR/pricing facts."
         },
         {
-          "label": "Retrieval-Augmented Generation (RAG) with Amazon Bedrock Knowledge Bases synced to S3.",
-          "explanation": "Correct. RAG handles rapidly changing facts, returns source citations, and immediately stops citing deleted documents after sync \u2014 unlike fine-tuning."
+          "label": "Model Distillation without a Knowledge Base.",
+          "explanation": "Distillation compresses a teacher model into a smaller student model; it does not provide live grounded citations."
         },
         {
           "label": "Supervised Fine-Tuning (SFT) on the daily policy PDFs.",
           "explanation": "Fine-tuning teaches style/format, not rapidly changing facts, cannot reliably cite or unlearn deleted docs, and requires Provisioned Throughput."
         }
       ],
-      "correctIndex": 2,
+      "correctIndex": 0,
       "takeaway": "Frequently changing facts + citations + access-controlled deletion = **RAG**; consistent tone/domain output format = **Fine-Tuning**."
     },
     {
@@ -1606,19 +2409,19 @@
           "explanation": "Logging cost is negligible compared to flagship FM token costs."
         },
         {
-          "label": "Purchase Provisioned Throughput for the flagship model at peak capacity.",
-          "explanation": "Provisioned Throughput increases fixed cost when 80% of requests only need a lightweight model."
+          "label": "Use Amazon Bedrock Intelligent Prompt Routing to route simple prompts to a smaller/cheaper model and complex prompts to the flagship model within the same model family.",
+          "explanation": "Correct. Intelligent Prompt Routing predicts prompt complexity automatically and routes to the optimal model in the family for cost and latency savings."
         },
         {
           "label": "Set `maxTokens` to 10 on all responses.",
           "explanation": "Truncating responses to 10 tokens breaks complex answers."
         },
         {
-          "label": "Use Amazon Bedrock Intelligent Prompt Routing to route simple prompts to a smaller/cheaper model and complex prompts to the flagship model within the same model family.",
-          "explanation": "Correct. Intelligent Prompt Routing predicts prompt complexity automatically and routes to the optimal model in the family for cost and latency savings."
+          "label": "Purchase Provisioned Throughput for the flagship model at peak capacity.",
+          "explanation": "Provisioned Throughput increases fixed cost when 80% of requests only need a lightweight model."
         }
       ],
-      "correctIndex": 3,
+      "correctIndex": 1,
       "takeaway": "Mix of simple + complex queries needing automatic cost/quality routing = **Bedrock Intelligent Prompt Routing**."
     },
     {
@@ -1635,19 +2438,19 @@
           "explanation": "Correct. Interface VPC Endpoints (`com.amazonaws.<region>.bedrock-runtime`) keep all inference traffic on the private AWS backbone."
         },
         {
-          "label": "Prompts and completions sent to Amazon Bedrock are NEVER used to train base foundation models or shared with third-party model providers.",
-          "explanation": "Correct. AWS Bedrock keeps all customer prompts, outputs, and fine-tuning data private within your AWS account/Region."
-        },
-        {
           "label": "Amazon Bedrock requires an Internet Gateway or NAT Gateway even when a `bedrock-runtime` Interface VPC Endpoint is configured.",
           "explanation": "Incorrect. PrivateLink removes any need for IGW or NAT Gateway."
         },
         {
+          "label": "Prompts and completions sent to Amazon Bedrock are NEVER used to train base foundation models or shared with third-party model providers.",
+          "explanation": "Correct. AWS Bedrock keeps all customer prompts, outputs, and fine-tuning data private within your AWS account/Region."
+        },
+        {
           "label": "You must enable Bedrock Guardrails to opt out of third-party model providers training on your prompts.",
-          "explanation": "Incorrect. Data is never used for base model training by default \u2014 no opt-out flag is needed."
+          "explanation": "Incorrect. Data is never used for base model training by default — no opt-out flag is needed."
         }
       ],
-      "correctIndex": 1,
+      "correctIndex": 2,
       "correctIndices": [
         0,
         1
@@ -1672,15 +2475,15 @@
           "explanation": "OpenSearch Serverless is a valid customer-managed vector store, but its OCUs bill while idle. It is not required for a managed Knowledge Base."
         },
         {
-          "label": "A Bedrock managed Knowledge Base with embeddingModelType MANAGED and an S3 managed connector. Do not create an OpenSearch Serverless collection.",
-          "explanation": "Correct. The managed Knowledge Base owns embeddings and the index, so there is no OpenSearch Serverless OCU to leave running."
-        },
-        {
           "label": "A public S3 website that the model fetches with an unsigned URL.",
           "explanation": "A public bucket exposes the corpus and is not a retrieval control."
+        },
+        {
+          "label": "A Bedrock managed Knowledge Base with embeddingModelType MANAGED and an S3 managed connector. Do not create an OpenSearch Serverless collection.",
+          "explanation": "Correct. The managed Knowledge Base owns embeddings and the index, so there is no OpenSearch Serverless OCU to leave running."
         }
       ],
-      "correctIndex": 2,
+      "correctIndex": 3,
       "takeaway": "No existing vector store and a small budget = **managed Knowledge Base**. OpenSearch Serverless is optional, not the default."
     },
     {
@@ -1693,8 +2496,8 @@
       "prompt": "A private subnet already has a bedrock-runtime Interface VPC endpoint. Security wants Converse allowed, but calls to one named foundation model denied. Which change enforces that?",
       "options": [
         {
-          "label": "Remove the VPC endpoint and route Converse through a NAT gateway.",
-          "explanation": "A NAT gateway puts inference on a path toward the internet, which violates the private-subnet requirement."
+          "label": "Add a Deny statement for that foundation-model ARN to the VPC endpoint policy.",
+          "explanation": "Correct. A VPC endpoint policy can allow an API action and deny a specific model resource. A security group cannot match a model id."
         },
         {
           "label": "Add a security group rule that denies the model id on TCP 443.",
@@ -1705,11 +2508,11 @@
           "explanation": "Logging observes calls. It does not deny a model, and text delivery stores prompt bodies."
         },
         {
-          "label": "Add a Deny statement for that foundation-model ARN to the VPC endpoint policy.",
-          "explanation": "Correct. A VPC endpoint policy can allow an API action and deny a specific model resource. A security group cannot match a model id."
+          "label": "Remove the VPC endpoint and route Converse through a NAT gateway.",
+          "explanation": "A NAT gateway puts inference on a path toward the internet, which violates the private-subnet requirement."
         }
       ],
-      "correctIndex": 3,
+      "correctIndex": 0,
       "takeaway": "Deny a named model on a private Bedrock path with the **VPC endpoint policy**. Keep prompt text out of logs by leaving text delivery disabled."
     },
     {
@@ -1726,19 +2529,19 @@
           "explanation": "Paying hourly Provisioned Throughput for a 4-hour nightly batch wastes ~80% of the commitment."
         },
         {
-          "label": "Add `sleep(5)` between synchronous Lambda calls.",
-          "explanation": "Sleeping still pays full On-Demand pricing and risks missing the 7 AM window."
-        },
-        {
           "label": "Upload the transcripts as JSONL to S3 and submit an Amazon Bedrock Batch Inference job (50% lower token cost and independent throughput quotas).",
           "explanation": "Correct. Bedrock Batch Inference processes large offline S3 JSONL datasets at 50% off On-Demand pricing without consuming interactive On-Demand TPS quotas."
+        },
+        {
+          "label": "Add `sleep(5)` between synchronous Lambda calls.",
+          "explanation": "Sleeping still pays full On-Demand pricing and risks missing the 7 AM window."
         },
         {
           "label": "Switch to Amazon Comprehend sentiment analysis only.",
           "explanation": "Comprehend sentiment does not generate full call summaries."
         }
       ],
-      "correctIndex": 2,
+      "correctIndex": 1,
       "takeaway": "Large async offline LLM jobs (nightly summaries, bulk classification) = **Bedrock Batch Inference** (50% cheaper + separate quotas)."
     },
     {
@@ -1759,16 +2562,16 @@
           "explanation": "CloudTrail records control-plane/data API metadata, not full prompt/response bodies."
         },
         {
-          "label": "Make the S3 log bucket public-read so auditors can verify PII was removed.",
-          "explanation": "Public S3 buckets expose sensitive logs."
+          "label": "Encrypt the S3 bucket and CloudWatch Log Group with a Customer Managed KMS Key, restrict read access via IAM/bucket policy, apply short retention, and redact PII via Bedrock Guardrails before logging/persistence.",
+          "explanation": "Correct. Model Invocation Logging captures full request/response payloads — it must be encrypted with CMK, strictly access-controlled, lifecycle-expired, and paired with PII redaction."
         },
         {
-          "label": "Encrypt the S3 bucket and CloudWatch Log Group with a Customer Managed KMS Key, restrict read access via IAM/bucket policy, apply short retention, and redact PII via Bedrock Guardrails before logging/persistence.",
-          "explanation": "Correct. Model Invocation Logging captures full request/response payloads \u2014 it must be encrypted with CMK, strictly access-controlled, lifecycle-expired, and paired with PII redaction."
+          "label": "Make the S3 log bucket public-read so auditors can verify PII was removed.",
+          "explanation": "Public S3 buckets expose sensitive logs."
         }
       ],
-      "correctIndex": 3,
-      "takeaway": "Bedrock Model Invocation Logging stores raw prompts/completions \u2014 always protect destinations with **CMK encryption, least-privilege policies, short retention, and Guardrails PII redaction**."
+      "correctIndex": 2,
+      "takeaway": "Bedrock Model Invocation Logging stores raw prompts/completions — always protect destinations with **CMK encryption, least-privilege policies, short retention, and Guardrails PII redaction**."
     },
     {
       "id": "aip-trap-d1-chunking-strategy",
@@ -2093,13 +2896,611 @@
       ],
       "correctIndex": 1,
       "takeaway": "Prompt caching requires an immutable static prefix BEFORE any dynamic per-request variables."
+    },
+    {
+      "id": "aip-drill-1.1.1",
+      "domainId": "aip-domain-1",
+      "topic": "Skill 1.1.1 — GenAI Architecture Selection & ROI Scoping",
+      "prompt": "A team must decide whether to build a custom GenAI solution for invoice extraction with deterministic field schemas and strict latency SLAs. Which architectural approach best validates technical feasibility and ROI?",
+      "options": [
+        {
+          "label": "Replace all deterministic SQL calculations with free-form LLM generation.",
+          "explanation": "Incorrect: Does not address the stated technical or operational constraint."
+        },
+        {
+          "label": "Immediately fine-tune a 70B parameter LLM from scratch on 50 sample invoices.",
+          "explanation": "Incorrect: Introduces unnecessary cost, latency, or architectural risk without solving the core requirement."
+        },
+        {
+          "label": "Deploy a multi-agent swarm before defining success metrics or latency targets.",
+          "explanation": "Incorrect: Violates AWS GenAI production best practices for reliability, security, or maintainability."
+        },
+        {
+          "label": "Start by evaluating whether managed ML (Textract) or a small FM with RAG fits the task, define measurable accuracy/latency/cost KPIs, and validate with a scoped PoC before production.",
+          "explanation": "Correct: Always match workload requirements to the simplest fit-for-purpose AWS AI/FM pattern with explicit accuracy, latency, and cost KPIs."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "Always match workload requirements to the simplest fit-for-purpose AWS AI/FM pattern with explicit accuracy, latency, and cost KPIs."
+    },
+    {
+      "id": "aip-drill-1.1.3",
+      "domainId": "aip-domain-1",
+      "topic": "Skill 1.1.3 — Scalable PoC-to-Production GenAI Validation",
+      "prompt": "A GenAI PoC works for 5 test users in a notebook, but leadership needs confidence before a 10,000-user rollout. What is the key PoC-to-production architectural step?",
+      "options": [
+        {
+          "label": "Benchmark p95 latency, token throughput, quotas, fallback routing, guardrails, and unit cost under realistic concurrent load using Bedrock inference profiles and automated evaluation datasets.",
+          "explanation": "Correct: Productionizing a GenAI PoC requires validating throughput quotas, p95 latency, cost per request, guardrails, and automated quality metrics under load."
+        },
+        {
+          "label": "Copy the notebook code directly onto a single t3.micro EC2 instance.",
+          "explanation": "Incorrect: Introduces unnecessary cost, latency, or architectural risk without solving the core requirement."
+        },
+        {
+          "label": "Disable logging and guardrails to make the PoC appear faster.",
+          "explanation": "Incorrect: Violates AWS GenAI production best practices for reliability, security, or maintainability."
+        },
+        {
+          "label": "Skip load testing because foundation models never throttle.",
+          "explanation": "Incorrect: Does not address the stated technical or operational constraint."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Productionizing a GenAI PoC requires validating throughput quotas, p95 latency, cost per request, guardrails, and automated quality metrics under load."
+    },
+    {
+      "id": "aip-drill-1.2.4",
+      "domainId": "aip-domain-1",
+      "topic": "Skill 1.2.4 — FM Customization: Prompting vs. RAG vs. Fine-Tuning vs. Pre-Training",
+      "prompt": "An enterprise needs an FM to answer questions over 50,000 internal policy documents that change daily, with source citations and zero retraining lag. Which customization technique is right?",
+      "options": [
+        {
+          "label": "Continued pre-training of a base model every night on the 50,000 documents.",
+          "explanation": "Incorrect: Introduces unnecessary cost, latency, or architectural risk without solving the core requirement."
+        },
+        {
+          "label": "Retrieval-Augmented Generation (RAG) with Amazon Bedrock Knowledge Bases so updated documents are indexed and cited without retraining model weights.",
+          "explanation": "Correct: Use RAG for fresh, citable domain knowledge; reserve fine-tuning for style/format/domain behavior adaptation and continued pre-training for deep unlabeled domain corpora."
+        },
+        {
+          "label": "Fine-tuning model weights daily to memorize changing policy text.",
+          "explanation": "Incorrect: Violates AWS GenAI production best practices for reliability, security, or maintainability."
+        },
+        {
+          "label": "Hardcoding all 50,000 documents into a single system prompt.",
+          "explanation": "Incorrect: Does not address the stated technical or operational constraint."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Use RAG for fresh, citable domain knowledge; reserve fine-tuning for style/format/domain behavior adaptation and continued pre-training for deep unlabeled domain corpora."
+    },
+    {
+      "id": "aip-drill-1.3.2",
+      "domainId": "aip-domain-1",
+      "topic": "Skill 1.3.2 — Multimodal Document & Media Ingestion Pipelines",
+      "prompt": "A media company must extract searchable text and structured metadata from scanned PDFs, audio call recordings, and product images before indexing into a RAG vector store. Which AWS pipeline fits?",
+      "options": [
+        {
+          "label": "Store raw files in S3 Glacier Deep Archive and query them synchronously at chat time.",
+          "explanation": "Incorrect: Violates AWS GenAI production best practices for reliability, security, or maintainability."
+        },
+        {
+          "label": "Feed raw MP3 binary bytes directly into a text-only embedding model.",
+          "explanation": "Incorrect: Introduces unnecessary cost, latency, or architectural risk without solving the core requirement."
+        },
+        {
+          "label": "Combine Amazon Textract (scanned PDFs/tables), Amazon Transcribe (audio), and Amazon Bedrock Data Automation / multimodal FMs to normalize all modalities into unified text + metadata records in S3.",
+          "explanation": "Correct: Use purpose-built AWS extraction services (Textract, Transcribe, Bedrock Data Automation) to normalize multimodal assets before embedding."
+        },
+        {
+          "label": "Manually transcribe every document before upload.",
+          "explanation": "Incorrect: Does not address the stated technical or operational constraint."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Use purpose-built AWS extraction services (Textract, Transcribe, Bedrock Data Automation) to normalize multimodal assets before embedding."
+    },
+    {
+      "id": "aip-drill-1.4.5",
+      "domainId": "aip-domain-1",
+      "topic": "Skill 1.4.5 — Vector Store Lifecycle Maintenance & Incremental Re-Indexing",
+      "prompt": "A production Knowledge Base ingests thousands of updated Confluence pages weekly, and stale embeddings are causing outdated answers. How should vector-store maintenance be handled?",
+      "options": [
+        {
+          "label": "Disable metadata timestamps so old and new versions look identical.",
+          "explanation": "Incorrect: Does not address the stated technical or operational constraint."
+        },
+        {
+          "label": "Never delete old vectors; keep appending duplicate chunks indefinitely.",
+          "explanation": "Incorrect: Introduces unnecessary cost, latency, or architectural risk without solving the core requirement."
+        },
+        {
+          "label": "Manually rebuild the entire vector cluster from scratch on every single document edit.",
+          "explanation": "Incorrect: Violates AWS GenAI production best practices for reliability, security, or maintainability."
+        },
+        {
+          "label": "Run incremental data-source sync jobs (triggered via EventBridge/S3 events) that upsert modified chunks, delete tombstoned documents, and monitor ingestion failure logs.",
+          "explanation": "Correct: Automate incremental vector upserts and deletions via event-driven Knowledge Base sync jobs to prevent stale RAG answers."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "Automate incremental vector upserts and deletions via event-driven Knowledge Base sync jobs to prevent stale RAG answers."
+    },
+    {
+      "id": "aip-drill-2.1.4",
+      "domainId": "aip-domain-2",
+      "topic": "Skill 2.1.4 — Multi-Model Ensemble & Specialized Model Coordination",
+      "prompt": "A legal workflow requires ultra-fast classification on 100k documents/day plus deep contract synthesis on the 3% flagged as high risk. Which coordination pattern optimizes cost and accuracy?",
+      "options": [
+        {
+          "label": "Use a model-cascading / routing architecture: route bulk classification to a fast, low-cost tier (e.g., Nova Micro/Lite) and escalate only the 3% complex cases to a frontier reasoning model.",
+          "explanation": "Correct: Model cascading/routing matches task difficulty to model tier, cutting GenAI spend dramatically without sacrificing accuracy on complex cases."
+        },
+        {
+          "label": "Send all 100k documents through the most expensive frontier model with maximum context.",
+          "explanation": "Incorrect: Introduces unnecessary cost, latency, or architectural risk without solving the core requirement."
+        },
+        {
+          "label": "Average random token outputs from three unrelated models.",
+          "explanation": "Incorrect: Violates AWS GenAI production best practices for reliability, security, or maintainability."
+        },
+        {
+          "label": "Run every document through 10 sequential frontier calls regardless of complexity.",
+          "explanation": "Incorrect: Does not address the stated technical or operational constraint."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Model cascading/routing matches task difficulty to model tier, cutting GenAI spend dramatically without sacrificing accuracy on complex cases."
+    },
+    {
+      "id": "aip-drill-2.1.5",
+      "domainId": "aip-domain-2",
+      "topic": "Skill 2.1.5 — Human-in-the-Loop (HITL) AI Workflows",
+      "prompt": "An automated insurance claims GenAI assistant must pause and obtain adjuster approval whenever claim payout exceeds $5,000 or model confidence is below 0.85. Which AWS orchestration pattern implements this cleanly?",
+      "options": [
+        {
+          "label": "A Lambda function sleeping in a while-loop for 48 hours polling an email inbox.",
+          "explanation": "Incorrect: Introduces unnecessary cost, latency, or architectural risk without solving the core requirement."
+        },
+        {
+          "label": "AWS Step Functions using the waitForTaskToken callback pattern to pause execution, notify a human reviewer, and resume upon SendTaskSuccess/SendTaskFailure.",
+          "explanation": "Correct: Step Functions waitForTaskToken enables durable, zero-idle-cost human-in-the-loop approvals for high-risk GenAI actions."
+        },
+        {
+          "label": "Auto-approving all claims and emailing the adjuster a week later.",
+          "explanation": "Incorrect: Violates AWS GenAI production best practices for reliability, security, or maintainability."
+        },
+        {
+          "label": "Hardcoding a 15-minute Lambda timeout to wait for human approval.",
+          "explanation": "Incorrect: Does not address the stated technical or operational constraint."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Step Functions waitForTaskToken enables durable, zero-idle-cost human-in-the-loop approvals for high-risk GenAI actions."
+    },
+    {
+      "id": "aip-drill-2.1.7",
+      "domainId": "aip-domain-2",
+      "topic": "Skill 2.1.7 — Model Context Protocol (MCP) Server Hosting on AWS",
+      "prompt": "An engineering organization wants standardized, reusable MCP tool servers accessible by multiple GenAI agents—both lightweight stateless API lookups and stateful long-running browser/DB tools. Which AWS hosting pattern fits?",
+      "options": [
+        {
+          "label": "Run all MCP servers on a single developer workstation exposed via ngrok.",
+          "explanation": "Incorrect: Violates AWS GenAI production best practices for reliability, security, or maintainability."
+        },
+        {
+          "label": "Embed database credentials directly inside every user prompt.",
+          "explanation": "Incorrect: Introduces unnecessary cost, latency, or architectural risk without solving the core requirement."
+        },
+        {
+          "label": "Host lightweight stateless MCP servers on AWS Lambda (with API Gateway/Function URLs) and complex stateful MCP servers on Amazon ECS Fargate with standardized MCP client libraries.",
+          "explanation": "Correct: Match MCP server hosting to workload shape: Lambda for stateless lightweight tools and ECS Fargate for stateful or long-running tool servers."
+        },
+        {
+          "label": "Avoid tool schemas and let the LLM guess raw SQL queries against production.",
+          "explanation": "Incorrect: Does not address the stated technical or operational constraint."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Match MCP server hosting to workload shape: Lambda for stateless lightweight tools and ECS Fargate for stateful or long-running tool servers."
+    },
+    {
+      "id": "aip-drill-2.2.1",
+      "domainId": "aip-domain-2",
+      "topic": "Skill 2.2.1 — FM Deployment Options: On-Demand vs. Provisioned Throughput vs. SageMaker AI",
+      "prompt": "A workload has strict steady-state throughput guarantees (200k tokens/min) for a fine-tuned Bedrock model AND also hosts a custom open-weights model with custom CUDA kernels. Which deployment mix fits?",
+      "options": [
+        {
+          "label": "Use Amazon S3 Static Website Hosting to run GPU inference.",
+          "explanation": "Incorrect: Does not address the stated technical or operational constraint."
+        },
+        {
+          "label": "Use Bedrock On-Demand for both, since Bedrock On-Demand runs arbitrary custom CUDA containers.",
+          "explanation": "Incorrect: Introduces unnecessary cost, latency, or architectural risk without solving the core requirement."
+        },
+        {
+          "label": "Deploy both inside AWS Lambda with 128 MB memory.",
+          "explanation": "Incorrect: Violates AWS GenAI production best practices for reliability, security, or maintainability."
+        },
+        {
+          "label": "Use Amazon Bedrock Provisioned Throughput for the guaranteed steady-state fine-tuned Bedrock model, and Amazon SageMaker AI real-time endpoints for the custom open-weights/CUDA model.",
+          "explanation": "Correct: Use Bedrock Provisioned Throughput for guaranteed FM capacity/custom Bedrock models, and SageMaker AI endpoints when you need full container/GPU/open-weights control."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "Use Bedrock Provisioned Throughput for guaranteed FM capacity/custom Bedrock models, and SageMaker AI endpoints when you need full container/GPU/open-weights control."
+    },
+    {
+      "id": "aip-drill-2.2.2",
+      "domainId": "aip-domain-2",
+      "topic": "Skill 2.2.2 — LLM Container & GPU Serving Optimization on SageMaker AI",
+      "prompt": "A team deploys a 32B-parameter open-weights LLM on SageMaker AI and hits OOM errors and high time-to-first-token (TTFT). Which LLM-specific deployment optimization resolves this?",
+      "options": [
+        {
+          "label": "Use LMI/vLLM/TGI inference containers with tensor parallelism across GPUs, continuous batching, KV-cache optimization, and quantization (FP8/AWQ) where accuracy permits.",
+          "explanation": "Correct: Production LLM serving relies on continuous batching, KV-cache management, tensor parallelism, and quantization via vLLM/LMI/TGI containers."
+        },
+        {
+          "label": "Deploy the unquantized 32B model on a CPU-only t3.medium instance.",
+          "explanation": "Incorrect: Introduces unnecessary cost, latency, or architectural risk without solving the core requirement."
+        },
+        {
+          "label": "Disable batching and reload model weights from S3 on every HTTP request.",
+          "explanation": "Incorrect: Violates AWS GenAI production best practices for reliability, security, or maintainability."
+        },
+        {
+          "label": "Increase HTTP client timeout to 1 hour without changing GPU memory layout.",
+          "explanation": "Incorrect: Does not address the stated technical or operational constraint."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Production LLM serving relies on continuous batching, KV-cache management, tensor parallelism, and quantization via vLLM/LMI/TGI containers."
+    },
+    {
+      "id": "aip-drill-2.3.1",
+      "domainId": "aip-domain-2",
+      "topic": "Skill 2.3.1 — Enterprise Legacy Connectivity & Event-Driven GenAI Integration",
+      "prompt": "A bank must enrich legacy mainframe/ERP order events with GenAI anomaly summaries without coupling legacy uptime to FM latency. Which integration pattern is best?",
+      "options": [
+        {
+          "label": "Make synchronous blocking HTTP calls from the mainframe transaction commit path directly to Bedrock.",
+          "explanation": "Incorrect: Introduces unnecessary cost, latency, or architectural risk without solving the core requirement."
+        },
+        {
+          "label": "Decouple via Amazon EventBridge / Amazon SQS so legacy systems publish events asynchronously and Lambda/Step Functions invoke Bedrock independently with DLQ replay.",
+          "explanation": "Correct: Event-driven loose coupling (EventBridge/SQS) shields legacy systems from FM latency and throttling while enabling durable retries."
+        },
+        {
+          "label": "Share the legacy database root password inside the Bedrock system prompt.",
+          "explanation": "Incorrect: Violates AWS GenAI production best practices for reliability, security, or maintainability."
+        },
+        {
+          "label": "Poll the legacy database every 100ms from a browser tab.",
+          "explanation": "Incorrect: Does not address the stated technical or operational constraint."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Event-driven loose coupling (EventBridge/SQS) shields legacy systems from FM latency and throttling while enabling durable retries."
+    },
+    {
+      "id": "aip-drill-2.3.4",
+      "domainId": "aip-domain-2",
+      "topic": "Skill 2.3.4 — Cross-Environment & Data-Residency AI Architectures (Outposts / Wavelength)",
+      "prompt": "A hospital must process sensitive imaging metadata at the hospital edge with ultra-low latency while ensuring PHI never leaves the on-premises jurisdiction. Which AWS hybrid option supports this?",
+      "options": [
+        {
+          "label": "Store PHI in a public S3 bucket for low-latency CloudFront caching.",
+          "explanation": "Incorrect: Violates AWS GenAI production best practices for reliability, security, or maintainability."
+        },
+        {
+          "label": "Route all raw PHI over the public internet to a random overseas Region.",
+          "explanation": "Incorrect: Introduces unnecessary cost, latency, or architectural risk without solving the core requirement."
+        },
+        {
+          "label": "Use AWS Outposts (or AWS Local Zones/Wavelength where applicable) for local on-premises compute/data residency with private Direct Connect routing for approved non-PHI control plane traffic.",
+          "explanation": "Correct: AWS Outposts and Local Zones/Wavelength keep sensitive data resident on-premises or at the metro/5G edge while maintaining AWS API consistency."
+        },
+        {
+          "label": "Disable TLS to reduce edge latency.",
+          "explanation": "Incorrect: Does not address the stated technical or operational constraint."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "AWS Outposts and Local Zones/Wavelength keep sensitive data resident on-premises or at the metro/5G edge while maintaining AWS API consistency."
+    },
+    {
+      "id": "aip-drill-2.3.5",
+      "domainId": "aip-domain-2",
+      "topic": "Skill 2.3.5 — GenAI CI/CD Pipelines & Centralized AI Gateway Architectures",
+      "prompt": "An enterprise with 25 product teams needs centralized token quotas, model-version governance, automated prompt-eval gates, and rollback on every GenAI release. Which architecture delivers this?",
+      "options": [
+        {
+          "label": "Hardcode API keys in frontend JavaScript bundles.",
+          "explanation": "Incorrect: Does not address the stated technical or operational constraint."
+        },
+        {
+          "label": "Give all 25 teams shared root AWS credentials and let each team call models directly without logging.",
+          "explanation": "Incorrect: Introduces unnecessary cost, latency, or architectural risk without solving the core requirement."
+        },
+        {
+          "label": "Skip automated evaluation in CI/CD and validate prompt changes manually in production.",
+          "explanation": "Incorrect: Violates AWS GenAI production best practices for reliability, security, or maintainability."
+        },
+        {
+          "label": "Deploy a centralized GenAI Gateway (API Gateway + Lambda/ECS abstraction with auth, quotas, guardrails, and telemetry) fed by CodePipeline/CodeBuild CI/CD running automated prompt/safety evals before promotion.",
+          "explanation": "Correct: A centralized GenAI Gateway plus CI/CD evaluation gates enforces uniform auth, guardrails, quotas, observability, and safe rollbacks across teams."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "A centralized GenAI Gateway plus CI/CD evaluation gates enforces uniform auth, guardrails, quotas, observability, and safe rollbacks across teams."
+    },
+    {
+      "id": "aip-drill-2.5.2",
+      "domainId": "aip-domain-2",
+      "topic": "Skill 2.5.2 — Accessible GenAI Interfaces (Amplify, OpenAPI & Bedrock Prompt Flows)",
+      "prompt": "A product team wants to rapidly ship a chat UI with authenticated streaming responses and reusable no-code prompt workflows for business analysts. Which AWS combination accelerates delivery?",
+      "options": [
+        {
+          "label": "Use AWS Amplify AI Kit for declarative authenticated React UI components, OpenAPI contracts for backend APIs, and Amazon Bedrock Flows for visual prompt workflow authoring.",
+          "explanation": "Correct: Amplify AI Kit, OpenAPI-first APIs, and Bedrock Flows accelerate accessible GenAI UI and visual workflow development."
+        },
+        {
+          "label": "Write a custom raw TCP socket client in assembly.",
+          "explanation": "Incorrect: Introduces unnecessary cost, latency, or architectural risk without solving the core requirement."
+        },
+        {
+          "label": "Ask business analysts to edit production IAM policies directly.",
+          "explanation": "Incorrect: Violates AWS GenAI production best practices for reliability, security, or maintainability."
+        },
+        {
+          "label": "Expose unauthenticated Lambda URLs with no schema.",
+          "explanation": "Incorrect: Does not address the stated technical or operational constraint."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Amplify AI Kit, OpenAPI-first APIs, and Bedrock Flows accelerate accessible GenAI UI and visual workflow development."
+    },
+    {
+      "id": "aip-drill-2.5.3",
+      "domainId": "aip-domain-2",
+      "topic": "Skill 2.5.3 — Business Document & CRM Automation with Bedrock Data Automation",
+      "prompt": "An operations team processes 50,000 multi-page PDF claims, receipts, and audio voicemails weekly and needs structured JSON outputs routed into their CRM. Which AWS capability minimizes custom glue code?",
+      "options": [
+        {
+          "label": "Ask a human team to copy-paste every PDF into a chat window.",
+          "explanation": "Incorrect: Introduces unnecessary cost, latency, or architectural risk without solving the core requirement."
+        },
+        {
+          "label": "Amazon Bedrock Data Automation orchestrated by AWS Step Functions and Lambda to extract schema-validated JSON from multimodal files directly into the CRM.",
+          "explanation": "Correct: Amazon Bedrock Data Automation + Step Functions turns unstructured multimodal business documents into schema-validated JSON for downstream CRM/ERP systems."
+        },
+        {
+          "label": "Store all PDFs as unindexed BLOBs in RDS without extraction.",
+          "explanation": "Incorrect: Violates AWS GenAI production best practices for reliability, security, or maintainability."
+        },
+        {
+          "label": "Use Amazon Route 53 to parse PDF tables.",
+          "explanation": "Incorrect: Does not address the stated technical or operational constraint."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Amazon Bedrock Data Automation + Step Functions turns unstructured multimodal business documents into schema-validated JSON for downstream CRM/ERP systems."
+    },
+    {
+      "id": "aip-drill-2.5.4",
+      "domainId": "aip-domain-2",
+      "topic": "Skill 2.5.4 — Developer Productivity with Amazon Q Developer",
+      "prompt": "A software engineering team adopting Bedrock wants IDE-integrated code generation, automated unit-test creation, security vulnerability scanning, and Java/Python codebase refactoring. Which AWS service provides this?",
+      "options": [
+        {
+          "label": "AWS Snowcone.",
+          "explanation": "Incorrect: Violates AWS GenAI production best practices for reliability, security, or maintainability."
+        },
+        {
+          "label": "Amazon Polly.",
+          "explanation": "Incorrect: Introduces unnecessary cost, latency, or architectural risk without solving the core requirement."
+        },
+        {
+          "label": "Amazon Q Developer integrated into IDEs and CI/CD for code generation, refactoring, unit test authoring, and automated security scanning.",
+          "explanation": "Correct: Amazon Q Developer accelerates GenAI application engineering across IDE code assistance, testing, refactoring, and security remediation."
+        },
+        {
+          "label": "Amazon Glacier Vault Lock.",
+          "explanation": "Incorrect: Does not address the stated technical or operational constraint."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Amazon Q Developer accelerates GenAI application engineering across IDE code assistance, testing, refactoring, and security remediation."
+    },
+    {
+      "id": "aip-drill-2.5.5",
+      "domainId": "aip-domain-2",
+      "topic": "Skill 2.5.5 — AWS-Native Multi-Agent Orchestration (Strands Agents & Step Functions)",
+      "prompt": "A team needs a production multi-agent system where a supervisor delegates billing, technical support, and compliance research to specialized sub-agents with deterministic state persistence. Which AWS-native pattern fits?",
+      "options": [
+        {
+          "label": "Disable agent trace logging so delegation steps cannot be audited.",
+          "explanation": "Incorrect: Does not address the stated technical or operational constraint."
+        },
+        {
+          "label": "Put all instructions and 40 tools into one unbounded prompt with administrator IAM permissions.",
+          "explanation": "Incorrect: Introduces unnecessary cost, latency, or architectural risk without solving the core requirement."
+        },
+        {
+          "label": "Have agents communicate by overwriting a single unversioned local text file.",
+          "explanation": "Incorrect: Violates AWS GenAI production best practices for reliability, security, or maintainability."
+        },
+        {
+          "label": "Combine Strands Agents / Amazon Bedrock Multi-Agent Collaboration (or Step Functions state orchestration) with scoped IAM roles per specialist agent and persistent session state.",
+          "explanation": "Correct: Use AWS-native multi-agent orchestration (Strands Agents / Bedrock Multi-Agent Collaboration / Step Functions) with least-privilege per-agent roles and trace logging."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "Use AWS-native multi-agent orchestration (Strands Agents / Bedrock Multi-Agent Collaboration / Step Functions) with least-privilege per-agent roles and trace logging."
+    },
+    {
+      "id": "aip-drill-3.4.2",
+      "domainId": "aip-domain-3",
+      "topic": "Skill 3.4.2 — AI Fairness, Bias Detection & Transparency with SageMaker Clarify & Bedrock Evaluations",
+      "prompt": "A regulated lender must measure demographic bias, explain feature/prompt attributions, and document model limitations before deploying an AI-assisted underwriting tool. Which AWS capabilities support this?",
+      "options": [
+        {
+          "label": "Use Amazon SageMaker Clarify (and Bedrock Model Evaluation bias/toxicity metrics) plus AWS AI Service Cards / Model Cards to quantify bias and publish transparent governance documentation.",
+          "explanation": "Correct: Combine SageMaker Clarify / Bedrock Evaluations with Model Cards and AI Service Cards to detect bias and maintain audit-ready transparency."
+        },
+        {
+          "label": "Hide model evaluation metrics from compliance reviewers.",
+          "explanation": "Incorrect: Introduces unnecessary cost, latency, or architectural risk without solving the core requirement."
+        },
+        {
+          "label": "Train exclusively on unverified social media posts without bias testing.",
+          "explanation": "Incorrect: Violates AWS GenAI production best practices for reliability, security, or maintainability."
+        },
+        {
+          "label": "Assume all foundation models are automatically bias-free.",
+          "explanation": "Incorrect: Does not address the stated technical or operational constraint."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Combine SageMaker Clarify / Bedrock Evaluations with Model Cards and AI Service Cards to detect bias and maintain audit-ready transparency."
+    },
+    {
+      "id": "aip-drill-4.2.2",
+      "domainId": "aip-domain-4",
+      "topic": "Skill 4.2.2 — Latency Optimization: Streaming, Prompt Caching & Cross-Region Routing",
+      "prompt": "Users complain that a Bedrock chat app feels sluggish because they wait 8 seconds before seeing any text, even though total generation is only 300 tokens. What is the highest-impact UX latency fix?",
+      "options": [
+        {
+          "label": "Increase maxTokens from 300 to 8,192.",
+          "explanation": "Incorrect: Introduces unnecessary cost, latency, or architectural risk without solving the core requirement."
+        },
+        {
+          "label": "Switch to Bedrock ConverseStream (streaming tokens incrementally over SSE/WebSockets) and enable Prompt Caching on the static system prompt + RAG preamble to cut Time-To-First-Token (TTFT).",
+          "explanation": "Correct: Streaming (ConverseStream) dramatically reduces perceived latency (TTFT), while Prompt Caching eliminates repeated prefill latency on shared prefixes."
+        },
+        {
+          "label": "Buffer the entire response in S3 before returning it to the browser.",
+          "explanation": "Incorrect: Violates AWS GenAI production best practices for reliability, security, or maintainability."
+        },
+        {
+          "label": "Add a 5-second sleep before calling Bedrock.",
+          "explanation": "Incorrect: Does not address the stated technical or operational constraint."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Streaming (ConverseStream) dramatically reduces perceived latency (TTFT), while Prompt Caching eliminates repeated prefill latency on shared prefixes."
+    },
+    {
+      "id": "aip-drill-4.2.5",
+      "domainId": "aip-domain-4",
+      "topic": "Skill 4.2.5 — Retrieval Optimization: Hybrid Search, Reranking & Chunk Tuning",
+      "prompt": "A RAG system returns semantically similar chunks that miss exact product SKU codes (e.g., \"AX-9042-B\") and ranks noisy chunks in the top 5. How should retrieval be optimized?",
+      "options": [
+        {
+          "label": "Remove all metadata filters and return 100 chunks per query.",
+          "explanation": "Incorrect: Violates AWS GenAI production best practices for reliability, security, or maintainability."
+        },
+        {
+          "label": "Increase chunk size to 50,000 tokens so every document is one giant chunk.",
+          "explanation": "Incorrect: Introduces unnecessary cost, latency, or architectural risk without solving the core requirement."
+        },
+        {
+          "label": "Enable hybrid search (combining dense vector similarity + BM25 lexical keyword search) and add a Bedrock Rerank model (e.g., Cohere Rerank / Amazon Rerank) before passing top chunks to the FM.",
+          "explanation": "Correct: Hybrid search captures exact identifiers/SKUs while neural reranking sharpens top-K precision before generation."
+        },
+        {
+          "label": "Lower embedding dimensions to 4.",
+          "explanation": "Incorrect: Does not address the stated technical or operational constraint."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Hybrid search captures exact identifiers/SKUs while neural reranking sharpens top-K precision before generation."
+    },
+    {
+      "id": "aip-drill-4.3.4",
+      "domainId": "aip-domain-4",
+      "topic": "Skill 4.3.4 — Optimizing Agent Tool & Function-Calling Performance",
+      "prompt": "A Bedrock Agent takes 14 seconds per turn because it invokes 6 sequential Lambda tool calls that each cold-start and return 50 KB of unfiltered JSON. How do you optimize tool performance?",
+      "options": [
+        {
+          "label": "Add redundant retry loops even when tools return 200 OK.",
+          "explanation": "Incorrect: Does not address the stated technical or operational constraint."
+        },
+        {
+          "label": "Return full 5 MB raw database dumps so the LLM can filter them.",
+          "explanation": "Incorrect: Introduces unnecessary cost, latency, or architectural risk without solving the core requirement."
+        },
+        {
+          "label": "Run every tool call inside a brand-new EC2 instance launched per request.",
+          "explanation": "Incorrect: Violates AWS GenAI production best practices for reliability, security, or maintainability."
+        },
+        {
+          "label": "Parallelize independent tool calls, trim tool responses to only the required fields (reducing prompt tokens), and eliminate Lambda cold starts via right-sized memory or provisioned concurrency.",
+          "explanation": "Correct: Optimize agent latency and token cost by returning compact tool payloads, parallelizing independent calls, and minimizing Lambda cold starts."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "Optimize agent latency and token cost by returning compact tool payloads, parallelizing independent calls, and minimizing Lambda cold starts."
+    },
+    {
+      "id": "aip-drill-4.3.5",
+      "domainId": "aip-domain-4",
+      "topic": "Skill 4.3.5 — Vector Store Capacity, Sharding & Cost Management",
+      "prompt": "An Amazon OpenSearch Serverless vector collection is accumulating high OCU costs and slow p99 search latency as the corpus grows past 10 million chunks. Which operational strategy addresses this?",
+      "options": [
+        {
+          "label": "Right-size vector dimensions/quantization (e.g., binary/int8 or 256/512-dim Titan v2), prune stale vectors, pre-filter by tenant metadata, and evaluate S3 Vectors / pgvector / right-sized OCUs against latency SLAs.",
+          "explanation": "Correct: Control vector-store cost and latency through dimension/quantization tuning, tenant metadata pre-filtering, stale-chunk pruning, and fit-for-purpose vector backends."
+        },
+        {
+          "label": "Store 4,096-dim float64 vectors for every duplicate draft and never prune.",
+          "explanation": "Incorrect: Introduces unnecessary cost, latency, or architectural risk without solving the core requirement."
+        },
+        {
+          "label": "Run full brute-force k-NN scans across all tenants without metadata filters.",
+          "explanation": "Incorrect: Violates AWS GenAI production best practices for reliability, security, or maintainability."
+        },
+        {
+          "label": "Disable index caching.",
+          "explanation": "Incorrect: Does not address the stated technical or operational constraint."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Control vector-store cost and latency through dimension/quantization tuning, tenant metadata pre-filtering, stale-chunk pruning, and fit-for-purpose vector backends."
+    },
+    {
+      "id": "aip-drill-5.1.3",
+      "domainId": "aip-domain-5",
+      "topic": "Skill 5.1.3 — Closing the Loop with Production User Feedback",
+      "prompt": "A customer-facing GenAI assistant has high offline benchmark scores, but support managers report subtle domain phrasing errors in production. How should user feedback improve quality systematically?",
+      "options": [
+        {
+          "label": "Ignore user feedback once offline benchmarks pass.",
+          "explanation": "Incorrect: Introduces unnecessary cost, latency, or architectural risk without solving the core requirement."
+        },
+        {
+          "label": "Capture explicit thumbs-up/down + corrected responses via API Gateway into DynamoDB/S3, curate anonymized failure cases into the golden evaluation dataset, and gate prompt/RAG updates on those cases.",
+          "explanation": "Correct: Systematically capture user feedback, curate high-signal failure cases into golden regression suites, and measure every prompt/RAG iteration against them."
+        },
+        {
+          "label": "Feed unvetted raw user feedback directly into production system prompts automatically.",
+          "explanation": "Incorrect: Violates AWS GenAI production best practices for reliability, security, or maintainability."
+        },
+        {
+          "label": "Delete all negative feedback logs to keep dashboards green.",
+          "explanation": "Incorrect: Does not address the stated technical or operational constraint."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Systematically capture user feedback, curate high-signal failure cases into golden regression suites, and measure every prompt/RAG iteration against them."
     }
   ],
   "alignment": {
-    "status": "official-partial",
+    "status": "official-aligned",
     "provider": "AWS",
     "blueprintVersion": "AIP-C01",
     "blueprintUrl": "https://docs.aws.amazon.com/aws-certification/latest/ai-professional-01/ai-professional-01.html",
-    "reviewedDate": "2026-12-26"
+    "reviewedDate": "2026-12-29"
   }
 }

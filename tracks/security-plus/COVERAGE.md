@@ -23,8 +23,8 @@ _16% weight · 3 skills (1 `lab`, 2 `drill`)_
 
 | Skill | Objective | Type | Covered In |
 | --- | --- | --- | --- |
-| `1.1` | Compare and contrast various types of security controls | `drill` | Domain drill bank (9 questions) |
-| `1.2` | Demonstrate the impact of change management processes on security | `drill` | Domain drill bank (9 questions) |
+| `1.1` | Compare and contrast various types of security controls | `drill` | Drill: `secplus-trap-15-control-types` |
+| `1.2` | Demonstrate the impact of change management processes on security | `drill` | Drill: `secplus-trap-16-change-mgmt` |
 | `1.3` | Explain the importance of using appropriate cryptographic solutions | `lab` | **Lab 1.1**: PKI Hierarchy, X.509 Certificate Chain Verification & CRL Revocation; **Lab 1.2**: Cryptographic Hashing, HMAC Integrity & Digital Signatures (Non-Repudiation) |
 
 ## Domain 2: Threats, Vulnerabilities, and Attacks
@@ -33,8 +33,8 @@ _24% weight · 5 skills (2 `lab`, 3 `drill`)_
 
 | Skill | Objective | Type | Covered In |
 | --- | --- | --- | --- |
-| `2.1` | Compare and contrast common threat actors and motivations | `drill` | Domain drill bank (9 questions) |
-| `2.2` | Explain common threat vectors and attack surfaces | `drill` | Domain drill bank (9 questions) |
+| `2.1` | Compare and contrast common threat actors and motivations | `drill` | Drill: `secplus-trap-17-threat-actors` |
+| `2.2` | Explain common threat vectors and attack surfaces | `drill` | Drill: `secplus-trap-18-threat-vectors` |
 | `2.3` | Analyze indicators of malicious activity | `lab` | **Lab 2.1**: SOC Log Triage, Brute-Force Detection & IOC Correlation |
 | `2.4` | Examine common vulnerabilities and associated risks | `lab` | **Lab 2.2**: Vulnerability Assessment, Configuration Hardening & Attack Surface Reduction |
 | `2.5` | Explain the security risks associated with artificial intelligence (AI) | `drill` | Domain drill bank (9 questions) |
@@ -45,7 +45,7 @@ _19% weight · 4 skills (3 `lab`, 1 `drill`)_
 
 | Skill | Objective | Type | Covered In |
 | --- | --- | --- | --- |
-| `3.1` | Compare and contrast security implications of different architecture models | `drill` | Domain drill bank (7 questions) |
+| `3.1` | Compare and contrast security implications of different architecture models | `drill` | Drill: `secplus-trap-19-arch-models` |
 | `3.2` | Apply security principles to secure enterprise infrastructure | `lab` | **Lab 3.1**: Network Segmentation & Firewall Policy Hardening Audit |
 | `3.3` | Understand concepts related to data protection | `lab` | **Lab 3.2**: Data Protection, Encryption at Rest & Resilience Recovery (RPO/RTO) Drill |
 | `3.4` | Explain the importance of resilience and recovery in security architectures | `lab` | **Lab 3.2**: Data Protection, Encryption at Rest & Resilience Recovery (RPO/RTO) Drill |
@@ -76,4 +76,4 @@ _14% weight · 6 skills (5 `lab`, 1 `drill`)_
 | `5.3` | Explain third-party risk management concepts | `lab` | **Lab 5.2**: Security Governance Policy Evaluation & Third-Party Vendor Risk Assessment |
 | `5.4` | Support security compliance and privacy considerations | `lab` | **Lab 5.1**: Quantitative Risk Analysis (SLE/ALE), Risk Responses & Compliance Attestation |
 | `5.5` | Compare and contrast audits and assessments | `lab` | **Lab 5.1**: Quantitative Risk Analysis (SLE/ALE), Risk Responses & Compliance Attestation |
-| `5.6` | Promote security awareness practices | `drill` | Domain drill bank (7 questions) |
+| `5.6` | Promote security awareness practices | `drill` | Drill: `secplus-trap-20-security-awareness` |
