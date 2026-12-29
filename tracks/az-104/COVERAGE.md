@@ -3,7 +3,7 @@
 
 - **Track:** Microsoft Azure Administrator (AZ-104) Workbench (`az-104`)
 - **Exam:** Microsoft Certified: Azure Administrator Associate (AZ-104)
-- **Version:** `1.0.1` (2026-Q4 (v1.0.0), reviewed 2026-12-29)
+- **Version:** `1.0.2` (2026-Q4 (v1.0.2), reviewed 2026-12-29)
 - **Alignment:** `official-partial` (Microsoft Azure · AZ-104)
 - **Totals:** **9 skills** (**4 hands-on `lab`**, **2 `drill`**, 3 other) across **2 labs**
 
@@ -42,7 +42,7 @@ _25% weight · 2 skills (1 `lab`, 1 `drill`)_
 | Skill | Objective | Type | Covered In |
 | --- | --- | --- | --- |
 | `3.1` | Provision and size virtual machines with SSH access. | `lab` | **Lab 2**: Virtual Network, NSG Rule & a B1s Virtual Machine |
-| `3.2` | Choose between VMs, App Service, ACI, and AKS for a workload. | `drill` | Domain drill bank (0 questions) |
+| `3.2` | Choose between VMs, App Service, ACI, and AKS for a workload. | `drill` | Domain drill bank (1 questions) |
 
 ## Configure and Manage Virtual Networking
 

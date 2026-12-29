@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.1",
+  "version": "1.0.2",
   "id": "az-104",
   "code": "AZ-104",
   "title": "Microsoft Azure Administrator (AZ-104) Workbench",
   "examName": "Microsoft Certified: Azure Administrator Associate (AZ-104)",
   "shortBadge": "AZ-104 • Dec 2026",
-  "contentVersion": "2026-Q4 (v1.0.0)",
+  "contentVersion": "2026-Q4 (v1.0.2)",
   "reviewedDate": "2026-12-29",
   "provider": "azure-host",
   "resourcePrefix": "az104",
@@ -395,6 +395,28 @@
       ],
       "correctIndex": 1,
       "takeaway": "Azure naming rules are instant-validation traps — memorize the storage account pattern (3–24, lowercase alnum, globally unique)."
+    },
+    {
+      "id": "az104-tq-3",
+      "domainId": "az104-domain-3",
+      "topic": "Compute service selection",
+      "prompt": "A team must run a containerized batch job that executes for ~20 minutes, once per day, with no inbound HTTP traffic and no orchestration requirements. Which compute option fits best without paying for idle time?",
+      "options": [
+        {
+          "label": "Azure Kubernetes Service (AKS)",
+          "explanation": "AKS adds cluster management overhead and is meant for orchestrated multi-service workloads — massive overkill for a single scheduled job."
+        },
+        {
+          "label": "Azure Container Instances (ACI)",
+          "explanation": "ACI runs containers per-second billed with no orchestrator — ideal for short-lived, scheduled, isolated batch jobs."
+        },
+        {
+          "label": "Azure App Service",
+          "explanation": "App Service is for continuously running web apps/APIs; a 20-minute daily job would still pay for the always-on plan."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Match the service to the workload shape: ACI for ephemeral containers, App Service for web workloads, AKS for orchestration, VMs only when you need full OS control."
     }
   ],
   "alignment": {
@@ -649,6 +671,25 @@
             }
           ],
           "takeaway": "Las reglas de nomenclatura de Azure son trampas de validación instantánea — memoriza el patrón de cuentas de almacenamiento (3–24, alfanumérico en minúsculas, globalmente único)."
+        },
+        "az104-tq-3": {
+          "topic": "Selección de servicio de cómputo",
+          "prompt": "Un equipo debe ejecutar un trabajo por lotes en contenedor que corre ~20 minutos, una vez al día, sin tráfico HTTP entrante ni necesidad de orquestación. ¿Qué opción de cómputo encaja mejor sin pagar por tiempo inactivo?",
+          "options": [
+            {
+              "label": {},
+              "explanation": "AKS añade sobrecarga de gestión de clúster y está pensado para cargas orquestadas de múltiples servicios — excesivo para un solo trabajo programado."
+            },
+            {
+              "label": {},
+              "explanation": "ACI ejecuta contenedores con facturación por segundo y sin orquestador — ideal para trabajos por lotes aislados y de corta duración."
+            },
+            {
+              "label": {},
+              "explanation": "App Service es para aplicaciones web/APIs en ejecución continua; un trabajo diario de 20 minutos igualmente pagaría el plan siempre activo."
+            }
+          ],
+          "takeaway": "Ajusta el servicio a la forma de la carga: ACI para contenedores efímeros, App Service para cargas web, AKS para orquestación, VMs solo cuando necesites control total del SO."
         }
       }
     }

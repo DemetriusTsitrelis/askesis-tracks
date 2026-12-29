@@ -88,6 +88,27 @@ function validateTrack(dirName, track, trackDir) {
       );
     }
   }
+
+  // coverage="drill" must have questions in that domain (diagnosticTrapQuestions or lab scenarios)
+  const labDomainById = new Map(track.labs.map((l) => [l.id, l.domainId]));
+  const domainQuestionCount = new Map();
+  for (const q of track.diagnosticTrapQuestions || []) {
+    domainQuestionCount.set(q.domainId, (domainQuestionCount.get(q.domainId) || 0) + 1);
+  }
+  for (const [labId, dp] of Object.entries(track.decisionPractice || {})) {
+    const dId = labDomainById.get(labId);
+    if (dId) domainQuestionCount.set(dId, (domainQuestionCount.get(dId) || 0) + (dp?.scenarios?.length || 0));
+  }
+  for (const d of track.domains) {
+    for (const task of d.tasks) {
+      if (task.coverage === 'drill') {
+        assert(
+          (domainQuestionCount.get(d.id) || 0) > 0,
+          `${dirName}: task ${task.id} declares coverage="drill" but domain ${d.id} has no drill questions or scenarios`
+        );
+      }
+    }
+  }
   const labIds = new Set();
   const stepIds = new Set();
 
