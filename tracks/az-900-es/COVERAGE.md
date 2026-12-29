@@ -3,7 +3,7 @@
 
 - **Track:** Fundamentos de Microsoft Azure (AZ-900) — Español (`az-900-es`)
 - **Exam:** Microsoft Certified: Azure Fundamentals (AZ-900)
-- **Version:** `1.1.1` (2026-Q4 (v1.1.0), reviewed 2026-12-29)
+- **Version:** `1.1.2` (2026-Q4 (v1.1.0), reviewed 2026-12-29)
 - **Alignment:** `official-partial` (Microsoft Azure · AZ-900)
 - **Totals:** **12 skills** (**4 hands-on `lab`**, **5 `drill`**, 3 other) across **4 labs**
 
@@ -21,9 +21,9 @@ _30% weight · 3 skills (0 `lab`, 2 `drill`)_
 
 | Skill | Objective | Type | Covered In |
 | --- | --- | --- | --- |
-| `1.1` | Distinguir IaaS, PaaS y SaaS y el modelo de responsabilidad compartida. | `drill` | Domain drill bank (3 questions) |
+| `1.1` | Distinguir IaaS, PaaS y SaaS y el modelo de responsabilidad compartida. | `drill` | Drill (pinned): `az900es-tq-3` |
 | `1.2` | Explicar el modelo de precios por consumo y las ventajas de la nube. | `reading` | _Unmapped_ |
-| `1.3` | Comparar nubes pública, privada e híbrida y los beneficios de alta disponibilidad. | `drill` | Domain drill bank (3 questions) |
+| `1.3` | Comparar nubes pública, privada e híbrida y los beneficios de alta disponibilidad. | `drill` | Drill (pinned): `az900es-tq-6`; Drill (pinned): `az900es-tq-2` |
 
 ## Descripción de la arquitectura y los servicios de Azure
 
@@ -32,9 +32,9 @@ _40% weight · 5 skills (2 `lab`, 2 `drill`)_
 | Skill | Objective | Type | Covered In |
 | --- | --- | --- | --- |
 | `2.1` | Crear grupos de recursos, cuentas de almacenamiento y recursos básicos. | `lab` | **Lab 1**: Grupos de recursos y cuenta de almacenamiento |
-| `2.2` | Reconocer los principales servicios de proceso, redes y bases de datos. | `drill` | Domain drill bank (3 questions) |
+| `2.2` | Reconocer los principales servicios de proceso, redes y bases de datos. | `drill` | Drill (pinned): `az900es-tq-4`; Drill (pinned): `az900es-dp-1` |
 | `2.3` | Desplegar una máquina virtual y conectarse a ella. | `lab` | **Lab 3**: Tu primera máquina virtual en Azure |
-| `2.4` | Identificar cuándo usar contenedores, funciones (Functions) o máquinas virtuales. | `drill` | Domain drill bank (3 questions) |
+| `2.4` | Identificar cuándo usar contenedores, funciones (Functions) o máquinas virtuales. | `drill` | Drill (pinned): `az900es-tq-4`; Drill (pinned): `az900es-dp-1` |
 | `2.5` | Reconocer regiones, zonas de disponibilidad y pares de regiones. | `reading` | _Unmapped_ |
 
 ## Descripción de la administración y la gobernanza de Azure
@@ -46,4 +46,4 @@ _30% weight · 4 skills (2 `lab`, 1 `drill`)_
 | `3.1` | Aplicar etiquetas y usar el portal y la CLI de Azure para administrar recursos. | `lab` | **Lab 1**: Grupos de recursos y cuenta de almacenamiento; **Lab 2**: Identidad, suscripción y etiquetas de gobernanza |
 | `3.2` | Describir Azure Policy, bloqueos de recursos y la calculadora de precios. | `reading` | _Unmapped_ |
 | `3.3` | Crear una alerta de presupuesto en Cost Management. | `lab` | **Lab 4**: Cost Management: presupuesto con alerta |
-| `3.4` | Usar Microsoft Entra ID para identidad y el modelo RBAC. | `drill` | Domain drill bank (2 questions) |
+| `3.4` | Usar Microsoft Entra ID para identidad y el modelo RBAC. | `drill` | Drill (pinned): `az900es-tq-7` |

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.1",
+  "version": "1.1.2",
   "id": "az-900-es",
   "code": "AZ-900 ES",
   "title": "Fundamentos de Microsoft Azure (AZ-900) — Español",
@@ -112,7 +112,10 @@
         {
           "id": "3.4",
           "title": "Usar Microsoft Entra ID para identidad y el modelo RBAC.",
-          "coverage": "drill"
+          "coverage": "drill",
+          "questionIds": [
+            "az900es-tq-7"
+          ]
         }
       ]
     }
@@ -603,6 +606,28 @@
       ],
       "correctIndex": 1,
       "takeaway": "Intra-región (centro de datos) → zonas de disponibilidad. Entre regiones → pares/GRS."
+    },
+    {
+      "id": "az900es-tq-7",
+      "domainId": "az900es-domain-3",
+      "topic": "Microsoft Entra ID vs Azure RBAC",
+      "prompt": "Soporte técnico debe poder gestionar usuarios y grupos del directorio, pero NO recursos de Azure como VMs. ¿Qué les asignas?",
+      "options": [
+        {
+          "label": "Un rol de Microsoft Entra ID (p. ej. Administrador de usuarios)",
+          "explanation": "Los roles de Entra ID gobiernan objetos del directorio (usuarios, grupos) — eso es exactamente el pedido."
+        },
+        {
+          "label": "El rol Contributor de Azure RBAC en la suscripción",
+          "explanation": "Azure RBAC controla el acceso a recursos de Azure, no a identidades del directorio — y daría mucho más de lo pedido."
+        },
+        {
+          "label": "Un grupo de seguridad con tags aplicados",
+          "explanation": "Los grupos agrupan miembros; no otorgan permisos por sí solos."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "«Gestionar usuarios» → rol de Microsoft Entra ID. «Gestionar recursos de Azure» → Azure RBAC. Son planos de autorización distintos y el examen los confunde a propósito."
     }
   ],
   "alignment": {

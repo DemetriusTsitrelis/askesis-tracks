@@ -3,7 +3,7 @@
 
 - **Track:** Microsoft Azure Administrator (AZ-104) Workbench (`az-104`)
 - **Exam:** Microsoft Certified: Azure Administrator Associate (AZ-104)
-- **Version:** `1.1.1` (2026-Q4 (v1.1.0), reviewed 2026-12-29)
+- **Version:** `1.1.2` (2026-Q4 (v1.1.0), reviewed 2026-12-29)
 - **Alignment:** `official-partial` (Microsoft Azure · AZ-104)
 - **Totals:** **21 skills** (**8 hands-on `lab`**, **6 `drill`**, 7 other) across **6 labs**
 
@@ -25,7 +25,7 @@ _20% weight · 4 skills (2 `lab`, 1 `drill`)_
 | --- | --- | --- | --- |
 | `1.1` | Manage Microsoft Entra ID users, groups, and RBAC assignments. | `lab` | **Lab 3**: Microsoft Entra ID Users, Groups & RBAC |
 | `1.2` | Organize subscriptions and resources with resource groups and tags. | `lab` | **Lab 1**: Resource Groups, Storage Accounts & Blob Containers |
-| `1.3` | Set budgets and cost alerts; interpret cost analysis. | `drill` | Domain drill bank (3 questions) |
+| `1.3` | Set budgets and cost alerts; interpret cost analysis. | `drill` | Drill (pinned): `az104-tq-11` |
 | `1.4` | Organize subscriptions with management groups and Azure Policy. | `reading` | _Unmapped_ |
 
 ## Implement and Manage Storage
@@ -35,8 +35,8 @@ _20% weight · 4 skills (1 `lab`, 2 `drill`)_
 | Skill | Objective | Type | Covered In |
 | --- | --- | --- | --- |
 | `2.1` | Create and configure storage accounts and blob containers. | `lab` | **Lab 1**: Resource Groups, Storage Accounts & Blob Containers |
-| `2.2` | Choose redundancy (LRS/ZRS/GRS) and access tiers for data. | `drill` | Domain drill bank (3 questions) |
-| `2.3` | Move data with AzCopy and Storage Explorer; lifecycle rules. | `drill` | Domain drill bank (3 questions) |
+| `2.2` | Choose redundancy (LRS/ZRS/GRS) and access tiers for data. | `drill` | Drill (pinned): `az104-tq-6`; Drill (pinned): `az104-dp-1` |
+| `2.3` | Move data with AzCopy and Storage Explorer; lifecycle rules. | `drill` | Drill (pinned): `az104-tq-6`; Drill (pinned): `az104-dp-1` |
 | `2.4` | Configure Azure Files shares and File Sync (SMB). | `reading` | _Unmapped_ |
 
 ## Deploy and Manage Azure Compute Resources
@@ -46,7 +46,7 @@ _25% weight · 5 skills (3 `lab`, 1 `drill`)_
 | Skill | Objective | Type | Covered In |
 | --- | --- | --- | --- |
 | `3.1` | Provision and size virtual machines with SSH access. | `lab` | **Lab 2**: Virtual Network, NSG Rule & a B1s Virtual Machine |
-| `3.2` | Choose between VMs, App Service, ACI, and AKS for a workload. | `drill` | Domain drill bank (3 questions) |
+| `3.2` | Choose between VMs, App Service, ACI, and AKS for a workload. | `drill` | Drill (pinned): `az104-tq-3`; Drill (pinned): `az104-dp-3` |
 | `3.3` | Deploy a Web App on an App Service plan. | `lab` | **Lab 4**: App Service Web App & Azure Container Instances |
 | `3.4` | Run a container with Azure Container Instances. | `lab` | **Lab 4**: App Service Web App & Azure Container Instances |
 | `3.5` | Scale and availability: VMSS, availability zones, availability sets. | `reading` | _Unmapped_ |
@@ -59,7 +59,7 @@ _20% weight · 4 skills (1 `lab`, 1 `drill`)_
 | --- | --- | --- | --- |
 | `4.1` | Create VNets, subnets, and network security group rules. | `lab` | **Lab 2**: Virtual Network, NSG Rule & a B1s Virtual Machine |
 | `4.2` | Troubleshoot NSG effective rules and route tables. | `reading` | _Unmapped_ |
-| `4.3` | Configure VNet peering and Azure DNS private zones. | `drill` | Domain drill bank (2 questions) |
+| `4.3` | Configure VNet peering and Azure DNS private zones. | `drill` | Drill (pinned): `az104-tq-8` |
 | `4.4` | Choose between Load Balancer and Application Gateway. | `reading` | _Unmapped_ |
 
 ## Monitor and Maintain Azure Resources
@@ -71,4 +71,4 @@ _15% weight · 4 skills (1 `lab`, 1 `drill`)_
 | `5.1` | Configure alerts and interpret Azure Monitor metrics. | `reading` | **Lab 5**: Azure Monitor: Action Groups & Metric Alerts |
 | `5.2` | Query logs with KQL in Log Analytics workspaces. | `reading` | _Unmapped_ |
 | `5.3` | Protect a VM with a Recovery Services vault backup policy. | `lab` | **Lab 6**: Recovery Services Vault & VM Backup |
-| `5.4` | Understand soft-delete: why a vault with protected items cannot be deleted. | `drill` | Domain drill bank (2 questions) |
+| `5.4` | Understand soft-delete: why a vault with protected items cannot be deleted. | `drill` | Drill (pinned): `az104-tq-9` |

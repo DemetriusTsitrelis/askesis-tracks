@@ -3,7 +3,7 @@
 
 - **Track:** Claude Certified Architect – Professional Workbench (`ccar-p`)
 - **Exam:** Claude Certified Architect – Professional
-- **Version:** `1.3.7` (CCAR-P (Dec 2026 Official Exam Guide), reviewed 2026-12-27)
+- **Version:** `1.3.8` (CCAR-P (Dec 2026 Official Exam Guide), reviewed 2026-12-27)
 - **Alignment:** `official-partial` (Anthropic · CCAR-P Dec 2026)
 - **Totals:** **20 skills** (**20 hands-on `lab`**, **0 `drill`**) across **10 labs**
 

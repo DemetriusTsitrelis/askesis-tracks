@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.1",
+  "version": "1.1.2",
   "id": "az-104",
   "code": "AZ-104",
   "title": "Microsoft Azure Administrator (AZ-104) Workbench",
@@ -34,7 +34,7 @@
           "title": "Set budgets and cost alerts; interpret cost analysis.",
           "coverage": "drill",
           "questionIds": [
-            "az104-tq-10"
+            "az104-tq-11"
           ]
         },
         {
@@ -1062,6 +1062,28 @@
       ],
       "correctIndex": 0,
       "takeaway": "Fired ≠ notified. The alert→action-group reference is the link that silently goes missing."
+    },
+    {
+      "id": "az104-tq-11",
+      "domainId": "az104-domain-1",
+      "topic": "Budget alert scope & forecast",
+      "prompt": "Your team set a $500 monthly budget with an 80% alert. Finance now wants a heads-up when Azure *projects* the subscription will exceed $500 before month-end — not when it already has. What do you add?",
+      "options": [
+        {
+          "label": "A second alert condition on the same budget using the Forecasted cost type at 100%",
+          "explanation": "Budgets alert on actual OR forecasted spend — a forecast-based condition warns before the limit is crossed."
+        },
+        {
+          "label": "A larger budget so the 80% alert fires later",
+          "explanation": "Raising the budget delays the warning instead of making it predictive."
+        },
+        {
+          "label": "An Azure Policy deny rule on new deployments",
+          "explanation": "Policy enforces configuration compliance; it does not forecast or notify spend."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Budgets alert on actual or forecasted spend. For 'warn me before we exceed', add a forecast-based alert condition — actual-based alerts only fire after the money is spent."
     }
   ],
   "alignment": {
@@ -1730,6 +1752,25 @@
             }
           ],
           "takeaway": "Disparada ≠ notificada. La referencia alerta→grupo de acciones es el enlace que desaparece silenciosamente."
+        },
+        "az104-tq-11": {
+          "topic": "Umbral de presupuesto y pronóstico",
+          "prompt": "Tu equipo configuró un presupuesto mensual de $500 con una alerta al 80%. Finanzas quiere un aviso cuando Azure *proyecte* que la suscripción superará los $500 antes de fin de mes — no cuando ya lo haya hecho. ¿Qué agregas?",
+          "options": [
+            {
+              "label": "Una segunda condición de alerta en el mismo presupuesto usando el tipo de costo Forecasted al 100%",
+              "explanation": "Los presupuestos alertan sobre gasto real O proyectado — una condición basada en pronóstico avisa antes de cruzar el límite."
+            },
+            {
+              "label": "Un presupuesto mayor para que la alerta del 80% llegue más tarde",
+              "explanation": "Subir el presupuesto retrasa el aviso en vez de hacerlo predictivo."
+            },
+            {
+              "label": "Una regla deny de Azure Policy sobre nuevos despliegues",
+              "explanation": "Policy aplica cumplimiento de configuración; no pronostica ni notifica gastos."
+            }
+          ],
+          "takeaway": "Los presupuestos alertan sobre gasto real o proyectado. Para «avísame antes de exceder», agrega una condición de alerta basada en pronóstico — las basadas en gasto real solo se activan después de gastado."
         }
       }
     },
@@ -2163,6 +2204,25 @@
             }
           ],
           "takeaway": "触发 ≠ 通知。警报→操作组引用是悄悄丢失的环节。"
+        },
+        "az104-tq-11": {
+          "topic": "预算阈值与预测",
+          "prompt": "团队设置了 $500 月度预算并配置了 80% 告警。财务希望在 Azure *预测* 订阅将在月底前超过 $500 时提前收到通知——而不是已经超出之后。应该添加什么?",
+          "options": [
+            {
+              "label": "在同一预算上添加第二个使用 Forecasted 成本类型、阈值为 100% 的告警条件",
+              "explanation": "预算可以按实际或预测支出告警——基于预测的条件会在超限之前发出警告。"
+            },
+            {
+              "label": "把预算调大,让 80% 的告警更晚触发",
+              "explanation": "提高预算只会推迟警告,而不是让它具有预测性。"
+            },
+            {
+              "label": "对新部署添加 Azure Policy deny 规则",
+              "explanation": "Policy 用于配置合规管控,不做支出预测或通知。"
+            }
+          ],
+          "takeaway": "预算可按实际或预测支出告警。要「在超出前提醒」,需添加基于预测的告警条件——按实际支出的告警只会在钱已花掉后触发。"
         }
       }
     },
@@ -2596,6 +2656,25 @@
             }
           ],
           "takeaway": "Fired ≠ notified. Η αναφορά ειδοποίηση→ομάδα ενεργειών είναι το κομμάτι που χάνεται σιωπηλά."
+        },
+        "az104-tq-11": {
+          "topic": "Όριο προϋπολογισμού και πρόβλεψη",
+          "prompt": "Η ομάδα όρισε μηνιαίο προϋπολογισμό $500 με ειδοποίηση στο 80%. Η οικονομική διεύθυνση θέλει ειδοποίηση όταν το Azure *προβλέπει* ότι η συνδρομή θα ξεπεράσει τα $500 πριν το τέλος του μήνα — όχι αφού το έχει ήδη κάνει. Τι προσθέτεις;",
+          "options": [
+            {
+              "label": "Δεύτερη συνθήκη ειδοποίησης στον ίδιο προϋπολογισμό με τύπο κόστους Forecasted στο 100%",
+              "explanation": "Οι προϋπολογισμοί ειδοποιούν για πραγματική Ή προβλεπόμενη δαπάνη — συνθήκη βάσει πρόβλεψης προειδοποιεί πριν την υπέρβαση."
+            },
+            {
+              "label": "Μεγαλύτερος προϋπολογισμός ώστε η ειδοποίηση 80% να έρθει αργότερα",
+              "explanation": "Η αύξηση του προϋπολογισμού απλώς καθυστερεί την ειδοποίηση αντί να την κάνει προγνωστική."
+            },
+            {
+              "label": "Κανόνας deny του Azure Policy για νέες αναπτύξεις",
+              "explanation": "Το Policy επιβάλλει συμμόρφωση ρυθμίσεων — δεν προβλέπει ούτε κοινοποιεί δαπάνες."
+            }
+          ],
+          "takeaway": "Οι προϋπολογισμοί ειδοποιούν για πραγματική ή προβλεπόμενη δαπάνη. Για «ειδοποίησέ με πριν την υπέρβαση», πρόσθεσε συνθήκη βάσει πρόβλεψης — οι ειδοποιήσεις πραγματικής δαπάνης ενεργοποιούνται αφού ξοδευτούν τα χρήματα."
         }
       }
     }

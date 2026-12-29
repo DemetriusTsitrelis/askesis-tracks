@@ -3,7 +3,7 @@
 
 - **Track:** CompTIA Security+ (SY0-801) Workbench (`security-plus`)
 - **Exam:** CompTIA Security+ (SY0-801 / V8)
-- **Version:** `2.2.11` (SY0-801 (CompTIA Security+ V8 Exam Objectives), reviewed 2026-12-26)
+- **Version:** `2.2.12` (SY0-801 (CompTIA Security+ V8 Exam Objectives), reviewed 2026-12-26)
 - **Alignment:** `official-partial` (CompTIA · SY0-801 (V8))
 - **Totals:** **26 skills** (**19 hands-on `lab`**, **7 `drill`**) across **11 labs**
 
@@ -37,7 +37,7 @@ _24% weight · 5 skills (2 `lab`, 3 `drill`)_
 | `2.2` | Explain common threat vectors and attack surfaces | `drill` | Drill: `secplus-trap-18-threat-vectors` |
 | `2.3` | Analyze indicators of malicious activity | `lab` | **Lab 2.1**: SOC Log Triage, Brute-Force Detection & IOC Correlation |
 | `2.4` | Examine common vulnerabilities and associated risks | `lab` | **Lab 2.2**: Vulnerability Assessment, Configuration Hardening & Attack Surface Reduction |
-| `2.5` | Explain the security risks associated with artificial intelligence (AI) | `drill` | Domain drill bank (9 questions) |
+| `2.5` | Explain the security risks associated with artificial intelligence (AI) | `drill` | Drill (pinned): `secplus-diag-v8-ai-risks` |
 
 ## Domain 3: Security Architecture
 

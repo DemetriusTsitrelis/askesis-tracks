@@ -117,28 +117,61 @@ function validateTrack(dirName, track, trackDir) {
   const labDomainById = new Map(track.labs.map((l) => [l.id, l.domainId]));
   const domainQuestionCount = new Map();
   const allQuestionIds = new Set();
+  const questionDomainById = new Map();
   for (const q of track.diagnosticTrapQuestions || []) {
     domainQuestionCount.set(q.domainId, (domainQuestionCount.get(q.domainId) || 0) + 1);
+    assert(!allQuestionIds.has(q.id), `${dirName}: duplicate question id ${q.id}`);
     allQuestionIds.add(q.id);
+    questionDomainById.set(q.id, q.domainId);
   }
   for (const [labId, dp] of Object.entries(track.decisionPractice || {})) {
     const dId = labDomainById.get(labId);
     if (dId) domainQuestionCount.set(dId, (domainQuestionCount.get(dId) || 0) + (dp?.scenarios?.length || 0));
-    for (const sc of dp?.scenarios || []) allQuestionIds.add(sc.id);
+    for (const sc of dp?.scenarios || []) {
+      assert(!allQuestionIds.has(sc.id), `${dirName}: duplicate question id ${sc.id}`);
+      allQuestionIds.add(sc.id);
+      if (dId) questionDomainById.set(sc.id, dId);
+    }
   }
   for (const d of track.domains) {
     for (const task of d.tasks) {
       for (const qid of task.questionIds || []) {
         assert(allQuestionIds.has(qid), `${dirName}: task ${task.id} references unknown questionId ${qid}`);
+        assert(
+          questionDomainById.get(qid) === d.id,
+          `${dirName}: task ${task.id} references questionId ${qid} which belongs to ${questionDomainById.get(qid) ?? 'no domain'}, not ${d.id} — pin questions from the task's own domain`
+        );
       }
     }
   }
+  // A drill task is only completable if something links it to drills: explicit
+  // questionIds, or a same-domain drill whose topic names the task (the app's
+  // inference regex). A bare non-empty domain bank is NOT coverage — any correct
+  // answer in the domain would count toward the task.
+  const allDrills = [
+    ...(track.diagnosticTrapQuestions || []).map((q) => ({ domainId: q.domainId, topic: q.topic })),
+    ...Object.entries(track.decisionPractice || {}).flatMap(([labId, dp]) =>
+      (dp?.scenarios || []).map((sc) => ({ domainId: labDomainById.get(labId), topic: sc.prompt }))
+    ),
+  ];
   for (const d of track.domains) {
     for (const task of d.tasks) {
       if (task.coverage === 'drill') {
         assert(
           (domainQuestionCount.get(d.id) || 0) > 0,
           `${dirName}: task ${task.id} declares coverage="drill" but domain ${d.id} has no drill questions or scenarios`
+        );
+        const hasExplicit = (task.questionIds || []).length > 0;
+        const skillTopicRe = new RegExp(
+          `\\b(?:Skill|Task|Objective|Drill-Only|${escapeRegExp(track.code)}|SY0-\\d+)\\s+${escapeRegExp(task.id)}(?![\\w.-])`,
+          'i'
+        );
+        const hasInferred = allDrills.some(
+          (q) => q.domainId === d.id && typeof q.topic === 'string' && skillTopicRe.test(q.topic)
+        );
+        assert(
+          hasExplicit || hasInferred,
+          `${dirName}: task ${task.id} declares coverage="drill" but nothing links it to a drill — add questionIds or tag a domain question's topic with the task id`
         );
       }
     }
@@ -151,14 +184,24 @@ function validateTrack(dirName, track, trackDir) {
   // commands silently hit the CLI's default subscription while identity
   // verification reports the selected one. Tenant/global groups are exempt.
   if (track.provider === 'azure-host') {
-    const AZ_EXEMPT = /\baz\s+(login|logout|account\b|config\b|cloud\b|extension\b|feedback\b|survey\b|init\b|upgrade\b|version\b|rest\b|bicep\b|ad\b|--version|--help)/;
+    // Exemption is per-invocation on the FIRST token after `az` — testing the
+    // rest of the whole command lets `az group list; az ad user list` slide
+    // through on the second (exempt) call.
+    const AZ_EXEMPT_WORD = /^(login|logout|account|config|cloud|extension|feedback|survey|init|upgrade|version|rest|bicep|ad|--version|--help)\b/;
+    const AZ_INVOKE = /\baz(?:\$\{AZURE_SUBSCRIPTION_ID:[^}]*\})?\s+(\S+)/g;
+    const AZ_PIN = /\$\{AZURE_SUBSCRIPTION_ID:\+\s*--subscription[^}]*\}|--subscription\b/;
     const checkAz = (command, where) => {
-      for (const m of String(command).matchAll(/(^|[^\w-])az\s+(\S+)/g)) {
-        const word = m[2];
-        const seg = String(command).slice(m.index);
-        if (word.startsWith('-') || AZ_EXEMPT.test(seg)) continue;
+      const cmd = String(command);
+      const matches = [...cmd.matchAll(AZ_INVOKE)];
+      for (const [i, m] of matches.entries()) {
+        const word = m[1];
+        if (word.startsWith('-') || AZ_EXEMPT_WORD.test(word)) continue;
+        // The invocation's args end at the next az call or shell delimiter —
+        // a --subscription later in the line belongs to another invocation.
+        const end = matches[i + 1]?.index ?? cmd.length;
+        const seg = cmd.slice(m.index, end).split(/;|&&|\|\||\||\r?\n/, 1)[0];
         assert(
-          seg.includes('--subscription'),
+          AZ_PIN.test(seg),
           `${dirName}: ${where} — az ${word} lacks --subscription pinning (use az\${AZURE_SUBSCRIPTION_ID:+ --subscription "$AZURE_SUBSCRIPTION_ID"} …)`
         );
       }
@@ -387,6 +430,10 @@ function countDomainDrills(track, domainId) {
 }
 
 function renderTrackCoverageMarkdown(track) {
+  const knownQuestionIds = new Set((track.diagnosticTrapQuestions || []).map((q) => q.id));
+  for (const dp of Object.values(track.decisionPractice || {})) {
+    for (const sc of dp?.scenarios || []) knownQuestionIds.add(sc.id);
+  }
   const lines = [];
   lines.push(`<!-- Auto-generated by scripts/validate-and-build.mjs. Do not edit manually. -->`);
   lines.push(`# ${track.code} — Domain Skill & Lab Coverage Map`);
@@ -441,11 +488,14 @@ function renderTrackCoverageMarkdown(track) {
       const coverage = task.coverage || 'lab';
       const mappedLabs = track.labs.filter((l) => (l.taskIds || []).includes(task.id));
       const taggedDrills = findSkillTaggedDrills(track, domain.id, task.id);
+      const explicitIds = (task.questionIds || []).filter((qid) => knownQuestionIds.has(qid));
       const parts = [];
       if (mappedLabs.length > 0) {
         parts.push(mappedLabs.map(formatLabRef).join('; '));
       }
-      if (taggedDrills.length > 0) {
+      if (explicitIds.length > 0) {
+        parts.push(explicitIds.map((qid) => `Drill (pinned): \`${qid}\``).join('; '));
+      } else if (taggedDrills.length > 0) {
         parts.push(taggedDrills.map((q) => `Drill: \`${q.id}\``).join('; '));
       } else if (coverage === 'drill') {
         parts.push(`Domain drill bank (${domainDrillCount} questions)`);

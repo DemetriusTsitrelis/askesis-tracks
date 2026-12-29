@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "2.2.11",
+  "version": "2.2.12",
   "id": "security-plus",
   "code": "SY0-801",
   "title": "CompTIA Security+ (SY0-801) Workbench",
@@ -96,7 +96,10 @@
           "id": "2.5",
           "title": "Explain the security risks associated with artificial intelligence (AI)",
           "summary": "Identify risks related to AI systems, models, prompts, privacy, and data exposure.",
-          "coverage": "drill"
+          "coverage": "drill",
+          "questionIds": [
+            "secplus-diag-v8-ai-risks"
+          ]
         }
       ]
     },

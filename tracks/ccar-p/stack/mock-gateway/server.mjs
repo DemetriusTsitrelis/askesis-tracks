@@ -1332,9 +1332,9 @@ const server = http.createServer(async (req, res) => {
         !body.approval_token ||
         body.approval_token !== expected ||
         // Token is single-use and bound to the workflow it was approved for —
-        // replaying it against another workflow_id must not authorize.
+        // a missing or different workflow_id must not authorize.
         appr.consumed === true ||
-        (body.workflow_id && body.workflow_id !== appr.workflow_id);
+        String(body.workflow_id || '') !== appr.workflow_id;
       if (rejected) {
         appendAudit({
           tenant_id: 'tenant-acme',

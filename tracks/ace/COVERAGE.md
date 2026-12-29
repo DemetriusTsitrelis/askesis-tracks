@@ -25,7 +25,7 @@ _20% weight · 4 skills (1 `lab`, 1 `drill`)_
 | `1.1` | Configure gcloud CLI, projects, and enabled APIs. | `lab` | **Lab 1**: Project Setup & a Cloud Storage Bucket |
 | `1.2` | Apply least-privilege IAM roles to members and service accounts. | `reading` | **Lab 4**: Service Accounts & Impersonation |
 | `1.3` | Understand the resource hierarchy: org, folders, projects. | `reading` | _Unmapped_ |
-| `1.4` | Prefer impersonation over service-account keys. | `drill` | **Lab 4**: Service Accounts & Impersonation; Domain drill bank (2 questions) |
+| `1.4` | Prefer impersonation over service-account keys. | `drill` | **Lab 4**: Service Accounts & Impersonation; Drill (pinned): `ace-tq-3`; Drill (pinned): `ace-dp-3` |
 
 ## Plan and Deploy Compute & Networking
 
@@ -34,7 +34,7 @@ _30% weight · 4 skills (2 `lab`, 1 `drill`)_
 | Skill | Objective | Type | Covered In |
 | --- | --- | --- | --- |
 | `2.1` | Provision Compute Engine instances and VPC firewall rules. | `lab` | **Lab 2**: Compute Engine VM + VPC Firewall Rule |
-| `2.2` | Choose between Compute Engine, GKE, Cloud Run, and App Engine. | `drill` | Domain drill bank (4 questions) |
+| `2.2` | Choose between Compute Engine, GKE, Cloud Run, and App Engine. | `drill` | Drill (pinned): `ace-tq-4`; Drill (pinned): `ace-dp-1`; Drill (pinned): `ace-dp-2` |
 | `2.3` | Deploy a serverless container to Cloud Run. | `lab` | **Lab 3**: Serverless Containers on Cloud Run |
 | `2.4` | Describe load balancing, Cloud NAT, and hybrid connectivity options. | `reading` | _Unmapped_ |
 
@@ -45,8 +45,8 @@ _20% weight · 4 skills (1 `lab`, 2 `drill`)_
 | Skill | Objective | Type | Covered In |
 | --- | --- | --- | --- |
 | `3.1` | Create Cloud Storage buckets and manage objects. | `lab` | **Lab 1**: Project Setup & a Cloud Storage Bucket |
-| `3.2` | Pick storage classes and lifecycle rules for cost. | `drill` | Domain drill bank (3 questions) |
-| `3.3` | Control object access with versioning and signed URLs. | `drill` | Domain drill bank (3 questions) |
+| `3.2` | Pick storage classes and lifecycle rules for cost. | `drill` | Drill (pinned): `ace-tq-5` |
+| `3.3` | Control object access with versioning and signed URLs. | `drill` | Drill (pinned): `ace-tq-6` |
 | `3.4` | Load and query data with BigQuery. | `reading` | _Unmapped_ |
 
 ## Manage Operations & Access
@@ -58,4 +58,4 @@ _30% weight · 4 skills (2 `lab`, 1 `drill`)_
 | `4.1` | Inspect resources, logs, and usage with gcloud. | `lab` | **Lab 2**: Compute Engine VM + VPC Firewall Rule; **Lab 5**: Cloud Logging & Monitoring Basics |
 | `4.2` | Interpret billing and quota constraints on deployments. | `reading` | _Unmapped_ |
 | `4.3` | Read logs and inspect metrics in Cloud Monitoring. | `lab` | **Lab 5**: Cloud Logging & Monitoring Basics |
-| `4.4` | Estimate cost impact: preemptible/spot VMs and storage-class early-deletion fees. | `drill` | Domain drill bank (2 questions) |
+| `4.4` | Estimate cost impact: preemptible/spot VMs and storage-class early-deletion fees. | `drill` | Drill (pinned): `ace-tq-8` |
