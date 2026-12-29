@@ -192,6 +192,65 @@ function validateTrack(dirName, track, trackDir) {
     assert(domainIds.has(q.domainId), `${dirName}: diagnosticTrapQuestions (${q.id}) unknown domainId ${q.domainId}`);
   }
 
+  if (track.localizations && typeof track.localizations === 'object') {
+    for (const [locale, ov] of Object.entries(track.localizations)) {
+      assert(
+        /^[a-z]{2,3}(-[A-Za-z]{2,4})?$/.test(locale),
+        `${dirName}: localizations key '${locale}' must be a BCP-47 tag like 'es' or 'pt-BR'`
+      );
+      assert(ov && typeof ov === 'object', `${dirName}: localizations.${locale} must be an object`);
+      for (const [domId, domOv] of Object.entries(ov.domains || {})) {
+        const dom = track.domains.find((d) => d.id === domId);
+        assert(dom, `${dirName}: localizations.${locale}.domains references unknown domain id ${domId}`);
+        const domTaskIds = new Set(dom.tasks.map((x) => x.id));
+        for (const tid of Object.keys(domOv?.tasks || {})) {
+          assert(domTaskIds.has(tid), `${dirName}: localizations.${locale}.domains.${domId}.tasks references unknown task id ${tid}`);
+        }
+      }
+      for (const [labId, labOv] of Object.entries(ov.labs || {})) {
+        const lab = track.labs.find((l) => l.id === labId);
+        assert(lab, `${dirName}: localizations.${locale}.labs references unknown lab id ${labId}`);
+        for (const [stepId, stepOv] of Object.entries(labOv?.steps || {})) {
+          const step = lab.steps.find((st) => st.id === stepId);
+          assert(step, `${dirName}: localizations.${locale}.labs.${labId}.steps references unknown step id ${stepId}`);
+          if (stepOv?.commands) {
+            assert(
+              Array.isArray(stepOv.commands) && stepOv.commands.length === (step.commands || []).length,
+              `${dirName}: localizations.${locale}.labs.${labId}.steps.${stepId}.commands must have exactly ${(step.commands || []).length} entries (positional; use {} to keep the base label)`
+            );
+          }
+          if (stepOv?.verification) {
+            assert(step.verification, `${dirName}: localizations.${locale}.labs.${labId}.steps.${stepId}.verification present but base step has none`);
+          }
+        }
+      }
+      for (const [labId, dpOv] of Object.entries(ov.decisionPractice || {})) {
+        const base = track.decisionPractice?.[labId];
+        assert(base, `${dirName}: localizations.${locale}.decisionPractice references lab id ${labId} with no decisionPractice entry`);
+        for (const [scId, scOv] of Object.entries(dpOv?.scenarios || {})) {
+          const sc = base.scenarios.find((x) => x.id === scId);
+          assert(sc, `${dirName}: localizations.${locale}.decisionPractice.${labId}.scenarios references unknown scenario id ${scId}`);
+          if (scOv?.options) {
+            assert(
+              Array.isArray(scOv.options) && scOv.options.length === sc.options.length,
+              `${dirName}: localizations.${locale}.decisionPractice.${labId}.scenarios.${scId}.options must have exactly ${sc.options.length} entries (positional)`
+            );
+          }
+        }
+      }
+      for (const [qId, qOv] of Object.entries(ov.diagnosticTrapQuestions || {})) {
+        const q = (track.diagnosticTrapQuestions || []).find((x) => x.id === qId);
+        assert(q, `${dirName}: localizations.${locale}.diagnosticTrapQuestions references unknown question id ${qId}`);
+        if (qOv?.options) {
+          assert(
+            Array.isArray(qOv.options) && qOv.options.length === q.options.length,
+            `${dirName}: localizations.${locale}.diagnosticTrapQuestions.${qId}.options must have exactly ${q.options.length} entries (positional)`
+          );
+        }
+      }
+    }
+  }
+
   if (track.provider === 'container-compose') {
     assert(track.composeStack && track.composeStack.id === track.id, `${dirName}: composeStack.id must match track.id`);
     const composePath = path.join(trackDir, 'stack', 'compose.yaml');

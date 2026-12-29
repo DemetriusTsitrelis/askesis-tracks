@@ -603,6 +603,31 @@
           }
         }
       }
+    },
+    "localizations": {
+      "type": "object",
+      "description": "Optional per-locale prose overlays keyed by BCP-47 tag (e.g. 'es'). Overlays replace human-readable strings only; commands, verifiers, ids, weights, and correctIndex values always come from the base track.",
+      "propertyNames": {
+        "pattern": "^[a-z]{2,3}(-[A-Za-z]{2,4})?$"
+      },
+      "additionalProperties": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "minLength": 1 },
+          "track": {
+            "type": "object",
+            "properties": {
+              "title": { "type": "string", "minLength": 1 },
+              "examName": { "type": "string", "minLength": 1 },
+              "shortBadge": { "type": "string", "minLength": 1 }
+            }
+          },
+          "domains": { "type": "object" },
+          "labs": { "type": "object" },
+          "decisionPractice": { "type": "object" },
+          "diagnosticTrapQuestions": { "type": "object" }
+        }
+      }
     }
   }
 }

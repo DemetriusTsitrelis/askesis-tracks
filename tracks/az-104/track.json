@@ -403,5 +403,254 @@
     "blueprintVersion": "AZ-104",
     "blueprintUrl": "https://learn.microsoft.com/en-us/credentials/certifications/azure-administrator/",
     "reviewedDate": "2026-12-29"
+  },
+  "localizations": {
+    "es": {
+      "name": "Español",
+      "track": {
+        "title": "Workbench de Administrador de Microsoft Azure (AZ-104)",
+        "examName": "Microsoft Certified: Azure Administrator Associate (AZ-104)",
+        "shortBadge": "AZ-104 • dic 2026"
+      },
+      "domains": {
+        "az104-domain-1": {
+          "title": "Administrar identidades y gobernanza de Azure",
+          "shortTitle": "Identidades y gobernanza",
+          "description": "Microsoft Entra ID, RBAC, suscripciones, grupos de administración, grupos de recursos, etiquetas y directivas.",
+          "tasks": {
+            "1.1": "Administrar usuarios y grupos de Microsoft Entra ID y asignaciones de RBAC.",
+            "1.2": "Organizar suscripciones y recursos con grupos de recursos y etiquetas."
+          }
+        },
+        "az104-domain-2": {
+          "title": "Implementar y administrar almacenamiento",
+          "shortTitle": "Almacenamiento",
+          "description": "Cuentas de almacenamiento, contenedores de blobs, niveles de acceso, redundancia y firmas de acceso compartido.",
+          "tasks": {
+            "2.1": "Crear y configurar cuentas de almacenamiento y contenedores de blobs.",
+            "2.2": "Elegir redundancia (LRS/ZRS/GRS) y niveles de acceso para los datos."
+          }
+        },
+        "az104-domain-3": {
+          "title": "Implementar y administrar recursos de cómputo de Azure",
+          "shortTitle": "Cómputo",
+          "description": "Máquinas virtuales, opciones de disponibilidad, Azure App Service y servicios de contenedores.",
+          "tasks": {
+            "3.1": "Aprovisionar y dimensionar máquinas virtuales con acceso SSH.",
+            "3.2": "Elegir entre VMs, App Service, ACI y AKS para una carga de trabajo."
+          }
+        },
+        "az104-domain-4": {
+          "title": "Configurar y administrar redes virtuales",
+          "shortTitle": "Redes",
+          "description": "VNets, subredes, NSGs, emparejamiento, DNS, VPN Gateway y ExpressRoute.",
+          "tasks": {
+            "4.1": "Crear VNets, subredes y reglas de grupos de seguridad de red.",
+            "4.2": "Solucionar problemas de reglas efectivas de NSG y tablas de rutas."
+          }
+        },
+        "az104-domain-5": {
+          "title": "Supervisar y mantener los recursos de Azure",
+          "shortTitle": "Supervisión y copia de seguridad",
+          "description": "Azure Monitor, Log Analytics, alertas, Azure Backup y almacenes de Recovery Services.",
+          "tasks": {
+            "5.1": "Configurar alertas e interpretar métricas de Azure Monitor."
+          }
+        }
+      },
+      "labs": {
+        "az104-lab-1-rg-storage": {
+          "title": "Grupos de recursos, cuentas de almacenamiento y contenedores de blobs",
+          "summary": "Aprovisiona el límite de administración fundamental de Azure (un grupo de recursos) y una cuenta de almacenamiento etiquetada con un contenedor de blobs privado.",
+          "objectives": [
+            "Crear un grupo de recursos en una ubicación de Azure elegida",
+            "Aprovisionar una cuenta de almacenamiento Standard_LRS globalmente única con etiquetas",
+            "Crear un contenedor de blobs privado y cargar/descargar un blob",
+            "Verificar los recursos con consultas `az` y eliminarlos"
+          ],
+          "steps": {
+            "az104-1.1": {
+              "title": "Definir variables de sesión y crear el grupo de recursos",
+              "explanation": "Los grupos de recursos son el límite de ciclo de vida de todo lo que hay en este laboratorio: eliminar el grupo elimina cada recurso dentro, por eso la limpieza es un solo comando.",
+              "commands": [
+                {
+                  "label": "Crear el grupo de recursos del laboratorio",
+                  "note": "Etiquetar con track=az104 permite que el botón Explorar recursos encuentre los restos."
+                }
+              ],
+              "verification": {
+                "description": "Confirma que el grupo de recursos existe y reporta provisioningState=Succeeded"
+              }
+            },
+            "az104-1.2": {
+              "title": "Crear una cuenta de almacenamiento globalmente única",
+              "explanation": "Los nombres de cuentas de almacenamiento deben tener 3–24 caracteres, solo letras minúsculas y dígitos, y ser globalmente únicos en todo Azure — el sufijo hexadecimal $RANDOM se encarga de la unicidad.",
+              "commands": [
+                {
+                  "label": "Crear la cuenta de almacenamiento",
+                  "note": "Anota el nombre impreso — los pasos siguientes reutilizan $ST."
+                }
+              ],
+              "verification": {
+                "description": "Confirma que existe una cuenta de almacenamiento etiquetada con el track en el grupo de recursos del laboratorio"
+              }
+            },
+            "az104-1.3": {
+              "title": "Crear un contenedor de blobs y cargar un objeto",
+              "explanation": "El almacenamiento de blobs organiza los objetos en contenedores (como carpetas). `--auth-mode login` permite que tu identidad de `az` cree el contenedor y el blob sin claves de cuenta.",
+              "commands": [
+                {
+                  "label": "Crear el contenedor y cargar un blob",
+                  "note": "Si la carga falla con un error de autorización, tu cuenta necesita un rol de datos."
+                }
+              ],
+              "verification": {
+                "description": "Confirma que el blob existe en el contenedor lab-data"
+              }
+            },
+            "az104-1.4": {
+              "title": "Inspeccionar niveles de acceso y opciones de redundancia",
+              "explanation": "El examen pregunta cuándo elegir Hot/Cool/Cold/Archive y LRS frente a ZRS frente a GRS. Lista el SKU de la cuenta y comprueba el nivel del blob — todo lo que creaste usa los valores predeterminados.",
+              "commands": [
+                {
+                  "label": "Mostrar SKU, nivel y redundancia",
+                  "note": ""
+                }
+              ]
+            }
+          }
+        },
+        "az104-lab-2-vnet-vm": {
+          "title": "Red virtual, regla NSG y una máquina virtual B1s",
+          "summary": "Despliega el bloque clásico de AZ-104: una red virtual con una subred, un NSG que permite SSH y una VM Ubuntu económica.",
+          "objectives": [
+            "Crear una VNet con un espacio de direcciones y una subred",
+            "Asociar un NSG y crear una regla de entrada permisiva",
+            "Desplegar una VM B1s y confirmar que llega a PowerState running",
+            "Eliminar todo mediante el grupo de recursos"
+          ],
+          "steps": {
+            "az104-2.1": {
+              "title": "Crear el grupo de recursos de red y la VNet",
+              "explanation": "Mantén la red en su propio grupo de recursos para que la limpieza siga siendo un solo comando. `az network vnet create` crea la subred predeterminada en la misma llamada.",
+              "commands": [
+                {
+                  "label": "Crear RG, VNet y subred",
+                  "note": ""
+                }
+              ],
+              "verification": {
+                "description": "Confirma que la VNet y la subred existen en rg-az104-net"
+              }
+            },
+            "az104-2.2": {
+              "title": "Crear un NSG y permitir SSH entrante",
+              "explanation": "Los NSG son filtros de 5 tuplas con estado evaluados por prioridad (gana el número menor). Las reglas predeterminadas de Azure ya permiten VNet-a-VNet y deniegan Internet entrante.",
+              "commands": [
+                {
+                  "label": "Crear NSG + regla SSH",
+                  "note": "El origen '*' vale para un laboratorio desechable — restríngelo a tu IP en entornos reales."
+                }
+              ],
+              "verification": {
+                "description": "Confirma que la regla allow-ssh existe con prioridad 100"
+              }
+            },
+            "az104-2.3": {
+              "title": "Desplegar una VM Ubuntu Standard_B1s",
+              "explanation": "Standard_B1s es el tamaño ampliable más barato (~0,012 $/h) y el caballo de batalla de los laboratorios de AZ-104. `--generate-ssh-keys` crea un par de claves en ~/.ssh.",
+              "commands": [
+                {
+                  "label": "Crear la VM",
+                  "note": "Tarda 1–2 minutos. La salida JSON incluye publicIpAddress."
+                }
+              ],
+              "verification": {
+                "description": "Confirma que la VM está aprovisionada y en ejecución"
+              }
+            },
+            "az104-2.4": {
+              "title": "Reto: comprobar las reglas de seguridad efectivas de la VM",
+              "explanation": "En el portal, la hoja Redes de la VM muestra las \"reglas de seguridad efectivas\" — la vista combinada de los NSG de subred + NIC. Al examen le encantan las preguntas donde una regla existe pero no se aplica.",
+              "commands": [
+                {
+                  "label": "Equivalente en CLI — listar asociaciones de NSG",
+                  "note": ""
+                }
+              ],
+              "consoleLabel": "Abrir VMs en Azure Portal"
+            }
+          }
+        }
+      },
+      "decisionPractice": {
+        "az104-lab-1-rg-storage": {
+          "scenarios": {
+            "az104-dp-1": {
+              "prompt": "Un blob se accede con frecuencia durante 30 días y después casi nunca durante 2 años, pero debe seguir siendo recuperable al instante en segundos cuando se necesite. ¿Qué combinación de nivel + redundancia es la opción correcta más barata?",
+              "options": [
+                {
+                  "label": "Nivel Hot + GRS durante todo el período de retención",
+                  "explanation": "Hot + GRS es la combinación más cara; la recuperación instantánea no requiere Hot para datos raramente leídos."
+                },
+                {
+                  "label": "Nivel Cool después de 30 días + LRS",
+                  "explanation": "El nivel Cool permite recuperación instantánea (milisegundos) con menor coste de almacenamiento; LRS es la redundancia más barata."
+                },
+                {
+                  "label": "Nivel Archive después de 30 días + LRS",
+                  "explanation": "Archive es lo más barato de almacenar pero la rehidratación tarda horas — viola el requisito de recuperación instantánea."
+                },
+                {
+                  "label": "Nivel Cold después de 30 días + ZRS",
+                  "explanation": "Cold es válido pero ZRS cuesta más que LRS sin necesidad de durabilidad declarada; Cool+LRS es la opción correcta más barata."
+                }
+              ],
+              "takeaway": "Elige el nivel por latencia de recuperación, no solo por precio de almacenamiento: Hot/Cool/Cold se leen al instante; Archive tarda horas en rehidratar. LRS salvo que el escenario exija durabilidad o DR."
+            }
+          }
+        }
+      },
+      "diagnosticTrapQuestions": {
+        "az104-tq-1": {
+          "topic": "Evaluación de reglas NSG",
+          "prompt": "Un NSG tiene la regla 100 Allow TCP/22 y la regla 110 Deny TCP/22 con origen/destino idénticos. SSH sigue funcionando. ¿Por qué?",
+          "options": [
+            {
+              "label": "Allow siempre gana a Deny sin importar la prioridad",
+              "explanation": "El tipo de acción no desempata — lo hace el número de prioridad."
+            },
+            {
+              "label": "El número de prioridad menor se evalúa primero, así que la regla 100 coincide y la evaluación se detiene",
+              "explanation": "Los NSG se detienen en la primera regla coincidente. La prioridad 100 Allow coincide antes de que 110 Deny se evalúe."
+            },
+            {
+              "label": "La NIC de la VM ignora las reglas del NSG",
+              "explanation": "Los NSG sí se aplican a NICs y subredes; la regla de denegación simplemente nunca se alcanza."
+            }
+          ],
+          "takeaway": "Gana la primera coincidencia — el número de prioridad más bajo. Cuando SSH/RDP \"debería estar bloqueado\" pero no lo está, busca un Allow con número menor que ensombrece al Deny."
+        },
+        "az104-tq-2": {
+          "topic": "Nomenclatura de cuentas de almacenamiento",
+          "prompt": "`az storage account create --name MyLab.Storage` falla al instante. ¿Qué está mal?",
+          "options": [
+            {
+              "label": "El nombre ya está ocupado por otra suscripción",
+              "explanation": "Los fallos de unicidad son del lado del servidor y más lentos — esto falla en la validación del cliente."
+            },
+            {
+              "label": "Los nombres de almacenamiento deben tener 3–24 letras minúsculas/dígitos solamente — sin mayúsculas, puntos ni guiones",
+              "explanation": "Las restricciones de nomenclatura se aplican antes de cualquier comprobación de unicidad: solo alfanuméricos en minúsculas."
+            },
+            {
+              "label": "StorageV2 requiere --kind explícitamente",
+              "explanation": "StorageV2 es el kind predeterminado; el error es el nombre, no la bandera."
+            }
+          ],
+          "takeaway": "Las reglas de nomenclatura de Azure son trampas de validación instantánea — memoriza el patrón de cuentas de almacenamiento (3–24, alfanumérico en minúsculas, globalmente único)."
+        }
+      }
+    }
   }
 }
