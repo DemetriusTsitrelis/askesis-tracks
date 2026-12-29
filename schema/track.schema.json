@@ -59,6 +59,8 @@
     "provider": {
       "enum": [
         "aws-host",
+        "azure-host",
+        "gcp-host",
         "container",
         "container-compose"
       ]
