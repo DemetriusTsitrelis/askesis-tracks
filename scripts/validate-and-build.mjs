@@ -41,6 +41,29 @@ function assert(cond, msg) {
   if (!cond) throw new Error(msg);
 }
 
+// Reject inline locale-map objects ({en: ..., es: ...}) anywhere outside the
+// `localizations` subtree — prose must be a plain string in base content and
+// localized via overlays (schema requires strings; a dict here passes this
+// hand-rolled validator but fails the app's JSON Schema gate at install time).
+const LOCALE_KEY = /^[a-z]{2,3}(-[A-Za-z0-9]+)?$/;
+function assertNoInlineLocaleMaps(node, dirName, path = '') {
+  if (Array.isArray(node)) {
+    node.forEach((v, i) => assertNoInlineLocaleMaps(v, dirName, `${path}[${i}]`));
+    return;
+  }
+  if (!node || typeof node !== 'object') return;
+  const keys = Object.keys(node);
+  const localeKeys = keys.filter((k) => LOCALE_KEY.test(k));
+  assert(
+    !(localeKeys.length >= 2 && localeKeys.length === keys.length && keys.includes('en')),
+    `${dirName}: inline locale map at ${path || '(root)'} — use a string in base content and localize via localizations`
+  );
+  for (const [k, v] of Object.entries(node)) {
+    if (k === 'localizations') continue;
+    assertNoInlineLocaleMaps(v, dirName, path ? `${path}/${k}` : k);
+  }
+}
+
 function validateTrack(dirName, track, trackDir) {
   assert(track.schemaVersion === 1, `${dirName}: schemaVersion must be 1`);
   assert(/^\d+\.\d+\.\d+$/.test(track.version), `${dirName}: version must be semver (got ${track.version})`);
@@ -64,6 +87,7 @@ function validateTrack(dirName, track, trackDir) {
   }
   assert(Array.isArray(track.domains) && track.domains.length > 0, `${dirName}: domains required`);
   assert(Array.isArray(track.labs) && track.labs.length > 0, `${dirName}: labs required`);
+  assertNoInlineLocaleMaps(track, dirName);
 
   const weightSum = track.domains.reduce((sum, d) => sum + d.examWeight, 0);
   assert(weightSum === 100, `${dirName}: domain weights must sum to 100 (got ${weightSum})`);

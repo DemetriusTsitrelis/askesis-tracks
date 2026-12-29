@@ -411,18 +411,8 @@
           "explanation": "A user principal name must be unique inside your tenant. We derive the tenant domain from your signed-in account and force-change-password is disabled so the user stays usable for repeat runs.",
           "commands": [
             {
-              "label": {
-                "en": "Derive the tenant domain and create the user",
-                "es": "Derivar el dominio del tenant y crear el usuario",
-                "zh": "派生租户域并创建用户",
-                "el": "Εξαγωγή του domain του tenant και δημιουργία χρήστη"
-              },
-              "note": {
-                "en": "The printed UPN is reused by later steps — keep the shell open.",
-                "es": "El UPN impreso se reutiliza en pasos posteriores — mantén la shell abierta.",
-                "zh": "打印的 UPN 将在后续步骤中重复使用 — 请保持终端打开。",
-                "el": "Το UPN που εκτυπώνεται επαναχρησιμοποιείται σε επόμενα βήματα — κράτησε το shell ανοιχτό."
-              },
+              "label": "Derive the tenant domain and create the user",
+              "note": "The printed UPN is reused by later steps — keep the shell open.",
               "command": "export UPN=az104user$(openssl rand -hex 3)@$(az ad signed-in-user show --query userPrincipalName -o tsv | cut -d@ -f2)\nexport PWDX=\"Az104!$(openssl rand -hex 4)a\"\naz ad user create --display-name \"AZ104 Lab User\" --user-principal-name \"$UPN\" --password \"$PWDX\" --force-change-password-next-sign-in false --output table\necho \"UPN: $UPN\""
             }
           ],
@@ -438,18 +428,8 @@
           "explanation": "Group-based assignment is the managed pattern: users join and leave groups, the role assignment stays stable. mail-nickname is required even for security groups.",
           "commands": [
             {
-              "label": {
-                "en": "Create the group and add the user",
-                "es": "Crear el grupo y añadir el usuario",
-                "zh": "创建组并添加用户",
-                "el": "Δημιουργία ομάδας και προσθήκη του χρήστη"
-              },
-              "note": {
-                "en": "",
-                "es": "",
-                "zh": "",
-                "el": ""
-              },
+              "label": "Create the group and add the user",
+              "note": "",
               "command": "az ad group create --display-name az104-storage-readers --mail-nickname az104storagereaders --output table\naz ad group member add --group az104-storage-readers --member-id $(az ad user show --id \"$UPN\" --query id -o tsv)\naz ad group member list --group az104-storage-readers --query \"[].userPrincipalName\" -o tsv"
             }
           ],
@@ -465,18 +445,8 @@
           "explanation": "RBAC scopes flow downward: a role at resource-group scope applies to everything inside it but is invisible at subscription level. Storage Blob Data * roles are the data-plane counterpart to management-plane roles like Contributor.",
           "commands": [
             {
-              "label": {
-                "en": "Create the scoped role assignment",
-                "es": "Crear la asignación de rol con ámbito",
-                "zh": "创建限定范围的角色分配",
-                "el": "Δημιουργία ανάθεσης ρόλου με εύρος"
-              },
-              "note": {
-                "en": "Assignments take a few minutes to propagate.",
-                "es": "Las asignaciones tardan unos minutos en propagarse.",
-                "zh": "分配需要几分钟才能生效。",
-                "el": "Οι αναθέσεις χρειάζονται λίγα λεπτά να διαδοθούν."
-              },
+              "label": "Create the scoped role assignment",
+              "note": "Assignments take a few minutes to propagate.",
               "command": "az role assignment create --assignee $(az ad group show --group az104-storage-readers --query id -o tsv) --role \"Storage Blob Data Reader\" --resource-group rg-az104-lab --output table"
             }
           ],
@@ -536,18 +506,8 @@
           "explanation": "The F1 (Free) tier shares infrastructure, sleeps when idle, and has no deployment slots — which is exactly why the exam asks when you must upgrade to Basic or Standard.",
           "commands": [
             {
-              "label": {
-                "en": "Create the plan",
-                "es": "Crear el plan",
-                "zh": "创建计划",
-                "el": "Δημιουργία πλάνου"
-              },
-              "note": {
-                "en": "F1 is free — 60 CPU-minutes/day shared quota.",
-                "es": "F1 es gratis — cuota compartida de 60 minutos de CPU al día.",
-                "zh": "F1 免费 — 每天共享 60 个 CPU 分钟配额。",
-                "el": "Το F1 είναι δωρεάν — κοινό όριο 60 λεπτών CPU/ημέρα."
-              },
+              "label": "Create the plan",
+              "note": "F1 is free — 60 CPU-minutes/day shared quota.",
               "command": "export PLAN=plan-az104-$(openssl rand -hex 3)\naz appservice plan create --name $PLAN --resource-group rg-az104-lab --sku F1 --location ${LOC:-eastus} --output table\necho \"PLAN: $PLAN\""
             }
           ],
@@ -563,18 +523,8 @@
           "explanation": "Web app names are global (they become <name>.azurewebsites.net). A default page is provisioned automatically; you can curl the printed hostname.",
           "commands": [
             {
-              "label": {
-                "en": "Create and probe the web app",
-                "es": "Crear y probar la web app",
-                "zh": "创建并探测 Web 应用",
-                "el": "Δημιουργία και δοκιμή της web app"
-              },
-              "note": {
-                "en": "",
-                "es": "",
-                "zh": "",
-                "el": ""
-              },
+              "label": "Create and probe the web app",
+              "note": "",
               "command": "export APP=webapp-az104-$(openssl rand -hex 3)\naz webapp create --name $APP --resource-group rg-az104-lab --plan $PLAN --output table\naz webapp show -n $APP -g rg-az104-lab --query defaultHostName -o tsv"
             }
           ],
@@ -590,18 +540,8 @@
           "explanation": "ACI is the per-second, no-orchestrator answer: one image, one DNS label, and Azure runs it. Compare the effort to the VM lab — that difference is most of the exam's compute-selection questions.",
           "commands": [
             {
-              "label": {
-                "en": "Create the container instance",
-                "es": "Crear la instancia de contenedor",
-                "zh": "创建容器实例",
-                "el": "Δημιουργία του container instance"
-              },
-              "note": {
-                "en": "aci-helloworld is Microsoft's tiny demo image.",
-                "es": "aci-helloworld es la imagen de demostración mínima de Microsoft.",
-                "zh": "aci-helloworld 是微软的最小演示镜像。",
-                "el": "Το aci-helloworld είναι το μικρό demo image της Microsoft."
-              },
+              "label": "Create the container instance",
+              "note": "aci-helloworld is Microsoft's tiny demo image.",
               "command": "az container create -g rg-az104-lab -n aci-az104 --image mcr.microsoft.com/azuredocs/aci-helloworld --dns-name-label aci-az104-$(openssl rand -hex 3) --ports 80 --location ${LOC:-eastus} --output table"
             }
           ],
@@ -655,18 +595,8 @@
           "explanation": "An action group is just a named set of receivers (email, SMS, webhook, Function). Alerts reference it by resource id — the most common real-world miss is an alert pointing at a deleted or empty action group.",
           "commands": [
             {
-              "label": {
-                "en": "Create the action group with an email receiver",
-                "es": "Crear el grupo de acciones con un receptor de email",
-                "zh": "创建带邮件接收者的操作组",
-                "el": "Δημιουργία ομάδας ενεργειών με παραλήπτη email"
-              },
-              "note": {
-                "en": "Use a throwaway address; nothing is actually sent in the lab.",
-                "es": "Usa una dirección desechable; no se envía nada realmente en el lab.",
-                "zh": "使用一次性地址；实验中不会真正发送。",
-                "el": "Χρησιμοποίησε μια προσωρινή διεύθυνση· δεν στέλνεται τίποτα στο lab."
-              },
+              "label": "Create the action group with an email receiver",
+              "note": "Use a throwaway address; nothing is actually sent in the lab.",
               "command": "az monitor action-group create -g rg-az104-lab -n ag-az104 --short-name az104ag --action email demo demo@example.com --output table"
             }
           ],
@@ -682,18 +612,8 @@
           "explanation": "Metric alerts evaluate numeric series (Transactions, Ingress, latency) every minute. The --condition grammar is `<aggregation> <metric> <op> <value>`; the alert needs the action group resource id, not its name.",
           "commands": [
             {
-              "label": {
-                "en": "Resolve ids and create the alert",
-                "es": "Resolver ids y crear la alerta",
-                "zh": "解析 id 并创建警报",
-                "el": "Επίλυση ids και δημιουργία ειδοποίησης"
-              },
-              "note": {
-                "en": "Fires on >5 total transactions in a 5-minute window.",
-                "es": "Se dispara con >5 transacciones totales en una ventana de 5 minutos.",
-                "zh": "在 5 分钟窗口内总事务数 >5 时触发。",
-                "el": "Ενεργοποιείται με >5 συνολικά transactions σε παράθυρο 5 λεπτών."
-              },
+              "label": "Resolve ids and create the alert",
+              "note": "Fires on >5 total transactions in a 5-minute window.",
               "command": "ST_ID=$(az storage account list -g rg-az104-lab --query \"[0].id\" -o tsv)\nAG_ID=$(az monitor action-group show -g rg-az104-lab -n ag-az104 --query id -o tsv)\naz monitor metrics alert create -n alert-az104-tx -g rg-az104-lab --scopes \"$ST_ID\" --condition \"total transactions > 5\" --window-size 5m --evaluation-frequency 1m --action \"$AG_ID\" --description \"Lab metric alert\" --output table"
             }
           ],
@@ -709,18 +629,8 @@
           "explanation": "Open the alert's `actions` list and confirm it references the action group resource id. If this list is empty the alert still evaluates — it just notifies nobody, which is the classic \"alert fired but no email\" exam scenario.",
           "commands": [
             {
-              "label": {
-                "en": "Show the linked action group",
-                "es": "Mostrar el grupo de acciones vinculado",
-                "zh": "显示关联的操作组",
-                "el": "Εμφάνιση της συνδεδεμένης ομάδας ενεργειών"
-              },
-              "note": {
-                "en": "",
-                "es": "",
-                "zh": "",
-                "el": ""
-              },
+              "label": "Show the linked action group",
+              "note": "",
               "command": "az monitor metrics alert show -g rg-az104-lab -n alert-az104-tx --query \"actions\" -o json"
             }
           ],
@@ -774,18 +684,8 @@
           "explanation": "Recovery Services vaults hold VM backup and site-recovery data. Soft-delete is ON by default: deleted backups are retained ~14 days, so a vault containing protection data refuses deletion.",
           "commands": [
             {
-              "label": {
-                "en": "Create the vault",
-                "es": "Crear el almacén",
-                "zh": "创建保管库",
-                "el": "Δημιουργία του vault"
-              },
-              "note": {
-                "en": "",
-                "es": "",
-                "zh": "",
-                "el": ""
-              },
+              "label": "Create the vault",
+              "note": "",
               "command": "az backup vault create -g rg-az104-lab -n rsv-az104 -l ${LOC:-eastus} --output table"
             }
           ],
@@ -801,18 +701,8 @@
           "explanation": "Every vault ships a DefaultPolicy (daily snapshot, 30-day retention). `az backup protection enable-for-vm` binds a VM to a policy — protected items are what block vault deletion.",
           "commands": [
             {
-              "label": {
-                "en": "List the vault's backup policies",
-                "es": "Listar las directivas de copia del almacén",
-                "zh": "列出保管库的备份策略",
-                "el": "Λίστα πολιτικών backup του vault"
-              },
-              "note": {
-                "en": "",
-                "es": "",
-                "zh": "",
-                "el": ""
-              },
+              "label": "List the vault's backup policies",
+              "note": "",
               "command": "az backup policy list -g rg-az104-lab -v rsv-az104 --query \"[].{name:name,workload:workloadType}\" -o table\naz backup policy show -g rg-az104-lab -v rsv-az104 -n DefaultPolicy --query \"properties.{schedule:schedulePolicy.scheduleRunTimes,retention:retentionPolicy.dailySchedule.retentionDuration.count}\" -o json 2>/dev/null | head -20"
             }
           ],
@@ -828,18 +718,8 @@
           "explanation": "Empty vaults delete cleanly. If you enabled protection for the lab 2 VM, deletion is refused — soft-delete retains recovery points 14 days. Fix: disable protection, then wait or purge the soft-deleted items.",
           "commands": [
             {
-              "label": {
-                "en": "Try deleting the vault",
-                "es": "Intentar borrar el almacén",
-                "zh": "尝试删除保管库",
-                "el": "Προσπάθεια διαγραφής του vault"
-              },
-              "note": {
-                "en": "Expect success here — the vault is empty. The message changes once items are protected.",
-                "es": "Aquí debería funcionar — el almacén está vacío. El mensaje cambia cuando hay elementos protegidos.",
-                "zh": "此处应能成功 — 保管库是空的。一旦有受保护项，报错内容就会改变。",
-                "el": "Εδώ αναμένεται επιτυχία — το vault είναι άδειο. Το μήνυμα αλλάζει μόλις υπάρξουν προστατευμένα στοιχεία."
-              },
+              "label": "Try deleting the vault",
+              "note": "Expect success here — the vault is empty. The message changes once items are protected.",
               "command": "az backup vault delete -g rg-az104-lab -n rsv-az104 -y && echo \"deleted (empty vault)\" || echo \"deletion refused — protected items inside\""
             }
           ],
