@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "id": "az-900-es",
   "code": "AZ-900 ES",
   "title": "Fundamentos de Microsoft Azure (AZ-900) — Español",
   "examName": "Microsoft Certified: Azure Fundamentals (AZ-900)",
   "shortBadge": "AZ-900 ES • Dic 2026",
-  "contentVersion": "2026-Q4 (v1.0.0)",
+  "contentVersion": "2026-Q4 (v1.1.0)",
   "reviewedDate": "2026-12-29",
   "provider": "azure-host",
   "resourcePrefix": "az900es",
@@ -28,6 +28,11 @@
           "id": "1.2",
           "title": "Explicar el modelo de precios por consumo y las ventajas de la nube.",
           "coverage": "reading"
+        },
+        {
+          "id": "1.3",
+          "title": "Comparar nubes pública, privada e híbrida y los beneficios de alta disponibilidad.",
+          "coverage": "drill"
         }
       ]
     },
@@ -48,6 +53,21 @@
           "id": "2.2",
           "title": "Reconocer los principales servicios de proceso, redes y bases de datos.",
           "coverage": "drill"
+        },
+        {
+          "id": "2.3",
+          "title": "Desplegar una máquina virtual y conectarse a ella.",
+          "coverage": "lab"
+        },
+        {
+          "id": "2.4",
+          "title": "Identificar cuándo usar contenedores, funciones (Functions) o máquinas virtuales.",
+          "coverage": "drill"
+        },
+        {
+          "id": "2.5",
+          "title": "Reconocer regiones, zonas de disponibilidad y pares de regiones.",
+          "coverage": "reading"
         }
       ]
     },
@@ -68,6 +88,16 @@
           "id": "3.2",
           "title": "Describir Azure Policy, bloqueos de recursos y la calculadora de precios.",
           "coverage": "reading"
+        },
+        {
+          "id": "3.3",
+          "title": "Crear una alerta de presupuesto en Cost Management.",
+          "coverage": "lab"
+        },
+        {
+          "id": "3.4",
+          "title": "Usar Microsoft Entra ID para identidad y el modelo RBAC.",
+          "coverage": "drill"
         }
       ]
     }
@@ -247,6 +277,129 @@
         }
       ],
       "teardownNote": "Sin recursos facturables en este laboratorio — la eliminación es solo higiene."
+    },
+    {
+      "id": "az900es-lab-3-vm",
+      "domainId": "az900es-domain-2",
+      "number": "3",
+      "title": "Tu primera máquina virtual en Azure",
+      "summary": "Aprovisiona la VM más pequeña de Azure (B1s), verifica que está en ejecución y observa sus propiedades clave: tamaño, imagen e IP pública.",
+      "estimatedMinutes": 25,
+      "estimatedCost": "~$0.01–0.02 USD (una B1s cuesta céntimos por hora; bórrala al terminar)",
+      "taskIds": [
+        "2.3"
+      ],
+      "skillIds": [
+        "Skill 2.3"
+      ],
+      "prerequisites": [
+        "CLI de Azure instalada (`az --version`)",
+        "Suscripción de Azure con sesión iniciada (`az login`)"
+      ],
+      "architectureDiagram": "Grupo de recursos: rg-az900es-lab\n    └─ VM: vm-az900es (Standard_B1s, UbuntuLTS)\n        └─ IP pública asignada automáticamente",
+      "objectives": [
+        "Crear una VM Standard_B1s con az vm create",
+        "Verificar el estado de aprovisionamiento y obtener su IP",
+        "Entender que la VM factura mientras esté asignada"
+      ],
+      "steps": [
+        {
+          "id": "az900es-3.1",
+          "title": "Crear la VM en el grupo de recursos del lab",
+          "explanation": "az vm create genera los recursos de red automáticamente (VNet, NSG, IP pública, NIC). Una B1s es la VM barata estándar para laboratorios; --generate-ssh-keys crea un par de claves si no tienes una.",
+          "commands": [
+            {
+              "label": "Crear la VM",
+              "note": "Tarda ~2-3 minutos. Si no tienes claves SSH, la opción --generate-ssh-keys las crea.",
+              "command": "az vm create -g rg-az900es-lab -n vm-az900es --image Ubuntu2204 --size Standard_B1s --generate-ssh-keys --tags track=az900es --output table"
+            }
+          ],
+          "verification": {
+            "description": "Confirmar que la VM se aprovisionó",
+            "command": "az vm show -g rg-az900es-lab -n vm-az900es --query \"provisioningState\" -o tsv | grep -qi succeeded && echo 'AZ900ES_VERIFIED: VM aprovisionada' || (echo 'VM no aprovisionada' && exit 1)",
+            "expectContains": "AZ900ES_VERIFIED"
+          }
+        },
+        {
+          "id": "az900es-3.2",
+          "title": "Inspeccionar estado, tamaño e IP pública",
+          "explanation": "PowerState running significa que la VM está asignada y facturando; deallocated deja de facturar el cómputo pero sigue cobrando el disco — la diferencia stopped vs deallocated es una pregunta clásica.",
+          "commands": [
+            {
+              "label": "Ver estado, IP y tamaño",
+              "note": "",
+              "command": "az vm get-instance-view -g rg-az900es-lab -n vm-az900es --query instanceView.statuses[1].displayStatus -o tsv\naz vm list-ip-addresses -g rg-az900es-lab -n vm-az900es --query \"[].virtualMachine.network.publicIpAddresses[].ipAddress\" -o tsv\naz vm show -g rg-az900es-lab -n vm-az900es --query hardwareProfile.vmSize -o tsv"
+            }
+          ],
+          "verification": {
+            "description": "Confirmar que la VM está en ejecución",
+            "command": "az vm get-instance-view -g rg-az900es-lab -n vm-az900es --query instanceView.statuses[1].displayStatus -o tsv | grep -qi running && echo 'AZ900ES_VERIFIED: VM en ejecución' || (echo 'VM no está running' && exit 1)",
+            "expectContains": "AZ900ES_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Detener y desasignar la VM (deja de facturar el cómputo)",
+          "command": "az vm deallocate -g rg-az900es-lab -n vm-az900es"
+        },
+        {
+          "label": "Borrar la VM por completo",
+          "command": "az vm delete -g rg-az900es-lab -n vm-az900es --yes"
+        }
+      ],
+      "teardownNote": "deallocate mantiene el disco (pequeño cargo mensual); delete lo elimina todo."
+    },
+    {
+      "id": "az900es-lab-4-presupuesto",
+      "domainId": "az900es-domain-3",
+      "number": "4",
+      "title": "Cost Management: presupuesto con alerta",
+      "summary": "Crea un presupuesto de suscripción con umbrales de alerta — la herramienta que el AZ-900 espera que conozcas para controlar el gasto por consumo.",
+      "estimatedMinutes": 15,
+      "estimatedCost": "$0.00 USD (los presupuestos y alertas de coste son gratuitos)",
+      "taskIds": [
+        "3.3"
+      ],
+      "skillIds": [
+        "Skill 3.3"
+      ],
+      "prerequisites": [
+        "CLI de Azure instalada (`az --version`)",
+        "Suscripción de Azure con sesión iniciada (`az login`)"
+      ],
+      "architectureDiagram": "Suscripción\n    └─ Presupuesto: budget-az900es ($10/mes)\n        └─ Alertas: 50% y 90% → email",
+      "objectives": [
+        "Crear un presupuesto mensual con az consumption budget create (o el portal)",
+        "Adjuntar umbrales de notificación al 50% y 90%",
+        "Confirmar el presupuesto con az consumption budget list"
+      ],
+      "steps": [
+        {
+          "id": "az900es-4.1",
+          "title": "Crear el presupuesto mensual de $10",
+          "explanation": "Un presupuesto no limita el gasto — solo notifica al superar umbrales. Es la respuesta correcta cuando el examen pregunta \"ser avisado antes de exceder el gasto\".",
+          "commands": [
+            {
+              "label": "Crear el presupuesto con umbrales",
+              "note": "En algunos tenants el módulo consumption tiene cuota restringida; si falla, créalo en el portal (Cost Management → Budgets).",
+              "command": "az consumption budget create --budget-name budget-az900es --amount 10 --time-grain Monthly --category Cost --notifications '{\"actual50\":{\"enabled\":true,\"operator\":\"GreaterThan\",\"threshold\":50,\"contactEmails\":[\"demo@example.com\"]},\"actual90\":{\"enabled\":true,\"operator\":\"GreaterThan\",\"threshold\":90,\"contactEmails\":[\"demo@example.com\"]}}' --output table 2>&1 | head -10"
+            }
+          ],
+          "verification": {
+            "description": "Confirmar que el presupuesto existe",
+            "command": "az consumption budget list --query \"[?name=='budget-az900es'].name\" -o tsv 2>/dev/null | grep -q . && echo 'AZ900ES_VERIFIED: presupuesto creado' || (echo 'presupuesto no encontrado — si el módulo falló, créalo en el portal y vuelve a verificar' && exit 1)",
+            "expectContains": "AZ900ES_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Eliminar el presupuesto",
+          "command": "az consumption budget delete --budget-name budget-az900es 2>/dev/null; true"
+        }
+      ],
+      "teardownNote": "El presupuesto se borra al instante y nunca tuvo coste."
     }
   ],
   "decisionPractice": {
@@ -275,6 +428,30 @@
           ],
           "correctIndex": 1,
           "takeaway": "Regla del examen: 'despliego mi código sin administrar el SO' → PaaS. 'Máximo control del SO' → IaaS. 'Uso la aplicación lista' → SaaS."
+        }
+      ]
+    },
+    "az900es-lab-3-vm": {
+      "scenarios": [
+        {
+          "id": "az900es-dp-2",
+          "prompt": "La VM del lab se usa 8 horas al día entre semana. Tu equipo quiere minimizar coste SIN perder el disco ni la configuración entre semanas. ¿Qué haces al final de cada día?",
+          "options": [
+            {
+              "label": "az vm deallocate",
+              "explanation": "Desasignar libera el cómputo (deja de facturar la VM) y conserva disco, IP configurada y estado — la respuesta correcta."
+            },
+            {
+              "label": "az vm stop",
+              "explanation": "Stop apaga el SO pero la VM sigue asignada y facturando cómputo — la trampa clásica."
+            },
+            {
+              "label": "az vm delete y recrear cada mañana",
+              "explanation": "Funciona pero destruye disco y configuración; deallocate conserva todo con el mismo ahorro."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "stop ≠ deallocate: solo desasignar libera el cargo de cómputo manteniendo disco y configuración."
         }
       ]
     }
@@ -323,6 +500,94 @@
       ],
       "correctIndex": 1,
       "takeaway": "CapEx → OpEx es la frase del examen: pagas por lo que consumes (medido) en lugar de comprar capacidad por adelantado."
+    },
+    {
+      "id": "az900es-tq-3",
+      "domainId": "az900es-domain-1",
+      "topic": "IaaS vs PaaS vs SaaS",
+      "prompt": "Un equipo quiere subir su aplicación sin administrar el sistema operativo ni el middleware, pero quiere controlar el código desplegado. ¿Qué modelo encaja?",
+      "options": [
+        {
+          "label": "IaaS — porque da control total",
+          "explanation": "IaaS incluye gestionar el SO; eso es lo que el equipo quiere evitar."
+        },
+        {
+          "label": "PaaS — el proveedor gestiona la plataforma, el equipo solo despliega código",
+          "explanation": "PaaS elimina la administración de SO/middleware manteniendo el control del despliegue."
+        },
+        {
+          "label": "SaaS — el software ya viene terminado",
+          "explanation": "SaaS no permite desplegar código propio; es software terminado por suscripción."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "IaaS=infraestructura, PaaS=plataforma, SaaS=software. \"Sin administrar SO\" + \"mi código\" = PaaS."
+    },
+    {
+      "id": "az900es-tq-4",
+      "domainId": "az900es-domain-2",
+      "topic": "Servicios de proceso",
+      "prompt": "¿Qué opción ejecuta código pequeño activado por eventos (HTTP, colas, temporizadores) sin aprovisionar servidores ni contenedores explícitos?",
+      "options": [
+        {
+          "label": "Azure Functions",
+          "explanation": "Functions es cómputo serverless orientado a eventos con facturación por ejecución."
+        },
+        {
+          "label": "Azure Container Instances",
+          "explanation": "ACI ejecuta contenedores, pero requiere definir una imagen; no es \"solo código\"."
+        },
+        {
+          "label": "Azure Virtual Machines",
+          "explanation": "Las VMs requieren aprovisionar y mantener un SO completo."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Evento → pequeña función → Functions. Contenedor explícito → ACI. SO completo → VM."
+    },
+    {
+      "id": "az900es-tq-5",
+      "domainId": "az900es-domain-3",
+      "topic": "Presupuestos vs límites",
+      "prompt": "Tu jefe pide: \"que Azure NOS AVISE cuando el gasto mensual supere el 80% de $500\". ¿Qué configuras?",
+      "options": [
+        {
+          "label": "Un límite de gasto (spending limit) que apague los recursos",
+          "explanation": "Los límites de gasto existen solo en suscripciones gratuitas/de prueba y cortan recursos — no son alertas."
+        },
+        {
+          "label": "Un presupuesto de $500 con una alerta al 80%",
+          "explanation": "Presupuesto + umbral = notificación sin cortar nada; es exactamente lo pedido."
+        },
+        {
+          "label": "Azure Policy con una regla de coste",
+          "explanation": "Azure Policy gobierna la configuración de recursos, no notifica gastos."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Presupuesto = avisar. Azure Policy = gobernar configuración. Ninguno de los dos \"apaga\" recursos en una suscripción de pago."
+    },
+    {
+      "id": "az900es-tq-6",
+      "domainId": "az900es-domain-1",
+      "topic": "Regiones y zonas",
+      "prompt": "Una app crítica debe resistir la caída de un centro de datos físico dentro de la misma región. ¿Qué característica de Azure la cubre?",
+      "options": [
+        {
+          "label": "Pares de regiones",
+          "explanation": "Los pares de regiones cubren desastres regionales, no fallos de un centro de datos."
+        },
+        {
+          "label": "Zonas de disponibilidad",
+          "explanation": "Las zonas son centros de datos físicamente separados dentro de UNA región — exactamente el caso."
+        },
+        {
+          "label": "Almacenamiento con redundancia geográfica (GRS)",
+          "explanation": "GRS replica a otra región; el requisito es intra-región."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Intra-región (centro de datos) → zonas de disponibilidad. Entre regiones → pares/GRS."
     }
   ],
   "alignment": {

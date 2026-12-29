@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "id": "ace",
   "code": "ACE",
   "title": "Google Cloud Associate Cloud Engineer Workbench",
   "examName": "Google Cloud Certified: Associate Cloud Engineer (ACE)",
   "shortBadge": "ACE • Dec 2026",
-  "contentVersion": "2026-Q4 (v1.0.0)",
+  "contentVersion": "2026-Q4 (v1.1.0)",
   "reviewedDate": "2026-12-29",
   "provider": "gcp-host",
   "resourcePrefix": "ace",
@@ -28,6 +28,16 @@
           "id": "1.2",
           "title": "Apply least-privilege IAM roles to members and service accounts.",
           "coverage": "reading"
+        },
+        {
+          "id": "1.3",
+          "title": "Understand the resource hierarchy: org, folders, projects.",
+          "coverage": "reading"
+        },
+        {
+          "id": "1.4",
+          "title": "Prefer impersonation over service-account keys.",
+          "coverage": "drill"
         }
       ]
     },
@@ -48,6 +58,16 @@
           "id": "2.2",
           "title": "Choose between Compute Engine, GKE, Cloud Run, and App Engine.",
           "coverage": "drill"
+        },
+        {
+          "id": "2.3",
+          "title": "Deploy a serverless container to Cloud Run.",
+          "coverage": "lab"
+        },
+        {
+          "id": "2.4",
+          "title": "Describe load balancing, Cloud NAT, and hybrid connectivity options.",
+          "coverage": "reading"
         }
       ]
     },
@@ -68,6 +88,16 @@
           "id": "3.2",
           "title": "Pick storage classes and lifecycle rules for cost.",
           "coverage": "drill"
+        },
+        {
+          "id": "3.3",
+          "title": "Control object access with versioning and signed URLs.",
+          "coverage": "drill"
+        },
+        {
+          "id": "3.4",
+          "title": "Load and query data with BigQuery.",
+          "coverage": "reading"
         }
       ]
     },
@@ -88,6 +118,16 @@
           "id": "4.2",
           "title": "Interpret billing and quota constraints on deployments.",
           "coverage": "reading"
+        },
+        {
+          "id": "4.3",
+          "title": "Read logs and inspect metrics in Cloud Monitoring.",
+          "coverage": "lab"
+        },
+        {
+          "id": "4.4",
+          "title": "Estimate cost impact: preemptible/spot VMs and storage-class early-deletion fees.",
+          "coverage": "drill"
         }
       ]
     }
@@ -271,6 +311,218 @@
         }
       ],
       "teardownNote": "e2-micro is free-tier eligible but only one per region per month — don't leave it running."
+    },
+    {
+      "id": "ace-lab-3-cloudrun",
+      "domainId": "ace-domain-2",
+      "number": "3",
+      "title": "Serverless Containers on Cloud Run",
+      "summary": "Deploy a public container to Cloud Run — the no-servers compute answer — and watch a revision go live behind an HTTPS URL in one command.",
+      "estimatedMinutes": 15,
+      "estimatedCost": "$0.00 USD (Cloud Run free tier; the demo service idles at zero)",
+      "taskIds": [
+        "2.3"
+      ],
+      "skillIds": [
+        "Skill 2.3"
+      ],
+      "prerequisites": [
+        "gcloud CLI installed and authenticated (`gcloud auth list`)",
+        "A GCP project with billing enabled (`gcloud config get-value project`)"
+      ],
+      "architectureDiagram": "Cloud Run service: ace-hello\n    └─ Revision: ace-hello-00001\n        └─ Public URL: https://ace-hello-<hash>-uc.a.run.app",
+      "objectives": [
+        "Deploy a public container image to Cloud Run",
+        "Confirm the service is serving over HTTPS",
+        "See per-request billing in the metrics"
+      ],
+      "steps": [
+        {
+          "id": "ace-3.1",
+          "title": "Enable the Cloud Run API and deploy ace-hello",
+          "explanation": "One command does everything: builds a service, deploys the image, and assigns a public HTTPS endpoint. --allow-unauthenticated makes it publicly reachable without IAM checks.",
+          "commands": [
+            {
+              "label": "Enable APIs and deploy",
+              "note": "First deploy may take ~1 minute.",
+              "command": "gcloud services enable run.googleapis.com artifactregistry.googleapis.com\nexport R=$(gcloud config get-value compute/region 2>/dev/null || echo us-east1)\ngcloud run deploy ace-hello --image us-docker.pkg.dev/cloudrun/container/hello --region \"$R\" --allow-unauthenticated --labels track=ace --format=\"value(status.url)\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm the service reports a URL",
+            "command": "gcloud run services list --filter=\"metadata.name=ace-hello\" --format=\"value(status.url)\" | grep -q run.app && echo 'ACE_VERIFIED: cloud run service live' || (echo 'no service' && exit 1)",
+            "expectContains": "ACE_VERIFIED"
+          }
+        },
+        {
+          "id": "ace-3.2",
+          "title": "Probe the service over HTTPS",
+          "explanation": "Cloud Run scales to zero when idle, so the first request may take a second while a container instance starts — that cold start is the whole cost model.",
+          "commands": [
+            {
+              "label": "curl the service URL twice and compare latency",
+              "note": "",
+              "command": "URL=$(gcloud run services describe ace-hello --region \"$R\" --format=\"value(status.url)\")\necho \"$URL\"\ntime curl -s \"$URL\" -o /dev/null -w \"first: %{http_code} in %{time_total}s\\n\"\ntime curl -s \"$URL\" -o /dev/null -w \"second: %{http_code} in %{time_total}s\\n\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm the service responds 200",
+            "command": "URL=$(gcloud run services describe ace-hello --region \"$R\" --format=\"value(status.url)\") && curl -s -o /dev/null -w \"%{http_code}\" \"$URL\" | grep -q 200 && echo 'ACE_VERIFIED: HTTPS endpoint serving' || (echo 'probe failed' && exit 1)",
+            "expectContains": "ACE_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Delete the Cloud Run service",
+          "command": "gcloud run services delete ace-hello --region \"$R\" --quiet"
+        }
+      ],
+      "teardownNote": "Deleting the service removes the URL and stops all billing — no leftover charges."
+    },
+    {
+      "id": "ace-lab-4-iam-sa",
+      "domainId": "ace-domain-1",
+      "number": "4",
+      "title": "Service Accounts & Impersonation",
+      "summary": "Create a service account, grant it a least-privilege role, then act AS that identity with --impersonate-service-account — the exam-favored alternative to downloading JSON keys.",
+      "estimatedMinutes": 20,
+      "estimatedCost": "$0.00 USD (service accounts and IAM bindings are free)",
+      "taskIds": [
+        "1.2",
+        "1.4"
+      ],
+      "skillIds": [
+        "Skill 1.2",
+        "Skill 1.4"
+      ],
+      "prerequisites": [
+        "gcloud CLI installed and authenticated (`gcloud auth list`)",
+        "A GCP project with billing enabled (`gcloud config get-value project`)"
+      ],
+      "architectureDiagram": "Project\n    ├─ SA: ace-reader@<project>.iam.gserviceaccount.com (roles/storage.objectViewer)\n    └─ You (roles/iam.serviceAccountTokenCreator on the SA)\n        └─ gcloud --impersonate-service-account=ace-reader@...",
+      "objectives": [
+        "Create a service account for the lab",
+        "Grant it storage.objectViewer on the project",
+        "Give yourself TokenCreator and impersonate it"
+      ],
+      "steps": [
+        {
+          "id": "ace-4.1",
+          "title": "Create the service account and grant objectViewer",
+          "explanation": "Least-privilege means role=storage.objectViewer on the project — enough to list and read objects, nothing more. Admin-level roles like roles/editor would be the exam-wrong answer.",
+          "commands": [
+            {
+              "label": "Create SA and bind the role",
+              "note": "",
+              "command": "export P=$(gcloud config get-value project)\nexport SA=ace-reader@$P.iam.gserviceaccount.com\ngcloud iam service-accounts create ace-reader --display-name \"ACE Lab Reader\"\ngcloud projects add-iam-policy-binding $P --member=\"serviceAccount:$SA\" --role=\"roles/storage.objectViewer\" --format=\"value(bindings.members)\" | head -3"
+            }
+          ],
+          "verification": {
+            "description": "Confirm the SA exists and holds objectViewer",
+            "command": "gcloud iam service-accounts list --filter=\"email:ace-reader@\" --format=\"value(email)\" | grep -q . && gcloud projects get-iam-policy $(gcloud config get-value project) --flatten=\"bindings[].members\" --filter=\"bindings.role=roles/storage.objectViewer AND bindings.members:ace-reader\" --format=\"value(bindings.members)\" | grep -q ace-reader && echo 'ACE_VERIFIED: SA + binding ok' || (echo 'missing SA or binding' && exit 1)",
+            "expectContains": "ACE_VERIFIED"
+          }
+        },
+        {
+          "id": "ace-4.2",
+          "title": "Impersonate the service account",
+          "explanation": "Impersonation mints short-lived credentials on demand — no JSON key file to leak. You need roles/iam.serviceAccountTokenCreator on the SA to do it.",
+          "commands": [
+            {
+              "label": "Grant yourself TokenCreator and impersonate",
+              "note": "TokenCreator on the SA resource is what permits impersonation.",
+              "command": "export P=$(gcloud config get-value project)\nexport SA=ace-reader@$P.iam.gserviceaccount.com\ngcloud iam service-accounts add-iam-policy-binding $SA --member=\"user:$(gcloud config get-value core/account)\" --role=\"roles/iam.serviceAccountTokenCreator\"\ngcloud storage ls --impersonate-service-account=$SA 2>&1 | head -5\necho '--- impersonated list above ---'"
+            }
+          ],
+          "verification": {
+            "description": "Confirm TokenCreator binding exists on the SA",
+            "command": "gcloud iam service-accounts get-iam-policy ace-reader@$(gcloud config get-value project).iam.gserviceaccount.com --flatten=\"bindings[].members\" --filter=\"bindings.role=roles/iam.serviceAccountTokenCreator\" --format=\"value(bindings.members)\" | grep -q . && echo 'ACE_VERIFIED: impersonation granted' || (echo 'no tokencreator' && exit 1)",
+            "expectContains": "ACE_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Remove the IAM bindings",
+          "command": "export P=$(gcloud config get-value project); export SA=ace-reader@$P.iam.gserviceaccount.com; gcloud projects remove-iam-policy-binding $P --member=\"serviceAccount:$SA\" --role=\"roles/storage.objectViewer\" --quiet"
+        },
+        {
+          "label": "Delete the service account",
+          "command": "export P=$(gcloud config get-value project); gcloud iam service-accounts delete ace-reader@$P.iam.gserviceaccount.com --quiet"
+        }
+      ],
+      "teardownNote": "Both steps are instant and free."
+    },
+    {
+      "id": "ace-lab-5-monitoring",
+      "domainId": "ace-domain-4",
+      "number": "5",
+      "title": "Cloud Logging & Monitoring Basics",
+      "summary": "Read real log entries with a filter, then prove the monitoring API is live — the two operations surfaces every ACE question assumes you know.",
+      "estimatedMinutes": 15,
+      "estimatedCost": "$0.00 USD (log reads and metric lists are free within quotas)",
+      "taskIds": [
+        "4.1",
+        "4.3"
+      ],
+      "skillIds": [
+        "Skill 4.1",
+        "Skill 4.3"
+      ],
+      "prerequisites": [
+        "gcloud CLI installed and authenticated (`gcloud auth list`)",
+        "A GCP project with billing enabled (`gcloud config get-value project`)"
+      ],
+      "architectureDiagram": "Project\n    ├─ Cloud Logging: filter → entries (resource.type=gce_instance)\n    └─ Cloud Monitoring: metrics list → API surfaces available",
+      "objectives": [
+        "Enable the monitoring and logging APIs",
+        "Read log entries with a structured filter",
+        "List metric descriptors your project can alert on"
+      ],
+      "steps": [
+        {
+          "id": "ace-5.1",
+          "title": "Enable the operations APIs and read recent log entries",
+          "explanation": "gcloud logging read takes a filter expression — resource.type, severity, timestamp — the same query language the Logs Explorer UI builds for you.",
+          "commands": [
+            {
+              "label": "Enable APIs and read logs",
+              "note": "An empty result is fine on a quiet project.",
+              "command": "gcloud services enable monitoring.googleapis.com logging.googleapis.com\ngcloud logging read \"resource.type=(gce_instance OR cloud_run_revision)\" --limit=5 --format=\"table(timestamp,severity,resource.type,textPayload)\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm the logging API answers queries",
+            "command": "gcloud logging read \"timestamp>=\\\"2000-01-01T00:00:00Z\\\"\" --limit=1 --format=\"value(insertId)\" >/dev/null 2>&1 && echo 'ACE_VERIFIED: logging API responding' || (echo 'logging read failed' && exit 1)",
+            "expectContains": "ACE_VERIFIED"
+          }
+        },
+        {
+          "id": "ace-5.2",
+          "title": "List metric descriptors for alerting",
+          "explanation": "Alerting policies pick from these descriptors. Spot the compute and run metrics — those names are what exam scenarios reference.",
+          "commands": [
+            {
+              "label": "List a few metric descriptors",
+              "note": "",
+              "command": "gcloud monitoring metrics list --filter=\"metric.type:(compute.googleapis.com/instance/cpu/utilization OR run.googleapis.com/request_count)\" --format=\"table(metric.type)\" | head -10"
+            }
+          ],
+          "verification": {
+            "description": "Confirm monitoring metrics are listed",
+            "command": "gcloud monitoring metrics list --filter=\"metric.type:compute.googleapis.com\" --limit=1 --format=\"value(metric.type)\" | grep -q compute.googleapis.com && echo 'ACE_VERIFIED: metrics API live' || (echo 'metrics list failed' && exit 1)",
+            "expectContains": "ACE_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Nothing to delete — log reads and metric lists leave no resources",
+          "command": "echo \"no teardown needed\""
+        }
+      ],
+      "teardownNote": "This lab creates no billable resources; teardown is a no-op."
     }
   ],
   "decisionPractice": {
@@ -299,6 +551,54 @@
           ],
           "correctIndex": 0,
           "takeaway": "Memorize the cheap-tier ladder: e2-micro (free-tier eligible in us regions) → e2-small → e2-medium. 'Always-on' disqualifies Spot/preemptible."
+        }
+      ]
+    },
+    "ace-lab-3-cloudrun": {
+      "scenarios": [
+        {
+          "id": "ace-dp-2",
+          "prompt": "A new internal dashboard must run a container that only engineers reach, with no public URL. Which Cloud Run change achieves this?",
+          "options": [
+            {
+              "label": "Remove --allow-unauthenticated and grant run.invoker to the engineers group",
+              "explanation": "Cloud Run auth is IAM-based: without unauthenticated access, only identities holding run.invoker reach the service."
+            },
+            {
+              "label": "Move the service behind a VPC firewall rule",
+              "explanation": "Cloud Run is not a VM — VPC firewall rules do not apply to it; ingress is controlled by IAM/ingress settings."
+            },
+            {
+              "label": "Delete the service and redeploy on Compute Engine",
+              "explanation": "Unnecessary — authentication is a Cloud Run setting, not a reason to change compute services."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Cloud Run access control = run.invoker IAM + ingress settings, not firewall rules."
+        }
+      ]
+    },
+    "ace-lab-4-iam-sa": {
+      "scenarios": [
+        {
+          "id": "ace-dp-3",
+          "prompt": "An auditor finds a downloaded service-account key in an engineer's home directory. What is the correct remediation order?",
+          "options": [
+            {
+              "label": "Delete the key, switch the workflow to impersonation, then review usage logs",
+              "explanation": "Kill the leaked credential first, replace the mechanism, then audit what it touched — in that order."
+            },
+            {
+              "label": "Review usage logs first, then delete the key next sprint",
+              "explanation": "Leaving a leaked credential live while auditing is backwards — rotate/delete first, always."
+            },
+            {
+              "label": "Just change the key's file permissions",
+              "explanation": "A copied key is already compromised; file permissions do not revoke it."
+            }
+          ],
+          "correctIndex": 0,
+          "takeaway": "Credential leak → revoke/rotate immediately, then forensics. Never audit-then-revoke."
         }
       ]
     }
@@ -347,6 +647,138 @@
       ],
       "correctIndex": 1,
       "takeaway": "Same class of trap as Azure storage naming — syntax validation precedes uniqueness."
+    },
+    {
+      "id": "ace-tq-3",
+      "domainId": "ace-domain-1",
+      "topic": "Service account keys",
+      "prompt": "A developer wants to run gcloud scripts from CI. They plan to download the service account's JSON key and commit it to the private repo. What is the security review finding?",
+      "options": [
+        {
+          "label": "JSON keys in repos are the #1 credential-leak vector — use impersonation or Workload Identity instead",
+          "explanation": "Downloaded SA keys never expire, are not rotated automatically, and a leaked key grants full identity — the documented anti-pattern."
+        },
+        {
+          "label": "It is fine because the repo is private",
+          "explanation": "Private repos become public, get cloned, and leak in CI logs; the risk is architectural, not repo-visibility."
+        },
+        {
+          "label": "Rotate the key monthly to fix it",
+          "explanation": "Rotation helps but still leaves a long-lived file; impersonation removes the file entirely."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "SA keys are the classic trap: the right answer is almost always \"do not create keys — impersonate\"."
+    },
+    {
+      "id": "ace-tq-4",
+      "domainId": "ace-domain-2",
+      "topic": "Compute selection",
+      "prompt": "A containerized service must handle arbitrary HTTP traffic, scale to zero at night, and require no cluster management. Which compute service fits?",
+      "options": [
+        {
+          "label": "Compute Engine managed instance group",
+          "explanation": "A MIG runs VMs — you manage images, health checks, and it cannot scale to zero."
+        },
+        {
+          "label": "Cloud Run",
+          "explanation": "Fully managed container runtime, per-request billing, scales to zero — the textbook fit."
+        },
+        {
+          "label": "GKE Standard",
+          "explanation": "Powerful but requires cluster operations — overkill for a single stateless container."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Scale-to-zero + no cluster = Cloud Run. GKE only enters when you need orchestration features Cloud Run lacks."
+    },
+    {
+      "id": "ace-tq-5",
+      "domainId": "ace-domain-3",
+      "topic": "Storage class early deletion",
+      "prompt": "A bucket uses the Archive class. You delete a 1 TB object stored for 10 days. The bill shows a charge as if it were stored much longer. Why?",
+      "options": [
+        {
+          "label": "Archive has a 365-day minimum storage duration; early deletion bills the remainder",
+          "explanation": "Minimum-duration classes bill the full commitment when objects are deleted/replaced early — Coldline 90d, Archive 365d."
+        },
+        {
+          "label": "Archive retrieval fees are charged per byte read",
+          "explanation": "That is a separate charge; the bill here is the early-deletion minimum, not retrieval."
+        },
+        {
+          "label": "The bucket had soft-delete enabled",
+          "explanation": "Soft-delete changes retention mechanics but the billed minimum-duration concept is the trap being tested."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Remember the minimum durations: Nearline 30d, Coldline 90d, Archive 365d — deleting early bills the whole window."
+    },
+    {
+      "id": "ace-tq-6",
+      "domainId": "ace-domain-3",
+      "topic": "Object versioning",
+      "prompt": "Lifecycle rule \"delete objects older than 30 days\" is set on a versioned bucket. Old versions are deleted but live objects disappear at 30 days too. What is missing?",
+      "options": [
+        {
+          "label": "The rule matches live versions too — add isLive=false or use noncurrentAge",
+          "explanation": "Without a noncurrent/live discriminator, lifecycle conditions apply to current objects as well as archived versions."
+        },
+        {
+          "label": "Versioning must be disabled for lifecycle rules",
+          "explanation": "Versioned buckets are exactly where lifecycle rules are most useful."
+        },
+        {
+          "label": "A hold or retention policy blocked cleanup",
+          "explanation": "Retention would prevent deletion, not cause it."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "On versioned buckets always scope lifecycle rules to noncurrent versions unless you really mean to expire live data."
+    },
+    {
+      "id": "ace-tq-7",
+      "domainId": "ace-domain-4",
+      "topic": "Quota vs permission errors",
+      "prompt": "gcloud compute instances create fails with QUOTA_EXCEEDED. Teammates assume a missing IAM role. What does the error actually say?",
+      "options": [
+        {
+          "label": "IAM denies with PERMISSION_DENIED; QUOTA_EXCEEDED means a project/region limit was hit",
+          "explanation": "The two errors are distinct surfaces — quota needs a quota increase request, not a role binding."
+        },
+        {
+          "label": "It means the instance name already exists",
+          "explanation": "Name collisions report ALREADY_EXISTS."
+        },
+        {
+          "label": "It means billing is disabled on the project",
+          "explanation": "Billing-off surfaces differently (project not linked) — quota is the literal answer here."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Read the error code literally: PERMISSION_DENIED → IAM, QUOTA_EXCEEDED → quota page, ALREADY_EXISTS → name collision."
+    },
+    {
+      "id": "ace-tq-8",
+      "domainId": "ace-domain-4",
+      "topic": "Spot/Preemptible billing",
+      "prompt": "A batch workload uses Spot VMs that get preempted hourly. The manager expects a refund for unused VM time. What is the actual Spot billing model?",
+      "options": [
+        {
+          "label": "Spot VMs are billed per-second at a steep discount; preemption is the price of the discount — no refunds needed",
+          "explanation": "You pay only for the seconds used at ~60-91% off; preemption is the designed trade-off, not a billing bug."
+        },
+        {
+          "label": "Spot VMs are free because they can be preempted",
+          "explanation": "They are discounted, not free — billing still accrues while running."
+        },
+        {
+          "label": "GCP refunds preempted seconds automatically",
+          "explanation": "There is no refund mechanism — the discount already prices in preemption."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Spot = pay per-second while running, deep discount, can be preempted anytime. The \"refund\" framing is the trap."
     }
   ],
   "alignment": {

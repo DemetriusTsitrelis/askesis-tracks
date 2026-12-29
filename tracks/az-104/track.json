@@ -1,12 +1,12 @@
 {
   "schemaVersion": 1,
-  "version": "1.0.2",
+  "version": "1.1.0",
   "id": "az-104",
   "code": "AZ-104",
   "title": "Microsoft Azure Administrator (AZ-104) Workbench",
   "examName": "Microsoft Certified: Azure Administrator Associate (AZ-104)",
   "shortBadge": "AZ-104 • Dec 2026",
-  "contentVersion": "2026-Q4 (v1.0.2)",
+  "contentVersion": "2026-Q4 (v1.1.0)",
   "reviewedDate": "2026-12-29",
   "provider": "azure-host",
   "resourcePrefix": "az104",
@@ -22,12 +22,22 @@
         {
           "id": "1.1",
           "title": "Manage Microsoft Entra ID users, groups, and RBAC assignments.",
-          "coverage": "reading"
+          "coverage": "lab"
         },
         {
           "id": "1.2",
           "title": "Organize subscriptions and resources with resource groups and tags.",
           "coverage": "lab"
+        },
+        {
+          "id": "1.3",
+          "title": "Set budgets and cost alerts; interpret cost analysis.",
+          "coverage": "drill"
+        },
+        {
+          "id": "1.4",
+          "title": "Organize subscriptions with management groups and Azure Policy.",
+          "coverage": "reading"
         }
       ]
     },
@@ -48,6 +58,16 @@
           "id": "2.2",
           "title": "Choose redundancy (LRS/ZRS/GRS) and access tiers for data.",
           "coverage": "drill"
+        },
+        {
+          "id": "2.3",
+          "title": "Move data with AzCopy and Storage Explorer; lifecycle rules.",
+          "coverage": "drill"
+        },
+        {
+          "id": "2.4",
+          "title": "Configure Azure Files shares and File Sync (SMB).",
+          "coverage": "reading"
         }
       ]
     },
@@ -68,6 +88,21 @@
           "id": "3.2",
           "title": "Choose between VMs, App Service, ACI, and AKS for a workload.",
           "coverage": "drill"
+        },
+        {
+          "id": "3.3",
+          "title": "Deploy a Web App on an App Service plan.",
+          "coverage": "lab"
+        },
+        {
+          "id": "3.4",
+          "title": "Run a container with Azure Container Instances.",
+          "coverage": "lab"
+        },
+        {
+          "id": "3.5",
+          "title": "Scale and availability: VMSS, availability zones, availability sets.",
+          "coverage": "reading"
         }
       ]
     },
@@ -88,6 +123,16 @@
           "id": "4.2",
           "title": "Troubleshoot NSG effective rules and route tables.",
           "coverage": "reading"
+        },
+        {
+          "id": "4.3",
+          "title": "Configure VNet peering and Azure DNS private zones.",
+          "coverage": "drill"
+        },
+        {
+          "id": "4.4",
+          "title": "Choose between Load Balancer and Application Gateway.",
+          "coverage": "reading"
         }
       ]
     },
@@ -103,6 +148,21 @@
           "id": "5.1",
           "title": "Configure alerts and interpret Azure Monitor metrics.",
           "coverage": "reading"
+        },
+        {
+          "id": "5.2",
+          "title": "Query logs with KQL in Log Analytics workspaces.",
+          "coverage": "reading"
+        },
+        {
+          "id": "5.3",
+          "title": "Protect a VM with a Recovery Services vault backup policy.",
+          "coverage": "lab"
+        },
+        {
+          "id": "5.4",
+          "title": "Understand soft-delete: why a vault with protected items cannot be deleted.",
+          "coverage": "drill"
         }
       ]
     }
@@ -319,6 +379,488 @@
         }
       ],
       "teardownNote": "The B1s VM bills ~$0.012/hr while it exists — always delete the resource group when finished."
+    },
+    {
+      "id": "az104-lab-3-identity-rbac",
+      "domainId": "az104-domain-1",
+      "number": "3",
+      "title": "Microsoft Entra ID Users, Groups & RBAC",
+      "summary": "Create a test user, put it in a group, and grant that group a scoped role — the pattern real tenants use instead of per-user assignments.",
+      "estimatedMinutes": 20,
+      "estimatedCost": "$0.00 USD (Entra ID RBAC & groups are free)",
+      "taskIds": [
+        "1.1"
+      ],
+      "skillIds": [
+        "Skill 1.1"
+      ],
+      "prerequisites": [
+        "Azure CLI installed (`az --version`)",
+        "An Azure subscription where you can create resource groups (`az login` complete)"
+      ],
+      "architectureDiagram": "Microsoft Entra ID (tenant)\n    └─ Group: az104-storage-readers\n        └─ User: az104user<suffix>\n                └─ Role: Storage Blob Data Reader @ rg-az104-lab",
+      "objectives": [
+        "Create a Microsoft Entra ID test user",
+        "Create a security group and add the user",
+        "Assign the group a scoped RBAC role"
+      ],
+      "steps": [
+        {
+          "id": "az104-3.1",
+          "title": "Create the test user in your tenant",
+          "explanation": "A user principal name must be unique inside your tenant. We derive the tenant domain from your signed-in account and force-change-password is disabled so the user stays usable for repeat runs.",
+          "commands": [
+            {
+              "label": {
+                "en": "Derive the tenant domain and create the user",
+                "es": "Derivar el dominio del tenant y crear el usuario",
+                "zh": "派生租户域并创建用户",
+                "el": "Εξαγωγή του domain του tenant και δημιουργία χρήστη"
+              },
+              "note": {
+                "en": "The printed UPN is reused by later steps — keep the shell open.",
+                "es": "El UPN impreso se reutiliza en pasos posteriores — mantén la shell abierta.",
+                "zh": "打印的 UPN 将在后续步骤中重复使用 — 请保持终端打开。",
+                "el": "Το UPN που εκτυπώνεται επαναχρησιμοποιείται σε επόμενα βήματα — κράτησε το shell ανοιχτό."
+              },
+              "command": "export UPN=az104user$(openssl rand -hex 3)@$(az ad signed-in-user show --query userPrincipalName -o tsv | cut -d@ -f2)\nexport PWDX=\"Az104!$(openssl rand -hex 4)a\"\naz ad user create --display-name \"AZ104 Lab User\" --user-principal-name \"$UPN\" --password \"$PWDX\" --force-change-password-next-sign-in false --output table\necho \"UPN: $UPN\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm the lab user exists in the tenant",
+            "command": "az ad user list --filter \"startswith(displayName,'AZ104 Lab User')\" --query \"[].userPrincipalName\" -o tsv | grep -q az104user && echo 'AZ104_VERIFIED: lab user created' || (echo 'no lab user found' && exit 1)",
+            "expectContains": "AZ104_VERIFIED"
+          }
+        },
+        {
+          "id": "az104-3.2",
+          "title": "Create a security group and add the user",
+          "explanation": "Group-based assignment is the managed pattern: users join and leave groups, the role assignment stays stable. mail-nickname is required even for security groups.",
+          "commands": [
+            {
+              "label": {
+                "en": "Create the group and add the user",
+                "es": "Crear el grupo y añadir el usuario",
+                "zh": "创建组并添加用户",
+                "el": "Δημιουργία ομάδας και προσθήκη του χρήστη"
+              },
+              "note": {
+                "en": "",
+                "es": "",
+                "zh": "",
+                "el": ""
+              },
+              "command": "az ad group create --display-name az104-storage-readers --mail-nickname az104storagereaders --output table\naz ad group member add --group az104-storage-readers --member-id $(az ad user show --id \"$UPN\" --query id -o tsv)\naz ad group member list --group az104-storage-readers --query \"[].userPrincipalName\" -o tsv"
+            }
+          ],
+          "verification": {
+            "description": "Confirm the group contains the lab user",
+            "command": "az ad group member list --group az104-storage-readers --query \"[].userPrincipalName\" -o tsv | grep -q az104user && echo 'AZ104_VERIFIED: group membership ok' || (echo 'group empty' && exit 1)",
+            "expectContains": "AZ104_VERIFIED"
+          }
+        },
+        {
+          "id": "az104-3.3",
+          "title": "Assign the group Storage Blob Data Reader on the lab resource group",
+          "explanation": "RBAC scopes flow downward: a role at resource-group scope applies to everything inside it but is invisible at subscription level. Storage Blob Data * roles are the data-plane counterpart to management-plane roles like Contributor.",
+          "commands": [
+            {
+              "label": {
+                "en": "Create the scoped role assignment",
+                "es": "Crear la asignación de rol con ámbito",
+                "zh": "创建限定范围的角色分配",
+                "el": "Δημιουργία ανάθεσης ρόλου με εύρος"
+              },
+              "note": {
+                "en": "Assignments take a few minutes to propagate.",
+                "es": "Las asignaciones tardan unos minutos en propagarse.",
+                "zh": "分配需要几分钟才能生效。",
+                "el": "Οι αναθέσεις χρειάζονται λίγα λεπτά να διαδοθούν."
+              },
+              "command": "az role assignment create --assignee $(az ad group show --group az104-storage-readers --query id -o tsv) --role \"Storage Blob Data Reader\" --resource-group rg-az104-lab --output table"
+            }
+          ],
+          "verification": {
+            "description": "Confirm the role assignment exists at RG scope",
+            "command": "az role assignment list --resource-group rg-az104-lab --query \"[?roleDefinitionName=='Storage Blob Data Reader'].principalName\" -o tsv | grep -q . && echo 'AZ104_VERIFIED: role assigned at RG scope' || (echo 'no assignment found' && exit 1)",
+            "expectContains": "AZ104_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Delete the role assignment",
+          "command": "az role assignment delete --assignee $(az ad group show --group az104-storage-readers --query id -o tsv) --role \"Storage Blob Data Reader\" --resource-group rg-az104-lab"
+        },
+        {
+          "label": "Delete the group",
+          "command": "az ad group delete --group az104-storage-readers"
+        },
+        {
+          "label": "Delete the lab user",
+          "command": "az ad user delete --id $UPN"
+        }
+      ],
+      "teardownNote": "Deletes the assignment, group and user. Run it before re-running the lab (UPNs must be unique)."
+    },
+    {
+      "id": "az104-lab-4-appservice-aci",
+      "domainId": "az104-domain-3",
+      "number": "4",
+      "title": "App Service Web App & Azure Container Instances",
+      "summary": "Two of the four AZ-104 compute answers, side by side: a PaaS web app on a free F1 plan, and a per-second-billed container instance.",
+      "estimatedMinutes": 25,
+      "estimatedCost": "$0.00–$0.05 USD (F1 App Service plan is free; ACI bills per-second while running)",
+      "taskIds": [
+        "3.3",
+        "3.4"
+      ],
+      "skillIds": [
+        "Skill 3.3",
+        "Skill 3.4"
+      ],
+      "prerequisites": [
+        "Azure CLI installed (`az --version`)",
+        "An Azure subscription where you can create resource groups (`az login` complete)"
+      ],
+      "architectureDiagram": "Resource Group: rg-az104-lab\n    ├─ App Service Plan: plan-az104-<suffix> (F1 free)\n    │   └─ Web App: webapp-az104-<suffix>\n    └─ Container Instance: aci-az104 (aci-helloworld)",
+      "objectives": [
+        "Create a free F1 App Service plan",
+        "Deploy a Web App onto it",
+        "Run a public container with ACI"
+      ],
+      "steps": [
+        {
+          "id": "az104-4.1",
+          "title": "Create the F1 App Service plan",
+          "explanation": "The F1 (Free) tier shares infrastructure, sleeps when idle, and has no deployment slots — which is exactly why the exam asks when you must upgrade to Basic or Standard.",
+          "commands": [
+            {
+              "label": {
+                "en": "Create the plan",
+                "es": "Crear el plan",
+                "zh": "创建计划",
+                "el": "Δημιουργία πλάνου"
+              },
+              "note": {
+                "en": "F1 is free — 60 CPU-minutes/day shared quota.",
+                "es": "F1 es gratis — cuota compartida de 60 minutos de CPU al día.",
+                "zh": "F1 免费 — 每天共享 60 个 CPU 分钟配额。",
+                "el": "Το F1 είναι δωρεάν — κοινό όριο 60 λεπτών CPU/ημέρα."
+              },
+              "command": "export PLAN=plan-az104-$(openssl rand -hex 3)\naz appservice plan create --name $PLAN --resource-group rg-az104-lab --sku F1 --location ${LOC:-eastus} --output table\necho \"PLAN: $PLAN\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm the F1 plan exists",
+            "command": "az appservice plan list -g rg-az104-lab --query \"[?sku.tier=='Free'].name\" -o tsv | grep -q . && echo 'AZ104_VERIFIED: F1 plan created' || (echo 'no F1 plan' && exit 1)",
+            "expectContains": "AZ104_VERIFIED"
+          }
+        },
+        {
+          "id": "az104-4.2",
+          "title": "Deploy the Web App",
+          "explanation": "Web app names are global (they become <name>.azurewebsites.net). A default page is provisioned automatically; you can curl the printed hostname.",
+          "commands": [
+            {
+              "label": {
+                "en": "Create and probe the web app",
+                "es": "Crear y probar la web app",
+                "zh": "创建并探测 Web 应用",
+                "el": "Δημιουργία και δοκιμή της web app"
+              },
+              "note": {
+                "en": "",
+                "es": "",
+                "zh": "",
+                "el": ""
+              },
+              "command": "export APP=webapp-az104-$(openssl rand -hex 3)\naz webapp create --name $APP --resource-group rg-az104-lab --plan $PLAN --output table\naz webapp show -n $APP -g rg-az104-lab --query defaultHostName -o tsv"
+            }
+          ],
+          "verification": {
+            "description": "Confirm the web app is Running",
+            "command": "az webapp list -g rg-az104-lab --query \"[?state=='Running'].defaultHostName\" -o tsv | grep -q webapp-az104 && echo 'AZ104_VERIFIED: web app running' || (echo 'no running web app' && exit 1)",
+            "expectContains": "AZ104_VERIFIED"
+          }
+        },
+        {
+          "id": "az104-4.3",
+          "title": "Run a public container with ACI",
+          "explanation": "ACI is the per-second, no-orchestrator answer: one image, one DNS label, and Azure runs it. Compare the effort to the VM lab — that difference is most of the exam's compute-selection questions.",
+          "commands": [
+            {
+              "label": {
+                "en": "Create the container instance",
+                "es": "Crear la instancia de contenedor",
+                "zh": "创建容器实例",
+                "el": "Δημιουργία του container instance"
+              },
+              "note": {
+                "en": "aci-helloworld is Microsoft's tiny demo image.",
+                "es": "aci-helloworld es la imagen de demostración mínima de Microsoft.",
+                "zh": "aci-helloworld 是微软的最小演示镜像。",
+                "el": "Το aci-helloworld είναι το μικρό demo image της Microsoft."
+              },
+              "command": "az container create -g rg-az104-lab -n aci-az104 --image mcr.microsoft.com/azuredocs/aci-helloworld --dns-name-label aci-az104-$(openssl rand -hex 3) --ports 80 --location ${LOC:-eastus} --output table"
+            }
+          ],
+          "verification": {
+            "description": "Confirm the container reached Succeeded/Running",
+            "command": "az container show -g rg-az104-lab -n aci-az104 --query \"instanceView.state\" -o tsv | grep -qiE \"running|succeeded\" && echo 'AZ104_VERIFIED: container running' || (echo 'container not running' && exit 1)",
+            "expectContains": "AZ104_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Delete the container instance",
+          "command": "az container delete -g rg-az104-lab -n aci-az104 --yes"
+        },
+        {
+          "label": "Delete the web app and plan",
+          "command": "az webapp delete -g rg-az104-lab -n $APP 2>/dev/null; az appservice plan delete -g rg-az104-lab -n $PLAN --yes 2>/dev/null"
+        }
+      ],
+      "teardownNote": "ACI stops billing on delete; F1 plans are free but the web app name is held globally until deleted."
+    },
+    {
+      "id": "az104-lab-5-monitor",
+      "domainId": "az104-domain-5",
+      "number": "5",
+      "title": "Azure Monitor: Action Groups & Metric Alerts",
+      "summary": "Wire the full alert path once: metric signal → alert rule → action group → notification. The exam loves testing which hop was misconfigured.",
+      "estimatedMinutes": 20,
+      "estimatedCost": "$0.00 USD (metric alerts and action groups have no standing charge at this scale)",
+      "taskIds": [
+        "5.1"
+      ],
+      "skillIds": [
+        "Skill 5.1"
+      ],
+      "prerequisites": [
+        "Azure CLI installed (`az --version`)",
+        "An Azure subscription where you can create resource groups (`az login` complete)"
+      ],
+      "architectureDiagram": "Storage Account (lab 1)\n    └─ Metric: Transactions\n        └─ Alert Rule: alert-az104-tx\n            └─ Action Group: ag-az104 (email)",
+      "objectives": [
+        "Create an action group (the notification side)",
+        "Create a metric alert rule on the storage account",
+        "Inspect the alert linkage"
+      ],
+      "steps": [
+        {
+          "id": "az104-5.1",
+          "title": "Create the action group",
+          "explanation": "An action group is just a named set of receivers (email, SMS, webhook, Function). Alerts reference it by resource id — the most common real-world miss is an alert pointing at a deleted or empty action group.",
+          "commands": [
+            {
+              "label": {
+                "en": "Create the action group with an email receiver",
+                "es": "Crear el grupo de acciones con un receptor de email",
+                "zh": "创建带邮件接收者的操作组",
+                "el": "Δημιουργία ομάδας ενεργειών με παραλήπτη email"
+              },
+              "note": {
+                "en": "Use a throwaway address; nothing is actually sent in the lab.",
+                "es": "Usa una dirección desechable; no se envía nada realmente en el lab.",
+                "zh": "使用一次性地址；实验中不会真正发送。",
+                "el": "Χρησιμοποίησε μια προσωρινή διεύθυνση· δεν στέλνεται τίποτα στο lab."
+              },
+              "command": "az monitor action-group create -g rg-az104-lab -n ag-az104 --short-name az104ag --action email demo demo@example.com --output table"
+            }
+          ],
+          "verification": {
+            "description": "Confirm the action group exists with one receiver",
+            "command": "az monitor action-group list -g rg-az104-lab --query \"[?name=='ag-az104'].emailReceivers[0]\" -o json | grep -q demo && echo 'AZ104_VERIFIED: action group ready' || (echo 'action group missing receiver' && exit 1)",
+            "expectContains": "AZ104_VERIFIED"
+          }
+        },
+        {
+          "id": "az104-5.2",
+          "title": "Create the metric alert on the lab storage account",
+          "explanation": "Metric alerts evaluate numeric series (Transactions, Ingress, latency) every minute. The --condition grammar is `<aggregation> <metric> <op> <value>`; the alert needs the action group resource id, not its name.",
+          "commands": [
+            {
+              "label": {
+                "en": "Resolve ids and create the alert",
+                "es": "Resolver ids y crear la alerta",
+                "zh": "解析 id 并创建警报",
+                "el": "Επίλυση ids και δημιουργία ειδοποίησης"
+              },
+              "note": {
+                "en": "Fires on >5 total transactions in a 5-minute window.",
+                "es": "Se dispara con >5 transacciones totales en una ventana de 5 minutos.",
+                "zh": "在 5 分钟窗口内总事务数 >5 时触发。",
+                "el": "Ενεργοποιείται με >5 συνολικά transactions σε παράθυρο 5 λεπτών."
+              },
+              "command": "ST_ID=$(az storage account list -g rg-az104-lab --query \"[0].id\" -o tsv)\nAG_ID=$(az monitor action-group show -g rg-az104-lab -n ag-az104 --query id -o tsv)\naz monitor metrics alert create -n alert-az104-tx -g rg-az104-lab --scopes \"$ST_ID\" --condition \"total transactions > 5\" --window-size 5m --evaluation-frequency 1m --action \"$AG_ID\" --description \"Lab metric alert\" --output table"
+            }
+          ],
+          "verification": {
+            "description": "Confirm the alert rule exists and is enabled",
+            "command": "az monitor metrics alert list -g rg-az104-lab --query \"[?name=='alert-az104-tx' && enabled].name\" -o tsv | grep -q . && echo 'AZ104_VERIFIED: alert enabled' || (echo 'alert missing' && exit 1)",
+            "expectContains": "AZ104_VERIFIED"
+          }
+        },
+        {
+          "id": "az104-5.3",
+          "title": "Inspect the alert → action-group linkage",
+          "explanation": "Open the alert's `actions` list and confirm it references the action group resource id. If this list is empty the alert still evaluates — it just notifies nobody, which is the classic \"alert fired but no email\" exam scenario.",
+          "commands": [
+            {
+              "label": {
+                "en": "Show the linked action group",
+                "es": "Mostrar el grupo de acciones vinculado",
+                "zh": "显示关联的操作组",
+                "el": "Εμφάνιση της συνδεδεμένης ομάδας ενεργειών"
+              },
+              "note": {
+                "en": "",
+                "es": "",
+                "zh": "",
+                "el": ""
+              },
+              "command": "az monitor metrics alert show -g rg-az104-lab -n alert-az104-tx --query \"actions\" -o json"
+            }
+          ],
+          "verification": {
+            "description": "Confirm the alert links a non-empty actions list",
+            "command": "az monitor metrics alert show -g rg-az104-lab -n alert-az104-tx --query \"length(actions)\" -o tsv | grep -qx \"0\" && (echo 'no action group linked' && exit 1) || echo 'AZ104_VERIFIED: action group linked'",
+            "expectContains": "AZ104_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Delete the metric alert",
+          "command": "az monitor metrics alert delete -g rg-az104-lab -n alert-az104-tx 2>/dev/null; true"
+        },
+        {
+          "label": "Delete the action group",
+          "command": "az monitor action-group delete -g rg-az104-lab -n ag-az104 2>/dev/null; true"
+        }
+      ],
+      "teardownNote": "Both resources are free-standing; deleting them leaves your subscription untouched."
+    },
+    {
+      "id": "az104-lab-6-backup-vault",
+      "domainId": "az104-domain-5",
+      "number": "6",
+      "title": "Recovery Services Vault & VM Backup",
+      "summary": "Create the vault that holds backups, look at the built-in policy, and try to delete the vault — deliberately. Soft-delete makes that fail, which is the point.",
+      "estimatedMinutes": 20,
+      "estimatedCost": "~$0.00 USD (an empty Recovery Services vault has no standing charge)",
+      "taskIds": [
+        "5.3"
+      ],
+      "skillIds": [
+        "Skill 5.3"
+      ],
+      "prerequisites": [
+        "Azure CLI installed (`az --version`)",
+        "An Azure subscription where you can create resource groups (`az login` complete)"
+      ],
+      "architectureDiagram": "Recovery Services Vault: rsv-az104\n    ├─ Backup policy: DefaultPolicy / EnhancedPolicy\n    └─ (optional) Protected item: the lab 2 VM",
+      "objectives": [
+        "Create a Recovery Services vault",
+        "Review the default backup policy",
+        "Try to delete the vault and read the error"
+      ],
+      "steps": [
+        {
+          "id": "az104-6.1",
+          "title": "Create the vault",
+          "explanation": "Recovery Services vaults hold VM backup and site-recovery data. Soft-delete is ON by default: deleted backups are retained ~14 days, so a vault containing protection data refuses deletion.",
+          "commands": [
+            {
+              "label": {
+                "en": "Create the vault",
+                "es": "Crear el almacén",
+                "zh": "创建保管库",
+                "el": "Δημιουργία του vault"
+              },
+              "note": {
+                "en": "",
+                "es": "",
+                "zh": "",
+                "el": ""
+              },
+              "command": "az backup vault create -g rg-az104-lab -n rsv-az104 -l ${LOC:-eastus} --output table"
+            }
+          ],
+          "verification": {
+            "description": "Confirm the vault exists",
+            "command": "az backup vault show -g rg-az104-lab -n rsv-az104 --query name -o tsv | grep -q rsv-az104 && echo 'AZ104_VERIFIED: vault created' || (echo 'no vault' && exit 1)",
+            "expectContains": "AZ104_VERIFIED"
+          }
+        },
+        {
+          "id": "az104-6.2",
+          "title": "Review the default backup policy",
+          "explanation": "Every vault ships a DefaultPolicy (daily snapshot, 30-day retention). `az backup protection enable-for-vm` binds a VM to a policy — protected items are what block vault deletion.",
+          "commands": [
+            {
+              "label": {
+                "en": "List the vault's backup policies",
+                "es": "Listar las directivas de copia del almacén",
+                "zh": "列出保管库的备份策略",
+                "el": "Λίστα πολιτικών backup του vault"
+              },
+              "note": {
+                "en": "",
+                "es": "",
+                "zh": "",
+                "el": ""
+              },
+              "command": "az backup policy list -g rg-az104-lab -v rsv-az104 --query \"[].{name:name,workload:workloadType}\" -o table\naz backup policy show -g rg-az104-lab -v rsv-az104 -n DefaultPolicy --query \"properties.{schedule:schedulePolicy.scheduleRunTimes,retention:retentionPolicy.dailySchedule.retentionDuration.count}\" -o json 2>/dev/null | head -20"
+            }
+          ],
+          "verification": {
+            "description": "Confirm DefaultPolicy exists",
+            "command": "az backup policy list -g rg-az104-lab -v rsv-az104 --query \"[?name=='DefaultPolicy'].name\" -o tsv | grep -q . && echo 'AZ104_VERIFIED: DefaultPolicy present' || (echo 'no DefaultPolicy' && exit 1)",
+            "expectContains": "AZ104_VERIFIED"
+          }
+        },
+        {
+          "id": "az104-6.3",
+          "title": "Attempt vault deletion and read the soft-delete error",
+          "explanation": "Empty vaults delete cleanly. If you enabled protection for the lab 2 VM, deletion is refused — soft-delete retains recovery points 14 days. Fix: disable protection, then wait or purge the soft-deleted items.",
+          "commands": [
+            {
+              "label": {
+                "en": "Try deleting the vault",
+                "es": "Intentar borrar el almacén",
+                "zh": "尝试删除保管库",
+                "el": "Προσπάθεια διαγραφής του vault"
+              },
+              "note": {
+                "en": "Expect success here — the vault is empty. The message changes once items are protected.",
+                "es": "Aquí debería funcionar — el almacén está vacío. El mensaje cambia cuando hay elementos protegidos.",
+                "zh": "此处应能成功 — 保管库是空的。一旦有受保护项，报错内容就会改变。",
+                "el": "Εδώ αναμένεται επιτυχία — το vault είναι άδειο. Το μήνυμα αλλάζει μόλις υπάρξουν προστατευμένα στοιχεία."
+              },
+              "command": "az backup vault delete -g rg-az104-lab -n rsv-az104 -y && echo \"deleted (empty vault)\" || echo \"deletion refused — protected items inside\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm the vault is gone or protected",
+            "command": "az backup vault show -g rg-az104-lab -n rsv-az104 -o none 2>/dev/null && echo 'still present (protected)' || echo 'AZ104_VERIFIED: vault deleted or absent'",
+            "expectContains": "AZ104_VERIFIED"
+          }
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Disable backup protection if enabled",
+          "command": "az backup protection disable -g rg-az104-net --vault-name rsv-az104 -c \"rg-az104-net;vnet-vm\" -i vnet-vm --backup-management-type AzureIaasVM --workload-type VM --delete-backup-data true 2>/dev/null; true"
+        },
+        {
+          "label": "Delete the vault (fails if items remain protected — by design!)",
+          "command": "az backup vault delete -g rg-az104-lab -n rsv-az104 --yes 2>/dev/null || az backup vault delete -g rg-az104-lab -n rsv-az104 2>/dev/null; true"
+        }
+      ],
+      "teardownNote": "The vault is empty, so it deletes for real. If you enabled protection in lab 2, disable it first (the teardown lists the disable command)."
     }
   ],
   "decisionPractice": {
@@ -347,6 +889,54 @@
           ],
           "correctIndex": 1,
           "takeaway": "Tier by retrieval latency, not just storage price: Hot/Cool/Cold read instantly; Archive rehydrates in hours. LRS unless the scenario states a durability or DR requirement."
+        }
+      ]
+    },
+    "az104-lab-3-identity-rbac": {
+      "scenarios": [
+        {
+          "id": "az104-dp-2",
+          "prompt": "A contractor's engagement ends Friday. They belong to group \"az104-storage-readers\" with Blob Data Reader on the RG. What is the cleanest way to revoke access?",
+          "options": [
+            {
+              "label": "Delete the role assignment",
+              "explanation": "That revokes access for EVERYONE in the group, not just the contractor."
+            },
+            {
+              "label": "Remove the contractor from the group",
+              "explanation": "Group membership is the unit of assignment — one removal revokes exactly that user."
+            },
+            {
+              "label": "Delete the contractor's user account",
+              "explanation": "Destroys audit trail and any other assignments; group removal is sufficient."
+            }
+          ],
+          "correctIndex": 1,
+          "takeaway": "Assign to groups, manage memberships — the \"remove from group\" pattern is why group-based RBAC wins."
+        }
+      ]
+    },
+    "az104-lab-4-appservice-aci": {
+      "scenarios": [
+        {
+          "id": "az104-dp-3",
+          "prompt": "Two workloads ship Friday: a public REST API that must scale under load, and a nightly invoice-rendering container that runs 30 min then exits. Which pairing minimizes cost and ops?",
+          "options": [
+            {
+              "label": "Both on ACI",
+              "explanation": "ACI has no scale-out or always-on web semantics for a public API."
+            },
+            {
+              "label": "API on App Service, batch job on ACI",
+              "explanation": "App Service gives the API scaling + always-on; ACI bills the batch per-second with no idle cost."
+            },
+            {
+              "label": "Both on VMs in an availability set",
+              "explanation": "Maximum ops overhead and idle billing — correct answers exist but this is the expensive one."
+            }
+          ],
+          "correctIndex": 1,
+          "takeaway": "Match the compute shape: always-on+scaling → App Service; short-lived → ACI."
         }
       ]
     }
@@ -417,6 +1007,160 @@
       ],
       "correctIndex": 1,
       "takeaway": "Match the service to the workload shape: ACI for ephemeral containers, App Service for web workloads, AKS for orchestration, VMs only when you need full OS control."
+    },
+    {
+      "id": "az104-tq-4",
+      "domainId": "az104-domain-1",
+      "topic": "Resource locks",
+      "prompt": "A user has the Contributor role on a resource group but gets \"denied\" deleting a VM inside it. Nothing changed in RBAC. What is the most likely cause?",
+      "options": [
+        {
+          "label": "The VM is stopped and must be deallocated first",
+          "explanation": "Stopped state has no effect on delete permission."
+        },
+        {
+          "label": "A ReadOnly or Delete lock on the VM or its resource group",
+          "explanation": "Locks apply to ALL principals including Contributor/Owner — they sit outside RBAC and are the classic gotcha."
+        },
+        {
+          "label": "RBAC assignments take 24 hours",
+          "explanation": "Propagation takes minutes, not a day."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Locks override RBAC for everyone. When \"Contributor can't delete\", look for locks on the resource, its RG, or the subscription."
+    },
+    {
+      "id": "az104-tq-5",
+      "domainId": "az104-domain-1",
+      "topic": "RBAC scope direction",
+      "prompt": "A developer was assigned Reader on resource group \"rg-app\" only. They can read everything in rg-app but say they cannot see the subscription's other resource groups. Is this expected?",
+      "options": [
+        {
+          "label": "No — RG scope always includes the whole subscription",
+          "explanation": "Scopes inherit downward, never upward."
+        },
+        {
+          "label": "Yes — scope flows down, not up; give Reader at subscription scope to see other RGs",
+          "explanation": "RG-scope Reader covers resources inside rg-app only. Seeing sibling RGs requires a subscription-scope (or management-group) assignment."
+        },
+        {
+          "label": "No — this means the assignment failed",
+          "explanation": "The assignment works exactly as scoped."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Scope direction is one-way: management group → subscription → resource group → resource. To see siblings, assign higher."
+    },
+    {
+      "id": "az104-tq-6",
+      "domainId": "az104-domain-2",
+      "topic": "Archive tier rehydration",
+      "prompt": "A lifecycle rule moved blobs to Archive after 30 days. A user now needs one file urgently but the download button is disabled. What must happen first?",
+      "options": [
+        {
+          "label": "Copy it to Hot tier (rehydration can take hours)",
+          "explanation": "Archive blobs are offline: rehydrate to Hot/Cool (or read via a copied blob) — standard priority takes hours, not seconds."
+        },
+        {
+          "label": "Enable anonymous read access",
+          "explanation": "Access level is unrelated to the online/offline tier state."
+        },
+        {
+          "label": "Pay a one-time retrieval fee and it unlocks instantly",
+          "explanation": "There is no instant unlock — only priority (Standard vs High) on rehydration."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Archive = offline storage. \"Instant retrieval\" requirements always rule Archive out — a favorite exam trap."
+    },
+    {
+      "id": "az104-tq-7",
+      "domainId": "az104-domain-3",
+      "topic": "App Service deployment slots",
+      "prompt": "A web app on an F1 (Free) App Service plan needs a staging slot for zero-downtime deploys. The \"Add slot\" button is unavailable. Why?",
+      "options": [
+        {
+          "label": "Slots require a Standard-tier plan or higher",
+          "explanation": "Deployment slots are a Standard+ feature — F1/Shared and Basic cannot create them."
+        },
+        {
+          "label": "Only one app per F1 plan is allowed",
+          "explanation": "Multiple apps can share a plan; slots are a separate feature flag by tier."
+        },
+        {
+          "label": "The app must first be stopped",
+          "explanation": "Slots can be added while the app runs — on a paid tier."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Know the tier feature gates: slots + autoscale + backups = Standard; custom domains need Basic+."
+    },
+    {
+      "id": "az104-tq-8",
+      "domainId": "az104-domain-4",
+      "topic": "VNet peering transitivity",
+      "prompt": "VNet A is peered with VNet B, and VNet B is peered with VNet C. A VM in A cannot reach a VM in C. Is peering broken?",
+      "options": [
+        {
+          "label": "Yes — peering is transitive",
+          "explanation": "It is deliberately non-transitive; each hop needs its own peering."
+        },
+        {
+          "label": "No — peering is non-transitive; add A↔C or route via an NVA/hub in B",
+          "explanation": "Spoke-to-spoke needs direct peering or a transit device — the hub-spoke exam pattern."
+        },
+        {
+          "label": "No — just open the NSGs",
+          "explanation": "NSGs filter traffic but cannot create a route where peering is absent."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Peering does not chain. For transitivity, use hub-spoke with a gateway/NVA — or peer every pair."
+    },
+    {
+      "id": "az104-tq-9",
+      "domainId": "az104-domain-5",
+      "topic": "Vault deletion & soft-delete",
+      "prompt": "You try to delete a Recovery Services vault that backed up a VM last week. Deletion fails with \"vault cannot be deleted as there are existing resources\". The VM was already deleted. Why?",
+      "options": [
+        {
+          "label": "The vault is immutable and must wait 30 days",
+          "explanation": "Not immutability — retained backup items."
+        },
+        {
+          "label": "Soft-delete retains the VM's recovery points ~14 days; disable protection/soft-delete and purge, then delete",
+          "explanation": "Deleting the source VM does not delete its backup items — soft-delete keeps them recoverable, which blocks vault deletion until purged."
+        },
+        {
+          "label": "The vault must be emptied via the portal only",
+          "explanation": "CLI can disable protection and purge too; the block is retention, not tooling."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Soft-delete is a recovery feature that becomes a deletion blocker. Expect it in every backup exam question."
+    },
+    {
+      "id": "az104-tq-10",
+      "domainId": "az104-domain-5",
+      "topic": "Alert → action-group linkage",
+      "prompt": "A metric alert shows \"Fired\" in the portal history, but nobody received an email. The action group exists and has the right receiver. What is the FIRST thing to check?",
+      "options": [
+        {
+          "label": "That the alert rule's actions list actually references the action group id",
+          "explanation": "Evaluation and notification are separate links — an alert can fire with zero or wrong action references."
+        },
+        {
+          "label": "That the receiver email is verified",
+          "explanation": "Azure action-group email receivers do not require verification (unlike SNS)."
+        },
+        {
+          "label": "That the alert severity is high enough",
+          "explanation": "Severity is a label for triage — it does not gate notification delivery."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Fired ≠ notified. The alert→action-group reference is the link that silently goes missing."
     }
   ],
   "alignment": {
@@ -440,8 +1184,18 @@
           "shortTitle": "Identidades y gobernanza",
           "description": "Microsoft Entra ID, RBAC, suscripciones, grupos de administración, grupos de recursos, etiquetas y directivas.",
           "tasks": {
-            "1.1": "Administrar usuarios y grupos de Microsoft Entra ID y asignaciones de RBAC.",
-            "1.2": "Organizar suscripciones y recursos con grupos de recursos y etiquetas."
+            "1.1": {
+              "title": "Administrar usuarios, grupos y asignaciones RBAC de Microsoft Entra ID."
+            },
+            "1.2": {
+              "title": "Organizar suscripciones y recursos con grupos de recursos y etiquetas."
+            },
+            "1.3": {
+              "title": "Configurar presupuestos y alertas de costes; interpretar el análisis de costes."
+            },
+            "1.4": {
+              "title": "Organizar suscripciones con grupos de administración y Azure Policy."
+            }
           }
         },
         "az104-domain-2": {
@@ -449,8 +1203,18 @@
           "shortTitle": "Almacenamiento",
           "description": "Cuentas de almacenamiento, contenedores de blobs, niveles de acceso, redundancia y firmas de acceso compartido.",
           "tasks": {
-            "2.1": "Crear y configurar cuentas de almacenamiento y contenedores de blobs.",
-            "2.2": "Elegir redundancia (LRS/ZRS/GRS) y niveles de acceso para los datos."
+            "2.1": {
+              "title": "Crear y configurar cuentas de almacenamiento y contenedores de blobs."
+            },
+            "2.2": {
+              "title": "Elegir redundancia (LRS/ZRS/GRS) y niveles de acceso para los datos."
+            },
+            "2.3": {
+              "title": "Mover datos con AzCopy y Storage Explorer; reglas de ciclo de vida."
+            },
+            "2.4": {
+              "title": "Configurar recursos compartidos de Azure Files y File Sync (SMB)."
+            }
           }
         },
         "az104-domain-3": {
@@ -458,8 +1222,21 @@
           "shortTitle": "Cómputo",
           "description": "Máquinas virtuales, opciones de disponibilidad, Azure App Service y servicios de contenedores.",
           "tasks": {
-            "3.1": "Aprovisionar y dimensionar máquinas virtuales con acceso SSH.",
-            "3.2": "Elegir entre VMs, App Service, ACI y AKS para una carga de trabajo."
+            "3.1": {
+              "title": "Aprovisionar y dimensionar máquinas virtuales con acceso SSH."
+            },
+            "3.2": {
+              "title": "Elegir entre VMs, App Service, ACI y AKS para una carga de trabajo."
+            },
+            "3.3": {
+              "title": "Implementar una Web App en un plan de App Service."
+            },
+            "3.4": {
+              "title": "Ejecutar un contenedor con Azure Container Instances."
+            },
+            "3.5": {
+              "title": "Escalado y disponibilidad: VMSS, zonas de disponibilidad, conjuntos de disponibilidad."
+            }
           }
         },
         "az104-domain-4": {
@@ -467,8 +1244,18 @@
           "shortTitle": "Redes",
           "description": "VNets, subredes, NSGs, emparejamiento, DNS, VPN Gateway y ExpressRoute.",
           "tasks": {
-            "4.1": "Crear VNets, subredes y reglas de grupos de seguridad de red.",
-            "4.2": "Solucionar problemas de reglas efectivas de NSG y tablas de rutas."
+            "4.1": {
+              "title": "Crear VNets, subredes y reglas de grupos de seguridad de red."
+            },
+            "4.2": {
+              "title": "Solucionar reglas efectivas de NSG y tablas de rutas."
+            },
+            "4.3": {
+              "title": "Configurar emparejamiento de VNet y zonas privadas de Azure DNS."
+            },
+            "4.4": {
+              "title": "Elegir entre Load Balancer y Application Gateway."
+            }
           }
         },
         "az104-domain-5": {
@@ -476,7 +1263,18 @@
           "shortTitle": "Supervisión y copia de seguridad",
           "description": "Azure Monitor, Log Analytics, alertas, Azure Backup y almacenes de Recovery Services.",
           "tasks": {
-            "5.1": "Configurar alertas e interpretar métricas de Azure Monitor."
+            "5.1": {
+              "title": "Configurar alertas e interpretar métricas de Azure Monitor."
+            },
+            "5.2": {
+              "title": "Consultar registros con KQL en áreas de trabajo de Log Analytics."
+            },
+            "5.3": {
+              "title": "Proteger una VM con una directiva de copia de seguridad de un almacén de Recovery Services."
+            },
+            "5.4": {
+              "title": "Comprender la eliminación temporal: por qué un almacén con elementos protegidos no se puede eliminar."
+            }
           }
         }
       },
@@ -603,6 +1401,174 @@
               "consoleLabel": "Abrir VMs en Azure Portal"
             }
           }
+        },
+        "az104-lab-3-identity-rbac": {
+          "title": "Usuarios, grupos y RBAC de Microsoft Entra ID",
+          "summary": "Crea un usuario de prueba, añádelo a un grupo y otorga a ese grupo un rol con ámbito — el patrón que usan los tenants reales en lugar de asignaciones por usuario.",
+          "objectives": [
+            "Crear un usuario de prueba en Microsoft Entra ID",
+            "Crear un grupo de seguridad y añadir el usuario",
+            "Asignar al grupo un rol RBAC con ámbito"
+          ],
+          "teardownNote": "Elimina la asignación, el grupo y el usuario. Ejecútalo antes de repetir el lab (los UPN deben ser únicos).",
+          "steps": {
+            "az104-3.1": {
+              "title": "Crear el usuario de prueba en tu tenant",
+              "explanation": "El nombre principal de usuario debe ser único en tu tenant. Derivamos el dominio del tenant de tu cuenta con sesión iniciada y desactivamos el cambio obligatorio de contraseña para que el usuario siga siendo utilizable.",
+              "commands": [
+                {
+                  "label": "Derivar el dominio del tenant y crear el usuario",
+                  "note": "El UPN impreso se reutiliza en pasos posteriores — mantén la shell abierta."
+                }
+              ]
+            },
+            "az104-3.2": {
+              "title": "Crear un grupo de seguridad y añadir el usuario",
+              "explanation": "La asignación por grupo es el patrón gestionado: los usuarios entran y salen de grupos mientras la asignación de rol permanece estable. mail-nickname es obligatorio incluso para grupos de seguridad.",
+              "commands": [
+                {
+                  "label": "Crear el grupo y añadir el usuario",
+                  "note": ""
+                }
+              ]
+            },
+            "az104-3.3": {
+              "title": "Asignar al grupo Storage Blob Data Reader en el grupo de recursos del lab",
+              "explanation": "Los ámbitos RBAC fluyen hacia abajo: un rol con ámbito de grupo de recursos aplica a todo su contenido pero es invisible a nivel de suscripción. Los roles Storage Blob Data * son el equivalente de plano de datos de roles de plano de administración como Contributor.",
+              "commands": [
+                {
+                  "label": "Crear la asignación de rol con ámbito",
+                  "note": "Las asignaciones tardan unos minutos en propagarse."
+                }
+              ]
+            }
+          }
+        },
+        "az104-lab-4-appservice-aci": {
+          "title": "Web App de App Service y Azure Container Instances",
+          "summary": "Dos de las cuatro respuestas de cómputo de AZ-104, lado a lado: una web app PaaS en un plan F1 gratuito y una instancia de contenedor con facturación por segundo.",
+          "objectives": [
+            "Crear un plan F1 gratuito de App Service",
+            "Implementar una Web App en él",
+            "Ejecutar un contenedor público con ACI"
+          ],
+          "teardownNote": "ACI deja de facturar al eliminarse; los planes F1 son gratis pero el nombre de la web app queda reservado globalmente hasta borrarla.",
+          "steps": {
+            "az104-4.1": {
+              "title": "Crear el plan F1 de App Service",
+              "explanation": "El nivel F1 (Gratis) comparte infraestructura, se suspende en reposo y no tiene deployment slots — justo por eso el examen pregunta cuándo hay que subir a Basic o Standard.",
+              "commands": [
+                {
+                  "label": "Crear el plan",
+                  "note": "F1 es gratis — cuota compartida de 60 minutos de CPU al día."
+                }
+              ]
+            },
+            "az104-4.2": {
+              "title": "Implementar la Web App",
+              "explanation": "Los nombres de web app son globales (se convierten en <nombre>.azurewebsites.net). Se aprovisiona una página por defecto automáticamente; puedes hacer curl al hostname impreso.",
+              "commands": [
+                {
+                  "label": "Crear y probar la web app",
+                  "note": ""
+                }
+              ]
+            },
+            "az104-4.3": {
+              "title": "Ejecutar un contenedor público con ACI",
+              "explanation": "ACI es la respuesta por-segundo y sin orquestador: una imagen, una etiqueta DNS y Azure la ejecuta. Compara el esfuerzo con el lab de VM — esa diferencia es la mayoría de las preguntas de selección de cómputo del examen.",
+              "commands": [
+                {
+                  "label": "Crear la instancia de contenedor",
+                  "note": "aci-helloworld es la imagen de demostración mínima de Microsoft."
+                }
+              ]
+            }
+          }
+        },
+        "az104-lab-5-monitor": {
+          "title": "Azure Monitor: grupos de acciones y alertas de métricas",
+          "summary": "Cablea la ruta completa de alerta una vez: señal de métrica → regla de alerta → grupo de acciones → notificación. Al examen le encanta probar qué salto estaba mal configurado.",
+          "objectives": [
+            "Crear un grupo de acciones (el lado de notificación)",
+            "Crear una regla de alerta de métricas en la cuenta de almacenamiento",
+            "Inspeccionar el enlace de la alerta"
+          ],
+          "teardownNote": "Ambos recursos son independientes; borrarlos deja tu suscripción intacta.",
+          "steps": {
+            "az104-5.1": {
+              "title": "Crear el grupo de acciones",
+              "explanation": "Un grupo de acciones es solo un conjunto nombrado de receptores (email, SMS, webhook, Function). Las alertas lo referencian por id de recurso — el fallo más común en el mundo real es una alerta apuntando a un grupo de acciones borrado o vacío.",
+              "commands": [
+                {
+                  "label": "Crear el grupo de acciones con un receptor de email",
+                  "note": "Usa una dirección desechable; no se envía nada realmente en el lab."
+                }
+              ]
+            },
+            "az104-5.2": {
+              "title": "Crear la alerta de métrica en la cuenta de almacenamiento del lab",
+              "explanation": "Las alertas de métricas evalúan series numéricas (Transactions, Ingress, latencia) cada minuto. La gramática de --condition es `<agregación> <métrica> <op> <valor>`; la alerta necesita el id de recurso del grupo de acciones, no su nombre.",
+              "commands": [
+                {
+                  "label": "Resolver ids y crear la alerta",
+                  "note": "Se dispara con >5 transacciones totales en una ventana de 5 minutos."
+                }
+              ]
+            },
+            "az104-5.3": {
+              "title": "Inspeccionar el enlace alerta → grupo de acciones",
+              "explanation": "Abre la lista `actions` de la alerta y confirma que referencia el id de recurso del grupo de acciones. Si está vacía la alerta sigue evaluándose — solo que no notifica a nadie, el clásico escenario de examen \"la alerta se disparó pero no llegó email\".",
+              "commands": [
+                {
+                  "label": "Mostrar el grupo de acciones vinculado",
+                  "note": ""
+                }
+              ]
+            }
+          }
+        },
+        "az104-lab-6-backup-vault": {
+          "title": "Almacén de Recovery Services y copia de seguridad de VM",
+          "summary": "Crea el almacén que guarda las copias, revisa la directiva integrada e intenta borrar el almacén — deliberadamente. La eliminación temporal lo hace fallar, y ese es el punto.",
+          "objectives": [
+            "Crear un almacén de Recovery Services",
+            "Revisar la directiva de copia de seguridad por defecto",
+            "Intentar borrar el almacén y leer el error"
+          ],
+          "teardownNote": "El almacén está vacío, así que se borra de verdad. Si activaste protección en el lab 2, desactívala primero (el teardown lista el comando).",
+          "steps": {
+            "az104-6.1": {
+              "title": "Crear el almacén",
+              "explanation": "Los almacenes de Recovery Services guardan copias de VM y datos de site-recovery. La eliminación temporal está ACTIVADA por defecto: las copias borradas se retienen ~14 días, así que un almacén con datos de protección rechaza el borrado.",
+              "commands": [
+                {
+                  "label": "Crear el almacén",
+                  "note": ""
+                }
+              ]
+            },
+            "az104-6.2": {
+              "title": "Revisar la directiva por defecto",
+              "explanation": "Cada almacén incluye una DefaultPolicy (instantánea diaria, retención de 30 días). `az backup protection enable-for-vm` vincula una VM a una directiva — los elementos protegidos son lo que bloquea el borrado del almacén.",
+              "commands": [
+                {
+                  "label": "Listar las directivas de copia del almacén",
+                  "note": ""
+                }
+              ]
+            },
+            "az104-6.3": {
+              "title": "Intentar borrar el almacén y leer el error de eliminación temporal",
+              "explanation": "Los almacenes vacíos se borran sin problema. Si activaste protección para la VM del lab 2, el borrado se rechaza — la eliminación temporal retiene los puntos de recuperación 14 días. Solución: desactivar la protección y esperar o purgar los elementos eliminados.",
+              "commands": [
+                {
+                  "label": "Intentar borrar el almacén",
+                  "note": "Aquí debería funcionar — el almacén está vacío. El mensaje cambia cuando hay elementos protegidos."
+                }
+              ]
+            }
+          }
         }
       },
       "decisionPractice": {
@@ -630,6 +1596,46 @@
               ],
               "takeaway": "Elige el nivel por latencia de recuperación, no solo por precio de almacenamiento: Hot/Cool/Cold se leen al instante; Archive tarda horas en rehidratar. LRS salvo que el escenario exija durabilidad o DR."
             }
+          }
+        },
+        "az104-lab-3-identity-rbac": {
+          "az104-dp-2": {
+            "prompt": "La relación con un contratista termina el viernes. Pertenece al grupo \"az104-storage-readers\" con Blob Data Reader en el RG. ¿Cuál es la forma más limpia de revocar el acceso?",
+            "options": [
+              {
+                "label": "Eliminar la asignación de rol",
+                "explanation": "Eso revoca el acceso para TODOS en el grupo, no solo para el contratista."
+              },
+              {
+                "label": "Quitar al contratista del grupo",
+                "explanation": "La pertenencia al grupo es la unidad de asignación — una eliminación revoca exactamente a ese usuario."
+              },
+              {
+                "label": "Eliminar la cuenta del contratista",
+                "explanation": "Destruye la pista de auditoría y otras asignaciones; basta con quitarlo del grupo."
+              }
+            ],
+            "takeaway": "Asigna a grupos, gestiona membresías — el patrón \"quitar del grupo\" es por lo que gana el RBAC basado en grupos."
+          }
+        },
+        "az104-lab-4-appservice-aci": {
+          "az104-dp-3": {
+            "prompt": "Dos cargas se entregan el viernes: una API REST pública que debe escalar bajo carga, y un contenedor de renderizado de facturas que corre 30 min por noche y termina. ¿Qué combinación minimiza coste y operaciones?",
+            "options": [
+              {
+                "label": "Ambos en ACI",
+                "explanation": "ACI no tiene escalado horizontal ni semántica always-on web para una API pública."
+              },
+              {
+                "label": "API en App Service, trabajo por lotes en ACI",
+                "explanation": "App Service da a la API escalado + always-on; ACI factura el batch por segundo sin coste en reposo."
+              },
+              {
+                "label": "Ambos en VMs en un conjunto de disponibilidad",
+                "explanation": "Máxima sobrecarga operativa y facturación en reposo — hay respuestas correctas pero esta es la cara."
+              }
+            ],
+            "takeaway": "Ajusta la forma de cómputo: always-on+escalado → App Service; efímero → ACI."
           }
         }
       },
@@ -690,6 +1696,1005 @@
             }
           ],
           "takeaway": "Ajusta el servicio a la forma de la carga: ACI para contenedores efímeros, App Service para cargas web, AKS para orquestación, VMs solo cuando necesites control total del SO."
+        },
+        "az104-tq-4": {
+          "topic": "Bloqueos de recursos",
+          "prompt": "Un usuario tiene el rol Contributor en un grupo de recursos pero recibe \"denegado\" al borrar una VM dentro. Nada cambió en RBAC. ¿Cuál es la causa más probable?",
+          "options": [
+            {
+              "label": "La VM está detenida y hay que desasignarla primero",
+              "explanation": "El estado detenido no afecta el permiso de borrado."
+            },
+            {
+              "label": "Un bloqueo ReadOnly o Delete en la VM o su grupo de recursos",
+              "explanation": "Los bloqueos aplican a TODOS los principales, incluido Contributor/Owner — están fuera del RBAC y son la trampa clásica."
+            },
+            {
+              "label": "Las asignaciones RBAC tardan 24 horas",
+              "explanation": "La propagación tarda minutos, no un día."
+            }
+          ],
+          "takeaway": "Los bloqueos anulan el RBAC para todos. Cuando \"Contributor no puede borrar\", busca bloqueos en el recurso, su RG o la suscripción."
+        },
+        "az104-tq-5": {
+          "topic": "Dirección del ámbito RBAC",
+          "prompt": "A un desarrollador le asignaron Reader solo en el grupo de recursos \"rg-app\". Puede leer todo dentro de rg-app pero dice que no ve los demás grupos de recursos de la suscripción. ¿Es esperado?",
+          "options": [
+            {
+              "label": "No — el ámbito de RG siempre incluye toda la suscripción",
+              "explanation": "Los ámbitos heredan hacia abajo, nunca hacia arriba."
+            },
+            {
+              "label": "Sí — el ámbito fluye hacia abajo, no hacia arriba; asigna Reader a nivel de suscripción para ver otros RG",
+              "explanation": "Reader a nivel de RG cubre solo los recursos dentro de rg-app. Ver RG hermanos requiere una asignación a nivel de suscripción (o grupo de administración)."
+            },
+            {
+              "label": "No — significa que la asignación falló",
+              "explanation": "La asignación funciona exactamente con el ámbito dado."
+            }
+          ],
+          "takeaway": "La dirección del ámbito es unidireccional: grupo de administración → suscripción → grupo de recursos → recurso. Para ver elementos hermanos, asigna más arriba."
+        },
+        "az104-tq-6": {
+          "topic": "Rehidratación del nivel Archive",
+          "prompt": "Una regla de ciclo de vida movió blobs a Archive tras 30 días. Un usuario necesita un archivo urgente pero el botón de descarga está deshabilitado. ¿Qué debe ocurrir primero?",
+          "options": [
+            {
+              "label": "Copiarlo al nivel Hot (la rehidratación puede tardar horas)",
+              "explanation": "Los blobs en Archive están offline: rehidrata a Hot/Cool (o lee mediante un blob copiado) — la prioridad estándar tarda horas, no segundos."
+            },
+            {
+              "label": "Habilitar acceso de lectura anónimo",
+              "explanation": "El nivel de acceso es independiente del estado online/offline del nivel."
+            },
+            {
+              "label": "Pagar una tarifa única y se desbloquea al instante",
+              "explanation": "No hay desbloqueo instantáneo — solo prioridad (Standard vs High) en la rehidratación."
+            }
+          ],
+          "takeaway": "Archive = almacenamiento offline. Los requisitos de \"recuperación instantánea\" siempre descartan Archive — una trampa favorita del examen."
+        },
+        "az104-tq-7": {
+          "topic": "Deployment slots de App Service",
+          "prompt": "Una web app en un plan F1 (Gratis) necesita un slot de staging para despliegues sin tiempo de inactividad. El botón \"Add slot\" no está disponible. ¿Por qué?",
+          "options": [
+            {
+              "label": "Los slots requieren un plan de nivel Standard o superior",
+              "explanation": "Los deployment slots son una característica Standard+ — F1/Shared y Basic no pueden crearlos."
+            },
+            {
+              "label": "Solo se permite una app por plan F1",
+              "explanation": "Varias apps pueden compartir un plan; los slots son una característica aparte según el nivel."
+            },
+            {
+              "label": "La app debe detenerse primero",
+              "explanation": "Los slots pueden añadirse con la app en ejecución — en un nivel de pago."
+            }
+          ],
+          "takeaway": "Conoce las puertas por nivel: slots + autoscale + backups = Standard; dominios personalizados requieren Basic+."
+        },
+        "az104-tq-8": {
+          "topic": "Transitividad del emparejamiento VNet",
+          "prompt": "La VNet A está emparejada con la VNet B, y la VNet B con la VNet C. Una VM en A no alcanza una VM en C. ¿Está roto el emparejamiento?",
+          "options": [
+            {
+              "label": "Sí — el emparejamiento es transitivo",
+              "explanation": "Es deliberadamente no transitivo; cada salto necesita su propio emparejamiento."
+            },
+            {
+              "label": "No — el emparejamiento no es transitivo; añade A↔C o enruta vía un NVA/hub en B",
+              "explanation": "Spoke-a-spoke necesita emparejamiento directo o un dispositivo de tránsito — el patrón hub-spoke del examen."
+            },
+            {
+              "label": "No — solo abre los NSG",
+              "explanation": "Los NSG filtran tráfico pero no pueden crear una ruta donde falta el emparejamiento."
+            }
+          ],
+          "takeaway": "El emparejamiento no encadena. Para transitividad usa hub-spoke con un gateway/NVA — o empareja cada par."
+        },
+        "az104-tq-9": {
+          "topic": "Borrado de almacén y eliminación temporal",
+          "prompt": "Intentas borrar un almacén de Recovery Services que hizo copia de una VM la semana pasada. El borrado falla con \"vault cannot be deleted as there are existing resources\". La VM ya fue eliminada. ¿Por qué?",
+          "options": [
+            {
+              "label": "El almacén es inmutable y hay que esperar 30 días",
+              "explanation": "No es inmutabilidad — son elementos de copia retenidos."
+            },
+            {
+              "label": "La eliminación temporal retiene los puntos de recuperación de la VM ~14 días; desactiva protección/soft-delete y purga, luego borra",
+              "explanation": "Borrar la VM de origen no borra sus elementos de copia — la eliminación temporal los mantiene recuperables, lo que bloquea el borrado del almacén hasta purgarlos."
+            },
+            {
+              "label": "El almacén solo puede vaciarse desde el portal",
+              "explanation": "La CLI también puede desactivar la protección y purgar; el bloqueo es la retención, no la herramienta."
+            }
+          ],
+          "takeaway": "La eliminación temporal es una característica de recuperación que se convierte en bloqueador del borrado. Espérala en toda pregunta de copias de seguridad del examen."
+        },
+        "az104-tq-10": {
+          "topic": "Enlace alerta → grupo de acciones",
+          "prompt": "Una alerta de métrica muestra \"Fired\" en el historial del portal, pero nadie recibió email. El grupo de acciones existe y tiene el receptor correcto. ¿Qué es lo PRIMERO que hay que revisar?",
+          "options": [
+            {
+              "label": "Que la lista de acciones de la regla realmente referencia el id del grupo de acciones",
+              "explanation": "Evaluación y notificación son enlaces separados — una alerta puede dispararse con cero referencias de acción o erróneas."
+            },
+            {
+              "label": "Que el email del receptor está verificado",
+              "explanation": "Los receptores de email de grupos de acciones de Azure no requieren verificación (a diferencia de SNS)."
+            },
+            {
+              "label": "Que la severidad de la alerta es suficientemente alta",
+              "explanation": "La severidad es una etiqueta de triaje — no condiciona la entrega de notificaciones."
+            }
+          ],
+          "takeaway": "Disparada ≠ notificada. La referencia alerta→grupo de acciones es el enlace que desaparece silenciosamente."
+        }
+      }
+    },
+    "zh": {
+      "name": "中文",
+      "track": {
+        "title": "Microsoft Azure 管理员 (AZ-104) 工作台",
+        "examName": "Microsoft Certified: Azure Administrator Associate"
+      },
+      "domains": {
+        "az104-domain-1": {
+          "tasks": {
+            "1.1": {
+              "title": "管理 Microsoft Entra ID 用户、组和 RBAC 分配。"
+            },
+            "1.3": {
+              "title": "设置预算和成本警报；解读成本分析。"
+            },
+            "1.4": {
+              "title": "使用管理组和 Azure Policy 组织订阅。"
+            }
+          },
+          "title": "管理 Azure 标识和治理",
+          "shortTitle": "标识与治理",
+          "description": "Microsoft Entra ID、RBAC、订阅、管理组、资源组、标记和策略。"
+        },
+        "az104-domain-2": {
+          "tasks": {
+            "2.3": {
+              "title": "使用 AzCopy 和存储资源管理器迁移数据；生命周期规则。"
+            },
+            "2.4": {
+              "title": "配置 Azure 文件共享和文件同步 (SMB)。"
+            }
+          },
+          "title": "实施和管理存储",
+          "shortTitle": "存储",
+          "description": "存储帐户、blob 容器、访问层、冗余和数据迁移工具。"
+        },
+        "az104-domain-3": {
+          "tasks": {
+            "3.3": {
+              "title": "在应用服务计划上部署 Web 应用。"
+            },
+            "3.4": {
+              "title": "使用 Azure 容器实例运行容器。"
+            },
+            "3.5": {
+              "title": "缩放与可用性：VMSS、可用区和可用性集。"
+            }
+          },
+          "title": "部署和管理 Azure 计算资源",
+          "shortTitle": "计算",
+          "description": "虚拟机、应用服务、容器实例以及为工作负载选择合适的计算服务。"
+        },
+        "az104-domain-4": {
+          "tasks": {
+            "4.2": {
+              "title": "排查 NSG 有效规则和路由表。"
+            },
+            "4.3": {
+              "title": "配置 VNet 对等互连和 Azure DNS 专用区域。"
+            },
+            "4.4": {
+              "title": "在负载均衡器和应用程序网关之间进行选择。"
+            }
+          },
+          "title": "配置和管理虚拟网络",
+          "shortTitle": "网络",
+          "description": "VNet、子网、NSG、对等互连、DNS 和负载均衡。"
+        },
+        "az104-domain-5": {
+          "tasks": {
+            "5.2": {
+              "title": "在 Log Analytics 工作区中使用 KQL 查询日志。"
+            },
+            "5.3": {
+              "title": "使用恢复服务保管库备份策略保护 VM。"
+            },
+            "5.4": {
+              "title": "了解软删除：为何含受保护项的保管库无法删除。"
+            }
+          },
+          "title": "监视和维护 Azure 资源",
+          "shortTitle": "监视",
+          "description": "Azure Monitor、警报、Log Analytics 和备份。"
+        }
+      },
+      "labs": {
+        "az104-lab-3-identity-rbac": {
+          "title": "Microsoft Entra ID 用户、组和 RBAC",
+          "summary": "创建测试用户、将其加入组，并向该组授予限定范围的角色 — 这是真实租户使用的模式，而非逐用户分配。",
+          "objectives": [
+            "创建 Microsoft Entra ID 测试用户",
+            "创建安全组并添加用户",
+            "为组分配限定范围的 RBAC 角色"
+          ],
+          "teardownNote": "删除分配、组和用户。重跑实验前先执行（UPN 必须唯一）。",
+          "steps": {
+            "az104-3.1": {
+              "title": "在你的租户中创建测试用户",
+              "explanation": "用户主体名称在租户内必须唯一。我们从你登录的帐户派生租户域，并禁用强制改密，以便该用户可重复使用。",
+              "commands": [
+                {
+                  "label": "派生租户域并创建用户",
+                  "note": "打印的 UPN 将在后续步骤中重复使用 — 请保持终端打开。"
+                }
+              ]
+            },
+            "az104-3.2": {
+              "title": "创建安全组并添加用户",
+              "explanation": "基于组的分配是托管模式：用户加入或离开组时，角色分配保持稳定。即使是安全组也需要 mail-nickname。",
+              "commands": [
+                {
+                  "label": "创建组并添加用户",
+                  "note": ""
+                }
+              ]
+            },
+            "az104-3.3": {
+              "title": "在实验资源组上为组分配“存储 Blob 数据读取者”角色",
+              "explanation": "RBAC 范围向下继承：资源组范围内的角色适用于组内所有资源，但在订阅级别不可见。Storage Blob Data* 角色是数据平面角色，对应 Contributor 等管理平面角色。",
+              "commands": [
+                {
+                  "label": "创建限定范围的角色分配",
+                  "note": "分配需要几分钟才能生效。"
+                }
+              ]
+            }
+          }
+        },
+        "az104-lab-4-appservice-aci": {
+          "title": "App Service Web 应用与 Azure 容器实例",
+          "summary": "并排体验 AZ-104 四种计算答案中的两种：基于免费 F1 计划的 PaaS Web 应用，以及按秒计费的容器实例。",
+          "objectives": [
+            "创建免费 F1 应用服务计划",
+            "在其上部署 Web 应用",
+            "用 ACI 运行公共容器"
+          ],
+          "teardownNote": "ACI 删除后即停止计费；F1 计划免费，但 Web 应用名称会全局保留直到删除。",
+          "steps": {
+            "az104-4.1": {
+              "title": "创建 F1 应用服务计划",
+              "explanation": "F1（免费）层共享基础设施、空闲时休眠且没有部署槽 — 这正是考试问何时升级到 Basic 或 Standard 的原因。",
+              "commands": [
+                {
+                  "label": "创建计划",
+                  "note": "F1 免费 — 每天共享 60 个 CPU 分钟配额。"
+                }
+              ]
+            },
+            "az104-4.2": {
+              "title": "部署 Web 应用",
+              "explanation": "Web 应用名称全局唯一（会成为 <name>.azurewebsites.net）。系统会自动部署默认页面，可以 curl 打印出的主机名。",
+              "commands": [
+                {
+                  "label": "创建并探测 Web 应用",
+                  "note": ""
+                }
+              ]
+            },
+            "az104-4.3": {
+              "title": "用 ACI 运行公共容器",
+              "explanation": "ACI 是按秒计费、无需编排器的答案：一个镜像、一个 DNS 标签，Azure 直接运行。与 VM 实验的工作量对比 — 这一差异正是考试中大多数计算选型题的核心。",
+              "commands": [
+                {
+                  "label": "创建容器实例",
+                  "note": "aci-helloworld 是微软的最小演示镜像。"
+                }
+              ]
+            }
+          }
+        },
+        "az104-lab-5-monitor": {
+          "title": "Azure Monitor：操作组与指标警报",
+          "summary": "完整接一遍警报链路：指标信号 → 警报规则 → 操作组 → 通知。考试最爱考哪一环配错了。",
+          "objectives": [
+            "创建操作组（通知侧）",
+            "在存储帐户上创建指标警报规则",
+            "检查警报关联"
+          ],
+          "teardownNote": "两个资源相互独立；删除它们不影响你的订阅。",
+          "steps": {
+            "az104-5.1": {
+              "title": "创建操作组",
+              "explanation": "操作组只是一组命名的接收者（邮件、短信、Webhook、函数）。警报按资源 id 引用它 — 现实中最常见的失误是警报指向已删除或空操作组。",
+              "commands": [
+                {
+                  "label": "创建带邮件接收者的操作组",
+                  "note": "使用一次性地址；实验中不会真正发送。"
+                }
+              ]
+            },
+            "az104-5.2": {
+              "title": "在实验存储帐户上创建指标警报",
+              "explanation": "指标警报每分钟评估数值序列（事务、入口、延迟）。--condition 语法为 `<聚合> <指标> <运算符> <值>`；警报需要操作组的资源 id 而非名称。",
+              "commands": [
+                {
+                  "label": "解析 id 并创建警报",
+                  "note": "在 5 分钟窗口内总事务数 >5 时触发。"
+                }
+              ]
+            },
+            "az104-5.3": {
+              "title": "检查 警报 → 操作组 关联",
+              "explanation": "打开警报的 `actions` 列表，确认它引用了操作组资源 id。若该列表为空，警报仍会评估 — 只是不通知任何人，这正是经典的“警报已触发但没收到邮件”考试场景。",
+              "commands": [
+                {
+                  "label": "显示关联的操作组",
+                  "note": ""
+                }
+              ]
+            }
+          }
+        },
+        "az104-lab-6-backup-vault": {
+          "title": "恢复服务保管库与 VM 备份",
+          "summary": "创建保存备份的保管库，查看内置策略，然后故意尝试删除保管库 — 软删除会让它失败，这正是要点。",
+          "objectives": [
+            "创建恢复服务保管库",
+            "查看默认备份策略",
+            "尝试删除保管库并阅读错误"
+          ],
+          "teardownNote": "保管库为空，会真正删除。若你在实验 2 中启用了保护，请先禁用（teardown 中列出了禁用命令）。",
+          "steps": {
+            "az104-6.1": {
+              "title": "创建保管库",
+              "explanation": "恢复服务保管库保存 VM 备份和站点恢复数据。软删除默认开启：已删除的备份保留约 14 天，因此含保护数据的保管库拒绝删除。",
+              "commands": [
+                {
+                  "label": "创建保管库",
+                  "note": ""
+                }
+              ]
+            },
+            "az104-6.2": {
+              "title": "查看默认备份策略",
+              "explanation": "每个保管库都附带 DefaultPolicy（每日快照，保留 30 天）。`az backup protection enable-for-vm` 将 VM 绑定到策略 — 受保护项正是阻止保管库删除的原因。",
+              "commands": [
+                {
+                  "label": "列出保管库的备份策略",
+                  "note": ""
+                }
+              ]
+            },
+            "az104-6.3": {
+              "title": "尝试删除保管库并阅读软删除错误",
+              "explanation": "空保管库可正常删除。若你为实验 2 的 VM 启用了保护，删除会被拒绝 — 软删除会保留恢复点 14 天。解决办法：禁用保护，然后等待或清除软删除项。",
+              "commands": [
+                {
+                  "label": "尝试删除保管库",
+                  "note": "此处应能成功 — 保管库是空的。一旦有受保护项，报错内容就会改变。"
+                }
+              ]
+            }
+          }
+        }
+      },
+      "decisionPractice": {
+        "az104-lab-3-identity-rbac": {
+          "az104-dp-2": {
+            "prompt": "承包商的合同周五结束。他属于在 RG 上拥有 Blob Data Reader 的 \"az104-storage-readers\" 组。最干净的撤销方式是什么？",
+            "options": [
+              {
+                "label": "删除角色分配",
+                "explanation": "那会撤销组内所有人的访问，而不只是承包商。"
+              },
+              {
+                "label": "将承包商从组中移除",
+                "explanation": "组成员资格是分配的单位 — 一次移除恰好只撤销该用户。"
+              },
+              {
+                "label": "删除承包商的用户帐户",
+                "explanation": "会销毁审计线索和其他分配；移出组即可。"
+              }
+            ],
+            "takeaway": "把角色分配给组，管理成员资格 — “移出组”模式正是基于组 RBAC 的优势所在。"
+          }
+        },
+        "az104-lab-4-appservice-aci": {
+          "az104-dp-3": {
+            "prompt": "周五要上线两个负载：一个必须在负载下扩展的公共 REST API，以及一个每晚运行 30 分钟后退出的发票渲染容器。哪种组合成本与运维最小？",
+            "options": [
+              {
+                "label": "都用 ACI",
+                "explanation": "ACI 没有横向扩展或公共 API 所需的常开 Web 语义。"
+              },
+              {
+                "label": "API 用应用服务，批处理用 ACI",
+                "explanation": "应用服务给 API 提供扩展 + 常开；ACI 按秒计费批处理且无空闲成本。"
+              },
+              {
+                "label": "都放在可用性集的 VM 上",
+                "explanation": "最大运维开销和空闲计费 — 可行但这是最贵的方案。"
+              }
+            ],
+            "takeaway": "匹配计算形态：常开+扩展 → 应用服务；短生命周期 → ACI。"
+          }
+        }
+      },
+      "diagnosticTrapQuestions": {
+        "az104-tq-4": {
+          "topic": "资源锁",
+          "prompt": "用户对某资源组拥有 Contributor 角色，但删除其中 VM 时被拒绝。RBAC 没有变化。最可能的原因是什么？",
+          "options": [
+            {
+              "label": "VM 已停止，必须先解除分配",
+              "explanation": "停止状态不影响删除权限。"
+            },
+            {
+              "label": "VM 或其资源组上的 ReadOnly 或 Delete 锁",
+              "explanation": "锁对所有主体生效，包括 Contributor/Owner — 它们在 RBAC 之外，是经典陷阱。"
+            },
+            {
+              "label": "RBAC 分配需要 24 小时",
+              "explanation": "传播需要几分钟，而不是一天。"
+            }
+          ],
+          "takeaway": "锁对所有人的 RBAC 都有优先权。当出现“Contributor 无法删除”时，检查资源、资源组或订阅上的锁。"
+        },
+        "az104-tq-5": {
+          "topic": "RBAC 范围方向",
+          "prompt": "某开发人员仅在资源组 \"rg-app\" 上被分配了 Reader 角色。他能读取 rg-app 内的一切，但看不到订阅中其他资源组。这是否正常？",
+          "options": [
+            {
+              "label": "否 — 资源组范围始终包含整个订阅",
+              "explanation": "范围只向下继承，绝不向上。"
+            },
+            {
+              "label": "是 — 范围向下不向上；在其他 RG 可见需在订阅范围分配 Reader",
+              "explanation": "RG 范围的 Reader 仅覆盖 rg-app 内资源。查看同级 RG 需要订阅级（或管理组）分配。"
+            },
+            {
+              "label": "否 — 说明分配失败",
+              "explanation": "分配按其范围正常工作。"
+            }
+          ],
+          "takeaway": "范围方向是单向的：管理组 → 订阅 → 资源组 → 资源。要看同级资源，必须在更高层分配。"
+        },
+        "az104-tq-6": {
+          "topic": "存档层解冻",
+          "prompt": "某生命周期规则在 30 天后将 blob 移入存档层。用户急需一个文件，但下载按钮被禁用。首先必须做什么？",
+          "options": [
+            {
+              "label": "复制到 Hot 层（解冻可能需要数小时）",
+              "explanation": "存档 blob 处于离线状态：需解冻到 Hot/Cool（或复制后读取）— 标准优先级需要数小时而非数秒。"
+            },
+            {
+              "label": "启用匿名读取",
+              "explanation": "访问级别与联机/离线层级状态无关。"
+            },
+            {
+              "label": "支付一次性检索费即可立即解锁",
+              "explanation": "没有即时解锁 — 只有解冻优先级（标准 vs 高）。"
+            }
+          ],
+          "takeaway": "存档 = 离线存储。“即时检索”需求总是排除存档层 — 考试最爱的陷阱。"
+        },
+        "az104-tq-7": {
+          "topic": "应用服务部署槽",
+          "prompt": "F1（免费）应用服务计划上的 Web 应用需要暂存槽以实现零停机部署，但“添加槽”按钮不可用。为什么？",
+          "options": [
+            {
+              "label": "槽需要 Standard 或更高层的计划",
+              "explanation": "部署槽是 Standard+ 功能 — F1/Shared 和 Basic 无法创建。"
+            },
+            {
+              "label": "每个 F1 计划仅允许一个应用",
+              "explanation": "多个应用可共享一个计划；槽是按层级划分的独立功能。"
+            },
+            {
+              "label": "必须先停止应用",
+              "explanation": "付费层下可在应用运行时添加槽。"
+            }
+          ],
+          "takeaway": "记住层级功能门槛：槽 + 自动缩放 + 备份 = Standard；自定义域需 Basic+。"
+        },
+        "az104-tq-8": {
+          "topic": "VNet 对等互连传递性",
+          "prompt": "VNet A 与 VNet B 对等，VNet B 与 VNet C 对等。A 中的 VM 无法到达 C 中的 VM。对等互连坏了吗？",
+          "options": [
+            {
+              "label": "是 — 对等互连是传递的",
+              "explanation": "它是有意设计为非传递的；每一跳都需要自己的对等连接。"
+            },
+            {
+              "label": "否 — 对等互连非传递；添加 A↔C 或通过 B 中的 NVA/中心路由",
+              "explanation": "分支到分支需要直接对等或中转设备 — 这是考试的 hub-spoke 模式。"
+            },
+            {
+              "label": "否 — 只需放开 NSG",
+              "explanation": "NSG 过滤流量，但无法在没有对等连接时创建路由。"
+            }
+          ],
+          "takeaway": "对等互连不串联。要传递性，用带网关/NVA 的 hub-spoke — 或对每对两两对等。"
+        },
+        "az104-tq-9": {
+          "topic": "保管库删除与软删除",
+          "prompt": "你试图删除上周备份过 VM 的恢复服务保管库，删除失败，提示“vault cannot be deleted as there are existing resources”。VM 已删除。为什么？",
+          "options": [
+            {
+              "label": "保管库不可变，必须等 30 天",
+              "explanation": "不是不可变 — 是保留的备份项。"
+            },
+            {
+              "label": "软删除将 VM 的恢复点保留约 14 天；禁用保护/软删除并清除后再删除",
+              "explanation": "删除源 VM 不会删除其备份项 — 软删除保持其可恢复，这会阻止保管库删除直到清除。"
+            },
+            {
+              "label": "保管库只能通过门户清空",
+              "explanation": "CLI 同样可以禁用保护并清除；阻碍是保留机制而非工具。"
+            }
+          ],
+          "takeaway": "软删除是恢复功能，也会成为删除阻碍。考试每道备份题都可能考它。"
+        },
+        "az104-tq-10": {
+          "topic": "警报 → 操作组 关联",
+          "prompt": "某指标警报在门户历史中显示“已触发”，但没人收到邮件。操作组存在且接收者正确。首先该检查什么？",
+          "options": [
+            {
+              "label": "警报规则的 actions 列表确实引用了操作组 id",
+              "explanation": "评估与通知是两个独立的环节 — 警报可以在零个或错误的操作引用下触发。"
+            },
+            {
+              "label": "接收者邮箱已验证",
+              "explanation": "Azure 操作组的邮件接收者无需验证（与 SNS 不同）。"
+            },
+            {
+              "label": "警报严重级别足够高",
+              "explanation": "严重级别只是分类标签 — 不会决定通知是否送达。"
+            }
+          ],
+          "takeaway": "触发 ≠ 通知。警报→操作组引用是悄悄丢失的环节。"
+        }
+      }
+    },
+    "el": {
+      "name": "Ελληνικά",
+      "track": {
+        "title": "Περιβάλλον εργασίας Διαχειριστή Microsoft Azure (AZ-104)",
+        "examName": "Microsoft Certified: Azure Administrator Associate"
+      },
+      "domains": {
+        "az104-domain-1": {
+          "tasks": {
+            "1.1": {
+              "title": "Διαχείριση χρηστών, ομάδων και αναθέσεων RBAC του Microsoft Entra ID."
+            },
+            "1.3": {
+              "title": "Ρύθμιση προϋπολογισμών και ειδοποιήσεων κόστους· ερμηνεία ανάλυσης κόστους."
+            },
+            "1.4": {
+              "title": "Οργάνωση συνδρομών με ομάδες διαχείρισης και Azure Policy."
+            }
+          },
+          "title": "Διαχείριση ταυτοτήτων και διακυβέρνησης του Azure",
+          "shortTitle": "Ταυτότητες & διακυβέρνηση",
+          "description": "Microsoft Entra ID, RBAC, συνδρομές, ομάδες διαχείρισης, ομάδες πόρων, ετικέτες και πολιτικές."
+        },
+        "az104-domain-2": {
+          "tasks": {
+            "2.3": {
+              "title": "Μεταφορά δεδομένων με AzCopy και Storage Explorer· κανόνες κύκλου ζωής."
+            },
+            "2.4": {
+              "title": "Ρύθμιση κοινόχρηστων Azure Files και File Sync (SMB)."
+            }
+          },
+          "title": "Υλοποίηση και διαχείριση χώρου αποθήκευσης",
+          "shortTitle": "Αποθήκευση",
+          "description": "Λογαριασμοί αποθήκευσης, blob containers, επίπεδα πρόσβασης, πλεονασμός και εργαλεία μεταφοράς δεδομένων."
+        },
+        "az104-domain-3": {
+          "tasks": {
+            "3.3": {
+              "title": "Ανάπτυξη Web App σε πλάνο App Service."
+            },
+            "3.4": {
+              "title": "Εκτέλεση container με Azure Container Instances."
+            },
+            "3.5": {
+              "title": "Κλιμάκωση και διαθεσιμότητα: VMSS, ζώνες διαθεσιμότητας, σύνολα διαθεσιμότητας."
+            }
+          },
+          "title": "Ανάπτυξη και διαχείριση πόρων υπολογιστικής ισχύος Azure",
+          "shortTitle": "Υπολογιστική ισχύς",
+          "description": "Εικονικές μηχανές, App Service, Container Instances και επιλογή του σωστού υπολογιστικού service."
+        },
+        "az104-domain-4": {
+          "tasks": {
+            "4.2": {
+              "title": "Αντιμετώπιση προβλημάτων ενεργών κανόνων NSG και πινάκων δρομολόγησης."
+            },
+            "4.3": {
+              "title": "Ρύθμιση VNet peering και ιδιωτικών ζωνών Azure DNS."
+            },
+            "4.4": {
+              "title": "Επιλογή μεταξύ Load Balancer και Application Gateway."
+            }
+          },
+          "title": "Ρύθμιση και διαχείριση εικονικών δικτύων",
+          "shortTitle": "Δίκτυα",
+          "description": "VNet, subnets, NSG, peering, DNS και εξισορρόπηση φορτίου."
+        },
+        "az104-domain-5": {
+          "tasks": {
+            "5.2": {
+              "title": "Υποβολή ερωτημάτων αρχείων καταγραφής με KQL σε χώρους εργασίας Log Analytics."
+            },
+            "5.3": {
+              "title": "Προστασία VM με πολιτική backup σε Recovery Services vault."
+            },
+            "5.4": {
+              "title": "Κατανόηση soft-delete: γιατί ένα vault με προστατευμένα στοιχεία δεν διαγράφεται."
+            }
+          },
+          "title": "Παρακολούθηση και συντήρηση πόρων Azure",
+          "shortTitle": "Παρακολούθηση",
+          "description": "Azure Monitor, ειδοποιήσεις, Log Analytics και δημιουργία αντιγράφων ασφαλείας."
+        }
+      },
+      "labs": {
+        "az104-lab-3-identity-rbac": {
+          "title": "Χρήστες, ομάδες και RBAC του Microsoft Entra ID",
+          "summary": "Δημιουργήστε έναν δοκιμαστικό χρήστη, προσθέστε τον σε ομάδα και εκχωρήστε στην ομάδα ρόλο με εύρος — το μοτίβο που χρησιμοποιούν οι πραγματικοί tenants αντί για αναθέσεις ανά χρήστη.",
+          "objectives": [
+            "Δημιουργία δοκιμαστικού χρήστη Microsoft Entra ID",
+            "Δημιουργία ομάδας ασφαλείας και προσθήκη του χρήστη",
+            "Ανάθεση ρόλου RBAC με εύρος στην ομάδα"
+          ],
+          "teardownNote": "Διαγράφει την ανάθεση, την ομάδα και τον χρήστη. Εκτέλεσέ το πριν ξανατρέξεις το lab (τα UPN πρέπει να είναι μοναδικά).",
+          "steps": {
+            "az104-3.1": {
+              "title": "Δημιουργία του δοκιμαστικού χρήστη στον tenant σου",
+              "explanation": "Το user principal name πρέπει να είναι μοναδικό στον tenant. Παίρνουμε το domain του tenant από τον συνδεδεμένο λογαριασμό σου και απενεργοποιούμε την υποχρεωτική αλλαγή κωδικού ώστε ο χρήστης να παραμένει χρησιμοποιήσιμος.",
+              "commands": [
+                {
+                  "label": "Εξαγωγή του domain του tenant και δημιουργία χρήστη",
+                  "note": "Το UPN που εκτυπώνεται επαναχρησιμοποιείται σε επόμενα βήματα — κράτησε το shell ανοιχτό."
+                }
+              ]
+            },
+            "az104-3.2": {
+              "title": "Δημιουργία ομάδας ασφαλείας και προσθήκη του χρήστη",
+              "explanation": "Η ανάθεση μέσω ομάδας είναι το διαχειριζόμενο μοτίβο: οι χρήστες μπαίνουν και βγαίνουν από ομάδες ενώ η ανάθεση ρόλου παραμένει σταθερή. Το mail-nickname απαιτείται ακόμη και για ομάδες ασφαλείας.",
+              "commands": [
+                {
+                  "label": "Δημιουργία ομάδας και προσθήκη του χρήστη",
+                  "note": ""
+                }
+              ]
+            },
+            "az104-3.3": {
+              "title": "Ανάθεση του ρόλου Storage Blob Data Reader στην ομάδα, με εύρος την ομάδα πόρων του lab",
+              "explanation": "Τα εύρη RBAC κληρονομούνται προς τα κάτω: ένας ρόλος σε εύρος resource group ισχύει για όλα τα περιεχόμενα αλλά είναι αόρατος σε επίπεδο συνδρομής. Οι ρόλοι Storage Blob Data* είναι ο αντίστοιχος data-plane ρόλος των management-plane ρόλων όπως ο Contributor.",
+              "commands": [
+                {
+                  "label": "Δημιουργία ανάθεσης ρόλου με εύρος",
+                  "note": "Οι αναθέσεις χρειάζονται λίγα λεπτά να διαδοθούν."
+                }
+              ]
+            }
+          }
+        },
+        "az104-lab-4-appservice-aci": {
+          "title": "Web App App Service και Azure Container Instances",
+          "summary": "Δύο από τις τέσσερις υπολογιστικές απαντήσεις του AZ-104 δίπλα-δίπλα: μια PaaS web app σε δωρεάν F1 πλάνο και ένα container instance με χρέωση ανά δευτερόλεπτο.",
+          "objectives": [
+            "Δημιουργία δωρεάν F1 πλάνου App Service",
+            "Ανάπτυξη Web App σε αυτό",
+            "Εκτέλεση δημόσιου container με ACI"
+          ],
+          "teardownNote": "Το ACI σταματά τη χρέωση με τη διαγραφή· τα F1 πλάνα είναι δωρεάν αλλά το όνομα της web app κρατιέται καθολικά μέχρι να διαγραφεί.",
+          "steps": {
+            "az104-4.1": {
+              "title": "Δημιουργία του F1 πλάνου App Service",
+              "explanation": "Το F1 (Free) μοιράζεται υποδομή, αναστέλλεται σε αδράνεια και δεν έχει deployment slots — ακριβώς γι' αυτό η εξέταση ρωτά πότε χρειάζεσαι Basic ή Standard.",
+              "commands": [
+                {
+                  "label": "Δημιουργία πλάνου",
+                  "note": "Το F1 είναι δωρεάν — κοινό όριο 60 λεπτών CPU/ημέρα."
+                }
+              ]
+            },
+            "az104-4.2": {
+              "title": "Ανάπτυξη της Web App",
+              "explanation": "Τα ονόματα web app είναι καθολικά (γίνονται <name>.azurewebsites.net). Αυτόματα γίνεται provision μιας προεπιλεγμένης σελίδας· μπορείς να κάνεις curl στο hostname που εκτυπώνεται.",
+              "commands": [
+                {
+                  "label": "Δημιουργία και δοκιμή της web app",
+                  "note": ""
+                }
+              ]
+            },
+            "az104-4.3": {
+              "title": "Εκτέλεση δημόσιου container με ACI",
+              "explanation": "Το ACI είναι η απάντηση ανά-δευτερόλεπτο-χωρίς-orchestrator: ένα image, ένα DNS label και το Azure το τρέχει. Σύγκρινε την προσπάθεια με το lab της VM — αυτή η διαφορά είναι το μεγαλύτερο μέρος των ερωτήσεων επιλογής compute.",
+              "commands": [
+                {
+                  "label": "Δημιουργία του container instance",
+                  "note": "Το aci-helloworld είναι το μικρό demo image της Microsoft."
+                }
+              ]
+            }
+          }
+        },
+        "az104-lab-5-monitor": {
+          "title": "Azure Monitor: ομάδες ενεργειών και ειδοποιήσεις μετρικών",
+          "summary": "Σύνδεσε μία φορά ολόκληρη τη διαδρομή ειδοποίησης: σήμα μετρικών → κανόνας ειδοποίησης → ομάδα ενεργειών → ειδοποίηση. Η εξέταση λατρεύει να ρωτά ποιο κομμάτι ήταν κακοδιαμορφωμένο.",
+          "objectives": [
+            "Δημιουργία ομάδας ενεργειών (η πλευρά ειδοποιήσεων)",
+            "Δημιουργία κανόνα ειδοποίησης μετρικών στον λογαριασμό αποθήκευσης",
+            "Έλεγχος της σύνδεσης της ειδοποίησης"
+          ],
+          "teardownNote": "Και οι δύο πόροι είναι ανεξάρτητοι· η διαγραφή τους αφήνει τη συνδρομή σου ανέπαφη.",
+          "steps": {
+            "az104-5.1": {
+              "title": "Δημιουργία της ομάδας ενεργειών",
+              "explanation": "Μια ομάδα ενεργειών είναι απλώς ένα ονομασμένο σύνολο παραληπτών (email, SMS, webhook, Function). Οι ειδοποιήσεις την αναφέρουν με resource id — το πιο συνηθισμένο πραγματικό λάθος είναι ειδοποίηση που δείχνει σε διαγραμμένη ή κενή ομάδα.",
+              "commands": [
+                {
+                  "label": "Δημιουργία ομάδας ενεργειών με παραλήπτη email",
+                  "note": "Χρησιμοποίησε μια προσωρινή διεύθυνση· δεν στέλνεται τίποτα στο lab."
+                }
+              ]
+            },
+            "az104-5.2": {
+              "title": "Δημιουργία ειδοποίησης μετρικών στον λογαριασμό αποθήκευσης του lab",
+              "explanation": "Οι ειδοποιήσεις μετρικών αξιολογούν αριθμητικές σειρές (Transactions, Ingress, latency) κάθε λεπτό. Η γραμματική του --condition είναι `<aggregation> <metric> <op> <value>`· η ειδοποίηση χρειάζεται το resource id της ομάδας ενεργειών, όχι το όνομά της.",
+              "commands": [
+                {
+                  "label": "Επίλυση ids και δημιουργία ειδοποίησης",
+                  "note": "Ενεργοποιείται με >5 συνολικά transactions σε παράθυρο 5 λεπτών."
+                }
+              ]
+            },
+            "az104-5.3": {
+              "title": "Έλεγχος της σύνδεσης ειδοποίηση → ομάδα ενεργειών",
+              "explanation": "Άνοιξε τη λίστα `actions` της ειδοποίησης και επιβεβαίωσε ότι αναφέρει το resource id της ομάδας ενεργειών. Αν είναι κενή, η ειδοποίηση συνεχίζει να αξιολογεί — απλώς δεν ειδοποιεί κανέναν, το κλασικό σενάριο εξέτασης «η ειδοποίηση ενεργοποιήθηκε αλλά δεν ήρθε email».",
+              "commands": [
+                {
+                  "label": "Εμφάνιση της συνδεδεμένης ομάδας ενεργειών",
+                  "note": ""
+                }
+              ]
+            }
+          }
+        },
+        "az104-lab-6-backup-vault": {
+          "title": "Recovery Services Vault και δημιουργία αντιγράφων ασφαλείας VM",
+          "summary": "Δημιούργησε το vault που κρατά τα αντίγραφα, δες την ενσωματωμένη πολιτική και προσπάθησε να διαγράψεις το vault — επίτηδες. Το soft-delete το κάνει να αποτύχει, και αυτό είναι το νόημα.",
+          "objectives": [
+            "Δημιουργία Recovery Services vault",
+            "Έλεγχος της προεπιλεγμένης πολιτικής backup",
+            "Προσπάθησε να διαγράψεις το vault και διάβασε το σφάλμα"
+          ],
+          "teardownNote": "Το vault είναι άδειο, οπότε διαγράφεται κανονικά. Αν ενεργοποίησες προστασία στο lab 2, απενεργοποίησέ την πρώτα (το teardown περιέχει την εντολή).",
+          "steps": {
+            "az104-6.1": {
+              "title": "Δημιουργία του vault",
+              "explanation": "Τα Recovery Services vaults κρατούν backups VM και δεδομένα site-recovery. Το soft-delete είναι ΕΝΕΡΓΟ από προεπιλογή: τα διαγραμμένα backups κρατιούνται ~14 ημέρες, οπότε ένα vault με δεδομένα προστασίας αρνείται τη διαγραφή.",
+              "commands": [
+                {
+                  "label": "Δημιουργία του vault",
+                  "note": ""
+                }
+              ]
+            },
+            "az104-6.2": {
+              "title": "Έλεγχος της προεπιλεγμένης πολιτικής",
+              "explanation": "Κάθε vault έρχεται με DefaultPolicy (ημερήσιο snapshot, διατήρηση 30 ημερών). Το `az backup protection enable-for-vm` δένει μια VM σε πολιτική — τα προστατευμένα στοιχεία είναι αυτά που μπλοκάρουν τη διαγραφή του vault.",
+              "commands": [
+                {
+                  "label": "Λίστα πολιτικών backup του vault",
+                  "note": ""
+                }
+              ]
+            },
+            "az104-6.3": {
+              "title": "Προσπάθεια διαγραφής του vault και ανάγνωση του σφάλματος soft-delete",
+              "explanation": "Τα άδεια vault διαγράφονται κανονικά. Αν ενεργοποίησες προστασία για τη VM του lab 2, η διαγραφή απορρίπτεται — το soft-delete κρατά recovery points 14 ημέρες. Λύση: απενεργοποίηση προστασίας και αναμονή ή εκκαθάριση των soft-deleted στοιχείων.",
+              "commands": [
+                {
+                  "label": "Προσπάθεια διαγραφής του vault",
+                  "note": "Εδώ αναμένεται επιτυχία — το vault είναι άδειο. Το μήνυμα αλλάζει μόλις υπάρξουν προστατευμένα στοιχεία."
+                }
+              ]
+            }
+          }
+        }
+      },
+      "decisionPractice": {
+        "az104-lab-3-identity-rbac": {
+          "az104-dp-2": {
+            "prompt": "Η συνεργασία ενός εξωτερικού συνεργάτη λήγει την Παρασκευή. Ανήκει στην ομάδα \"az104-storage-readers\" με Blob Data Reader στο RG. Ποιος είναι ο καθαρότερος τρόπος ανάκλησης πρόσβασης;",
+            "options": [
+              {
+                "label": "Διαγραφή της ανάθεσης ρόλου",
+                "explanation": "Αυτό ανακαλεί την πρόσβαση ΟΛΩΝ στην ομάδα, όχι μόνο του συνεργάτη."
+              },
+              {
+                "label": "Αφαίρεση του συνεργάτη από την ομάδα",
+                "explanation": "Η συμμετοχή στην ομάδα είναι η μονάδα ανάθεσης — μία αφαίρεση ανακαλεί ακριβώς αυτόν τον χρήστη."
+              },
+              {
+                "label": "Διαγραφή του λογαριασμού του συνεργάτη",
+                "explanation": "Καταστρέφει το ίχνος ελέγχου και άλλες αναθέσεις· αρκεί η αφαίρεση από την ομάδα."
+              }
+            ],
+            "takeaway": "Ανάθεσε σε ομάδες, διαχειρίσου συμμετοχές — το μοτίβο «αφαίρεση από ομάδα» είναι ο λόγος που κερδίζει το group-based RBAC."
+          }
+        },
+        "az104-lab-4-appservice-aci": {
+          "az104-dp-3": {
+            "prompt": "Δύο workloads παραδίδονται την Παρασκευή: ένα δημόσιο REST API που πρέπει να κλιμακώνεται υπό φορτίο, και ένα container τιμολόγησης που τρέχει 30 λεπτά κάθε βράδυ και τερματίζει. Ποιος συνδυασμός ελαχιστοποιεί κόστος και operations;",
+            "options": [
+              {
+                "label": "Και τα δύο σε ACI",
+                "explanation": "Το ACI δεν έχει scale-out ούτε always-on web σημασιολογία για δημόσιο API."
+              },
+              {
+                "label": "API σε App Service, batch σε ACI",
+                "explanation": "Το App Service δίνει στο API scaling + always-on· το ACI χρεώνει το batch ανά δευτερόλεπτο χωρίς κόστος αδράνειας."
+              },
+              {
+                "label": "Και τα δύο σε VMs σε availability set",
+                "explanation": "Μέγιστο operational overhead και χρέωση αδράνειας — υπάρχουν σωστές απαντήσεις αλλά αυτή είναι η ακριβή."
+              }
+            ],
+            "takeaway": "Ταίριαξε το σχήμα compute: always-on+scaling → App Service· short-lived → ACI."
+          }
+        }
+      },
+      "diagnosticTrapQuestions": {
+        "az104-tq-4": {
+          "topic": "Κλειδώματα πόρων",
+          "prompt": "Ένας χρήστης έχει ρόλο Contributor σε μια ομάδα πόρων αλλά λαμβάνει \"denied\" όταν διαγράφει μια VM μέσα σε αυτήν. Τίποτα δεν άλλαξε στο RBAC. Ποια είναι η πιο πιθανή αιτία;",
+          "options": [
+            {
+              "label": "Η VM είναι σταματημένη και πρέπει πρώτα να γίνει deallocate",
+              "explanation": "Η κατάσταση stopped δεν επηρεάζει το δικαίωμα διαγραφής."
+            },
+            {
+              "label": "Ένα ReadOnly ή Delete lock στη VM ή στην ομάδα πόρων",
+              "explanation": "Τα locks ισχύουν για ΟΛΑ τα principals συμπεριλαμβανομένων Contributor/Owner — βρίσκονται εκτός RBAC και είναι η κλασική παγίδα."
+            },
+            {
+              "label": "Οι αναθέσεις RBAC χρειάζονται 24 ώρες",
+              "explanation": "Η διάδοση παίρνει λεπτά, όχι μια μέρα."
+            }
+          ],
+          "takeaway": "Τα locks υπερκαλύπτουν το RBAC για όλους. Όταν \"ο Contributor δεν μπορεί να διαγράψει\", ψάξε για locks στον πόρο, την ομάδα πόρων ή τη συνδρομή."
+        },
+        "az104-tq-5": {
+          "topic": "Κατεύθυνση εύρους RBAC",
+          "prompt": "Σε έναν developer ανατέθηκε Reader μόνο στην ομάδα πόρων \"rg-app\". Διαβάζει τα πάντα μέσα στο rg-app αλλά λέει ότι δεν βλέπει τις άλλες ομάδες πόρων της συνδρομής. Είναι αναμενόμενο;",
+          "options": [
+            {
+              "label": "Όχι — το εύρος RG πάντα περιλαμβάνει όλη τη συνδρομή",
+              "explanation": "Τα εύρη κληρονομούνται προς τα κάτω, ποτέ προς τα πάνω."
+            },
+            {
+              "label": "Ναι — το εύρος ρέει προς τα κάτω, όχι προς τα πάνω· δώσε Reader σε επίπεδο συνδρομής για να δει άλλες RG",
+              "explanation": "Ο Reader σε εύρος RG καλύπτει μόνο πόρους μέσα στο rg-app. Για να δει αδελφές RG χρειάζεται ανάθεση σε εύρος συνδρομής (ή ομάδας διαχείρισης)."
+            },
+            {
+              "label": "Όχι — σημαίνει ότι η ανάθεση απέτυχε",
+              "explanation": "Η ανάθεση λειτουργεί ακριβώς με το εύρος που δόθηκε."
+            }
+          ],
+          "takeaway": "Η κατεύθυνση εύρους είναι μονόδρομη: ομάδα διαχείρισης → συνδρομή → ομάδα πόρων → πόρος. Για να δεις αδελφά στοιχεία, ανάθεσε ψηλότερα."
+        },
+        "az104-tq-6": {
+          "topic": "Rehydration του επιπέδου Archive",
+          "prompt": "Ένας κανόνας κύκλου ζωής μετέφερε blobs σε Archive μετά από 30 ημέρες. Ένας χρήστης χρειάζεται επειγόντως ένα αρχείο αλλά το κουμπί λήψης είναι απενεργοποιημένο. Τι πρέπει να γίνει πρώτα;",
+          "options": [
+            {
+              "label": "Αντιγραφή στο Hot tier (το rehydration μπορεί να πάρει ώρες)",
+              "explanation": "Τα Archive blobs είναι offline: κάνε rehydrate σε Hot/Cool (ή διάβασε μέσω αντιγραμμένου blob) — η standard priority παίρνει ώρες, όχι δευτερόλεπτα."
+            },
+            {
+              "label": "Ενεργοποίηση ανώνυμης ανάγνωσης",
+              "explanation": "Το επίπεδο πρόσβασης δεν σχετίζεται με την online/offline κατάσταση του tier."
+            },
+            {
+              "label": "Πλήρωσε μια εφάπαξ χρέωση και ξεκλειδώνει αμέσως",
+              "explanation": "Δεν υπάρχει άμεσο ξεκλείδωμα — μόνο priority (Standard vs High) στο rehydration."
+            }
+          ],
+          "takeaway": "Archive = offline αποθήκευση. Απαιτήσεις \"άμεσης ανάκτησης\" πάντα αποκλείουν το Archive — αγαπημένη παγίδα της εξέτασης."
+        },
+        "az104-tq-7": {
+          "topic": "Deployment slots του App Service",
+          "prompt": "Μια web app σε F1 (Free) πλάνο App Service χρειάζεται staging slot για αναπτύξεις χωρίς downtime. Το κουμπί \"Add slot\" δεν είναι διαθέσιμο. Γιατί;",
+          "options": [
+            {
+              "label": "Τα slots απαιτούν πλάνο επιπέδου Standard ή ανώτερο",
+              "explanation": "Τα deployment slots είναι δυνατότητα Standard+ — τα F1/Shared και Basic δεν μπορούν να τα δημιουργήσουν."
+            },
+            {
+              "label": "Μόνο μία app ανά F1 πλάνο επιτρέπεται",
+              "explanation": "Πολλές apps μπορούν να μοιραστούν ένα πλάνο· τα slots είναι ξεχωριστή δυνατότητα ανά επίπεδο."
+            },
+            {
+              "label": "Η app πρέπει πρώτα να σταματήσει",
+              "explanation": "Τα slots προστίθενται με την app σε λειτουργία — σε πληρωμένο επίπεδο."
+            }
+          ],
+          "takeaway": "Γνώρισε τα feature gates ανά επίπεδο: slots + autoscale + backups = Standard· custom domains χρειάζονται Basic+."
+        },
+        "az104-tq-8": {
+          "topic": "Μεταβατικότητα VNet peering",
+          "prompt": "Το VNet A είναι peered με το VNet B και το VNet B με το VNet C. Μια VM στο A δεν φτάνει μια VM στο C. Είναι χαλασμένο το peering;",
+          "options": [
+            {
+              "label": "Ναι — το peering είναι μεταβατικό",
+              "explanation": "Είναι σκόπιμα μη μεταβατικό· κάθε hop χρειάζεται το δικό του peering."
+            },
+            {
+              "label": "Όχι — το peering δεν είναι μεταβατικό· πρόσθεσε A↔C ή δρομολόγησε μέσω NVA/hub στο B",
+              "explanation": "Το spoke-σε-spoke χρειάζεται άμεσο peering ή transit συσκευή — το μοτίβο hub-spoke της εξέτασης."
+            },
+            {
+              "label": "Όχι — απλώς άνοιξε τα NSG",
+              "explanation": "Τα NSG φιλτράρουν κίνηση αλλά δεν μπορούν να δημιουργήσουν δρομολόγηση όταν λείπει το peering."
+            }
+          ],
+          "takeaway": "Το peering δεν αλυσιδώνει. Για μεταβατικότητα χρησιμοποίησε hub-spoke με gateway/NVA — ή κάνε peer κάθε ζεύγος."
+        },
+        "az104-tq-9": {
+          "topic": "Διαγραφή vault & soft-delete",
+          "prompt": "Προσπαθείς να διαγράψεις ένα Recovery Services vault που έκανε backup μιας VM την περασμένη εβδομάδα. Η διαγραφή αποτυγχάνει με \"vault cannot be deleted as there are existing resources\". Η VM ήδη διαγράφηκε. Γιατί;",
+          "options": [
+            {
+              "label": "Το vault είναι αμετάβλητο και πρέπει να περιμένεις 30 ημέρες",
+              "explanation": "Όχι αμετάβλητο — είναι διατηρημένα στοιχεία backup."
+            },
+            {
+              "label": "Το soft-delete κρατά τα recovery points της VM ~14 ημέρες· απενεργοποίησε προστασία/soft-delete, κάνε purge και μετά διέγραψε",
+              "explanation": "Η διαγραφή της πηγαίας VM δεν διαγράφει τα στοιχεία backup της — το soft-delete τα κρατά ανακτήσιμα, κάτι που μπλοκάρει τη διαγραφή του vault μέχρι να γίνει purge."
+            },
+            {
+              "label": "Το vault αδειάζει μόνο από το portal",
+              "explanation": "Το CLI μπορεί επίσης να απενεργοποιήσει προστασία και να κάνει purge· το μπλόκο είναι η διατήρηση, όχι το εργαλείο."
+            }
+          ],
+          "takeaway": "Το soft-delete είναι χαρακτηριστικό ανάκτησης που γίνεται εμπόδιο διαγραφής. Περίμενέ το σε κάθε ερώτηση backup της εξέτασης."
+        },
+        "az104-tq-10": {
+          "topic": "Σύνδεση ειδοποίησης → ομάδας ενεργειών",
+          "prompt": "Μια ειδοποίηση μετρικών δείχνει \"Fired\" στο ιστορικό του portal αλλά κανείς δεν έλαβε email. Η ομάδα ενεργειών υπάρχει και έχει τον σωστό παραλήπτη. Τι ελέγχεις ΠΡΩΤΑ;",
+          "options": [
+            {
+              "label": "Ότι η λίστα actions του κανόνα όντως αναφέρει το id της ομάδας ενεργειών",
+              "explanation": "Η αξιολόγηση και η ειδοποίηση είναι ξεχωριστά κομμάτια — μια ειδοποίηση μπορεί να ενεργοποιηθεί με μηδέν ή λάθος αναφορές ενεργειών."
+            },
+            {
+              "label": "Ότι το email του παραλήπτη είναι επαληθευμένο",
+              "explanation": "Οι παραλήπτες email των ομάδων ενεργειών του Azure δεν χρειάζονται επαλήθευση (σε αντίθεση με το SNS)."
+            },
+            {
+              "label": "Ότι η σοβαρότητα της ειδοποίησης είναι αρκετά υψηλή",
+              "explanation": "Η σοβαρότητα είναι ετικέτα triage — δεν αποτελεί κριτήριο παράδοσης ειδοποίησης."
+            }
+          ],
+          "takeaway": "Fired ≠ notified. Η αναφορά ειδοποίηση→ομάδα ενεργειών είναι το κομμάτι που χάνεται σιωπηλά."
         }
       }
     }
