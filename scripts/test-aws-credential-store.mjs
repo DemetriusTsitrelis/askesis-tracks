@@ -161,6 +161,7 @@ try:
     exec(compile(${JSON.stringify(SETUP_PY)}, 'setup', 'exec'), {'__name__': '__main__'})
 except SystemExit as e:
     print('SYS_EXIT:', e.code)
+    os._exit(e.code if isinstance(e.code, int) else (0 if e.code is None else 1))
 `;
     const r = spawnSync('python3', ['-'], {
       input: harness,
@@ -168,17 +169,11 @@ except SystemExit as e:
       env: { HOME: h, PATH: `${BIN}:/usr/bin:/bin`, CONFIG_PATH: path.join(h, '.aws/config') },
     });
     const conf = rd(path.join(h, '.aws/config'));
-    check('temp write failure exits nonzero', r.status === 1);
+    check('append failure exits nonzero', r.status === 1);
     check('original config untouched', conf === '[default]\nregion = x\n', `got: ${JSON.stringify(conf)}`);
-    // restore also fails under the patched writer, so the .aws.bak.* recovery
-    // copy is expected to survive — that is its purpose
     check(
-      'backup preserved when restore also fails',
-      fs.readdirSync(path.join(h, '.aws')).filter(f => f.startsWith('.aws.bak.')).length === 1
-    );
-    check(
-      'no other temp litter in .aws',
-      fs.readdirSync(path.join(h, '.aws')).filter(f => f.startsWith('.aws.') && !f.startsWith('.aws.bak.')).length === 0
+      'no temp litter in .aws (append-only: no backup file needed)',
+      fs.readdirSync(path.join(h, '.aws')).filter(f => f.startsWith('.aws.')).length === 0
     );
   }
 
@@ -190,8 +185,8 @@ except SystemExit as e:
     check('teardown creates no files', !exists(path.join(h, '.aws')));
   }
 
-  // 9. Teardown never rewrites shared files: marked config section + foreign
-  // creds are REPORTED and left byte-identical; foreign dir content preserved
+  // 9. Teardown never rewrites shared files; a remaining creds section means
+  // the profile still resolves -> teardown reports and exits nonzero
   {
     const cfg = '[profile sap-assumed]\ncredential_process = "/p"\nsap_c03_lab_owned = true\n[default]\nregion = y\n';
     const creds = '[sap-assumed]\naws_access_key_id = FOREIGN\n';
@@ -201,10 +196,10 @@ except SystemExit as e:
       '.aws/credentials': creds,
     });
     const r = runPy(h, TD_PY);
-    check('teardown exits 0', r.status === 0, `rc=${r.status} err=${r.stderr.slice(0, 200)}`);
+    check('teardown fails closed on resolvable creds', r.status === 1, `rc=${r.status}`);
+    check('still-resolves message', r.stderr.includes('still resolves static credentials'));
     check('config byte-identical (no writes)', rd(path.join(h, '.aws/config')) === cfg);
     check('foreign credentials byte-identical', rd(path.join(h, '.aws/credentials')) === creds);
-    check('leftover config section reported', r.stderr.includes('still has a'));
     check('foreign dir content preserved', exists(path.join(h, '.aws/sap-c03/foreign.txt')));
   }
 
@@ -255,6 +250,7 @@ try:
     exec(compile(${JSON.stringify(TD_PY)}, 'td', 'exec'), {'__name__': '__main__', 'open': patched_open})
 except SystemExit as e:
     print('SYS_EXIT:', e.code)
+    os._exit(e.code if isinstance(e.code, int) else (0 if e.code is None else 1))
 `;
     const r = spawnSync('python3', ['-'], {
       input: harness,
@@ -262,7 +258,7 @@ except SystemExit as e:
       env: { HOME: h, PATH: `${BIN}:/usr/bin:/bin` },
     });
     const conf = rd(path.join(h, '.aws/config'));
-    check('zero-write teardown exits 0', r.status === 0, `rc=${r.status} err=${r.stderr.slice(0, 200)}`);
+    check('zero-write teardown fails closed on creds', r.status === 1, `rc=${r.status}`);
     check(
       'competing write fully preserved',
       conf === cfg + '[profile other]\nregion = injected\n',
@@ -277,18 +273,19 @@ except SystemExit as e:
     const h = mkHome('td-ro-creds', { '.aws/credentials': creds });
     fs.chmodSync(path.join(h, '.aws/credentials'), 0o400);
     const r = runPy(h, TD_PY);
-    check('read-only creds teardown exits 0', r.status === 0, `rc=${r.status}`);
+    check('read-only creds teardown still reports', r.status === 1, `rc=${r.status}`);
     check('read-only creds untouched', rd(path.join(h, '.aws/credentials')) === creds);
     fs.chmodSync(path.join(h, '.aws/credentials'), 0o600);
   }
 
-  // 11c. Setup inode-swap race: competing os.replace lands between transform
-  // and compare — CAS detects and merges on retry.
+  // 11c. Setup inode-swap race: competing os.replace lands after our read —
+  // the O_APPEND write goes to the detached inode, the verify sees the new
+  // file and retries on top of it. Their update can never be overwritten.
   {
     const h = mkHome('setup-race');
     const patched = SETUP_PY.replace(
-      'out = transform(raw0)',
-      `out = transform(raw0)\n            _compete()`
+      'raw0 = _read_path(path)',
+      `raw0 = _read_path(path)\n            _compete()`
     );
     const harness = `import os
 CFG = ${JSON.stringify(path.join(h, '.aws/config'))}
@@ -307,6 +304,7 @@ try:
     exec(compile(${JSON.stringify(patched)}, 'setup', 'exec'), {'_compete': _compete, '__name__': '__main__'})
 except SystemExit as e:
     print('SYS_EXIT:', e.code)
+    os._exit(e.code if isinstance(e.code, int) else (0 if e.code is None else 1))
 `;
     const r = spawnSync('python3', ['-'], {
       input: harness,
@@ -319,13 +317,13 @@ except SystemExit as e:
     check('setup race: competing update kept', conf.includes('profile other'));
   }
 
-  // 11d. Setup post-write race: competing append after our write — verify
-  // catches it and retries on merged content.
+  // 11d. Setup post-append race: competitor appends between our write and the
+  // verify — retry sees the merged file, keeps their update, marks present.
   {
     const h = mkHome('setup-post-race');
     const patched = SETUP_PY.replace(
-      'os.ftruncate(fd, len(data))',
-      `os.ftruncate(fd, len(data))\n                _compete()`
+      'wrote = os.write(fd, data)',
+      `wrote = os.write(fd, data)\n                _compete()`
     );
     const harness = `import os
 CFG = ${JSON.stringify(path.join(h, '.aws/config'))}
@@ -340,6 +338,7 @@ try:
     exec(compile(${JSON.stringify(patched)}, 'setup', 'exec'), {'_compete': _compete, '__name__': '__main__'})
 except SystemExit as e:
     print('SYS_EXIT:', e.code)
+    os._exit(e.code if isinstance(e.code, int) else (0 if e.code is None else 1))
 `;
     const r = spawnSync('python3', ['-'], {
       input: harness,
@@ -347,22 +346,40 @@ except SystemExit as e:
       env: { HOME: h, PATH: `${BIN}:/usr/bin:/bin` },
     });
     const conf = rd(path.join(h, '.aws/config'));
-    check('setup post-write race converges', r.status === 0, `rc=${r.status} err=${r.stderr.slice(0, 200)}`);
+    check('setup post-append race converges', r.status === 0, `rc=${r.status} err=${r.stderr.slice(0, 200)}`);
     check('setup post-race: profile written', conf.includes('sap-assumed'));
     check('setup post-race: competing update kept', conf.includes('profile other'));
   }
 
-  // 12. Rerun over its own marked profile refreshes instead of refusing
+  // 12. Rerun over its own marked profile: section already correct -> no
+  // config write at all; script still refreshed in place
   {
-    const h = mkHome('rerun', {
-      '.aws/config': '[default]\nr=1\n\n[profile sap-assumed]\ncredential_process = "/old/path.sh"\nsap_c03_lab_owned = true\n',
-      '.aws/sap-c03/credential-process.sh': '#!/bin/bash\n# sap-c03 lab-managed credential process\nold\n',
+    const h = mkHome('rerun');
+    const scriptPath = path.join(h, '.aws/sap-c03/credential-process.sh');
+    const cfg = `[default]\nr=1\n\n[profile sap-assumed]\ncredential_process = "${scriptPath}"\nsap_c03_lab_owned = true\n`;
+    fs.mkdirSync(path.join(h, '.aws/sap-c03'), { recursive: true });
+    fs.writeFileSync(path.join(h, '.aws/config'), cfg);
+    fs.writeFileSync(scriptPath, '#!/bin/bash\n# sap-c03 lab-managed credential process\nold\n');
+    const r = runPy(h, SETUP_PY);
+    check('rerun over own profile succeeds', r.status === 0 && r.stdout.includes('WRITTEN'), `rc=${r.status}`);
+    check('rerun refreshes script', rd(scriptPath).includes('sts assume-role'));
+    check('rerun writes nothing to config', rd(path.join(h, '.aws/config')) === cfg);
+    // a marked section pointing elsewhere is refused, not silently rewritten
+    const h2 = mkHome('rerun-stale', {
+      '.aws/config': '[profile sap-assumed]\ncredential_process = "/other/x.sh"\nsap_c03_lab_owned = true\n',
+    });
+    const r2 = runPy(h2, SETUP_PY);
+    check('stale marked section refused', r2.status === 1 && r2.stderr.includes('no longer points'));
+  }
+
+  // 12b. Any credentials section is a refusal now — marked residue included
+  {
+    const h = mkHome('marked-creds-refuse', {
+      '.aws/credentials': '[sap-assumed]\nsap_c03_lab_owned = true\naws_access_key_id = K\n',
     });
     const r = runPy(h, SETUP_PY);
-    const conf = rd(path.join(h, '.aws/config'));
-    check('rerun over own profile succeeds', r.status === 0 && r.stdout.includes('WRITTEN'), `rc=${r.status}`);
-    check('rerun refreshes script', rd(path.join(h, '.aws/sap-c03/credential-process.sh')).includes('sts assume-role'));
-    check('rerun keeps single marked section', conf.split('sap-assumed').length === 2 && conf.includes('sap_c03_lab_owned'));
+    check('marked creds residue refused', r.status === 1 && r.stderr.includes('delete that section manually'));
+    check('creds untouched on refusal', rd(path.join(h, '.aws/credentials')).includes('sap_c03_lab_owned'));
   }
 
   // 13. Refusal leaves no empty lab dir behind
@@ -455,6 +472,7 @@ try:
     exec(compile(${JSON.stringify(SETUP_PY)}, 'setup', 'exec'), {'__name__': '__main__'})
 except SystemExit as e:
     print('SYS_EXIT:', e.code)
+    os._exit(e.code if isinstance(e.code, int) else (0 if e.code is None else 1))
 `;
     const r = spawnSync('python3', ['-'], {
       input: harness,
@@ -464,12 +482,13 @@ except SystemExit as e:
     check('setup write failure exits nonzero', r.status === 1);
     check('original restored after write failure', rd(path.join(h, '.aws/config')) === orig);
     check(
-      'no backup litter after successful restore',
-      fs.readdirSync(path.join(h, '.aws')).filter(f => f.startsWith('.aws.bak.')).length === 0
+      'no litter after provable tail-trim',
+      fs.readdirSync(path.join(h, '.aws')).filter(f => f.startsWith('.aws.')).length === 0
     );
   }
 
-  // 14g. Setup persistent write failure: backup survives for recovery
+  // 14g. Setup persistent write failure: nothing lands, original intact, no
+  // recovery file needed because appends never rewrite existing bytes
   {
     const h = mkHome('setup-persist-fail', { '.aws/config': '[default]\nregion = z\n' });
     const orig = rd(path.join(h, '.aws/config'));
@@ -481,16 +500,52 @@ try:
     exec(compile(${JSON.stringify(SETUP_PY)}, 'setup', 'exec'), {'__name__': '__main__'})
 except SystemExit as e:
     print('SYS_EXIT:', e.code)
+    os._exit(e.code if isinstance(e.code, int) else (0 if e.code is None else 1))
 `;
     const r = spawnSync('python3', ['-'], {
       input: harness,
       encoding: 'utf8',
       env: { HOME: h, PATH: `${BIN}:/usr/bin:/bin` },
     });
-    const baks = fs.readdirSync(path.join(h, '.aws')).filter(f => f.startsWith('.aws.bak.'));
     check('persistent failure exits nonzero', r.status === 1);
-    check('config intact when write never lands', rd(path.join(h, '.aws/config')) === orig);
-    check('backup preserved for manual recovery', baks.length === 1 && rd(path.join(h, '.aws', baks[0])) === orig);
+    check('config intact when append never lands', rd(path.join(h, '.aws/config')) === orig);
+    check('no litter', fs.readdirSync(path.join(h, '.aws')).filter(f => f.startsWith('.aws.')).length === 0);
+  }
+
+  // 14h. Partial append + competitor write: tail is not provably ours, so it
+  // is left alone — their update is never trimmed away
+  {
+    const h = mkHome('setup-partial-race', { '.aws/config': '[default]\nregion = z\n' });
+    const orig = rd(path.join(h, '.aws/config'));
+    const harness = `import os
+CFG = ${JSON.stringify(path.join(h, '.aws/config'))}
+real_write = os.write
+_calls = [0]
+def flaky(fd, data):
+    _calls[0] += 1
+    if _calls[0] == 1:
+        real_write(fd, data[:8])
+        # a competitor appends right behind our partial write
+        with open(CFG, 'a') as f:
+            f.write('[profile other]\\nregion = injected\\n')
+        raise OSError('simulated append failure')
+    return real_write(fd, data)
+os.write = flaky
+try:
+    exec(compile(${JSON.stringify(SETUP_PY)}, 'setup', 'exec'), {'__name__': '__main__'})
+except SystemExit as e:
+    print('SYS_EXIT:', e.code)
+    os._exit(e.code if isinstance(e.code, int) else (0 if e.code is None else 1))
+`;
+    const r = spawnSync('python3', ['-'], {
+      input: harness,
+      encoding: 'utf8',
+      env: { HOME: h, PATH: `${BIN}:/usr/bin:/bin` },
+    });
+    const conf = rd(path.join(h, '.aws/config'));
+    check('partial-append race exits nonzero', r.status === 1);
+    check('competitor update survived partial append', conf.includes('profile other'));
+    check('their content not trimmed', conf.includes('injected'));
   }
 
   // 15. >16 MiB config: teardown still reads/reports without modifying
