@@ -134,35 +134,38 @@ try {
     check('no profile on failure', !exists(path.join(h, '.aws/config')) || !rd(path.join(h, '.aws/config')).includes('sap-assumed'));
   }
 
-  // 7. Short append: os.write fails mid-append -> config rolled back intact
+  // 7. Write failure mid-swap: temp write dies, original config untouched
   {
-    const h = mkHome('short-append', { '.aws/config': '[default]\nregion = x\n' });
+    const h = mkHome('write-fail', { '.aws/config': '[default]\nregion = x\n' });
     const harness = `import os, sys
-_real = os.write
-def flaky(fd, data):
+_real_fdopen = os.fdopen
+class _Dead:
+    def __enter__(self): return self
+    def __exit__(self, *a): return False
+    def write(self, s): raise OSError('File too large')
+def fdopen(fd, *a, **k):
     try:
         target = os.readlink('/proc/self/fd/%d' % fd)
     except OSError:
         target = ''
-    if target.endswith('/.aws/config') and os.lseek(fd, 0, os.SEEK_CUR) > 0:
-        _real(fd, bytes(data[:8]))
-        raise OSError('File too large')
-    return _real(fd, data)
-os.write = flaky
+    if target.startswith(os.path.dirname(os.environ['CONFIG_PATH']) + '/.aws.'):
+        return _Dead()
+    return _real_fdopen(fd, *a, **k)
+os.fdopen = fdopen
 try:
-    exec(compile(open('/dev/stdin').read(), 'setup', 'exec'), {'__name__': '__main__'})
+    exec(compile(${JSON.stringify(SETUP_PY)}, 'setup', 'exec'), {'__name__': '__main__'})
 except SystemExit as e:
     print('SYS_EXIT:', e.code)
 `;
     const r = spawnSync('python3', ['-'], {
-      input: harness.replace("open('/dev/stdin').read()", JSON.stringify(SETUP_PY)),
+      input: harness,
       encoding: 'utf8',
-      env: { HOME: h, PATH: `${BIN}:/usr/bin:/bin` },
+      env: { HOME: h, PATH: `${BIN}:/usr/bin:/bin`, CONFIG_PATH: path.join(h, '.aws/config') },
     });
     const conf = rd(path.join(h, '.aws/config'));
-    check('short append refused', r.stdout.includes('rolled back'));
-    check('config restored byte-for-byte', conf === '[default]\nregion = x\n', `got: ${JSON.stringify(conf)}`);
-    check('no partial profile left', !conf.includes('sap-assumed'));
+    check('temp write failure exits nonzero', r.status === 1);
+    check('original config untouched', conf === '[default]\nregion = x\n', `got: ${JSON.stringify(conf)}`);
+    check('no temp litter in .aws', fs.readdirSync(path.join(h, '.aws')).filter(f => f.startsWith('.aws.')).length === 0);
   }
 
   // 8. Teardown: missing ~/.aws -> clean exit, nothing created
@@ -198,32 +201,84 @@ except SystemExit as e:
     check('config section removed', !rd(path.join(h, '.aws/config')).includes('sap-assumed'));
   }
 
-  // 11. Teardown: concurrent non-cooperative writer -> refused, update kept
+  // 11. Teardown: concurrent non-cooperative writer -> CAS detects, update kept
   {
     const h = mkHome('td-race', {
       '.aws/config': '[profile sap-assumed]\ncredential_process = "/p"\nsap_c03_lab_owned = true\n',
     });
-    // Inject a delay between the first read and the re-read, and write from a
-    // second process during the window — teardown must refuse and keep it.
-    const racy = TD_PY.replace(
-      'raw1 = os.read(lock_fd, 1 << 24)',
-      'import time; time.sleep(1.2)\n        raw1 = os.read(lock_fd, 1 << 24)'
+    // Inject the competing write inside mkstemp — between the first read and
+    // the pre-swap re-read — so the CAS retry must merge it, not lose it.
+    const patched = TD_PY.replace(
+      'import os, sys, tempfile',
+      `import os, sys, tempfile
+_orig_mkstemp = tempfile.mkstemp
+def _inject(*a, **k):
+    res = _orig_mkstemp(*a, **k)
+    p = ${JSON.stringify(path.join(h, '.aws/config'))}
+    if k.get('dir', '').startswith(os.path.dirname(p)) and not os.environ.get('_INJECTED'):
+        os.environ['_INJECTED'] = '1'
+        with open(p, 'a') as f:
+            f.write('[profile other]\\nregion = injected\\n')
+    return res
+tempfile.mkstemp = _inject`
     );
-    const writer = `import time
-time.sleep(0.5)
-p = ${JSON.stringify(path.join(h, '.aws/config'))}
-with open(p, 'a') as f:
-    f.write('[profile other]\\nregion = injected\\n')
-`;
-    const { spawn } = await import('child_process');
-    const wp = spawn('python3', ['-c', writer], { stdio: 'ignore' });
-    const r = runPy(h, racy);
-    await new Promise((res) => wp.on('exit', res));
-    check('concurrent update refuses teardown write', r.stderr.includes('changed during update') || r.stdout.includes('changed during update'));
-    check('concurrent update preserved', rd(path.join(h, '.aws/config')).includes('profile other'));
+    const r = runPy(h, patched);
+    const conf = rd(path.join(h, '.aws/config'));
+    check('race: teardown converges (rc=0)', r.status === 0, `rc=${r.status} err=${r.stderr.slice(0, 200)}`);
+    check('race: lab section still removed', !conf.includes('sap-assumed'));
+    check('race: concurrent update preserved', conf.includes('profile other') && conf.includes('injected'));
   }
 
-  // 12. Symlinked config: teardown writes through the link, link survives
+  // 12. Rerun over its own marked profile refreshes instead of refusing
+  {
+    const h = mkHome('rerun', {
+      '.aws/config': '[default]\nr=1\n\n[profile sap-assumed]\ncredential_process = "/old/path.sh"\nsap_c03_lab_owned = true\n',
+      '.aws/sap-c03/credential-process.sh': '#!/bin/bash\n# sap-c03 lab-managed credential process\nold\n',
+    });
+    const r = runPy(h, SETUP_PY);
+    const conf = rd(path.join(h, '.aws/config'));
+    check('rerun over own profile succeeds', r.status === 0 && r.stdout.includes('WRITTEN'), `rc=${r.status}`);
+    check('rerun refreshes script', rd(path.join(h, '.aws/sap-c03/credential-process.sh')).includes('sts assume-role'));
+    check('rerun keeps single marked section', conf.split('sap-assumed').length === 2 && conf.includes('sap_c03_lab_owned'));
+  }
+
+  // 13. Refusal leaves no empty lab dir behind
+  {
+    const h = mkHome('no-residue', {
+      '.aws/credentials': '[sap-assumed]\naws_access_key_id = FOREIGN\n',
+    });
+    const r = runPy(h, SETUP_PY);
+    check('refused run exits nonzero', r.status === 1);
+    check('refused run leaves no lab dir', !exists(path.join(h, '.aws/sap-c03')));
+  }
+
+  // 14. Teardown preserves comments + unrelated lines in shared config
+  {
+    const h = mkHome('td-comments', {
+      '.aws/config': '# my comment\n[default]\nregion = x\n; another comment\n\n[profile sap-assumed]\ncredential_process = "/p"\nsap_c03_lab_owned = true\n\n[profile keep]\n# keep this\nregion = y\n',
+    });
+    const r = runPy(h, TD_PY);
+    const conf = rd(path.join(h, '.aws/config'));
+    check('comments preserved', conf.includes('# my comment') && conf.includes('# keep this'));
+    check('other sections preserved', conf.includes('[profile keep]') && conf.includes('[default]'));
+    check('marked section gone', !conf.includes('sap-assumed'));
+  }
+
+  // 15. >16 MiB config: whole file handled, tail preserved
+  {
+    const h = mkHome('td-huge');
+    const tail = '[profile tail]\nregion = z\n';
+    const big = '[profile sap-assumed]\ncredential_process = "/p"\nsap_c03_lab_owned = true\n' +
+      '# pad\n' + 'x'.repeat(17 * 1024 * 1024) + '\n' + tail;
+    fs.mkdirSync(path.join(h, '.aws'), { recursive: true });
+    fs.writeFileSync(path.join(h, '.aws/config'), big);
+    const r = runPy(h, TD_PY);
+    const conf = rd(path.join(h, '.aws/config'));
+    check('huge file: section removed', !conf.includes('sap-assumed'));
+    check('huge file: tail preserved', conf.endsWith(tail));
+  }
+
+  // 16. Symlinked config: teardown writes through the link, link survives
   {
     const h = mkHome('td-link');
     const target = path.join(FX, 'dotfiles-aws-config');
