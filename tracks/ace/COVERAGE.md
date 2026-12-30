@@ -3,29 +3,29 @@
 
 - **Track:** Google Cloud Associate Cloud Engineer Workbench (`ace`)
 - **Exam:** Google Cloud Certified: Associate Cloud Engineer (ACE)
-- **Version:** `1.1.2` (2026-Q4 (v1.1.0), reviewed 2026-12-29)
+- **Version:** `1.1.3` (2026-Q4 (v1.1.0), reviewed 2026-12-29)
 - **Alignment:** `official-partial` (Google Cloud · ACE)
-- **Totals:** **16 skills** (**6 hands-on `lab`**, **5 `drill`**, 5 other) across **5 labs**
+- **Totals:** **16 skills** (**8 hands-on `lab`**, **4 `drill`**, 4 other) across **5 labs**
 
 ## Domain Summary
 
 | Domain | Weight | Skills | Hands-on (`lab`) | Drill (`drill`) | Labs |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| Set Up a Cloud Solution Environment | 20% | 4 | 1 | 1 | 1 |
+| Set Up a Cloud Solution Environment | 20% | 4 | 3 | 0 | 1 |
 | Plan and Deploy Compute & Networking | 30% | 4 | 2 | 1 | 2 |
 | Deploy Storage and Data Solutions | 20% | 4 | 1 | 2 | 1 |
 | Manage Operations & Access | 30% | 4 | 2 | 1 | 1 |
 
 ## Set Up a Cloud Solution Environment
 
-_20% weight · 4 skills (1 `lab`, 1 `drill`)_
+_20% weight · 4 skills (3 `lab`, 0 `drill`)_
 
 | Skill | Objective | Type | Covered In |
 | --- | --- | --- | --- |
 | `1.1` | Configure gcloud CLI, projects, and enabled APIs. | `lab` | **Lab 1**: Project Setup & a Cloud Storage Bucket |
-| `1.2` | Apply least-privilege IAM roles to members and service accounts. | `reading` | **Lab 4**: Service Accounts & Impersonation |
+| `1.2` | Apply least-privilege IAM roles to members and service accounts. | `lab` | **Lab 4**: Service Accounts & Impersonation |
 | `1.3` | Understand the resource hierarchy: org, folders, projects. | `reading` | _Unmapped_ |
-| `1.4` | Prefer impersonation over service-account keys. | `drill` | **Lab 4**: Service Accounts & Impersonation; Drill (pinned): `ace-tq-3`; Drill (pinned): `ace-dp-3` |
+| `1.4` | Prefer impersonation over service-account keys. | `lab` | **Lab 4**: Service Accounts & Impersonation; Drill (pinned): `ace-tq-3`; Drill (pinned): `ace-dp-3` |
 
 ## Plan and Deploy Compute & Networking
 

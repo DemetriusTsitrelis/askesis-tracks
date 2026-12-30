@@ -3,9 +3,9 @@
 
 - **Track:** Microsoft Azure Administrator (AZ-104) Workbench (`az-104`)
 - **Exam:** Microsoft Certified: Azure Administrator Associate (AZ-104)
-- **Version:** `1.1.11` (2026-Q4 (v1.1.0), reviewed 2026-12-29)
+- **Version:** `1.1.12` (2026-Q4 (v1.1.0), reviewed 2026-12-29)
 - **Alignment:** `official-partial` (Microsoft Azure · AZ-104)
-- **Totals:** **21 skills** (**8 hands-on `lab`**, **6 `drill`**, 7 other) across **6 labs**
+- **Totals:** **21 skills** (**9 hands-on `lab`**, **6 `drill`**, 6 other) across **6 labs**
 
 ## Domain Summary
 
@@ -15,7 +15,7 @@
 | Implement and Manage Storage | 20% | 4 | 1 | 2 | 1 |
 | Deploy and Manage Azure Compute Resources | 25% | 5 | 3 | 1 | 1 |
 | Configure and Manage Virtual Networking | 20% | 4 | 1 | 1 | 1 |
-| Monitor and Maintain Azure Resources | 15% | 4 | 1 | 1 | 2 |
+| Monitor and Maintain Azure Resources | 15% | 4 | 2 | 1 | 2 |
 
 ## Manage Azure Identities and Governance
 
@@ -64,11 +64,11 @@ _20% weight · 4 skills (1 `lab`, 1 `drill`)_
 
 ## Monitor and Maintain Azure Resources
 
-_15% weight · 4 skills (1 `lab`, 1 `drill`)_
+_15% weight · 4 skills (2 `lab`, 1 `drill`)_
 
 | Skill | Objective | Type | Covered In |
 | --- | --- | --- | --- |
-| `5.1` | Configure alerts and interpret Azure Monitor metrics. | `reading` | **Lab 5**: Azure Monitor: Action Groups & Metric Alerts |
+| `5.1` | Configure alerts and interpret Azure Monitor metrics. | `lab` | **Lab 5**: Azure Monitor: Action Groups & Metric Alerts |
 | `5.2` | Query logs with KQL in Log Analytics workspaces. | `reading` | _Unmapped_ |
 | `5.3` | Protect a VM with a Recovery Services vault backup policy. | `lab` | **Lab 6**: Recovery Services Vault & VM Backup |
 | `5.4` | Understand soft-delete: why a vault with protected items cannot be deleted. | `drill` | Drill (pinned): `az104-tq-9` |

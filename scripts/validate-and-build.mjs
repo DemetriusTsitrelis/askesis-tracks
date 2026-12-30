@@ -183,6 +183,10 @@ function validateTrack(dirName, track, trackDir) {
           `${dirName}: invalid task coverage ${task.coverage} on ${task.id}`
         );
       }
+      assert(
+        !labMappedTaskIds.has(task.id) || task.coverage === undefined || task.coverage === 'lab',
+        `${dirName}: task ${task.id} is mapped to a lab but declares coverage="${task.coverage}"`
+      );
       if (task.coverage === 'lab') {
         assert(labMappedTaskIds.has(task.id), `${dirName}: task ${task.id} declares coverage="lab" but is not mapped to any lab`);
       }

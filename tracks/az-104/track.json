@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.11",
+  "version": "1.1.12",
   "id": "az-104",
   "code": "AZ-104",
   "title": "Microsoft Azure Administrator (AZ-104) Workbench",
@@ -165,7 +165,7 @@
         {
           "id": "5.1",
           "title": "Configure alerts and interpret Azure Monitor metrics.",
-          "coverage": "reading"
+          "coverage": "lab"
         },
         {
           "id": "5.2",

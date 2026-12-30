@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.2",
+  "version": "1.1.3",
   "id": "ace",
   "code": "ACE",
   "title": "Google Cloud Associate Cloud Engineer Workbench",
@@ -27,7 +27,7 @@
         {
           "id": "1.2",
           "title": "Apply least-privilege IAM roles to members and service accounts.",
-          "coverage": "reading"
+          "coverage": "lab"
         },
         {
           "id": "1.3",
@@ -37,7 +37,7 @@
         {
           "id": "1.4",
           "title": "Prefer impersonation over service-account keys.",
-          "coverage": "drill",
+          "coverage": "lab",
           "questionIds": [
             "ace-tq-3",
             "ace-dp-3"
