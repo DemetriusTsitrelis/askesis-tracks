@@ -3,7 +3,7 @@
 
 - **Track:** AWS SAP-C03 Workbench (`sap-c03`)
 - **Exam:** AWS Certified Solutions Architect – Professional
-- **Version:** `1.2.41` (2026-Q4 (v1.2.36), reviewed 2026-12-28)
+- **Version:** `1.2.42` (2026-Q4 (v1.2.36), reviewed 2026-12-28)
 - **Alignment:** `official-partial` (AWS · SAP-C03)
 - **Totals:** **116 skills** (**96 hands-on `lab`**, **20 `drill`**) across **41 labs**
 
