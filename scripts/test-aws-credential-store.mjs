@@ -185,7 +185,8 @@ except SystemExit as e:
     });
     const r = runPy(h, TD_PY);
     check('marked config section removed', !rd(path.join(h, '.aws/config')).includes('sap-assumed'));
-    check('foreign credentials section kept', rd(path.join(h, '.aws/credentials')).includes('FOREIGN'));
+    // marked config proves the lab ran, so the creds section counts as lab residue
+    check('lab-residue credentials section removed', !rd(path.join(h, '.aws/credentials')).includes('sap-assumed'));
     check('foreign dir content preserved', exists(path.join(h, '.aws/sap-c03/foreign.txt')));
     check('default section kept', rd(path.join(h, '.aws/config')).includes('[default]'));
   }
@@ -201,32 +202,69 @@ except SystemExit as e:
     check('config section removed', !rd(path.join(h, '.aws/config')).includes('sap-assumed'));
   }
 
-  // 11. Teardown: concurrent non-cooperative writer -> CAS detects, update kept
+  // 11a. Teardown vs atomic-replacement writer (new inode mid-operation):
+  // injected between the transform and the compare — the path-read sees it,
+  // the CAS retry must merge it rather than lose it.
   {
     const h = mkHome('td-race', {
       '.aws/config': '[profile sap-assumed]\ncredential_process = "/p"\nsap_c03_lab_owned = true\n',
     });
-    // Inject the competing write inside mkstemp — between the first read and
-    // the pre-swap re-read — so the CAS retry must merge it, not lose it.
     const patched = TD_PY.replace(
-      'import os, sys, tempfile',
-      `import os, sys, tempfile
-_orig_mkstemp = tempfile.mkstemp
-def _inject(*a, **k):
-    res = _orig_mkstemp(*a, **k)
-    p = ${JSON.stringify(path.join(h, '.aws/config'))}
-    if k.get('dir', '').startswith(os.path.dirname(p)) and not os.environ.get('_INJECTED'):
-        os.environ['_INJECTED'] = '1'
-        with open(p, 'a') as f:
-            f.write('[profile other]\\nregion = injected\\n')
-    return res
-tempfile.mkstemp = _inject`
+      'out = transform(raw0)',
+      `out = transform(raw0)\n            _compete()`
     );
-    const r = runPy(h, patched);
+    const harness = `import os
+CFG = ${JSON.stringify(path.join(h, '.aws/config'))}
+_done = [False]
+def _compete():
+    if _done[0]:
+        return
+    _done[0] = True
+    tmp = CFG + '.new'
+    with open(tmp, 'w') as f:
+        f.write(open(CFG).read() + '[profile other]\\nregion = injected\\n')
+    os.replace(tmp, CFG)   # atomic replacement — brand new inode
+try:
+    exec(compile(${JSON.stringify(patched)}, 'td', 'exec'), {'_compete': _compete, '__name__': '__main__'})
+except SystemExit as e:
+    print('SYS_EXIT:', e.code)
+`;
+    const r = runPy(h, harness);
     const conf = rd(path.join(h, '.aws/config'));
-    check('race: teardown converges (rc=0)', r.status === 0, `rc=${r.status} err=${r.stderr.slice(0, 200)}`);
-    check('race: lab section still removed', !conf.includes('sap-assumed'));
-    check('race: concurrent update preserved', conf.includes('profile other') && conf.includes('injected'));
+    check('inode-swap race converges', r.status === 0, `rc=${r.status} out=${r.stdout.slice(-120)} err=${r.stderr.slice(0, 200)}`);
+    check('inode-swap: section removed', !conf.includes('sap-assumed'));
+    check('inode-swap: competing update preserved', conf.includes('profile other'));
+  }
+
+  // 11b. Post-replace race: competing write lands AFTER our swap — the
+  // post-verify detects the mismatch and retries on the merged content.
+  {
+    const h = mkHome('td-post-race', {
+      '.aws/config': '[profile sap-assumed]\ncredential_process = "/p"\nsap_c03_lab_owned = true\n',
+    });
+    const patched = TD_PY.replace(
+      'os.replace(tmp, real)',
+      `os.replace(tmp, real)\n                _compete()`
+    );
+    const harness = `import os
+CFG = ${JSON.stringify(path.join(h, '.aws/config'))}
+_done = [False]
+def _compete():
+    if _done[0]:
+        return
+    _done[0] = True
+    with open(CFG, 'a') as f:
+        f.write('[profile other]\\nregion = injected\\n')
+try:
+    exec(compile(${JSON.stringify(patched)}, 'td', 'exec'), {'_compete': _compete, '__name__': '__main__'})
+except SystemExit as e:
+    print('SYS_EXIT:', e.code)
+`;
+    const r = runPy(h, harness);
+    const conf = rd(path.join(h, '.aws/config'));
+    check('post-replace race converges', r.status === 0, `rc=${r.status} err=${r.stderr.slice(0, 200)}`);
+    check('post-replace: section removed', !conf.includes('sap-assumed'));
+    check('post-replace: competing update preserved', conf.includes('profile other'));
   }
 
   // 12. Rerun over its own marked profile refreshes instead of refusing
@@ -262,6 +300,74 @@ tempfile.mkstemp = _inject`
     check('comments preserved', conf.includes('# my comment') && conf.includes('# keep this'));
     check('other sections preserved', conf.includes('[profile keep]') && conf.includes('[default]'));
     check('marked section gone', !conf.includes('sap-assumed'));
+  }
+
+  // 14b. Comment immediately before the next profile belongs to it
+  {
+    const h = mkHome('td-cmt-boundary', {
+      '.aws/config': '[profile sap-assumed]\ncredential_process = "/p"\nsap_c03_lab_owned = true\n\n# production profile — do not touch\n[profile prod]\nregion = eu\n',
+    });
+    const r = runPy(h, TD_PY);
+    const conf = rd(path.join(h, '.aws/config'));
+    check('boundary comment preserved', conf.includes('# production profile — do not touch'));
+    check('next profile preserved', conf.includes('[profile prod]'));
+    check('marked section gone', !conf.includes('sap-assumed'));
+  }
+
+  // 14c. Header with trailing comment is still a collision (AWS parses it)
+  {
+    const h = mkHome('creds-cmt', { '.aws/credentials': '[sap-assumed] # user note\naws_access_key_id = FOREIGN\n' });
+    const r = runPy(h, SETUP_PY);
+    check('commented credentials header refused', r.status === 1 && r.stderr.includes('refusing'), `rc=${r.status}`);
+    const h2 = mkHome('conf-cmt', { '.aws/config': '[profile sap-assumed] # note\ncredential_process = /foreign\n' });
+    const r2 = runPy(h2, SETUP_PY);
+    check('commented config header refused', r2.status === 1 && r2.stderr.includes('refusing'));
+    check('foreign config untouched', rd(path.join(h2, '.aws/config')).includes('/foreign'));
+  }
+
+  // 14d. Read-only unrelated credentials file does not break setup
+  {
+    const h = mkHome('ro-creds', { '.aws/credentials': '[default]\naws_access_key_id = K\n' });
+    fs.chmodSync(path.join(h, '.aws/credentials'), 0o444);
+    const r = runPy(h, SETUP_PY);
+    check('read-only creds setup proceeds', r.status === 0, `rc=${r.status} err=${r.stderr.slice(0, 200)}`);
+    fs.chmodSync(path.join(h, '.aws/credentials'), 0o600);
+  }
+
+  // 14e. Teardown removes legacy unmarked creds section when lab artifacts prove ownership
+  {
+    const h = mkHome('td-legacy', {
+      '.aws/credentials': '[sap-assumed]\naws_access_key_id = LEGACY_KEY\n',
+      '.aws/config': '[profile sap-assumed]\ncredential_process = "/p"\nsap_c03_lab_owned = true\n',
+    });
+    const r = runPy(h, TD_PY);
+    check('legacy creds section removed', !rd(path.join(h, '.aws/credentials')).includes('sap-assumed'));
+    // but a foreign creds section with NO lab artifacts is kept
+    const h2 = mkHome('td-foreign-creds', { '.aws/credentials': '[sap-assumed]\naws_access_key_id = FOREIGN\n' });
+    const r2 = runPy(h2, TD_PY);
+    check('foreign creds kept without lab artifacts', rd(path.join(h2, '.aws/credentials')).includes('FOREIGN'));
+  }
+
+  // 14f. os.replace failure -> temp unlinked, original intact
+  {
+    const h = mkHome('td-replace-fail', {
+      '.aws/config': '[profile sap-assumed]\ncredential_process = "/p"\nsap_c03_lab_owned = true\n',
+    });
+    const harness = `import os
+_real = os.replace
+def boom(a, b):
+    raise OSError('no space left')
+os.replace = boom
+try:
+    exec(compile(${JSON.stringify(TD_PY)}, 'td', 'exec'), {'__name__': '__main__'})
+except SystemExit as e:
+    print('SYS_EXIT:', e.code)
+`;
+    const r = runPy(h, harness);
+    const awsFiles = fs.readdirSync(path.join(h, '.aws'));
+    check('replace failure exits nonzero', r.status === 1);
+    check('original config intact', rd(path.join(h, '.aws/config')).includes('sap-assumed'));
+    check('no temp litter after replace failure', !awsFiles.some(f => f.startsWith('.aws.')));
   }
 
   // 15. >16 MiB config: whole file handled, tail preserved
