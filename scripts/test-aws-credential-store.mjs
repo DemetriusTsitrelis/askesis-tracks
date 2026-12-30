@@ -134,24 +134,29 @@ try {
     check('no profile on failure', !exists(path.join(h, '.aws/config')) || !rd(path.join(h, '.aws/config')).includes('sap-assumed'));
   }
 
-  // 7. Write failure mid-swap: temp write dies, original config untouched
+  // 7. Write failure on the config fd: write dies, original config untouched
   {
     const h = mkHome('write-fail', { '.aws/config': '[default]\nregion = x\n' });
     const harness = `import os, sys
-_real_fdopen = os.fdopen
-class _Dead:
-    def __enter__(self): return self
-    def __exit__(self, *a): return False
-    def write(self, s): raise OSError('File too large')
-def fdopen(fd, *a, **k):
+_CFG = os.path.realpath(os.environ['CONFIG_PATH'])
+_fds = set()
+_ro, _rw, _rc = os.open, os.write, os.close
+def p_open(p, *a, **k):
+    fd = _ro(p, *a, **k)
     try:
-        target = os.readlink('/proc/self/fd/%d' % fd)
+        if os.path.realpath(p) == _CFG:
+            _fds.add(fd)
     except OSError:
-        target = ''
-    if target.startswith(os.path.dirname(os.environ['CONFIG_PATH']) + '/.aws.'):
-        return _Dead()
-    return _real_fdopen(fd, *a, **k)
-os.fdopen = fdopen
+        pass
+    return fd
+def p_write(fd, d):
+    if fd in _fds:
+        raise OSError('simulated write failure')
+    return _rw(fd, d)
+def p_close(fd):
+    _fds.discard(fd)
+    return _rc(fd)
+os.open, os.write, os.close = p_open, p_write, p_close
 try:
     exec(compile(${JSON.stringify(SETUP_PY)}, 'setup', 'exec'), {'__name__': '__main__'})
 except SystemExit as e:
@@ -185,8 +190,9 @@ except SystemExit as e:
     });
     const r = runPy(h, TD_PY);
     check('marked config section removed', !rd(path.join(h, '.aws/config')).includes('sap-assumed'));
-    // marked config proves the lab ran, so the creds section counts as lab residue
-    check('lab-residue credentials section removed', !rd(path.join(h, '.aws/credentials')).includes('sap-assumed'));
+    // foreign creds without the legacy key signature are kept even when the
+    // lab config marker is present — only the pre-marker session triple counts
+    check('foreign credentials section kept', rd(path.join(h, '.aws/credentials')).includes('FOREIGN'));
     check('foreign dir content preserved', exists(path.join(h, '.aws/sap-c03/foreign.txt')));
     check('default section kept', rd(path.join(h, '.aws/config')).includes('[default]'));
   }
@@ -236,15 +242,15 @@ except SystemExit as e:
     check('inode-swap: competing update preserved', conf.includes('profile other'));
   }
 
-  // 11b. Post-replace race: competing write lands AFTER our swap — the
-  // post-verify detects the mismatch and retries on the merged content.
+  // 11b. Post-write race: competing write lands AFTER our in-place write — the
+  // verify detects the mismatch and retries on the merged content.
   {
     const h = mkHome('td-post-race', {
       '.aws/config': '[profile sap-assumed]\ncredential_process = "/p"\nsap_c03_lab_owned = true\n',
     });
     const patched = TD_PY.replace(
-      'os.replace(tmp, real)',
-      `os.replace(tmp, real)\n                _compete()`
+      'os.ftruncate(fd, len(data))',
+      `os.ftruncate(fd, len(data))\n                _compete()`
     );
     const harness = `import os
 CFG = ${JSON.stringify(path.join(h, '.aws/config'))}
@@ -334,40 +340,53 @@ except SystemExit as e:
     fs.chmodSync(path.join(h, '.aws/credentials'), 0o600);
   }
 
-  // 14e. Teardown removes legacy unmarked creds section when lab artifacts prove ownership
+  // 14e. Teardown removes legacy unmarked creds (full session triple) when lab
+  // artifacts prove ownership — a foreign section lacking the signature stays
   {
     const h = mkHome('td-legacy', {
-      '.aws/credentials': '[sap-assumed]\naws_access_key_id = LEGACY_KEY\n',
+      '.aws/credentials':
+        '[sap-assumed]\naws_access_key_id = LEGACY_KEY\naws_secret_access_key = S\naws_session_token = T\n',
       '.aws/config': '[profile sap-assumed]\ncredential_process = "/p"\nsap_c03_lab_owned = true\n',
     });
     const r = runPy(h, TD_PY);
-    check('legacy creds section removed', !rd(path.join(h, '.aws/credentials')).includes('sap-assumed'));
-    // but a foreign creds section with NO lab artifacts is kept
-    const h2 = mkHome('td-foreign-creds', { '.aws/credentials': '[sap-assumed]\naws_access_key_id = FOREIGN\n' });
-    const r2 = runPy(h2, TD_PY);
-    check('foreign creds kept without lab artifacts', rd(path.join(h2, '.aws/credentials')).includes('FOREIGN'));
-  }
-
-  // 14f. os.replace failure -> temp unlinked, original intact
-  {
-    const h = mkHome('td-replace-fail', {
+    check('legacy triple creds section removed', !rd(path.join(h, '.aws/credentials')).includes('sap-assumed'));
+    // foreign creds with lab artifacts but NO legacy signature are kept
+    const h2 = mkHome('td-foreign-creds', {
+      '.aws/credentials': '[sap-assumed]\naws_access_key_id = FOREIGN\n',
       '.aws/config': '[profile sap-assumed]\ncredential_process = "/p"\nsap_c03_lab_owned = true\n',
     });
+    const r2 = runPy(h2, TD_PY);
+    check('foreign creds kept despite lab marker', rd(path.join(h2, '.aws/credentials')).includes('FOREIGN'));
+    // and with no lab artifacts at all
+    const h3 = mkHome('td-foreign-creds2', { '.aws/credentials': '[sap-assumed]\naws_access_key_id = FOREIGN\n' });
+    const r3 = runPy(h3, TD_PY);
+    check('foreign creds kept without lab artifacts', rd(path.join(h3, '.aws/credentials')).includes('FOREIGN'));
+  }
+
+  // 14f. Mid-write failure -> original bytes restored in place
+  {
+    const h = mkHome('td-write-fail', {
+      '.aws/config': '[profile sap-assumed]\ncredential_process = "/p"\nsap_c03_lab_owned = true\n[default]\nregion = z\n',
+    });
+    const orig = rd(path.join(h, '.aws/config'));
     const harness = `import os
-_real = os.replace
-def boom(a, b):
-    raise OSError('no space left')
-os.replace = boom
+real_write = os.write
+_calls = [0]
+def flaky(fd, data):
+    _calls[0] += 1
+    if _calls[0] == 1:
+        real_write(fd, data[:8])          # torn first write...
+        raise OSError('simulated write failure')
+    return real_write(fd, data)
+os.write = flaky
 try:
     exec(compile(${JSON.stringify(TD_PY)}, 'td', 'exec'), {'__name__': '__main__'})
 except SystemExit as e:
     print('SYS_EXIT:', e.code)
 `;
     const r = runPy(h, harness);
-    const awsFiles = fs.readdirSync(path.join(h, '.aws'));
-    check('replace failure exits nonzero', r.status === 1);
-    check('original config intact', rd(path.join(h, '.aws/config')).includes('sap-assumed'));
-    check('no temp litter after replace failure', !awsFiles.some(f => f.startsWith('.aws.')));
+    check('write failure exits nonzero', r.status === 1);
+    check('original restored after write failure', rd(path.join(h, '.aws/config')) === orig);
   }
 
   // 15. >16 MiB config: whole file handled, tail preserved
