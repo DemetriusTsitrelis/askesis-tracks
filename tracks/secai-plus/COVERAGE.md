@@ -3,7 +3,7 @@
 
 - **Track:** CompTIA SecAI+ (CY0-001) Workbench (`secai-plus`)
 - **Exam:** CompTIA SecAI+ (CY0-001)
-- **Version:** `1.3.5` (CompTIA SecAI+ (CY0-001 Official 17/40/24/19), reviewed 2026-12-27)
+- **Version:** `1.3.6` (CompTIA SecAI+ (CY0-001 Official 17/40/24/19), reviewed 2026-12-27)
 - **Alignment:** `official-partial` (CompTIA · CY0-001 (OWASP LLM Top 10 / MITRE ATLAS / NIST AI RMF))
 - **Totals:** **11 skills** (**11 hands-on `lab`**, **0 `drill`**) across **9 labs**
 

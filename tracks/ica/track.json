@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.6",
+  "version": "1.2.7",
   "id": "ica",
   "code": "ICA",
   "title": "Istio ICA Workbench",

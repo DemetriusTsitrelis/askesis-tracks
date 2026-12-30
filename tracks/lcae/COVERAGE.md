@@ -3,7 +3,7 @@
 
 - **Track:** LangChain Certified Agent Engineer Workbench (`lcae`)
 - **Exam:** LangChain Certified Agent Engineer
-- **Version:** `1.1.7` (LCAE (2026 Blueprint), reviewed 2026-12-27)
+- **Version:** `1.1.8` (LCAE (2026 Blueprint), reviewed 2026-12-27)
 - **Alignment:** `official-aligned` (LangChain · LCAE)
 - **Totals:** **12 skills** (**12 hands-on `lab`**, **0 `drill`**) across **9 labs**
 

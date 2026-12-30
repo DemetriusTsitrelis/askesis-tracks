@@ -3,7 +3,7 @@
 
 - **Track:** AWS SCS-C03 Workbench (`scs-c03`)
 - **Exam:** AWS Certified Security – Specialty
-- **Version:** `1.2.0` (2026-Q4 (v1.2.0), reviewed 2026-12-29)
+- **Version:** `1.2.1` (2026-Q4 (v1.2.0), reviewed 2026-12-29)
 - **Alignment:** `official-aligned` (AWS · SCS-C03)
 - **Totals:** **71 skills** (**57 hands-on `lab`**, **14 `drill`**) across **18 labs**
 

@@ -3,7 +3,7 @@
 
 - **Track:** Helm & Kubernetes Packaging Workbench (`helm-k8s`)
 - **Exam:** Developing Helm Charts (SC104) & Kubernetes Packaging
-- **Version:** `1.1.6` (Helm v3 (SC104 SkillCred + Askesis Packaging Curriculum), reviewed 2026-12-27)
+- **Version:** `1.1.7` (Helm v3 (SC104 SkillCred + Askesis Packaging Curriculum), reviewed 2026-12-27)
 - **Alignment:** `custom` (Linux Foundation / Askesis · Linux Foundation SC104 + Custom Kubernetes Packaging (non-CNCF))
 - **Totals:** **16 skills** (**16 hands-on `lab`**, **0 `drill`**) across **9 labs**
 

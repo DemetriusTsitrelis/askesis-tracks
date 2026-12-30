@@ -53,6 +53,36 @@ const WARNINGS = [];
 // running stale code. Detect by checking whether the context's last-touch
 // commit is an ancestor of the pinned build commit.
 const GHCR_PIN = /image:\s*ghcr\.io\/[\w.-]+\/askesis-tracks\/([\w.-]+)@sha256:[0-9a-f]{64}\s*#\s*sha-([0-9a-f]{7,12})/g;
+// The app detects track updates by semver comparison — content edits without a
+// version bump silently never ship. Warn when track.json differs from the
+// newest catalog release tag but `version` didn't move.
+const LATEST_CATALOG_TAG = (() => {
+  try {
+    return execSync('git tag --list "catalog-v*" --sort=-v:refname', {
+      cwd: REPO_ROOT, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'],
+    }).trim().split('\n')[0] || null;
+  } catch {
+    return null;
+  }
+})();
+function checkVersionBumped(dirName, track, trackPath) {
+  if (!LATEST_CATALOG_TAG) return;
+  try {
+    const atTag = execSync(
+      `git show "${LATEST_CATALOG_TAG}:tracks/${dirName}/track.json"`,
+      { cwd: REPO_ROOT, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }
+    );
+    const current = fs.readFileSync(trackPath, 'utf8');
+    if (current !== atTag && JSON.parse(atTag).version === track.version) {
+      WARNINGS.push(
+        `${dirName}: track.json changed since ${LATEST_CATALOG_TAG} but version stayed ${track.version} — the app updates tracks by semver, so bump it or the change won't ship`
+      );
+    }
+  } catch {
+    // track not present at the tag (new track) or shallow clone — nothing to compare
+  }
+}
+
 function checkImageProvenance(dirName, composeText) {
   if (process.env.SKIP_IMAGE_PROVENANCE) return;
   const contexts = imageContexts();
@@ -662,6 +692,7 @@ for (const dirName of dirs) {
   assert(fs.existsSync(trackPath), `${dirName}: missing track.json`);
   const track = JSON.parse(fs.readFileSync(trackPath, 'utf8'));
   validateTrack(dirName, track, trackDir);
+  checkVersionBumped(dirName, track, trackPath);
 
   const coveragePath = path.join(trackDir, 'COVERAGE.md');
   const coverageMd = renderTrackCoverageMarkdown(track);
