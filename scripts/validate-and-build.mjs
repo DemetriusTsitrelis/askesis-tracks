@@ -380,6 +380,7 @@ function validateTrack(dirName, track, trackDir) {
   }
 
   for (const lab of track.labs) {
+    assert(!/^lab\b/i.test(String(lab.number ?? '').trim()), `${dirName}: lab ${lab.id} number "${lab.number}" must not include the word Lab (the app adds it per locale)`);
     assert(!labIds.has(lab.id), `${dirName}: duplicate lab id ${lab.id}`);
     labIds.add(lab.id);
     assert(domainIds.has(lab.domainId), `${dirName}: lab ${lab.id} unknown domainId ${lab.domainId}`);

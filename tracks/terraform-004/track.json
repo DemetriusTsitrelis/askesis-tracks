@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.12",
+  "version": "1.2.13",
   "id": "terraform-004",
   "code": "Terraform 004",
   "title": "HashiCorp Terraform Associate (004) Workbench",
@@ -650,7 +650,7 @@
     {
       "id": "lab-7-floci-aws-provider",
       "domainId": "tf004-d1",
-      "number": "Lab 7",
+      "number": "7",
       "title": "Provisioning Real AWS Resources Locally with hashicorp/aws & Floci ($0)",
       "summary": "Configure the official hashicorp/aws Terraform provider against the local Floci AWS emulator (:4566), provision an S3 bucket, DynamoDB table, and SQS queue with HTTP remote state, verify state & outputs, and cleanly destroy.",
       "estimatedMinutes": 20,

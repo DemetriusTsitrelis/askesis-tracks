@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.50",
+  "version": "1.2.51",
   "id": "sap-c03",
   "code": "SAP-C03",
   "title": "AWS SAP-C03 Workbench",
@@ -1090,7 +1090,7 @@
     {
       "id": "lab-1.4-serverless-api-step-functions",
       "domainId": "domain-1",
-      "number": "Lab 1.4",
+      "number": "1.4",
       "title": "Serverless API & Workflow Orchestration: API Gateway, Lambda & Step Functions",
       "summary": "Build a decoupled serverless API fronted by Amazon API Gateway, backed by AWS Lambda, and orchestrated with an AWS Step Functions Standard state machine publishing outcomes to Amazon SNS.",
       "estimatedMinutes": 30,
@@ -1246,7 +1246,7 @@
     {
       "id": "lab-1.5-containers-ecs-fargate-alb",
       "domainId": "domain-1",
-      "number": "Lab 1.5",
+      "number": "1.5",
       "title": "Containerized Microservices & Scaling: ECR, ECS Fargate & Application Auto Scaling",
       "summary": "Provision an immutable Amazon ECR repository with scan-on-push, create an Amazon ECS Fargate/Spot cluster with Container Insights, deploy a live ARM64 Fargate Nginx service (verifying HTTP 200), and attach an Application Auto Scaling CPU target-tracking policy.",
       "estimatedMinutes": 30,
@@ -1366,7 +1366,7 @@
     {
       "id": "lab-1.6-genai-rag-bedrock-sagemaker",
       "domainId": "domain-1",
-      "number": "Lab 1.6",
+      "number": "1.6",
       "title": "Enterprise AI/ML Architectures: Bedrock RAG, Agents & SageMaker AI",
       "summary": "Build hands-on enterprise GenAI and ML components on AWS: invoke Amazon Bedrock Titan Embeddings v2 and inspect cross-Region inference profiles, run metadata-filtered RAG vector retrieval over a versioned S3 corpus, deploy a live Bedrock Agent with a Lambda tool Action Group, and configure a SageMaker AI Model Registry package group.",
       "estimatedMinutes": 35,
@@ -1503,7 +1503,7 @@
     {
       "id": "lab-1.7-hybrid-connectivity-tgw-datasync",
       "domainId": "domain-1",
-      "number": "Lab 1.7",
+      "number": "1.7",
       "title": "Hybrid Cloud Integration: Transit Gateway, VPN, Direct Connect, DataSync & Transfer Family",
       "summary": "Build a hub-and-spoke AWS Transit Gateway with route table isolation, inspect Site-to-Site VPN & Direct Connect BGP failover architecture, and configure hybrid data sync patterns (DataSync, Storage Gateway, Transfer Family, Outposts, Local Zones, AppFlow).",
       "estimatedMinutes": 35,
@@ -1624,7 +1624,7 @@
     {
       "id": "lab-1.8-advanced-networking-privatelink-lattice-cloudfront",
       "domainId": "domain-1",
-      "number": "Lab 1.8",
+      "number": "1.8",
       "title": "Advanced Cloud Networking: PrivateLink, VPC Lattice, CloudFront OAC & Global Accelerator",
       "summary": "Design zero-public-internet service-to-service connectivity with AWS PrivateLink and Amazon VPC Lattice, secure global static delivery with Amazon CloudFront Origin Access Control (OAC), and compare Global Accelerator vs. CloudFront.",
       "estimatedMinutes": 30,
@@ -1779,7 +1779,7 @@
     {
       "id": "lab-1.9-data-analytics-kinesis-glue-athena",
       "domainId": "domain-1",
-      "number": "Lab 1.9",
+      "number": "1.9",
       "title": "Data, Storage & Analytics Architectures: Kinesis, Glue Data Catalog, Athena & Purpose-Built DBs",
       "summary": "Build a serverless streaming-to-data-lake analytics pipeline with Amazon Kinesis Data Streams, AWS Glue Data Catalog, and Amazon Athena over S3, and map SAP-C03 purpose-built databases (Aurora, RDS, ElastiCache, MemoryDB, DocumentDB, Neptune, OpenSearch, Redshift).",
       "estimatedMinutes": 30,
@@ -1905,7 +1905,7 @@
     {
       "id": "lab-1.10-domain1-capstone-order-platform",
       "domainId": "domain-1",
-      "number": "Lab 1.10",
+      "number": "1.10",
       "title": "Domain 1 Capstone: Northwind Commerce Serverless Event-Driven Order System",
       "summary": "Synthesize all five Domain 1 tasks (1.1\u20131.5) in an end-to-end architecture review: ordered per-customer e-commerce checkout, Bedrock RAG personalization, hybrid on-prem warehouse integration, centralized network inspection, and multi-Region DynamoDB/DAX + Iceberg analytics.",
       "estimatedMinutes": 25,
@@ -2193,7 +2193,7 @@
     {
       "id": "lab-2.3-cognito-verified-permissions",
       "domainId": "domain-2",
-      "number": "Lab 2.3",
+      "number": "2.3",
       "title": "Application & Zero-Trust Identity: Amazon Cognito, Verified Permissions & Verified Access",
       "summary": "Build an OIDC/JWT application authentication tier with Amazon Cognito User Pools, author fine-grained Cedar authorization policies in Amazon Verified Permissions, and review AWS Verified Access & Directory Service patterns.",
       "estimatedMinutes": 30,
@@ -2272,7 +2272,7 @@
     {
       "id": "lab-2.4-kms-mrk-acm-secrets",
       "domainId": "domain-2",
-      "number": "Lab 2.4",
+      "number": "2.4",
       "title": "Multi-Region Encryption & Secrets: KMS Multi-Region Keys, ACM & CloudHSM Tradeoffs",
       "summary": "Create a KMS Multi-Region Primary Key (`mrk-*`) for active-active cross-Region client-side/DynamoDB encryption, inspect ACM TLS certificate automation, and compare AWS KMS vs. AWS CloudHSM for single-tenant HSM custody, PKCS#11/JCE APIs, and direct customer key control (both are FIPS 140-3 Level 3 validated).",
       "estimatedMinutes": 25,
@@ -2353,7 +2353,7 @@
     {
       "id": "lab-2.5-governance-ram-config-quotas",
       "domainId": "domain-2",
-      "number": "Lab 2.5",
+      "number": "2.5",
       "title": "Multi-Account Governance: AWS RAM, AWS Config, Control Tower & Service Quotas",
       "summary": "Govern multi-account AWS estates using AWS RAM, Config, Control Tower, Service Quotas, and an unattached S3 data-perimeter RCP. The RCP is created and left unattached so it cannot change access in the organization.",
       "estimatedMinutes": 25,
@@ -2493,7 +2493,7 @@
     {
       "id": "lab-2.6-security-waf-guardduty-cloudtrail",
       "domainId": "domain-2",
-      "number": "Lab 2.6",
+      "number": "2.6",
       "title": "Threat Detection, Edge Defense & Compliance: AWS WAF, CloudTrail, GuardDuty, Security Hub & Inspector",
       "summary": "Deploy an AWS WAFv2 Web ACL with AWS Managed Core Rule Set + rate limiting, audit CloudTrail immutable management logs, and review GuardDuty, Security Hub, Inspector, Security Lake, and Shield Advanced.",
       "estimatedMinutes": 30,
@@ -2619,7 +2619,7 @@
     {
       "id": "lab-2.7-responsible-ai-bedrock-security",
       "domainId": "domain-2",
-      "number": "Lab 2.7",
+      "number": "2.7",
       "title": "Security & Responsible AI Controls: Prompt-Attack Guardrails, Invocation Logging & PrivateLink",
       "summary": "Implement SAP-C03 Task 2.5 responsible AI controls: build a Bedrock Guardrail with Prompt Attack filtering, denied topics, and PII anonymization, configure S3/CloudWatch Model Invocation Logging, and verify private Bedrock connectivity.",
       "estimatedMinutes": 25,
@@ -2760,7 +2760,7 @@
     {
       "id": "lab-2.8-domain2-capstone-healthcare-security",
       "domainId": "domain-2",
-      "number": "Lab 2.8",
+      "number": "2.8",
       "title": "Domain 2 Capstone: Meridian Clinics Multi-Account GenAI Security Architecture",
       "summary": "Synthesize all five Domain 2 tasks (2.1\u20132.5) for a regulated healthcare patient chatbot spanning Shared Services, Workload, and Data accounts: federation, encryption, SCP/RCP data perimeters, compliance evidence, and 3-layer Responsible AI controls.",
       "estimatedMinutes": 25,
@@ -2962,7 +2962,7 @@
     {
       "id": "lab-3.3-compute-pricing-graviton-optimizer",
       "domainId": "domain-3",
-      "number": "Lab 3.3",
+      "number": "3.3",
       "title": "Compute Pricing Models & Rightsizing: Graviton, Spot, Savings Plans & Compute Optimizer",
       "summary": "Compare EC2 pricing models (On-Demand, Spot, Reserved Instances, Compute vs. EC2 Instance Savings Plans), inspect live Graviton ARM64 Spot pricing, and evaluate AWS Compute Optimizer rightsizing recommendations.",
       "estimatedMinutes": 25,
@@ -3043,7 +3043,7 @@
     {
       "id": "lab-3.4-network-data-transfer-cost-opt",
       "domainId": "domain-3",
-      "number": "Lab 3.4",
+      "number": "3.4",
       "title": "Data Transfer & Network Cost Optimization: CloudFront Caching, Gateway Endpoints & Cross-AZ Audit",
       "summary": "Eliminate avoidable AWS data-transfer charges: replace NAT Gateway S3/DynamoDB traffic with free Gateway VPC Endpoints, configure a custom Amazon CloudFront Cache Policy with Brotli/Gzip compression, and audit cross-AZ data transfer.",
       "estimatedMinutes": 25,
@@ -3119,7 +3119,7 @@
     {
       "id": "lab-3.5-finops-cost-explorer-categories-tags",
       "domainId": "domain-3",
-      "number": "Lab 3.5",
+      "number": "3.5",
       "title": "Cost Allocation & FinOps Visibility: Cost Explorer, Cost Categories, CUR & Tag Policies",
       "summary": "Build multi-account FinOps showback/chargeback: query AWS Cost Explorer via CLI, create an AWS Cost Category grouping spend by environment/team, and design Cost Allocation Tags + AWS Cost and Usage Reports (CUR).",
       "estimatedMinutes": 25,
@@ -3265,7 +3265,7 @@
     {
       "id": "lab-3.6-storage-ebs-gp3-dlm-efs",
       "domainId": "domain-3",
-      "number": "Lab 3.6",
+      "number": "3.6",
       "title": "Block & File Storage Cost Optimization: EBS gp2-to-gp3, DLM Snapshots & EFS Infrequent Access",
       "summary": "Optimize block and file storage spend: convert an EBS volume live from `gp2` to `gp3` (20% cheaper with decoupled IOPS/throughput), automate EBS snapshot retention with Amazon Data Lifecycle Manager (DLM), and review EFS Infrequent Access & Aurora Serverless v2.",
       "estimatedMinutes": 25,
@@ -3341,7 +3341,7 @@
     {
       "id": "lab-3.7-domain3-capstone-cost-optimization",
       "domainId": "domain-3",
-      "number": "Lab 3.7",
+      "number": "3.7",
       "title": "Domain 3 Capstone: Summit Outdoors Multi-Tier Cost Optimization Audit",
       "summary": "Synthesize all four Domain 3 tasks (3.1\u20133.4) to reverse a 40% unexplained spend increase across a 3-tier e-commerce platform (EC2 ASG, ECS Fargate, Aurora PostgreSQL, DynamoDB, S3, Bedrock, and CloudWatch Logs).",
       "estimatedMinutes": 20,
@@ -3595,7 +3595,7 @@
     {
       "id": "lab-4.3-migration-7rs-dms-datasync",
       "domainId": "domain-4",
-      "number": "Lab 4.3",
+      "number": "4.3",
       "title": "Workload Migration Frameworks (7 Rs): AWS DMS, SCT, DataSync & Transform MGN",
       "summary": "Master SAP-C03 Task 4.1 migration strategies: map the 7 Rs (Rehost, Relocate, Replatform, Refactor, Repurchase, Retain, Retire), create an S3 target endpoint for AWS DMS, and inspect AWS Transform MGN, SCT, DataSync, and Data Transfer Terminal.",
       "estimatedMinutes": 25,
@@ -3692,7 +3692,7 @@
     {
       "id": "lab-4.4-multi-region-dr-crr-global-tables",
       "domainId": "domain-4",
-      "number": "Lab 4.4",
+      "number": "4.4",
       "title": "Multi-Region DR Replication: S3 Cross-Region Replication, DynamoDB Global Tables & Aurora Global DB",
       "summary": "Configure live cross-Region data replication between `us-east-1` and `us-west-2` using S3 Cross-Region Replication (CRR) with RTC, and compare Backup & Restore, Pilot Light, Warm Standby, Active-Active (DynamoDB Global Tables / Aurora Global DB), and AWS Elastic Disaster Recovery.",
       "estimatedMinutes": 30,
@@ -3759,7 +3759,7 @@
     {
       "id": "lab-4.5-aws-backup-vault-lock",
       "domainId": "domain-4",
-      "number": "Lab 4.5",
+      "number": "4.5",
       "title": "Centralized Backup Governance: AWS Backup Plans, Vault Lock & Cross-Account Policies",
       "summary": "Centralize multi-service backups across EBS, RDS, DynamoDB, EFS, and S3 using AWS Backup vaults, tag-based Backup Plans, cross-Region copy actions, and AWS Backup Vault Lock (WORM ransomware defense).",
       "estimatedMinutes": 25,
@@ -3839,7 +3839,7 @@
     {
       "id": "lab-4.6-chaos-engineering-fis-resilience-hub",
       "domainId": "domain-4",
-      "number": "Lab 4.6",
+      "number": "4.6",
       "title": "Chaos Engineering & Resiliency Testing: AWS Fault Injection Service (FIS) & Resilience Hub",
       "summary": "Validate disaster recovery and high-availability assumptions before an outage hits: create an AWS Fault Injection Service (FIS) experiment template with a CloudWatch Alarm stop condition, and inspect AWS Resilience Hub RTO/RPO assessments.",
       "estimatedMinutes": 25,
@@ -3933,7 +3933,7 @@
     {
       "id": "lab-4.7-domain4-capstone-migration-dr",
       "domainId": "domain-4",
-      "number": "Lab 4.7",
+      "number": "4.7",
       "title": "Domain 4 Capstone: Cascade Robotics Resilient ERP Migration & DR Architecture",
       "summary": "Synthesize all three Domain 4 tasks (4.1\u20134.3) for an on-premises ERP (Oracle DB + Java VMs + mainframe batch) with 30-minute RTO and 5-minute RPO: 7 Rs wave plan, Warm Standby DR, immutable backups, and FIS chaos validation.",
       "estimatedMinutes": 25,
@@ -4259,7 +4259,7 @@
     {
       "id": "lab-5.3-iac-changesets-stacksets-cdk",
       "domainId": "domain-5",
-      "number": "Lab 5.3",
+      "number": "5.3",
       "title": "Multi-Account IaC: CloudFormation Change Sets, StackSets & AWS CDK",
       "summary": "Practice safe, auditable Infrastructure as Code changes using CloudFormation Change Sets, deploy a live multi-Region CloudFormation StackSet across us-east-1 and us-west-2, and compare SELF_MANAGED vs. Organizations SERVICE_MANAGED StackSets and AWS CDK.",
       "estimatedMinutes": 25,
@@ -4354,7 +4354,7 @@
     {
       "id": "lab-5.4-cicd-devsecops-codebuild-codedeploy",
       "domainId": "domain-5",
-      "number": "Lab 5.4",
+      "number": "5.4",
       "title": "CI/CD & DevSecOps Pipelines: CodeBuild, CodeDeploy Blue/Green & CodePipeline",
       "summary": "Architect automated, zero-downtime deployment pipelines: configure an AWS CodeBuild project (`buildspec.yml`), create an AWS CodeDeploy application with Canary/Blue-Green deployment configurations, and map CodePipeline + GitHub/GitLab (AWS CodeConnections) DevSecOps gates.",
       "estimatedMinutes": 30,
@@ -4435,7 +4435,7 @@
     {
       "id": "lab-5.5-observability-xray-ssm-automation",
       "domainId": "domain-5",
-      "number": "Lab 5.5",
+      "number": "5.5",
       "title": "Distributed Tracing & Automated Remediation: X-Ray, ADOT, Systems Manager & EventBridge",
       "summary": "Complete the SAP-C03 operational excellence loop: configure AWS X-Ray sampling rules (and AWS Distro for OpenTelemetry / ADOT), store hierarchical configuration in Systems Manager Parameter Store, and build an SSM Automation runbook for event-driven remediation.",
       "estimatedMinutes": 30,
@@ -4560,7 +4560,7 @@
     {
       "id": "lab-5.6-domain5-capstone-ops-automation",
       "domainId": "domain-5",
-      "number": "Lab 5.6",
+      "number": "5.6",
       "title": "Domain 5 Capstone: Solstice Studios Automated Video Transcoding Operations",
       "summary": "Synthesize all four Domain 5 tasks (5.1\u20135.4) for an ECS Fargate video transcoding platform: layered Policy-as-Code, DevSecOps Canary CI/CD, Application Signals SLO burn-rate alerts & OAM multi-account logging, and closed-loop SSM remediation.",
       "estimatedMinutes": 20,
@@ -8350,7 +8350,7 @@
       "id": "drill-d4-mgn-rehost-cutover-wave",
       "domainId": "domain-4",
       "labId": "lab-4.3-migration-7rs-dms-datasync",
-      "labNumber": "Lab 4.3",
+      "labNumber": "4.3",
       "topic": "Skill 4.1.2 \u2014 AWS Transform MGN Rehosting",
       "isDiagnosticTrap": true,
       "prompt": "An enterprise must migrate 120 on-premises VMware Linux and Windows servers to AWS in 6 weeks with near-zero cutover downtime and no application code changes. Which migration architecture meets the deadline with the lowest operational risk?",
@@ -8379,7 +8379,7 @@
       "id": "drill-d4-mainframe-modernization-blu-age",
       "domainId": "domain-4",
       "labId": "lab-4.3-migration-7rs-dms-datasync",
-      "labNumber": "Lab 4.3",
+      "labNumber": "4.3",
       "topic": "Skill 4.1.6 \u2014 Legacy Mainframe Modernization",
       "isDiagnosticTrap": true,
       "prompt": "A bank runs a mission-critical IBM z/OS COBOL and VSAM core banking workload and wants to exit its mainframe hardware contract by automatically refactoring COBOL into cloud-native Java services while preserving business logic equivalence. Which AWS service should the architect recommend?",
