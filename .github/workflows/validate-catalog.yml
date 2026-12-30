@@ -63,6 +63,9 @@ jobs:
           sys.exit(1 if failed else 0)
           PY
 
+      - name: Regression-test AWS credential store heredocs (sap-c03)
+        run: node scripts/test-aws-credential-store.mjs
+
       - name: Validate Compose manifests (docker compose config -q)
         run: |
           for f in tracks/*/stack/compose.yaml; do
