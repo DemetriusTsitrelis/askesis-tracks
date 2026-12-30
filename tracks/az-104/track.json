@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.9",
+  "version": "1.1.10",
   "id": "az-104",
   "code": "AZ-104",
   "title": "Microsoft Azure Administrator (AZ-104) Workbench",
@@ -1261,7 +1261,19 @@
                 }
               ]
             }
-          }
+          },
+          "estimatedCost": "$0.00–$0.02 USD (el almacenamiento Standard_LRS cuesta céntimos por GB al mes)",
+          "teardownCommands": [
+            {
+              "label": "Eliminar todo el laboratorio (el grupo de recursos elimina todos los recursos que contiene)"
+            },
+            {
+              "label": "Limpiar cualquier otro grupo de recursos con la etiqueta az104"
+            },
+            {
+              "label": "Eliminar el archivo temporal del blob"
+            }
+          ]
         },
         "az104-lab-2-vnet-vm": {
           "title": "Red virtual, regla NSG y una máquina virtual B1s",
@@ -1323,7 +1335,16 @@
               ],
               "consoleLabel": "Abrir VMs en Azure Portal"
             }
-          }
+          },
+          "estimatedCost": "$0.01–$0.05 USD (Standard_B1s ≈ $0.012/h — elimina el grupo de recursos al terminar)",
+          "teardownCommands": [
+            {
+              "label": "Eliminar todos los recursos de red y la VM del laboratorio"
+            },
+            {
+              "label": "Limpiar cualquier otro grupo con la etiqueta az104"
+            }
+          ]
         },
         "az104-lab-3-identity-rbac": {
           "title": "Usuarios, grupos y RBAC de Microsoft Entra ID",
@@ -1365,7 +1386,19 @@
                 }
               ]
             }
-          }
+          },
+          "estimatedCost": "$0.00 USD (RBAC y los grupos de Entra ID son gratuitos)",
+          "teardownCommands": [
+            {
+              "label": "Eliminar la asignación de rol"
+            },
+            {
+              "label": "Eliminar el grupo"
+            },
+            {
+              "label": "Eliminar el usuario del laboratorio"
+            }
+          ]
         },
         "az104-lab-4-appservice-aci": {
           "title": "Web App de App Service y Azure Container Instances",
@@ -1407,7 +1440,16 @@
                 }
               ]
             }
-          }
+          },
+          "estimatedCost": "$0.00–$0.05 USD (el plan F1 de App Service es gratuito; ACI factura por segundo mientras se ejecuta)",
+          "teardownCommands": [
+            {
+              "label": "Eliminar la instancia de contenedor"
+            },
+            {
+              "label": "Eliminar la aplicación web y el plan"
+            }
+          ]
         },
         "az104-lab-5-monitor": {
           "title": "Azure Monitor: grupos de acciones y alertas de métricas",
@@ -1449,7 +1491,16 @@
                 }
               ]
             }
-          }
+          },
+          "estimatedCost": "$0.00 USD (las alertas de métricas y los grupos de acciones no tienen cargo fijo a esta escala)",
+          "teardownCommands": [
+            {
+              "label": "Eliminar la alerta de métricas"
+            },
+            {
+              "label": "Eliminar el grupo de acciones"
+            }
+          ]
         },
         "az104-lab-6-backup-vault": {
           "title": "Almacén de Recovery Services y copia de seguridad de VM",
@@ -1491,7 +1542,16 @@
                 }
               ]
             }
-          }
+          },
+          "estimatedCost": "~$0.00 USD (un almacén de Recovery Services vacío no tiene cargo fijo)",
+          "teardownCommands": [
+            {
+              "label": "Deshabilitar la protección de copia de seguridad si está habilitada"
+            },
+            {
+              "label": "Eliminar el almacén (falla si quedan elementos protegidos, ¡por diseño!)"
+            }
+          ]
         }
       },
       "decisionPractice": {
@@ -1522,43 +1582,47 @@
           }
         },
         "az104-lab-3-identity-rbac": {
-          "az104-dp-2": {
-            "prompt": "La relación con un contratista termina el viernes. Pertenece al grupo \"az104-storage-readers\" con Blob Data Reader en el RG. ¿Cuál es la forma más limpia de revocar el acceso?",
-            "options": [
-              {
-                "label": "Eliminar la asignación de rol",
-                "explanation": "Eso revoca el acceso para TODOS en el grupo, no solo para el contratista."
-              },
-              {
-                "label": "Quitar al contratista del grupo",
-                "explanation": "La pertenencia al grupo es la unidad de asignación — una eliminación revoca exactamente a ese usuario."
-              },
-              {
-                "label": "Eliminar la cuenta del contratista",
-                "explanation": "Destruye la pista de auditoría y otras asignaciones; basta con quitarlo del grupo."
-              }
-            ],
-            "takeaway": "Asigna a grupos, gestiona membresías — el patrón \"quitar del grupo\" es por lo que gana el RBAC basado en grupos."
+          "scenarios": {
+            "az104-dp-2": {
+              "prompt": "La relación con un contratista termina el viernes. Pertenece al grupo \"az104-storage-readers\" con Blob Data Reader en el RG. ¿Cuál es la forma más limpia de revocar el acceso?",
+              "options": [
+                {
+                  "label": "Eliminar la asignación de rol",
+                  "explanation": "Eso revoca el acceso para TODOS en el grupo, no solo para el contratista."
+                },
+                {
+                  "label": "Quitar al contratista del grupo",
+                  "explanation": "La pertenencia al grupo es la unidad de asignación — una eliminación revoca exactamente a ese usuario."
+                },
+                {
+                  "label": "Eliminar la cuenta del contratista",
+                  "explanation": "Destruye la pista de auditoría y otras asignaciones; basta con quitarlo del grupo."
+                }
+              ],
+              "takeaway": "Asigna a grupos, gestiona membresías — el patrón \"quitar del grupo\" es por lo que gana el RBAC basado en grupos."
+            }
           }
         },
         "az104-lab-4-appservice-aci": {
-          "az104-dp-3": {
-            "prompt": "Dos cargas se entregan el viernes: una API REST pública que debe escalar bajo carga, y un contenedor de renderizado de facturas que corre 30 min por noche y termina. ¿Qué combinación minimiza coste y operaciones?",
-            "options": [
-              {
-                "label": "Ambos en ACI",
-                "explanation": "ACI no tiene escalado horizontal ni semántica always-on web para una API pública."
-              },
-              {
-                "label": "API en App Service, trabajo por lotes en ACI",
-                "explanation": "App Service da a la API escalado + always-on; ACI factura el batch por segundo sin coste en reposo."
-              },
-              {
-                "label": "Ambos en VMs en un conjunto de disponibilidad",
-                "explanation": "Máxima sobrecarga operativa y facturación en reposo — hay respuestas correctas pero esta es la cara."
-              }
-            ],
-            "takeaway": "Ajusta la forma de cómputo: always-on+escalado → App Service; efímero → ACI."
+          "scenarios": {
+            "az104-dp-3": {
+              "prompt": "Dos cargas se entregan el viernes: una API REST pública que debe escalar bajo carga, y un contenedor de renderizado de facturas que corre 30 min por noche y termina. ¿Qué combinación minimiza coste y operaciones?",
+              "options": [
+                {
+                  "label": "Ambos en ACI",
+                  "explanation": "ACI no tiene escalado horizontal ni semántica always-on web para una API pública."
+                },
+                {
+                  "label": "API en App Service, trabajo por lotes en ACI",
+                  "explanation": "App Service da a la API escalado + always-on; ACI factura el batch por segundo sin coste en reposo."
+                },
+                {
+                  "label": "Ambos en VMs en un conjunto de disponibilidad",
+                  "explanation": "Máxima sobrecarga operativa y facturación en reposo — hay respuestas correctas pero esta es la cara."
+                }
+              ],
+              "takeaway": "Ajusta la forma de cómputo: always-on+escalado → App Service; efímero → ACI."
+            }
           }
         }
       },
@@ -1791,6 +1855,9 @@
             },
             "1.4": {
               "title": "使用管理组和 Azure Policy 组织订阅。"
+            },
+            "1.2": {
+              "title": "使用资源组和标记组织订阅与资源。"
             }
           },
           "title": "管理 Azure 标识和治理",
@@ -1804,6 +1871,12 @@
             },
             "2.4": {
               "title": "配置 Azure 文件共享和文件同步 (SMB)。"
+            },
+            "2.1": {
+              "title": "创建并配置存储帐户和 Blob 容器。"
+            },
+            "2.2": {
+              "title": "为数据选择冗余（LRS/ZRS/GRS）和访问层。"
             }
           },
           "title": "实施和管理存储",
@@ -1820,6 +1893,12 @@
             },
             "3.5": {
               "title": "缩放与可用性：VMSS、可用区和可用性集。"
+            },
+            "3.1": {
+              "title": "预配虚拟机、选择规格并启用 SSH 访问。"
+            },
+            "3.2": {
+              "title": "为工作负载在 VM、App Service、ACI 和 AKS 之间做出选择。"
             }
           },
           "title": "部署和管理 Azure 计算资源",
@@ -1836,6 +1915,9 @@
             },
             "4.4": {
               "title": "在负载均衡器和应用程序网关之间进行选择。"
+            },
+            "4.1": {
+              "title": "创建 VNet、子网和网络安全组规则。"
             }
           },
           "title": "配置和管理虚拟网络",
@@ -1852,6 +1934,9 @@
             },
             "5.4": {
               "title": "了解软删除：为何含受保护项的保管库无法删除。"
+            },
+            "5.1": {
+              "title": "配置警报并解读 Azure Monitor 指标。"
             }
           },
           "title": "监视和维护 Azure 资源",
@@ -1920,7 +2005,19 @@
                 }
               ]
             }
-          }
+          },
+          "estimatedCost": "$0.00–$0.02 USD（Standard_LRS 存储每 GB 每月只需几美分）",
+          "teardownCommands": [
+            {
+              "label": "删除整个实验（删除资源组会删除其中的所有资源）"
+            },
+            {
+              "label": "清理其他带 az104 标记的资源组"
+            },
+            {
+              "label": "删除临时 Blob 文件"
+            }
+          ]
         },
         "az104-lab-2-vnet-vm": {
           "title": "虚拟网络、NSG 规则和 B1s 虚拟机",
@@ -1983,7 +2080,16 @@
               ],
               "consoleLabel": "在 Azure 门户中打开虚拟机"
             }
-          }
+          },
+          "estimatedCost": "$0.01–$0.05 USD（Standard_B1s ≈ $0.012/小时 — 完成后请删除资源组）",
+          "teardownCommands": [
+            {
+              "label": "删除实验的所有网络资源和 VM"
+            },
+            {
+              "label": "清理其他带 az104 标记的资源组"
+            }
+          ]
         },
         "az104-lab-3-identity-rbac": {
           "title": "Microsoft Entra ID 用户、组和 RBAC",
@@ -2025,7 +2131,19 @@
                 }
               ]
             }
-          }
+          },
+          "estimatedCost": "$0.00 USD（Entra ID 的 RBAC 和组免费）",
+          "teardownCommands": [
+            {
+              "label": "删除角色分配"
+            },
+            {
+              "label": "删除组"
+            },
+            {
+              "label": "删除实验用户"
+            }
+          ]
         },
         "az104-lab-4-appservice-aci": {
           "title": "App Service Web 应用与 Azure 容器实例",
@@ -2067,7 +2185,16 @@
                 }
               ]
             }
-          }
+          },
+          "estimatedCost": "$0.00–$0.05 USD（F1 App Service 计划免费；ACI 运行期间按秒计费）",
+          "teardownCommands": [
+            {
+              "label": "删除容器实例"
+            },
+            {
+              "label": "删除 Web 应用和计划"
+            }
+          ]
         },
         "az104-lab-5-monitor": {
           "title": "Azure Monitor：操作组与指标警报",
@@ -2109,7 +2236,16 @@
                 }
               ]
             }
-          }
+          },
+          "estimatedCost": "$0.00 USD（在此规模下，指标警报和操作组没有固定费用）",
+          "teardownCommands": [
+            {
+              "label": "删除指标警报"
+            },
+            {
+              "label": "删除操作组"
+            }
+          ]
         },
         "az104-lab-6-backup-vault": {
           "title": "恢复服务保管库与 VM 备份",
@@ -2151,52 +2287,148 @@
                 }
               ]
             }
-          }
+          },
+          "estimatedCost": "~$0.00 USD（空的恢复服务保管库没有固定费用）",
+          "teardownCommands": [
+            {
+              "label": "如已启用备份保护，先将其禁用"
+            },
+            {
+              "label": "删除保管库（若仍有受保护项则会失败 — 这是有意设计！）"
+            }
+          ]
         }
       },
       "decisionPractice": {
         "az104-lab-3-identity-rbac": {
-          "az104-dp-2": {
-            "prompt": "承包商的合同周五结束。他属于在 RG 上拥有 Blob Data Reader 的 \"az104-storage-readers\" 组。最干净的撤销方式是什么？",
-            "options": [
-              {
-                "label": "删除角色分配",
-                "explanation": "那会撤销组内所有人的访问，而不只是承包商。"
-              },
-              {
-                "label": "将承包商从组中移除",
-                "explanation": "组成员资格是分配的单位 — 一次移除恰好只撤销该用户。"
-              },
-              {
-                "label": "删除承包商的用户帐户",
-                "explanation": "会销毁审计线索和其他分配；移出组即可。"
-              }
-            ],
-            "takeaway": "把角色分配给组，管理成员资格 — “移出组”模式正是基于组 RBAC 的优势所在。"
+          "scenarios": {
+            "az104-dp-2": {
+              "prompt": "承包商的合同周五结束。他属于在 RG 上拥有 Blob Data Reader 的 \"az104-storage-readers\" 组。最干净的撤销方式是什么？",
+              "options": [
+                {
+                  "label": "删除角色分配",
+                  "explanation": "那会撤销组内所有人的访问，而不只是承包商。"
+                },
+                {
+                  "label": "将承包商从组中移除",
+                  "explanation": "组成员资格是分配的单位 — 一次移除恰好只撤销该用户。"
+                },
+                {
+                  "label": "删除承包商的用户帐户",
+                  "explanation": "会销毁审计线索和其他分配；移出组即可。"
+                }
+              ],
+              "takeaway": "把角色分配给组，管理成员资格 — “移出组”模式正是基于组 RBAC 的优势所在。"
+            }
           }
         },
         "az104-lab-4-appservice-aci": {
-          "az104-dp-3": {
-            "prompt": "周五要上线两个负载：一个必须在负载下扩展的公共 REST API，以及一个每晚运行 30 分钟后退出的发票渲染容器。哪种组合成本与运维最小？",
-            "options": [
-              {
-                "label": "都用 ACI",
-                "explanation": "ACI 没有横向扩展或公共 API 所需的常开 Web 语义。"
-              },
-              {
-                "label": "API 用应用服务，批处理用 ACI",
-                "explanation": "应用服务给 API 提供扩展 + 常开；ACI 按秒计费批处理且无空闲成本。"
-              },
-              {
-                "label": "都放在可用性集的 VM 上",
-                "explanation": "最大运维开销和空闲计费 — 可行但这是最贵的方案。"
-              }
-            ],
-            "takeaway": "匹配计算形态：常开+扩展 → 应用服务；短生命周期 → ACI。"
+          "scenarios": {
+            "az104-dp-3": {
+              "prompt": "周五要上线两个负载：一个必须在负载下扩展的公共 REST API，以及一个每晚运行 30 分钟后退出的发票渲染容器。哪种组合成本与运维最小？",
+              "options": [
+                {
+                  "label": "都用 ACI",
+                  "explanation": "ACI 没有横向扩展或公共 API 所需的常开 Web 语义。"
+                },
+                {
+                  "label": "API 用应用服务，批处理用 ACI",
+                  "explanation": "应用服务给 API 提供扩展 + 常开；ACI 按秒计费批处理且无空闲成本。"
+                },
+                {
+                  "label": "都放在可用性集的 VM 上",
+                  "explanation": "最大运维开销和空闲计费 — 可行但这是最贵的方案。"
+                }
+              ],
+              "takeaway": "匹配计算形态：常开+扩展 → 应用服务；短生命周期 → ACI。"
+            }
+          }
+        },
+        "az104-lab-1-rg-storage": {
+          "scenarios": {
+            "az104-dp-1": {
+              "prompt": "某个 Blob 在前 30 天被频繁访问，之后 2 年几乎不再访问，但需要时必须能在几秒内立即取回。哪种访问层 + 冗余组合是最便宜的正确选择？",
+              "options": [
+                {
+                  "label": "整个保留期都使用热（Hot）层 + GRS",
+                  "explanation": "Hot + GRS 是最贵的组合；很少读取的数据不需要 Hot 层也能立即取回。"
+                },
+                {
+                  "label": "30 天后转为冷（Cool）层 + LRS",
+                  "explanation": "Cool 层支持即时（毫秒级）取回，存储成本更低；LRS 是最便宜的冗余。Archive 无法满足“几秒内”的要求。"
+                },
+                {
+                  "label": "30 天后转为存档（Archive）层 + LRS",
+                  "explanation": "Archive 存储最便宜，但解冻（rehydration）需要数小时 — 违反即时取回的要求。"
+                },
+                {
+                  "label": "30 天后转为寒（Cold）层 + ZRS",
+                  "explanation": "Cold 层可行，但在没有明确持久性需求时 ZRS 比 LRS 更贵；Cool+LRS 才是最便宜的正确答案。"
+                }
+              ],
+              "takeaway": "按取回延迟而不只是存储价格来选层：Hot/Cool/Cold 可即时读取；Archive 需数小时解冻。除非场景明确提出持久性或灾难恢复要求，否则选 LRS。"
+            }
           }
         }
       },
       "diagnosticTrapQuestions": {
+        "az104-tq-1": {
+          "topic": "NSG 规则评估",
+          "prompt": "某个 NSG 有规则 100 Allow TCP/22 和规则 110 Deny TCP/22，源和目标完全相同。SSH 仍然可用。为什么？",
+          "options": [
+            {
+              "label": "无论优先级如何，Allow 总是优先于 Deny",
+              "explanation": "操作类型不决定先后 — 决定先后的是优先级数字。"
+            },
+            {
+              "label": "优先级数字较小的规则先评估，因此规则 100 匹配后评估即停止",
+              "explanation": "NSG 在第一条匹配的规则处停止。优先级 100 的 Allow 先匹配，110 的 Deny 根本不会被评估。"
+            },
+            {
+              "label": "VM 的 NIC 会忽略 NSG 规则",
+              "explanation": "NSG 当然适用于 NIC 和子网；只是评估永远到不了那条拒绝规则。"
+            }
+          ],
+          "takeaway": "首次匹配即生效 — 优先级数字最小者胜出。当 SSH/RDP“本应被阻止”却没有时，查找是否有数字更小的 Allow 遮蔽了 Deny。"
+        },
+        "az104-tq-2": {
+          "topic": "存储帐户命名",
+          "prompt": "`az storage account create --name MyLab.Storage` 立即失败。问题出在哪里？",
+          "options": [
+            {
+              "label": "该名称已被其他订阅占用",
+              "explanation": "唯一性检查失败发生在服务端，速度较慢 — 这里是客户端验证失败。"
+            },
+            {
+              "label": "存储帐户名称只能是 3–24 个小写字母或数字 — 不能有大写字母、点或短横线",
+              "explanation": "命名约束在任何唯一性检查之前就会强制执行：只允许小写字母和数字。"
+            },
+            {
+              "label": "StorageV2 需要显式指定 --kind",
+              "explanation": "StorageV2 是默认类型；错误出在名称，而不是该参数。"
+            }
+          ],
+          "takeaway": "Azure 命名规则是即时验证类陷阱 — 记住存储帐户的命名模式（3–24 位、小写字母数字、全局唯一）。"
+        },
+        "az104-tq-3": {
+          "topic": "计算服务选择",
+          "prompt": "某团队需要运行一个容器化批处理作业，每天执行一次，每次约 20 分钟，没有入站 HTTP 流量，也不需要编排。哪种计算选项最合适，且不必为空闲时间付费？",
+          "options": [
+            {
+              "label": "Azure Kubernetes Service (AKS)",
+              "explanation": "AKS 带来集群管理开销，面向需要编排的多服务工作负载 — 对单个计划作业来说严重过度。"
+            },
+            {
+              "label": "Azure Container Instances (ACI)",
+              "explanation": "ACI 按秒计费运行容器，无需编排器 — 非常适合短时、定时、隔离的批处理作业。"
+            },
+            {
+              "label": "Azure App Service",
+              "explanation": "App Service 面向持续运行的 Web 应用/API；每天 20 分钟的作业仍要为始终在线的计划付费。"
+            }
+          ],
+          "takeaway": "让服务匹配工作负载形态：ACI 用于短暂容器，App Service 用于 Web 工作负载，AKS 用于编排，只有在需要完全控制操作系统时才用 VM。"
+        },
         "az104-tq-4": {
           "topic": "资源锁",
           "prompt": "用户对某资源组拥有 Contributor 角色，但删除其中 VM 时被拒绝。RBAC 没有变化。最可能的原因是什么？",
@@ -2368,6 +2600,9 @@
             },
             "1.4": {
               "title": "Οργάνωση συνδρομών με ομάδες διαχείρισης και Azure Policy."
+            },
+            "1.2": {
+              "title": "Οργάνωση συνδρομών και πόρων με ομάδες πόρων και ετικέτες."
             }
           },
           "title": "Διαχείριση ταυτοτήτων και διακυβέρνησης του Azure",
@@ -2381,6 +2616,12 @@
             },
             "2.4": {
               "title": "Ρύθμιση κοινόχρηστων Azure Files και File Sync (SMB)."
+            },
+            "2.1": {
+              "title": "Δημιουργία και διαμόρφωση λογαριασμών αποθήκευσης και κοντέινερ blob."
+            },
+            "2.2": {
+              "title": "Επιλογή πλεονασμού (LRS/ZRS/GRS) και επιπέδων πρόσβασης για τα δεδομένα."
             }
           },
           "title": "Υλοποίηση και διαχείριση χώρου αποθήκευσης",
@@ -2397,6 +2638,12 @@
             },
             "3.5": {
               "title": "Κλιμάκωση και διαθεσιμότητα: VMSS, ζώνες διαθεσιμότητας, σύνολα διαθεσιμότητας."
+            },
+            "3.1": {
+              "title": "Δημιουργία και διαστασιολόγηση εικονικών μηχανών με πρόσβαση SSH."
+            },
+            "3.2": {
+              "title": "Επιλογή μεταξύ VM, App Service, ACI και AKS για έναν φόρτο εργασίας."
             }
           },
           "title": "Ανάπτυξη και διαχείριση πόρων υπολογιστικής ισχύος Azure",
@@ -2413,6 +2660,9 @@
             },
             "4.4": {
               "title": "Επιλογή μεταξύ Load Balancer και Application Gateway."
+            },
+            "4.1": {
+              "title": "Δημιουργία VNet, υποδικτύων και κανόνων ομάδων ασφαλείας δικτύου."
             }
           },
           "title": "Ρύθμιση και διαχείριση εικονικών δικτύων",
@@ -2429,6 +2679,9 @@
             },
             "5.4": {
               "title": "Κατανόηση soft-delete: γιατί ένα vault με προστατευμένα στοιχεία δεν διαγράφεται."
+            },
+            "5.1": {
+              "title": "Διαμόρφωση ειδοποιήσεων και ερμηνεία μετρικών του Azure Monitor."
             }
           },
           "title": "Παρακολούθηση και συντήρηση πόρων Azure",
@@ -2497,7 +2750,19 @@
                 }
               ]
             }
-          }
+          },
+          "estimatedCost": "$0.00–$0.02 USD (η αποθήκευση Standard_LRS κοστίζει λίγα σεντς ανά GB τον μήνα)",
+          "teardownCommands": [
+            {
+              "label": "Διαγραφή ολόκληρου του εργαστηρίου (η ομάδα πόρων διαγράφει κάθε πόρο που περιέχει)"
+            },
+            {
+              "label": "Εκκαθάριση τυχόν άλλων ομάδων πόρων με ετικέτα az104"
+            },
+            {
+              "label": "Αφαίρεση του προσωρινού αρχείου blob"
+            }
+          ]
         },
         "az104-lab-2-vnet-vm": {
           "title": "Εικονικό δίκτυο, κανόνας NSG και εικονική μηχανή B1s",
@@ -2560,7 +2825,16 @@
               ],
               "consoleLabel": "Άνοιγμα των VM στο Azure Portal"
             }
-          }
+          },
+          "estimatedCost": "$0.01–$0.05 USD (Standard_B1s ≈ $0.012/ώρα — διαγράψτε την ομάδα πόρων όταν τελειώσετε)",
+          "teardownCommands": [
+            {
+              "label": "Διαγραφή όλων των πόρων δικτύωσης και της VM του εργαστηρίου"
+            },
+            {
+              "label": "Εκκαθάριση τυχόν άλλων ομάδων με ετικέτα az104"
+            }
+          ]
         },
         "az104-lab-3-identity-rbac": {
           "title": "Χρήστες, ομάδες και RBAC του Microsoft Entra ID",
@@ -2602,7 +2876,19 @@
                 }
               ]
             }
-          }
+          },
+          "estimatedCost": "$0.00 USD (το RBAC και οι ομάδες του Entra ID είναι δωρεάν)",
+          "teardownCommands": [
+            {
+              "label": "Διαγραφή της ανάθεσης ρόλου"
+            },
+            {
+              "label": "Διαγραφή της ομάδας"
+            },
+            {
+              "label": "Διαγραφή του χρήστη του εργαστηρίου"
+            }
+          ]
         },
         "az104-lab-4-appservice-aci": {
           "title": "Web App App Service και Azure Container Instances",
@@ -2644,7 +2930,16 @@
                 }
               ]
             }
-          }
+          },
+          "estimatedCost": "$0.00–$0.05 USD (το πλάνο F1 του App Service είναι δωρεάν· το ACI χρεώνεται ανά δευτερόλεπτο όσο εκτελείται)",
+          "teardownCommands": [
+            {
+              "label": "Διαγραφή της παρουσίας κοντέινερ"
+            },
+            {
+              "label": "Διαγραφή της εφαρμογής web και του πλάνου"
+            }
+          ]
         },
         "az104-lab-5-monitor": {
           "title": "Azure Monitor: ομάδες ενεργειών και ειδοποιήσεις μετρικών",
@@ -2686,7 +2981,16 @@
                 }
               ]
             }
-          }
+          },
+          "estimatedCost": "$0.00 USD (οι ειδοποιήσεις μετρικών και οι ομάδες ενεργειών δεν έχουν πάγια χρέωση σε αυτή την κλίμακα)",
+          "teardownCommands": [
+            {
+              "label": "Διαγραφή της ειδοποίησης μετρικής"
+            },
+            {
+              "label": "Διαγραφή της ομάδας ενεργειών"
+            }
+          ]
         },
         "az104-lab-6-backup-vault": {
           "title": "Recovery Services Vault και δημιουργία αντιγράφων ασφαλείας VM",
@@ -2728,52 +3032,148 @@
                 }
               ]
             }
-          }
+          },
+          "estimatedCost": "~$0.00 USD (ένα κενό Recovery Services vault δεν έχει πάγια χρέωση)",
+          "teardownCommands": [
+            {
+              "label": "Απενεργοποίηση της προστασίας αντιγράφων ασφαλείας, αν είναι ενεργή"
+            },
+            {
+              "label": "Διαγραφή του vault (αποτυγχάνει αν παραμένουν προστατευμένα στοιχεία — εκ σχεδιασμού!)"
+            }
+          ]
         }
       },
       "decisionPractice": {
         "az104-lab-3-identity-rbac": {
-          "az104-dp-2": {
-            "prompt": "Η συνεργασία ενός εξωτερικού συνεργάτη λήγει την Παρασκευή. Ανήκει στην ομάδα \"az104-storage-readers\" με Blob Data Reader στο RG. Ποιος είναι ο καθαρότερος τρόπος ανάκλησης πρόσβασης;",
-            "options": [
-              {
-                "label": "Διαγραφή της ανάθεσης ρόλου",
-                "explanation": "Αυτό ανακαλεί την πρόσβαση ΟΛΩΝ στην ομάδα, όχι μόνο του συνεργάτη."
-              },
-              {
-                "label": "Αφαίρεση του συνεργάτη από την ομάδα",
-                "explanation": "Η συμμετοχή στην ομάδα είναι η μονάδα ανάθεσης — μία αφαίρεση ανακαλεί ακριβώς αυτόν τον χρήστη."
-              },
-              {
-                "label": "Διαγραφή του λογαριασμού του συνεργάτη",
-                "explanation": "Καταστρέφει το ίχνος ελέγχου και άλλες αναθέσεις· αρκεί η αφαίρεση από την ομάδα."
-              }
-            ],
-            "takeaway": "Ανάθεσε σε ομάδες, διαχειρίσου συμμετοχές — το μοτίβο «αφαίρεση από ομάδα» είναι ο λόγος που κερδίζει το group-based RBAC."
+          "scenarios": {
+            "az104-dp-2": {
+              "prompt": "Η συνεργασία ενός εξωτερικού συνεργάτη λήγει την Παρασκευή. Ανήκει στην ομάδα \"az104-storage-readers\" με Blob Data Reader στο RG. Ποιος είναι ο καθαρότερος τρόπος ανάκλησης πρόσβασης;",
+              "options": [
+                {
+                  "label": "Διαγραφή της ανάθεσης ρόλου",
+                  "explanation": "Αυτό ανακαλεί την πρόσβαση ΟΛΩΝ στην ομάδα, όχι μόνο του συνεργάτη."
+                },
+                {
+                  "label": "Αφαίρεση του συνεργάτη από την ομάδα",
+                  "explanation": "Η συμμετοχή στην ομάδα είναι η μονάδα ανάθεσης — μία αφαίρεση ανακαλεί ακριβώς αυτόν τον χρήστη."
+                },
+                {
+                  "label": "Διαγραφή του λογαριασμού του συνεργάτη",
+                  "explanation": "Καταστρέφει το ίχνος ελέγχου και άλλες αναθέσεις· αρκεί η αφαίρεση από την ομάδα."
+                }
+              ],
+              "takeaway": "Ανάθεσε σε ομάδες, διαχειρίσου συμμετοχές — το μοτίβο «αφαίρεση από ομάδα» είναι ο λόγος που κερδίζει το group-based RBAC."
+            }
           }
         },
         "az104-lab-4-appservice-aci": {
-          "az104-dp-3": {
-            "prompt": "Δύο workloads παραδίδονται την Παρασκευή: ένα δημόσιο REST API που πρέπει να κλιμακώνεται υπό φορτίο, και ένα container τιμολόγησης που τρέχει 30 λεπτά κάθε βράδυ και τερματίζει. Ποιος συνδυασμός ελαχιστοποιεί κόστος και operations;",
-            "options": [
-              {
-                "label": "Και τα δύο σε ACI",
-                "explanation": "Το ACI δεν έχει scale-out ούτε always-on web σημασιολογία για δημόσιο API."
-              },
-              {
-                "label": "API σε App Service, batch σε ACI",
-                "explanation": "Το App Service δίνει στο API scaling + always-on· το ACI χρεώνει το batch ανά δευτερόλεπτο χωρίς κόστος αδράνειας."
-              },
-              {
-                "label": "Και τα δύο σε VMs σε availability set",
-                "explanation": "Μέγιστο operational overhead και χρέωση αδράνειας — υπάρχουν σωστές απαντήσεις αλλά αυτή είναι η ακριβή."
-              }
-            ],
-            "takeaway": "Ταίριαξε το σχήμα compute: always-on+scaling → App Service· short-lived → ACI."
+          "scenarios": {
+            "az104-dp-3": {
+              "prompt": "Δύο workloads παραδίδονται την Παρασκευή: ένα δημόσιο REST API που πρέπει να κλιμακώνεται υπό φορτίο, και ένα container τιμολόγησης που τρέχει 30 λεπτά κάθε βράδυ και τερματίζει. Ποιος συνδυασμός ελαχιστοποιεί κόστος και operations;",
+              "options": [
+                {
+                  "label": "Και τα δύο σε ACI",
+                  "explanation": "Το ACI δεν έχει scale-out ούτε always-on web σημασιολογία για δημόσιο API."
+                },
+                {
+                  "label": "API σε App Service, batch σε ACI",
+                  "explanation": "Το App Service δίνει στο API scaling + always-on· το ACI χρεώνει το batch ανά δευτερόλεπτο χωρίς κόστος αδράνειας."
+                },
+                {
+                  "label": "Και τα δύο σε VMs σε availability set",
+                  "explanation": "Μέγιστο operational overhead και χρέωση αδράνειας — υπάρχουν σωστές απαντήσεις αλλά αυτή είναι η ακριβή."
+                }
+              ],
+              "takeaway": "Ταίριαξε το σχήμα compute: always-on+scaling → App Service· short-lived → ACI."
+            }
+          }
+        },
+        "az104-lab-1-rg-storage": {
+          "scenarios": {
+            "az104-dp-1": {
+              "prompt": "Ένα blob προσπελάζεται συχνά για 30 ημέρες και μετά σχεδόν ποτέ για 2 χρόνια, αλλά πρέπει να παραμένει άμεσα ανακτήσιμο μέσα σε δευτερόλεπτα όταν χρειαστεί. Ποιος συνδυασμός επιπέδου + πλεονασμού είναι η φθηνότερη σωστή επιλογή;",
+              "options": [
+                {
+                  "label": "Επίπεδο Hot + GRS για όλη την περίοδο διατήρησης",
+                  "explanation": "Το Hot + GRS είναι ο ακριβότερος συνδυασμός· η άμεση ανάκτηση δεν απαιτεί Hot για δεδομένα που διαβάζονται σπάνια."
+                },
+                {
+                  "label": "Επίπεδο Cool μετά από 30 ημέρες + LRS",
+                  "explanation": "Το επίπεδο Cool υποστηρίζει άμεση ανάκτηση (χιλιοστά του δευτερολέπτου) με χαμηλότερο κόστος αποθήκευσης· το LRS είναι ο φθηνότερος πλεονασμός. Το Archive δεν θα ικανοποιούσε την απαίτηση «μέσα σε δευτερόλεπτα»."
+                },
+                {
+                  "label": "Επίπεδο Archive μετά από 30 ημέρες + LRS",
+                  "explanation": "Το Archive έχει τη φθηνότερη αποθήκευση, αλλά η επανενυδάτωση (rehydration) διαρκεί ώρες — παραβιάζει την απαίτηση άμεσης ανάκτησης."
+                },
+                {
+                  "label": "Επίπεδο Cold μετά από 30 ημέρες + ZRS",
+                  "explanation": "Το Cold είναι έγκυρο, αλλά το ZRS κοστίζει περισσότερο από το LRS χωρίς να έχει δηλωθεί ανάγκη ανθεκτικότητας· το Cool+LRS είναι η φθηνότερη σωστή απάντηση."
+                }
+              ],
+              "takeaway": "Επιλέξτε επίπεδο με βάση την καθυστέρηση ανάκτησης, όχι μόνο την τιμή αποθήκευσης: τα Hot/Cool/Cold διαβάζονται άμεσα· το Archive επανενυδατώνεται σε ώρες. LRS, εκτός αν το σενάριο δηλώνει απαίτηση ανθεκτικότητας ή DR."
+            }
           }
         }
       },
       "diagnosticTrapQuestions": {
+        "az104-tq-1": {
+          "topic": "Αξιολόγηση κανόνων NSG",
+          "prompt": "Ένα NSG έχει τον κανόνα 100 Allow TCP/22 και τον κανόνα 110 Deny TCP/22 με πανομοιότυπη προέλευση/προορισμό. Το SSH εξακολουθεί να λειτουργεί. Γιατί;",
+          "options": [
+            {
+              "label": "Το Allow υπερισχύει πάντα του Deny ανεξάρτητα από την προτεραιότητα",
+              "explanation": "Ο τύπος ενέργειας δεν λύνει τις ισοπαλίες — το κάνει ο αριθμός προτεραιότητας."
+            },
+            {
+              "label": "Ο μικρότερος αριθμός προτεραιότητας αξιολογείται πρώτος, οπότε ο κανόνας 100 ταιριάζει και η αξιολόγηση σταματά",
+              "explanation": "Τα NSG σταματούν στον πρώτο κανόνα που ταιριάζει. Το Allow με προτεραιότητα 100 ταιριάζει πριν καν αξιολογηθεί το Deny 110."
+            },
+            {
+              "label": "Η NIC της VM αγνοεί τους κανόνες NSG",
+              "explanation": "Τα NSG εφαρμόζονται κανονικά σε NIC και υποδίκτυα· απλώς η αξιολόγηση δεν φτάνει ποτέ στον κανόνα άρνησης."
+            }
+          ],
+          "takeaway": "Κερδίζει το πρώτο ταίριασμα — ο μικρότερος αριθμός προτεραιότητας. Όταν το SSH/RDP «θα έπρεπε να είναι αποκλεισμένο» αλλά δεν είναι, αναζητήστε ένα Allow με μικρότερο αριθμό που επισκιάζει το Deny."
+        },
+        "az104-tq-2": {
+          "topic": "Ονοματοδοσία λογαριασμών αποθήκευσης",
+          "prompt": "Η εντολή `az storage account create --name MyLab.Storage` αποτυγχάνει αμέσως. Τι φταίει;",
+          "options": [
+            {
+              "label": "Το όνομα χρησιμοποιείται ήδη από άλλη συνδρομή",
+              "explanation": "Οι αποτυχίες μοναδικότητας εντοπίζονται στον διακομιστή και είναι πιο αργές — εδώ αποτυγχάνει η επικύρωση στον πελάτη."
+            },
+            {
+              "label": "Τα ονόματα λογαριασμών αποθήκευσης πρέπει να έχουν 3–24 πεζά γράμματα/ψηφία μόνο — χωρίς κεφαλαία, τελείες ή παύλες",
+              "explanation": "Οι περιορισμοί ονοματοδοσίας επιβάλλονται πριν από κάθε έλεγχο μοναδικότητας: μόνο πεζά αλφαριθμητικά."
+            },
+            {
+              "label": "Το StorageV2 απαιτεί ρητά το --kind",
+              "explanation": "Το StorageV2 είναι το προεπιλεγμένο είδος· το σφάλμα οφείλεται στο όνομα, όχι στη σημαία."
+            }
+          ],
+          "takeaway": "Οι κανόνες ονοματοδοσίας του Azure είναι παγίδες άμεσης επικύρωσης — απομνημονεύστε το μοτίβο του λογαριασμού αποθήκευσης (3–24, πεζά αλφαριθμητικά, καθολικά μοναδικό)."
+        },
+        "az104-tq-3": {
+          "topic": "Επιλογή υπολογιστικής υπηρεσίας",
+          "prompt": "Μια ομάδα πρέπει να εκτελεί μια εργασία δέσμης σε κοντέινερ που διαρκεί ~20 λεπτά, μία φορά την ημέρα, χωρίς εισερχόμενη κίνηση HTTP και χωρίς απαιτήσεις ενορχήστρωσης. Ποια υπολογιστική επιλογή ταιριάζει καλύτερα χωρίς χρέωση για αδρανή χρόνο;",
+          "options": [
+            {
+              "label": "Azure Kubernetes Service (AKS)",
+              "explanation": "Το AKS προσθέτει επιβάρυνση διαχείρισης συμπλέγματος και προορίζεται για ενορχηστρωμένους φόρτους πολλών υπηρεσιών — υπερβολικό για μία μόνο προγραμματισμένη εργασία."
+            },
+            {
+              "label": "Azure Container Instances (ACI)",
+              "explanation": "Το ACI εκτελεί κοντέινερ με χρέωση ανά δευτερόλεπτο και χωρίς ενορχηστρωτή — ιδανικό για βραχύβιες, προγραμματισμένες, απομονωμένες εργασίες δέσμης."
+            },
+            {
+              "label": "Azure App Service",
+              "explanation": "Το App Service προορίζεται για εφαρμογές web/API που εκτελούνται συνεχώς· μια ημερήσια εργασία 20 λεπτών θα πλήρωνε και πάλι το πλάνο που λειτουργεί διαρκώς."
+            }
+          ],
+          "takeaway": "Ταιριάξτε την υπηρεσία με τη μορφή του φόρτου: ACI για εφήμερα κοντέινερ, App Service για φόρτους web, AKS για ενορχήστρωση, VM μόνο όταν χρειάζεστε πλήρη έλεγχο του λειτουργικού συστήματος."
+        },
         "az104-tq-4": {
           "topic": "Κλειδώματα πόρων",
           "prompt": "Ένας χρήστης έχει ρόλο Contributor σε μια ομάδα πόρων αλλά λαμβάνει \"denied\" όταν διαγράφει μια VM μέσα σε αυτήν. Τίποτα δεν άλλαξε στο RBAC. Ποια είναι η πιο πιθανή αιτία;",

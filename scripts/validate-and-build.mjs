@@ -507,6 +507,12 @@ function validateTrack(dirName, track, trackDir) {
       for (const [labId, labOv] of Object.entries(ov.labs || {})) {
         const lab = track.labs.find((l) => l.id === labId);
         assert(lab, `${dirName}: localizations.${locale}.labs references unknown lab id ${labId}`);
+        if (labOv?.teardownCommands !== undefined) {
+          assert(
+            Array.isArray(labOv.teardownCommands) && labOv.teardownCommands.length === (lab.teardownCommands || []).length,
+            `${dirName}: localizations.${locale}.labs.${labId}.teardownCommands must have exactly ${(lab.teardownCommands || []).length} entries (positional; use {} to keep the base label)`
+          );
+        }
         for (const [stepId, stepOv] of Object.entries(labOv?.steps || {})) {
           const step = lab.steps.find((st) => st.id === stepId);
           assert(step, `${dirName}: localizations.${locale}.labs.${labId}.steps references unknown step id ${stepId}`);
@@ -524,6 +530,9 @@ function validateTrack(dirName, track, trackDir) {
       for (const [labId, dpOv] of Object.entries(ov.decisionPractice || {})) {
         const base = track.decisionPractice?.[labId];
         assert(base, `${dirName}: localizations.${locale}.decisionPractice references lab id ${labId} with no decisionPractice entry`);
+        for (const key of Object.keys(dpOv || {})) {
+          assert(key === 'matrix' || key === 'scenarios', `${dirName}: localizations.${locale}.decisionPractice.${labId} has unknown key '${key}' (scenario overlays belong under 'scenarios')`);
+        }
         for (const [scId, scOv] of Object.entries(dpOv?.scenarios || {})) {
           const sc = base.scenarios.find((x) => x.id === scId);
           assert(sc, `${dirName}: localizations.${locale}.decisionPractice.${labId}.scenarios references unknown scenario id ${scId}`);
