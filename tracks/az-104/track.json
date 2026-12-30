@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.12",
+  "version": "1.1.13",
   "id": "az-104",
   "code": "AZ-104",
   "title": "Microsoft Azure Administrator (AZ-104) Workbench",
@@ -4813,6 +4813,750 @@
             }
           ],
           "takeaway": "Os orçamentos alertam sobre o gasto real ou previsto. Para 'avise antes de ultrapassarmos', adicione uma condição de alerta baseada na previsão — os alertas baseados no gasto real só disparam depois que o dinheiro foi gasto."
+        }
+      }
+    },
+    "ko": {
+      "name": "한국어",
+      "track": {
+        "title": "Microsoft Azure Administrator (AZ-104) 워크벤치",
+        "examName": "Microsoft Certified: Azure Administrator Associate (AZ-104)",
+        "shortBadge": "AZ-104 • 2026년 12월"
+      },
+      "domains": {
+        "az104-domain-1": {
+          "title": "Azure ID 및 거버넌스 관리",
+          "shortTitle": "ID 및 거버넌스",
+          "description": "Microsoft Entra ID, RBAC, 구독, 관리 그룹, 리소스 그룹, 태그, Azure Policy.",
+          "tasks": {
+            "1.1": {
+              "title": "Microsoft Entra ID 사용자, 그룹, RBAC 역할 할당을 관리합니다."
+            },
+            "1.2": {
+              "title": "리소스 그룹과 태그로 구독과 리소스를 구성합니다."
+            },
+            "1.3": {
+              "title": "예산과 비용 경고를 설정하고 비용 분석을 해석합니다."
+            },
+            "1.4": {
+              "title": "관리 그룹과 Azure Policy로 구독을 구성합니다."
+            }
+          }
+        },
+        "az104-domain-2": {
+          "title": "스토리지 구현 및 관리",
+          "shortTitle": "스토리지",
+          "description": "스토리지 계정, Blob 컨테이너, 액세스 계층, 중복성, 공유 액세스 서명.",
+          "tasks": {
+            "2.1": {
+              "title": "스토리지 계정과 Blob 컨테이너를 만들고 구성합니다."
+            },
+            "2.2": {
+              "title": "데이터의 중복성(LRS/ZRS/GRS)과 액세스 계층을 선택합니다."
+            },
+            "2.3": {
+              "title": "AzCopy와 Storage Explorer로 데이터를 이동하고 수명 주기 규칙을 사용합니다."
+            },
+            "2.4": {
+              "title": "Azure Files 공유와 파일 동기화(SMB)를 구성합니다."
+            }
+          }
+        },
+        "az104-domain-3": {
+          "title": "Azure 컴퓨팅 리소스 배포 및 관리",
+          "shortTitle": "컴퓨팅",
+          "description": "가상 머신, 가용성 옵션, Azure App Service, 컨테이너 서비스.",
+          "tasks": {
+            "3.1": {
+              "title": "SSH 액세스가 가능한 가상 머신을 프로비저닝하고 크기를 정합니다."
+            },
+            "3.2": {
+              "title": "워크로드에 맞게 VM, App Service, ACI, AKS 중에서 선택합니다."
+            },
+            "3.3": {
+              "title": "App Service 계획에 웹앱을 배포합니다."
+            },
+            "3.4": {
+              "title": "Azure Container Instances로 컨테이너를 실행합니다."
+            },
+            "3.5": {
+              "title": "확장과 가용성: VMSS, 가용성 영역, 가용성 집합."
+            }
+          }
+        },
+        "az104-domain-4": {
+          "title": "가상 네트워킹 구성 및 관리",
+          "shortTitle": "네트워킹",
+          "description": "VNet, 서브넷, NSG, 피어링, DNS, VPN Gateway, ExpressRoute.",
+          "tasks": {
+            "4.1": {
+              "title": "VNet, 서브넷, 네트워크 보안 그룹 규칙을 만듭니다."
+            },
+            "4.2": {
+              "title": "NSG 유효 규칙과 경로 테이블의 문제를 해결합니다."
+            },
+            "4.3": {
+              "title": "VNet 피어링과 Azure DNS 프라이빗 영역을 구성합니다."
+            },
+            "4.4": {
+              "title": "Load Balancer와 Application Gateway 중에서 선택합니다."
+            }
+          }
+        },
+        "az104-domain-5": {
+          "title": "Azure 리소스 모니터링 및 유지 관리",
+          "shortTitle": "모니터링 및 백업",
+          "description": "Azure Monitor, Log Analytics, 경고, Azure Backup, Recovery Services 자격 증명 모음.",
+          "tasks": {
+            "5.1": {
+              "title": "경고를 구성하고 Azure Monitor 메트릭을 해석합니다."
+            },
+            "5.2": {
+              "title": "Log Analytics 작업 영역에서 KQL로 로그를 쿼리합니다."
+            },
+            "5.3": {
+              "title": "Recovery Services 자격 증명 모음의 백업 정책으로 VM을 보호합니다."
+            },
+            "5.4": {
+              "title": "일시 삭제 이해: 보호된 항목이 있는 자격 증명 모음을 삭제할 수 없는 이유."
+            }
+          }
+        }
+      },
+      "labs": {
+        "az104-lab-1-rg-storage": {
+          "title": "리소스 그룹, 스토리지 계정, Blob 컨테이너",
+          "summary": "Azure 관리의 기본 경계(리소스 그룹)와 태그가 지정된 스토리지 계정을 프로비저닝한 다음, Blob 컨테이너를 만들고 개체를 업로드합니다. 모두 Azure CLI로 수행하며, 모든 리소스에 track=az104 태그를 지정하므로 리소스 검사 감사에서 남은 리소스를 찾을 수 있습니다.",
+          "objectives": [
+            "선택한 Azure 위치에 리소스 그룹 만들기",
+            "전역적으로 고유한 이름과 태그가 있는 Standard_LRS 스토리지 계정 프로비저닝하기",
+            "프라이빗 Blob 컨테이너를 만들고 Blob 업로드/다운로드하기",
+            "`az` 쿼리로 리소스를 확인하고 정리하기"
+          ],
+          "steps": {
+            "az104-1.1": {
+              "title": "세션 변수를 설정하고 리소스 그룹 만들기",
+              "explanation": "리소스 그룹은 이 랩의 모든 리소스에 대한 수명 주기 경계입니다. 그룹을 삭제하면 그 안의 모든 리소스가 삭제되므로 해체가 명령 하나로 끝납니다. 상단 표시줄에 표시된 위치를 선택하거나 eastus를 그대로 사용하세요. `az group create`는 멱등이므로 다시 실행해도 안전합니다.",
+              "commands": [
+                {
+                  "label": "랩 리소스 그룹 만들기",
+                  "note": "track=az104 태그를 지정해 두면 나중에 리소스 검사 버튼으로 남은 리소스를 찾을 수 있습니다."
+                }
+              ],
+              "verification": {
+                "description": "리소스 그룹이 존재하고 provisioningState=Succeeded를 보고하는지 확인합니다"
+              }
+            },
+            "az104-1.2": {
+              "title": "전역적으로 고유한 이름의 스토리지 계정 만들기",
+              "explanation": "스토리지 계정 이름은 3~24자의 소문자와 숫자만 사용할 수 있고 Azure 전체에서 고유해야 합니다. $RANDOM의 16진수 접미사가 이를 해결합니다. Standard_LRS(로컬 중복)는 가장 저렴한 옵션이며, 버려도 되는 랩 데이터에 알맞습니다.",
+              "commands": [
+                {
+                  "label": "스토리지 계정 만들기",
+                  "note": "출력된 이름을 적어 두세요 — 이후 단계에서 $ST를 다시 사용합니다."
+                }
+              ],
+              "verification": {
+                "description": "랩 리소스 그룹에 트랙 태그가 있는 스토리지 계정이 존재하는지 확인합니다"
+              }
+            },
+            "az104-1.3": {
+              "title": "Blob 컨테이너를 만들고 개체 업로드하기",
+              "explanation": "Blob 스토리지는 개체를 컨테이너(폴더와 비슷함)로 구성합니다. `--auth-mode login`을 사용하면 계정 키 없이 `az`에 로그인한 ID로 컨테이너와 Blob을 만들 수 있습니다. 시험에서 프로덕션에 기대하는 것과 같은 RBAC 기반 방식입니다.",
+              "commands": [
+                {
+                  "label": "컨테이너를 만들고 Blob 업로드하기",
+                  "note": "업로드가 권한 부여 오류로 실패하면 계정에 'Storage Blob Data Contributor' 역할이 필요합니다. 또는 대안으로 --auth-mode key를 사용하세요."
+                }
+              ],
+              "verification": {
+                "description": "lab-data 컨테이너에 Blob이 존재하는지 확인합니다"
+              }
+            },
+            "az104-1.4": {
+              "title": "액세스 계층과 중복성 옵션 살펴보기",
+              "explanation": "시험에서는 Hot/Cool/Cold/Archive와 LRS, ZRS, GRS를 언제 선택해야 하는지 묻습니다. 계정의 SKU를 나열하고 Blob의 계층을 확인하세요. 지금까지 만든 것은 모두 기본값인 Hot + LRS를 사용합니다.",
+              "commands": [
+                {
+                  "label": "SKU, 계층, 중복성 표시하기",
+                  "note": ""
+                }
+              ]
+            }
+          },
+          "estimatedCost": "$0.00~$0.02 USD(Standard_LRS 스토리지는 GB당 월 몇 센트 수준)",
+          "teardownCommands": [
+            {
+              "label": "랩 전체 삭제(리소스 그룹을 삭제하면 그 안의 모든 리소스가 삭제됨)"
+            },
+            {
+              "label": "az104 태그가 있는 다른 리소스 그룹 제거"
+            },
+            {
+              "label": "임시 Blob 파일 제거"
+            }
+          ]
+        },
+        "az104-lab-2-vnet-vm": {
+          "title": "가상 네트워크, NSG 규칙, B1s 가상 머신",
+          "summary": "AZ-104의 대표적인 구성 요소를 배포합니다. 서브넷이 있는 가상 네트워크, SSH를 허용하는 네트워크 보안 그룹, 작은 Standard_B1s Ubuntu VM입니다. 저렴하고 빠르며, 시험의 컴퓨팅 및 네트워킹 문제 대부분의 바탕이 되는 패턴입니다.",
+          "objectives": [
+            "주소 공간과 서브넷이 있는 VNet 만들기",
+            "NSG를 연결하고 인바운드 허용 규칙 만들기",
+            "B1s VM을 배포하고 PowerState running에 도달하는지 확인하기",
+            "리소스 그룹으로 모두 해체하기"
+          ],
+          "steps": {
+            "az104-2.1": {
+              "title": "네트워킹 리소스 그룹과 VNet 만들기",
+              "explanation": "네트워크를 별도의 리소스 그룹에 두면 해체가 계속 명령 하나로 끝납니다. `az network vnet create`는 같은 호출에서 기본 서브넷도 만듭니다. 시험에 가장 자주 나오는 단축 방법입니다.",
+              "commands": [
+                {
+                  "label": "리소스 그룹, VNet, 서브넷 만들기",
+                  "note": ""
+                }
+              ],
+              "verification": {
+                "description": "rg-az104-net에 VNet과 서브넷이 존재하는지 확인합니다"
+              }
+            },
+            "az104-2.2": {
+              "title": "NSG를 만들고 인바운드 SSH 허용하기",
+              "explanation": "NSG는 우선순위(숫자가 작을수록 우선)에 따라 평가되는 상태 저장 5튜플 필터입니다. Azure의 기본 규칙은 이미 VNet 간 트래픽을 허용하고 인터넷에서 들어오는 인바운드를 거부합니다. 여기서 만드는 규칙은 SSH용 TCP/22 포트만 열면 됩니다.",
+              "commands": [
+                {
+                  "label": "NSG와 SSH 규칙 만들기",
+                  "note": "원본 '*'는 일회용 랩에서는 괜찮습니다. 실제 환경에서는 본인 IP로 제한하세요."
+                }
+              ],
+              "verification": {
+                "description": "allow-ssh 규칙이 우선순위 100으로 존재하는지 확인합니다"
+              }
+            },
+            "az104-2.3": {
+              "title": "Standard_B1s Ubuntu VM 배포하기",
+              "explanation": "Standard_B1s는 가장 저렴한 버스트 가능 크기(약 $0.012/시간)이며 AZ-104 랩에서 가장 많이 쓰입니다. `--generate-ssh-keys`는 ~/.ssh에 키 쌍을 만들고, VM은 공용 IP와 함께 랩 서브넷에 배치됩니다.",
+              "commands": [
+                {
+                  "label": "VM 만들기",
+                  "note": "1~2분 걸립니다. JSON 출력에 publicIpAddress가 포함되어 있으므로 ssh azureuser@<ip>로 접속해 살펴볼 수 있습니다."
+                }
+              ],
+              "verification": {
+                "description": "VM이 프로비저닝되어 실행 중인지 확인합니다"
+              }
+            },
+            "az104-2.4": {
+              "title": "도전 과제: VM의 유효 보안 규칙 확인하기",
+              "explanation": "포털에서 VM의 네트워킹 블레이드는 '유효 보안 규칙', 즉 서브넷 NSG와 NIC NSG를 합친 결과를 보여 줍니다. 시험에서는 규칙이 엉뚱한 NSG에 있는 문제를 즐겨 냅니다. 포털 창을 열어 VM의 NIC를 실제로 보호하는 NSG가 어느 것인지 찾아보세요.",
+              "commands": [
+                {
+                  "label": "CLI로 같은 작업 — NSG 연결 나열하기",
+                  "note": ""
+                }
+              ],
+              "consoleLabel": "Azure Portal에서 VM 열기"
+            }
+          },
+          "estimatedCost": "$0.01~$0.05 USD(Standard_B1s ≈ $0.012/시간 — 끝나면 리소스 그룹을 삭제하세요)",
+          "teardownCommands": [
+            {
+              "label": "랩의 모든 네트워킹 리소스와 VM 삭제"
+            },
+            {
+              "label": "az104 태그가 있는 다른 그룹 제거"
+            }
+          ]
+        },
+        "az104-lab-3-identity-rbac": {
+          "title": "Microsoft Entra ID 사용자, 그룹, RBAC",
+          "summary": "테스트 사용자를 만들어 그룹에 넣고, 그 그룹에 범위가 지정된 역할을 부여합니다. 실제 테넌트에서 사용자별 할당 대신 사용하는 패턴입니다.",
+          "objectives": [
+            "Microsoft Entra ID에 테스트 사용자 만들기",
+            "보안 그룹을 만들고 사용자 추가하기",
+            "그룹에 범위가 지정된 RBAC 역할 할당하기"
+          ],
+          "teardownNote": "역할 할당, 그룹, 사용자를 삭제합니다. 랩을 다시 하기 전에 실행하세요(UPN은 고유해야 합니다).",
+          "steps": {
+            "az104-3.1": {
+              "title": "테넌트에 테스트 사용자 만들기",
+              "explanation": "UPN 이름은 테넌트 안에서 고유해야 합니다. 테넌트 도메인은 로그인한 계정에서 가져오며, 반복 실행해도 사용자를 계속 쓸 수 있도록 암호 강제 변경은 꺼 둡니다.",
+              "commands": [
+                {
+                  "label": "테넌트 도메인을 가져와 사용자 만들기",
+                  "note": "출력된 UPN은 이후 단계에서 다시 사용합니다 — 셸을 열어 두세요."
+                }
+              ]
+            },
+            "az104-3.2": {
+              "title": "보안 그룹을 만들고 사용자 추가하기",
+              "explanation": "그룹 단위 할당이 관리하기 쉬운 패턴입니다. 사용자는 그룹에 들어오고 나가지만 역할 할당은 그대로 유지됩니다. mail-nickname은 보안 그룹에도 필수입니다.",
+              "commands": [
+                {
+                  "label": "그룹을 만들고 사용자 추가하기",
+                  "note": ""
+                }
+              ]
+            },
+            "az104-3.3": {
+              "title": "랩 리소스 그룹에서 그룹에 Storage Blob Data Reader 역할 할당하기",
+              "explanation": "RBAC 범위는 아래로 상속됩니다. 리소스 그룹 범위의 역할은 그 안의 모든 것에 적용되지만 구독 수준에서는 보이지 않습니다. Storage Blob Data * 역할은 Contributor 같은 관리 평면 역할에 대응하는 데이터 평면 역할입니다.",
+              "commands": [
+                {
+                  "label": "범위가 지정된 역할 할당 만들기",
+                  "note": "역할 할당이 전파되는 데 몇 분 걸립니다."
+                }
+              ]
+            }
+          },
+          "estimatedCost": "$0.00 USD(Entra ID의 RBAC와 그룹은 무료)",
+          "teardownCommands": [
+            {
+              "label": "역할 할당 삭제"
+            },
+            {
+              "label": "그룹 삭제"
+            },
+            {
+              "label": "랩 사용자 삭제"
+            }
+          ]
+        },
+        "az104-lab-4-appservice-aci": {
+          "title": "App Service 웹앱과 Azure Container Instances",
+          "summary": "AZ-104의 네 가지 컴퓨팅 선택지 중 두 가지를 나란히 다룹니다. 무료 F1 계획의 PaaS 웹앱과 초 단위로 과금되는 컨테이너 인스턴스입니다.",
+          "objectives": [
+            "무료 F1 App Service 계획 만들기",
+            "그 계획에 웹앱 배포하기",
+            "ACI로 공개 컨테이너 실행하기"
+          ],
+          "teardownNote": "ACI는 삭제하면 과금이 멈춥니다. F1 계획은 무료이지만 웹앱 이름은 삭제할 때까지 전역적으로 예약됩니다.",
+          "steps": {
+            "az104-4.1": {
+              "title": "F1 App Service 계획 만들기",
+              "explanation": "F1(무료) 계층은 인프라를 공유하고 유휴 상태에서 절전하며 배포 슬롯이 없습니다. 바로 그래서 시험에서 언제 Basic이나 Standard로 올려야 하는지 묻습니다.",
+              "commands": [
+                {
+                  "label": "계획 만들기",
+                  "note": "F1은 무료입니다 — 하루 60분의 공유 CPU 할당량이 있습니다."
+                }
+              ]
+            },
+            "az104-4.2": {
+              "title": "웹앱 배포하기",
+              "explanation": "웹앱 이름은 전역적으로 고유해야 합니다(<name>.azurewebsites.net이 됨). 기본 페이지가 자동으로 프로비저닝되며, 출력된 호스트 이름에 curl을 실행해 볼 수 있습니다.",
+              "commands": [
+                {
+                  "label": "웹앱을 만들고 테스트하기",
+                  "note": ""
+                }
+              ]
+            },
+            "az104-4.3": {
+              "title": "ACI로 공개 컨테이너 실행하기",
+              "explanation": "ACI는 초 단위 과금에 오케스트레이터가 없는 선택지입니다. 이미지 하나, DNS 레이블 하나면 Azure가 실행합니다. VM 랩과 드는 수고를 비교해 보세요. 그 차이가 시험의 컴퓨팅 선택 문제 대부분의 답입니다.",
+              "commands": [
+                {
+                  "label": "컨테이너 인스턴스 만들기",
+                  "note": "aci-helloworld는 Microsoft의 작은 데모 이미지입니다."
+                }
+              ]
+            }
+          },
+          "estimatedCost": "$0.00~$0.05 USD(F1 App Service 계획은 무료, ACI는 실행 중 초 단위로 과금)",
+          "teardownCommands": [
+            {
+              "label": "컨테이너 인스턴스 삭제"
+            },
+            {
+              "label": "웹앱과 계획 삭제"
+            }
+          ]
+        },
+        "az104-lab-5-monitor": {
+          "title": "Azure Monitor: 작업 그룹과 메트릭 경고",
+          "summary": "경고의 전체 경로를 한 번 직접 구성합니다. 메트릭 신호 → 경고 규칙 → 작업 그룹 → 알림 순서입니다. 시험에서는 어느 구간이 잘못 구성되었는지를 즐겨 묻습니다.",
+          "objectives": [
+            "작업 그룹(알림 쪽) 만들기",
+            "스토리지 계정에 메트릭 경고 규칙 만들기",
+            "경고의 연결 살펴보기"
+          ],
+          "teardownNote": "두 리소스는 독립적이며, 삭제해도 구독에 영향을 주지 않습니다.",
+          "steps": {
+            "az104-5.1": {
+              "title": "작업 그룹 만들기",
+              "explanation": "작업 그룹은 이름이 붙은 수신자 집합(이메일, SMS, 웹후크, Function)일 뿐입니다. 경고는 리소스 ID로 작업 그룹을 참조합니다. 실제 환경에서 가장 흔한 실패는 경고가 삭제되었거나 비어 있는 작업 그룹을 가리키는 경우입니다.",
+              "commands": [
+                {
+                  "label": "이메일 수신자가 있는 작업 그룹 만들기",
+                  "note": "일회용 주소를 사용하세요. 랩에서는 실제로 아무것도 전송되지 않습니다."
+                }
+              ]
+            },
+            "az104-5.2": {
+              "title": "랩 스토리지 계정에 메트릭 경고 만들기",
+              "explanation": "메트릭 경고는 숫자 시계열(Transactions, Ingress, 지연 시간)을 1분마다 평가합니다. --condition의 문법은 `<집계> <메트릭> <연산자> <값>`이며, 경고에는 작업 그룹의 이름이 아니라 리소스 ID가 필요합니다.",
+              "commands": [
+                {
+                  "label": "ID를 확인하고 경고 만들기",
+                  "note": "5분 기간에 트랜잭션 합계가 5를 넘으면 발생합니다."
+                }
+              ]
+            },
+            "az104-5.3": {
+              "title": "경고 → 작업 그룹 연결 살펴보기",
+              "explanation": "경고의 `actions` 목록을 열어 작업 그룹의 리소스 ID를 참조하는지 확인합니다. 목록이 비어 있어도 경고는 계속 평가되지만 아무에게도 알리지 않습니다. \"경고는 발생했는데 이메일이 오지 않았다\"는 전형적인 시험 시나리오입니다.",
+              "commands": [
+                {
+                  "label": "연결된 작업 그룹 표시하기",
+                  "note": ""
+                }
+              ]
+            }
+          },
+          "estimatedCost": "$0.00 USD(이 규모에서는 메트릭 경고와 작업 그룹에 고정 비용이 없음)",
+          "teardownCommands": [
+            {
+              "label": "메트릭 경고 삭제"
+            },
+            {
+              "label": "작업 그룹 삭제"
+            }
+          ]
+        },
+        "az104-lab-6-backup-vault": {
+          "title": "Recovery Services 자격 증명 모음과 VM 백업",
+          "summary": "백업을 보관하는 자격 증명 모음을 만들고, 기본 제공 정책을 살펴본 다음, 일부러 자격 증명 모음 삭제를 시도합니다. 일시 삭제 때문에 실패하는데, 그것이 이 랩의 요점입니다.",
+          "objectives": [
+            "Recovery Services 자격 증명 모음 만들기",
+            "기본 백업 정책 검토하기",
+            "자격 증명 모음 삭제를 시도하고 오류 읽기"
+          ],
+          "teardownNote": "자격 증명 모음이 비어 있으므로 실제로 삭제됩니다. 랩 2에서 보호를 사용하도록 설정했다면 먼저 해제하세요(해체 항목에 해당 명령이 있습니다).",
+          "steps": {
+            "az104-6.1": {
+              "title": "자격 증명 모음 만들기",
+              "explanation": "Recovery Services 자격 증명 모음은 VM 백업과 사이트 복구 데이터를 보관합니다. 일시 삭제는 기본적으로 켜져 있습니다. 삭제한 백업이 약 14일 동안 보존되므로, 보호 데이터가 있는 자격 증명 모음은 삭제를 거부합니다.",
+              "commands": [
+                {
+                  "label": "자격 증명 모음 만들기",
+                  "note": ""
+                }
+              ]
+            },
+            "az104-6.2": {
+              "title": "기본 백업 정책 검토하기",
+              "explanation": "모든 자격 증명 모음에는 DefaultPolicy(일일 스냅샷, 30일 보존)가 들어 있습니다. `az backup protection enable-for-vm`은 VM을 정책에 연결합니다. 자격 증명 모음 삭제를 막는 것은 바로 이 보호된 항목입니다.",
+              "commands": [
+                {
+                  "label": "자격 증명 모음의 백업 정책 나열하기",
+                  "note": ""
+                }
+              ]
+            },
+            "az104-6.3": {
+              "title": "자격 증명 모음 삭제를 시도하고 일시 삭제 오류 읽기",
+              "explanation": "빈 자격 증명 모음은 문제없이 삭제됩니다. 랩 2의 VM에 보호를 사용하도록 설정했다면 삭제가 거부됩니다. 일시 삭제가 복구 지점을 14일 동안 보존하기 때문입니다. 해결 방법: 보호를 해제한 다음, 기다리거나 일시 삭제된 항목을 제거하세요.",
+              "commands": [
+                {
+                  "label": "자격 증명 모음 삭제 시도하기",
+                  "note": "여기서는 성공해야 합니다 — 자격 증명 모음이 비어 있습니다. 보호된 항목이 있으면 메시지가 달라집니다."
+                }
+              ]
+            }
+          },
+          "estimatedCost": "약 $0.00 USD(빈 Recovery Services 자격 증명 모음에는 고정 비용이 없음)",
+          "teardownCommands": [
+            {
+              "label": "백업 보호가 설정되어 있으면 해제"
+            },
+            {
+              "label": "자격 증명 모음 삭제(보호된 항목이 남아 있으면 실패 — 의도된 동작입니다!)"
+            }
+          ]
+        }
+      },
+      "decisionPractice": {
+        "az104-lab-1-rg-storage": {
+          "scenarios": {
+            "az104-dp-1": {
+              "prompt": "어떤 Blob은 30일 동안 자주 액세스되고 그 뒤 2년 동안은 거의 액세스되지 않지만, 필요할 때는 몇 초 안에 가져올 수 있어야 합니다. 요구 사항을 충족하는 가장 저렴한 계층 + 중복성 조합은 무엇입니까?",
+              "options": [
+                {
+                  "label": "보존 기간 내내 Hot 계층 + GRS",
+                  "explanation": "Hot + GRS는 가장 비싼 조합입니다. 거의 읽지 않는 데이터를 즉시 가져오는 데 Hot이 필요하지는 않습니다."
+                },
+                {
+                  "label": "30일 후 Cool 계층 + LRS",
+                  "explanation": "Cool 계층은 더 낮은 저장 비용으로 즉시(밀리초 단위) 가져올 수 있고, LRS는 가장 저렴한 중복성입니다. Archive는 '몇 초 안에'라는 요구 사항을 충족하지 못합니다."
+                },
+                {
+                  "label": "30일 후 Archive 계층 + LRS",
+                  "explanation": "Archive는 저장 비용이 가장 낮지만 리하이드레이션에 몇 시간이 걸립니다. 즉시 가져와야 한다는 요구 사항에 어긋납니다."
+                },
+                {
+                  "label": "30일 후 Cold 계층 + ZRS",
+                  "explanation": "Cold도 유효하지만, 내구성 요구 사항이 없는데 ZRS는 LRS보다 비쌉니다. Cool + LRS가 요구 사항을 충족하는 가장 저렴한 답입니다."
+                }
+              ],
+              "takeaway": "저장 가격만이 아니라 가져오는 지연 시간으로 계층을 고르세요. Hot/Cool/Cold는 즉시 읽을 수 있고, Archive는 리하이드레이션에 몇 시간이 걸립니다. 시나리오에 내구성이나 DR 요구 사항이 없으면 LRS를 쓰세요."
+            }
+          }
+        },
+        "az104-lab-3-identity-rbac": {
+          "scenarios": {
+            "az104-dp-2": {
+              "prompt": "한 계약직 직원의 계약이 금요일에 끝납니다. 이 사람은 리소스 그룹에 Blob Data Reader 역할이 있는 \"az104-storage-readers\" 그룹의 구성원입니다. 액세스를 취소하는 가장 깔끔한 방법은 무엇입니까?",
+              "options": [
+                {
+                  "label": "역할 할당 삭제",
+                  "explanation": "그룹의 모든 사람의 액세스가 취소됩니다. 계약직 직원만 해당되는 것이 아닙니다."
+                },
+                {
+                  "label": "그룹에서 계약직 직원 제거",
+                  "explanation": "그룹 구성원 자격이 할당의 단위입니다. 한 번의 제거로 정확히 그 사용자만 취소됩니다."
+                },
+                {
+                  "label": "계약직 직원의 사용자 계정 삭제",
+                  "explanation": "감사 기록과 다른 할당까지 없어집니다. 그룹에서 제거하는 것으로 충분합니다."
+                }
+              ],
+              "takeaway": "그룹에 할당하고 구성원 자격을 관리하세요. \"그룹에서 제거\"가 가능하다는 점이 그룹 기반 RBAC가 더 나은 이유입니다."
+            }
+          }
+        },
+        "az104-lab-4-appservice-aci": {
+          "scenarios": {
+            "az104-dp-3": {
+              "prompt": "두 워크로드가 금요일에 서비스를 시작합니다. 하나는 부하에 따라 확장해야 하는 공개 REST API이고, 다른 하나는 30분 동안 실행된 뒤 종료되는 야간 청구서 생성 컨테이너입니다. 비용과 운영 부담을 최소화하는 조합은 무엇입니까?",
+              "options": [
+                {
+                  "label": "둘 다 ACI",
+                  "explanation": "ACI에는 공개 API에 필요한 수평 확장이나 상시 실행 동작이 없습니다."
+                },
+                {
+                  "label": "API는 App Service, 배치 작업은 ACI",
+                  "explanation": "App Service는 API에 확장과 상시 가용성을 제공하고, ACI는 배치 작업을 유휴 비용 없이 초 단위로 과금합니다."
+                },
+                {
+                  "label": "둘 다 가용성 집합의 VM",
+                  "explanation": "운영 작업과 유휴 과금이 가장 많습니다. 동작은 하지만 비싼 선택입니다."
+                }
+              ],
+              "takeaway": "컴퓨팅의 형태에 맞추세요. 상시 실행 + 확장 → App Service, 단기 실행 → ACI."
+            }
+          }
+        }
+      },
+      "diagnosticTrapQuestions": {
+        "az104-tq-1": {
+          "topic": "NSG 규칙 평가",
+          "prompt": "NSG에 원본과 대상이 동일한 규칙 100 TCP/22 허용과 규칙 110 TCP/22 거부가 있습니다. SSH가 여전히 동작합니다. 이유는 무엇입니까?",
+          "options": [
+            {
+              "label": "우선순위와 관계없이 허용이 항상 거부를 이긴다",
+              "explanation": "동작 유형은 우열을 가리지 않습니다. 결정하는 것은 우선순위 번호입니다."
+            },
+            {
+              "label": "우선순위 번호가 작은 규칙이 먼저 평가되므로 규칙 100이 일치하고 평가가 멈춘다",
+              "explanation": "NSG는 처음 일치하는 규칙에서 멈춥니다. 우선순위 100의 허용 규칙이 거부 규칙 110이 평가되기 전에 일치합니다."
+            },
+            {
+              "label": "VM의 NIC는 NSG 규칙을 무시한다",
+              "explanation": "NSG는 NIC와 서브넷에 실제로 적용됩니다. 거부 규칙에 도달하지 않을 뿐입니다."
+            }
+          ],
+          "takeaway": "처음 일치하는 규칙이 이깁니다 — 우선순위 번호가 가장 작은 규칙입니다. SSH/RDP가 '차단되어야 하는데' 그렇지 않다면, 거부 규칙을 가리는 더 작은 번호의 허용 규칙을 찾으세요."
+        },
+        "az104-tq-2": {
+          "topic": "스토리지 계정 이름 지정",
+          "prompt": "`az storage account create --name MyLab.Storage`가 즉시 실패합니다. 무엇이 잘못되었습니까?",
+          "options": [
+            {
+              "label": "다른 구독에서 이미 그 이름을 사용하고 있다",
+              "explanation": "고유성 실패는 서버에서 발생하며 더 오래 걸립니다. 이 경우는 클라이언트 쪽 유효성 검사에서 실패합니다."
+            },
+            {
+              "label": "스토리지 이름은 3~24자의 소문자/숫자여야 한다 — 대문자, 마침표, 하이픈은 쓸 수 없다",
+              "explanation": "이름 제약 조건은 고유성 확인보다 먼저 적용됩니다. 소문자 영숫자만 허용됩니다."
+            },
+            {
+              "label": "StorageV2는 --kind를 명시해야 한다",
+              "explanation": "StorageV2가 기본 종류입니다. 오류는 매개변수가 아니라 이름에 있습니다."
+            }
+          ],
+          "takeaway": "Azure 명명 규칙은 즉시 걸리는 유효성 검사 함정입니다. 스토리지 계정의 패턴(3~24자, 소문자 영숫자, 전역적으로 고유)을 외워 두세요."
+        },
+        "az104-tq-3": {
+          "topic": "컴퓨팅 서비스 선택",
+          "prompt": "한 팀이 하루에 한 번 약 20분 동안 실행되는 컨테이너화된 배치 작업을 실행해야 합니다. 인바운드 HTTP 트래픽도, 오케스트레이션 요구 사항도 없습니다. 유휴 시간에 비용을 내지 않으면서 가장 잘 맞는 컴퓨팅 옵션은 무엇입니까?",
+          "options": [
+            {
+              "label": "Azure Kubernetes Service(AKS)",
+              "explanation": "AKS는 클러스터 관리 부담이 따르고, 여러 서비스를 오케스트레이션하는 워크로드를 위한 것입니다. 예약된 작업 하나에는 지나칩니다."
+            },
+            {
+              "label": "Azure Container Instances(ACI)",
+              "explanation": "ACI는 오케스트레이터 없이 초 단위 과금으로 컨테이너를 실행합니다. 단기 실행되고 예약된 독립 배치 작업에 알맞습니다."
+            },
+            {
+              "label": "Azure App Service",
+              "explanation": "App Service는 계속 실행되는 웹앱과 API를 위한 것입니다. 하루 20분짜리 작업에도 상시 실행 계획 비용을 내게 됩니다."
+            }
+          ],
+          "takeaway": "서비스를 워크로드의 형태에 맞추세요. 임시 컨테이너는 ACI, 웹 워크로드는 App Service, 오케스트레이션은 AKS, 운영 체제를 완전히 제어해야 할 때만 VM입니다."
+        },
+        "az104-tq-4": {
+          "topic": "리소스 잠금",
+          "prompt": "한 사용자가 리소스 그룹에 Contributor 역할이 있는데, 그 안의 VM을 삭제하려 하면 \"거부됨\"이 나옵니다. RBAC는 바뀐 것이 없습니다. 가장 가능성이 큰 원인은 무엇입니까?",
+          "options": [
+            {
+              "label": "VM이 중지되어 있어 먼저 할당을 해제해야 한다",
+              "explanation": "중지 상태는 삭제 권한에 영향을 주지 않습니다."
+            },
+            {
+              "label": "VM 또는 그 리소스 그룹에 ReadOnly 또는 Delete 잠금이 있다",
+              "explanation": "잠금은 Contributor/Owner를 포함한 모든 보안 주체에 적용됩니다. RBAC 밖에 있는 전형적인 함정입니다."
+            },
+            {
+              "label": "RBAC 할당에는 24시간이 걸린다",
+              "explanation": "전파에는 몇 분이 걸릴 뿐, 하루가 걸리지 않습니다."
+            }
+          ],
+          "takeaway": "잠금은 모든 사람에 대해 RBAC보다 우선합니다. \"Contributor인데 삭제할 수 없다\"면 리소스, 리소스 그룹, 구독의 잠금을 찾아보세요."
+        },
+        "az104-tq-5": {
+          "topic": "RBAC 범위의 방향",
+          "prompt": "한 개발자가 리소스 그룹 \"rg-app\"에만 Reader 역할을 받았습니다. rg-app의 모든 것은 읽을 수 있지만 구독의 다른 리소스 그룹은 보이지 않는다고 합니다. 예상된 동작입니까?",
+          "options": [
+            {
+              "label": "아니요 — 리소스 그룹 범위에는 항상 구독 전체가 포함된다",
+              "explanation": "범위는 아래로만 상속되고 위로는 상속되지 않습니다."
+            },
+            {
+              "label": "예 — 범위는 아래로 내려갈 뿐 위로 올라가지 않는다. 다른 리소스 그룹을 보려면 구독 범위에서 Reader를 부여한다",
+              "explanation": "리소스 그룹 범위의 Reader는 rg-app 안의 리소스만 포함합니다. 이웃 그룹을 보려면 구독(또는 관리 그룹) 범위의 할당이 필요합니다."
+            },
+            {
+              "label": "아니요 — 할당이 실패했다는 뜻이다",
+              "explanation": "할당은 지정한 범위대로 정확히 동작하고 있습니다."
+            }
+          ],
+          "takeaway": "범위의 방향은 한쪽입니다. 관리 그룹 → 구독 → 리소스 그룹 → 리소스. 이웃을 보려면 한 단계 위에서 할당하세요."
+        },
+        "az104-tq-6": {
+          "topic": "Archive 계층 리하이드레이션",
+          "prompt": "수명 주기 규칙이 30일 후 Blob을 Archive로 옮겼습니다. 이제 한 사용자가 파일을 급히 필요로 하는데 다운로드 버튼이 비활성화되어 있습니다. 먼저 무엇을 해야 합니까?",
+          "options": [
+            {
+              "label": "Hot 계층으로 복사한다(리하이드레이션에 몇 시간이 걸릴 수 있음)",
+              "explanation": "Archive의 Blob은 오프라인 상태입니다. Hot/Cool로 리하이드레이션하거나 복사한 Blob으로 읽어야 합니다. 표준 우선순위는 몇 초가 아니라 몇 시간이 걸립니다."
+            },
+            {
+              "label": "익명 읽기 액세스를 사용하도록 설정한다",
+              "explanation": "액세스 수준은 계층의 온라인/오프라인 상태와 관계가 없습니다."
+            },
+            {
+              "label": "일회성 검색 요금을 내고 즉시 풀어 준다",
+              "explanation": "즉시 풀어 주는 방법은 없습니다. 리하이드레이션의 우선순위(Standard 또는 High)만 있습니다."
+            }
+          ],
+          "takeaway": "Archive = 오프라인 스토리지. \"즉시 가져오기\" 요구 사항이 있으면 Archive는 항상 탈락합니다. 시험이 즐겨 쓰는 함정입니다."
+        },
+        "az104-tq-7": {
+          "topic": "App Service 배포 슬롯",
+          "prompt": "F1(무료) App Service 계획의 웹앱에 가동 중지 없는 배포를 위한 스테이징 슬롯이 필요합니다. \"슬롯 추가\" 버튼을 사용할 수 없습니다. 이유는 무엇입니까?",
+          "options": [
+            {
+              "label": "슬롯에는 Standard 계층 이상의 계획이 필요하다",
+              "explanation": "배포 슬롯은 Standard 이상의 기능입니다. F1/Shared와 Basic에서는 만들 수 없습니다."
+            },
+            {
+              "label": "F1 계획에는 앱을 하나만 둘 수 있다",
+              "explanation": "여러 앱이 한 계획을 공유할 수 있습니다. 슬롯은 계층에 따라 열리는 별개의 기능입니다."
+            },
+            {
+              "label": "앱을 먼저 중지해야 한다",
+              "explanation": "앱이 실행 중이어도 슬롯을 추가할 수 있습니다 — 유료 계층에서라면."
+            }
+          ],
+          "takeaway": "계층별 기능 한도를 알아 두세요. 슬롯 + 자동 크기 조정 + 백업 = Standard, 사용자 지정 도메인은 Basic 이상."
+        },
+        "az104-tq-8": {
+          "topic": "VNet 피어링의 전이성",
+          "prompt": "VNet A는 VNet B와 피어링되어 있고, VNet B는 VNet C와 피어링되어 있습니다. A의 VM이 C의 VM에 도달하지 못합니다. 피어링이 고장 난 것입니까?",
+          "options": [
+            {
+              "label": "예 — 피어링은 전이적이다",
+              "explanation": "피어링은 의도적으로 전이적이지 않습니다. 홉마다 자체 피어링이 필요합니다."
+            },
+            {
+              "label": "아니요 — 피어링은 전이적이지 않다. A↔C를 추가하거나 B의 NVA/허브를 통해 라우팅한다",
+              "explanation": "스포크 간 통신에는 직접 피어링이나 전송 장치가 필요합니다. 시험에 나오는 허브-스포크 패턴입니다."
+            },
+            {
+              "label": "아니요 — NSG만 열면 된다",
+              "explanation": "NSG는 트래픽을 필터링할 뿐, 피어링이 없는 곳에 경로를 만들지 않습니다."
+            }
+          ],
+          "takeaway": "피어링은 이어지지 않습니다. 전이성이 필요하면 게이트웨이/NVA가 있는 허브-스포크를 쓰거나 모든 쌍을 피어링하세요."
+        },
+        "az104-tq-9": {
+          "topic": "자격 증명 모음 삭제와 일시 삭제",
+          "prompt": "지난주에 VM을 백업한 Recovery Services 자격 증명 모음을 삭제하려고 합니다. \"기존 리소스가 있어 자격 증명 모음을 삭제할 수 없습니다\"라며 실패합니다. VM은 이미 삭제했습니다. 이유는 무엇입니까?",
+          "options": [
+            {
+              "label": "자격 증명 모음이 변경 불가능해서 30일을 기다려야 한다",
+              "explanation": "변경 불가능성 때문이 아닙니다. 보존된 백업 항목 때문입니다."
+            },
+            {
+              "label": "일시 삭제가 VM의 복구 지점을 약 14일 동안 보존한다. 보호/일시 삭제를 해제하고 항목을 제거한 다음 삭제한다",
+              "explanation": "원본 VM을 삭제해도 그 백업 항목은 삭제되지 않습니다. 일시 삭제가 항목을 복구 가능한 상태로 보존하므로, 제거할 때까지 자격 증명 모음 삭제가 막힙니다."
+            },
+            {
+              "label": "자격 증명 모음은 포털에서만 비울 수 있다",
+              "explanation": "CLI로도 보호를 해제하고 항목을 제거할 수 있습니다. 막는 것은 도구가 아니라 보존입니다."
+            }
+          ],
+          "takeaway": "일시 삭제는 복구 기능이지만 결과적으로 삭제를 막습니다. 시험의 모든 백업 문제에서 염두에 두세요."
+        },
+        "az104-tq-10": {
+          "topic": "경고 → 작업 그룹 연결",
+          "prompt": "메트릭 경고가 포털 기록에 \"발생함\"으로 표시되지만 아무도 이메일을 받지 못했습니다. 작업 그룹은 존재하고 수신자도 올바릅니다. 가장 먼저 확인할 것은 무엇입니까?",
+          "options": [
+            {
+              "label": "경고 규칙의 작업 목록이 실제로 작업 그룹 ID를 참조하는지",
+              "explanation": "평가와 알림은 별개의 연결입니다. 작업 참조가 없거나 잘못되어 있어도 경고는 발생할 수 있습니다."
+            },
+            {
+              "label": "수신자의 이메일이 확인되었는지",
+              "explanation": "Azure 작업 그룹의 이메일 수신자는 확인 절차가 필요 없습니다(SNS와 다름)."
+            },
+            {
+              "label": "경고의 심각도가 충분히 높은지",
+              "explanation": "심각도는 분류용 레이블입니다. 알림 전달 여부를 좌우하지 않습니다."
+            }
+          ],
+          "takeaway": "발생함 ≠ 알림 전달됨. 경고 → 작업 그룹 참조는 아무 경고 없이 빠질 수 있는 연결입니다."
+        },
+        "az104-tq-11": {
+          "topic": "예산 경고의 범위와 예측",
+          "prompt": "팀이 월 $500 예산과 80% 경고를 설정했습니다. 이제 재무팀은 이미 초과한 뒤가 아니라, 구독이 월말 전에 $500를 넘을 것으로 Azure가 *예측*할 때 알림을 받고 싶어 합니다. 무엇을 추가합니까?",
+          "options": [
+            {
+              "label": "같은 예산에 비용 유형이 '예측'이고 100%인 두 번째 경고 조건",
+              "explanation": "예산은 실제 지출 또는 예측 지출에 대해 경고합니다. 예측 기반 조건은 임계값을 넘기 전에 알려 줍니다."
+            },
+            {
+              "label": "80% 경고가 더 늦게 발생하도록 더 큰 예산",
+              "explanation": "예산을 늘리면 경고가 예측형이 되는 것이 아니라 늦어질 뿐입니다."
+            },
+            {
+              "label": "새 배포에 대한 Azure Policy 거부 규칙",
+              "explanation": "Policy는 구성 규정 준수를 적용합니다. 지출을 예측하거나 알리지 않습니다."
+            }
+          ],
+          "takeaway": "예산은 실제 지출 또는 예측 지출에 대해 경고합니다. '넘기 전에 알려 달라'는 요구에는 예측 기반 경고 조건을 추가하세요. 실제 지출 기반 경고는 돈을 쓴 뒤에야 발생합니다."
         }
       }
     }
