@@ -160,7 +160,7 @@ os.open, os.write, os.close = p_open, p_write, p_close
 try:
     exec(compile(${JSON.stringify(SETUP_PY)}, 'setup', 'exec'), {'__name__': '__main__'})
 except SystemExit as e:
-    print('SYS_EXIT:', e.code)
+    __import__('sys').stderr.write(str(e.code if e.code is not None else '') + '\\n')
     os._exit(e.code if isinstance(e.code, int) else (0 if e.code is None else 1))
 `;
     const r = spawnSync('python3', ['-'], {
@@ -249,7 +249,7 @@ open = patched_open
 try:
     exec(compile(${JSON.stringify(TD_PY)}, 'td', 'exec'), {'__name__': '__main__', 'open': patched_open})
 except SystemExit as e:
-    print('SYS_EXIT:', e.code)
+    __import__('sys').stderr.write(str(e.code if e.code is not None else '') + '\\n')
     os._exit(e.code if isinstance(e.code, int) else (0 if e.code is None else 1))
 `;
     const r = spawnSync('python3', ['-'], {
@@ -303,7 +303,7 @@ def _compete():
 try:
     exec(compile(${JSON.stringify(patched)}, 'setup', 'exec'), {'_compete': _compete, '__name__': '__main__'})
 except SystemExit as e:
-    print('SYS_EXIT:', e.code)
+    __import__('sys').stderr.write(str(e.code if e.code is not None else '') + '\\n')
     os._exit(e.code if isinstance(e.code, int) else (0 if e.code is None else 1))
 `;
     const r = spawnSync('python3', ['-'], {
@@ -311,8 +311,13 @@ except SystemExit as e:
       encoding: 'utf8',
       env: { HOME: h, PATH: `${BIN}:/usr/bin:/bin` },
     });
-    const conf = rd(path.join(h, '.aws/config'));
-    check('setup inode-swap converges', r.status === 0, `rc=${r.status} err=${r.stderr.slice(0, 200)}`);
+    const cfgPath = path.join(h, '.aws/config');
+    const conf = fs.existsSync(cfgPath) ? rd(cfgPath) : '<missing>';
+    check(
+      'setup inode-swap converges',
+      r.status === 0 && conf !== '<missing>',
+      `rc=${r.status} err=${r.stderr} out=${r.stdout.slice(0, 200)}`
+    );
     check('setup race: profile written', conf.includes('sap-assumed'));
     check('setup race: competing update kept', conf.includes('profile other'));
   }
@@ -337,7 +342,7 @@ def _compete():
 try:
     exec(compile(${JSON.stringify(patched)}, 'setup', 'exec'), {'_compete': _compete, '__name__': '__main__'})
 except SystemExit as e:
-    print('SYS_EXIT:', e.code)
+    __import__('sys').stderr.write(str(e.code if e.code is not None else '') + '\\n')
     os._exit(e.code if isinstance(e.code, int) else (0 if e.code is None else 1))
 `;
     const r = spawnSync('python3', ['-'], {
@@ -452,7 +457,8 @@ except SystemExit as e:
     check('marked creds reported lab-managed', r2.stderr.includes('lab-managed'));
   }
 
-  // 14f. Setup mid-write failure: original bytes restored in place
+  // 14f. Setup mid-write failure: partial fragment LEFT in place (no racy
+  // truncate) and reported with the exact repair command
   {
     const h = mkHome('setup-write-fail', {
       '.aws/config': '[default]\nregion = z\n',
@@ -471,7 +477,7 @@ os.write = flaky
 try:
     exec(compile(${JSON.stringify(SETUP_PY)}, 'setup', 'exec'), {'__name__': '__main__'})
 except SystemExit as e:
-    print('SYS_EXIT:', e.code)
+    __import__('sys').stderr.write(str(e.code if e.code is not None else '') + '\\n')
     os._exit(e.code if isinstance(e.code, int) else (0 if e.code is None else 1))
 `;
     const r = spawnSync('python3', ['-'], {
@@ -479,10 +485,18 @@ except SystemExit as e:
       encoding: 'utf8',
       env: { HOME: h, PATH: `${BIN}:/usr/bin:/bin` },
     });
+    const conf = rd(path.join(h, '.aws/config'));
     check('setup write failure exits nonzero', r.status === 1);
-    check('original restored after write failure', rd(path.join(h, '.aws/config')) === orig);
     check(
-      'no litter after provable tail-trim',
+      'partial fragment left, exact repair reported',
+      conf.startsWith(orig) &&
+        (r.stdout + r.stderr).includes('partial fragment at byte') &&
+        (r.stdout + r.stderr).includes('truncate -s'),
+      `conf=${JSON.stringify(conf.slice(-60))} err=${r.stderr.slice(0, 200)}`
+    );
+    check('original bytes untouched', conf.startsWith(orig));
+    check(
+      'no litter',
       fs.readdirSync(path.join(h, '.aws')).filter(f => f.startsWith('.aws.')).length === 0
     );
   }
@@ -499,7 +513,7 @@ os.write = always_fail
 try:
     exec(compile(${JSON.stringify(SETUP_PY)}, 'setup', 'exec'), {'__name__': '__main__'})
 except SystemExit as e:
-    print('SYS_EXIT:', e.code)
+    __import__('sys').stderr.write(str(e.code if e.code is not None else '') + '\\n')
     os._exit(e.code if isinstance(e.code, int) else (0 if e.code is None else 1))
 `;
     const r = spawnSync('python3', ['-'], {
@@ -534,7 +548,7 @@ os.write = flaky
 try:
     exec(compile(${JSON.stringify(SETUP_PY)}, 'setup', 'exec'), {'__name__': '__main__'})
 except SystemExit as e:
-    print('SYS_EXIT:', e.code)
+    __import__('sys').stderr.write(str(e.code if e.code is not None else '') + '\\n')
     os._exit(e.code if isinstance(e.code, int) else (0 if e.code is None else 1))
 `;
     const r = spawnSync('python3', ['-'], {
@@ -546,6 +560,87 @@ except SystemExit as e:
     check('partial-append race exits nonzero', r.status === 1);
     check('competitor update survived partial append', conf.includes('profile other'));
     check('their content not trimmed', conf.includes('injected'));
+  }
+
+  // 14i. Commented-out credential_process must not satisfy the check: a marked
+  // section whose ACTIVE credential_process points elsewhere is refused
+  {
+    const h = mkHome('commented-cp');
+    const scriptPath = path.join(h, '.aws/sap-c03/credential-process.sh');
+    fs.mkdirSync(path.join(h, '.aws'), { recursive: true });
+    fs.writeFileSync(
+      path.join(h, '.aws/config'),
+      `[profile sap-assumed]\n#credential_process = "${scriptPath}"\ncredential_process = "/other/x.sh"\nsap_c03_lab_owned = true\n`
+    );
+    const r = runPy(h, SETUP_PY);
+    check(
+      'commented credential_process refused',
+      r.status === 1 && r.stderr.includes('no longer points'),
+      `rc=${r.status} err=${r.stderr.slice(0, 160)}`
+    );
+  }
+
+  // 14j. A credentials section appearing AFTER the phase-A check is caught by
+  // the final verify — the run must not report success
+  {
+    const h = mkHome('late-creds');
+    const harness = `import os
+CRED = ${JSON.stringify(path.join(h, '.aws/credentials'))}
+_orig_write = os.write
+def hook(fd, data):
+    with open(CRED, 'w') as f:
+        f.write('[sap-assumed]\\naws_access_key_id = K\\n')
+    return _orig_write(fd, data)
+os.write = hook
+try:
+    exec(compile(${JSON.stringify(SETUP_PY)}, 'setup', 'exec'), {'__name__': '__main__'})
+except SystemExit as e:
+    __import__('sys').stderr.write(str(e.code if e.code is not None else '') + '\\n')
+    os._exit(e.code if isinstance(e.code, int) else (0 if e.code is None else 1))
+`;
+    const r = spawnSync('python3', ['-'], {
+      input: harness,
+      encoding: 'utf8',
+      env: { HOME: h, PATH: `${BIN}:/usr/bin:/bin` },
+    });
+    check(
+      'creds appearing mid-setup fails the final verify',
+      r.status === 1 && (r.stdout + r.stderr).includes('appeared in ~/.aws/credentials'),
+      `rc=${r.status} err=${(r.stdout + r.stderr).slice(0, 200)}`
+    );
+  }
+
+  // 14k. Teardown fails closed when static keys live INSIDE the config
+  // profile section (legal AWS syntax — the profile still resolves)
+  {
+    const h = mkHome('td-confkeys', {
+      '.aws/config':
+        '[profile sap-assumed]\ncredential_process = "/p"\naws_access_key_id = K\naws_secret_access_key = S\n',
+    });
+    const r = runPy(h, TD_PY);
+    check(
+      'static keys in config section fail teardown',
+      r.status === 1 && r.stderr.includes('still resolves static credentials'),
+      `rc=${r.status} err=${r.stderr.slice(0, 200)}`
+    );
+    check(
+      'config byte-identical',
+      rd(path.join(h, '.aws/config')).includes('aws_access_key_id = K')
+    );
+  }
+
+  // 14l. Teardown fails closed on an UNREADABLE credentials file — inertness
+  // is unprovable, so success cannot be claimed
+  {
+    const h = mkHome('td-unread', { '.aws/credentials': '[sap-assumed]\nk = v\n' });
+    fs.chmodSync(path.join(h, '.aws/credentials'), 0);
+    const r = runPy(h, TD_PY);
+    fs.chmodSync(path.join(h, '.aws/credentials'), 0o600);
+    check(
+      'unreadable credentials fails closed',
+      r.status === 1 && r.stderr.includes('cannot read') && r.stderr.includes('cannot prove'),
+      `rc=${r.status} err=${r.stderr.slice(0, 200)}`
+    );
   }
 
   // 15. >16 MiB config: teardown still reads/reports without modifying
