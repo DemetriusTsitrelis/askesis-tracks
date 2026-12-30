@@ -44,7 +44,7 @@ services:
       - ica-net
 
   workbench:
-    image: ghcr.io/demetriustsitrelis/askesis-tracks/ica-workbench@sha256:252dec79068f16cbf7cd067845c5afeeccfa655f2bcc29ff6be4dad9cd2f9cb6 # sha-67b88e2b1cbb
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/ica-workbench@sha256:c6e5db560411ba9024c009cc533ea8f068660c3d55324a505e809bb2433628f9 # sha-855509c0c066
     build:
       context: ./workbench
       dockerfile: Containerfile

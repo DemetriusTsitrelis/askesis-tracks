@@ -110,8 +110,9 @@ See [`schema/track.schema.json`](./schema/track.schema.json) for the full formal
    - `azure-host`: Azure tracks — `az` CLI on the host; TopBar profile select lists subscriptions, region select lists locations.
    - `gcp-host`: GCP tracks — `gcloud` CLI on the host; TopBar profile select lists named configurations, region select lists compute regions.
 5. **GHCR multi-arch images (for Compose stacks):**
-   - Reference `ghcr.io/demetriustsitrelis/askesis-tracks/<image>:latest` in `compose.yaml` AND keep `build:` as an offline fallback.
-   - Add the image entry to `.github/workflows/container-images.yml` so merges to `main` automatically publish multi-arch (`linux/amd64`, `linux/arm64`) images.
+   - Reference `ghcr.io/demetriustsitrelis/askesis-tracks/<image>@sha256:<digest> # sha-<build-commit>` in `compose.yaml` AND keep `build:` as an offline fallback.
+   - Add the image entry to `.github/workflows/container-images.yml` so merges to `main` automatically publish multi-arch (`linux/amd64`, `linux/arm64`) images tagged `sha-<commit>` + `latest`.
+   - After a stack-context change merges, wait for the `Build & Publish Track Stack Images` run, then run `node scripts/repin-images.mjs` to repin every compose `@sha256:` digest + `sha-` annotation to the new build and commit the result. The validator prints a drift warning when a pinned build predates its context's last change.
 6. **Versioning:** Bump `version` in `track.json` following semver (`patch` for bug fixes, `minor` for new labs/drills, `major` for blueprint changes).
 
 ## Validation & PR Checklist

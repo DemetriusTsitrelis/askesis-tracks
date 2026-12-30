@@ -2,7 +2,7 @@ name: cert-workbench-lcae
 
 services:
   agent-server:
-    image: ghcr.io/demetriustsitrelis/askesis-tracks/lcae-agent-server@sha256:e2b12f1cd0b7964aaf2d6a46fec510ed91183fb4fcec5498e3af45cd31b572f8 # sha-67b88e2b1cbb
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/lcae-agent-server@sha256:0b585c622d1ac424f01d2c0a0da2f2f77ad35298b33b33b4c8add5c9c311550b # sha-855509c0c066
     build:
       context: ./agent-server
       dockerfile: Containerfile
@@ -19,7 +19,7 @@ services:
       retries: 12
 
   workbench:
-    image: ghcr.io/demetriustsitrelis/askesis-tracks/lcae-workbench@sha256:79ad9b0743a107ff466b870e4bc3dc44b42641e090fc2e0fd306653b0f017396 # sha-67b88e2b1cbb
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/lcae-workbench@sha256:4cb916569b14808d0a027b278c92dd51ab51f9cc1b8326488b10ca9a0e56abc0 # sha-855509c0c066
     build:
       context: ./workbench
       dockerfile: Containerfile

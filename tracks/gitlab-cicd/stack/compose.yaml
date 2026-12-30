@@ -45,7 +45,7 @@ services:
       start_period: 120s
 
   gitlab-runner:
-    image: ghcr.io/demetriustsitrelis/askesis-tracks/gitlab-cicd-runner@sha256:3d2fd8cd08d593b038f62b361ed64b4fed1ebddf4726e5da19387d0fe547bc87 # sha-0b9c9df
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/gitlab-cicd-runner@sha256:a20bce4fb72c8e985c44c8024233fdf68250f04a70ec5600dc8dc4b98df1da2f # sha-855509c0c066
     build:
       context: .
       dockerfile: ./runner/Containerfile
@@ -94,7 +94,7 @@ services:
       - gitlab-cicd-net
 
   workbench:
-    image: ghcr.io/demetriustsitrelis/askesis-tracks/gitlab-cicd-workbench@sha256:af23d116aa0cd42c560a9f74c9dc0895667aa641ecffb4e71b1c72f705a3e341 # sha-67b88e2b1cbb
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/gitlab-cicd-workbench@sha256:11091e2052a34527608282baec4e70767594c534b36413e66bd3ea547fdcd35a # sha-855509c0c066
     build:
       context: ./workbench
       dockerfile: Containerfile

@@ -2,7 +2,7 @@ name: cert-workbench-ccar-p
 
 services:
   mock-gateway:
-    image: ghcr.io/demetriustsitrelis/askesis-tracks/ccar-p-mock-gateway@sha256:269a6723bb2b0dfcd1fba16a1cef6852156c85d2f0d5f6eb885c997cee421ca3 # sha-67b88e2b1cbb
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/ccar-p-mock-gateway@sha256:c4851b7808e7af968bddcefa334023af008c3042ac6608dc09411666289f369e # sha-855509c0c066
     build:
       context: ./mock-gateway
       dockerfile: Containerfile
@@ -23,7 +23,7 @@ services:
       retries: 12
 
   workbench:
-    image: ghcr.io/demetriustsitrelis/askesis-tracks/ccar-p-workbench@sha256:2056ce33aa8fa0ad7c6539c4c1bb93899fb961730422665884792137b7d63d67 # sha-67b88e2b1cbb
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/ccar-p-workbench@sha256:974848e39e13abf4c2a042b25c324ac5cdaa61e4698998a1a508bb15cfd96026 # sha-855509c0c066
     build:
       context: ./workbench
       dockerfile: Containerfile

@@ -64,7 +64,7 @@ services:
       - cks-net
 
   workbench:
-    image: ghcr.io/demetriustsitrelis/askesis-tracks/cks-workbench@sha256:d4c86586dec62219128762579970b4b302b1fed2797c41f167f0c930e6b6c68c # sha-67b88e2b1cbb
+    image: ghcr.io/demetriustsitrelis/askesis-tracks/cks-workbench@sha256:3d1201cb5538ac5f24d0948b47731ed48e69f46a99c10bda236dd8c59b634f5b # sha-855509c0c066
     build:
       context: ./workbench
       dockerfile: Containerfile
