@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.7",
+  "version": "1.1.8",
   "id": "az-104",
   "code": "AZ-104",
   "title": "Microsoft Azure Administrator (AZ-104) Workbench",
@@ -746,7 +746,7 @@
           ],
           "verification": {
             "description": "Confirm the vault is gone or protected — both outcomes complete this step; a failed lookup does not",
-            "command": "out=$(az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} backup vault show -g rg-az104-lab -n rsv-az104 2>&1); rc=$?\nif [ $rc -eq 0 ]; then\n  items=$(az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} backup item list -g rg-az104-lab -v rsv-az104 --query \"[].protectionState\" -o tsv 2>/dev/null)\n  if [ -n \"$items\" ]; then\n    echo 'AZ104_VERIFIED: vault still present — protected items refuse deletion'\n  else\n    echo 'vault exists but holds no protected items — the refusal path was not exercised; run the step command first'\n    exit 1\n  fi\nelif echo \"$out\" | grep -qiE '\\(ResourceNotFound\\)|rsv-az104.*was not found|was not found.*rsv-az104'; then\n  echo 'AZ104_VERIFIED: vault deleted or absent'\nelse\n  printf '%s\\n' \"$out\"; echo 'vault check failed'; exit 1\nfi",
+            "command": "out=$(az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} backup vault show -g rg-az104-lab -n rsv-az104 2>&1); rc=$?\nif [ $rc -eq 0 ]; then\n  items=$(az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} backup item list -g rg-az104-lab -v rsv-az104 --query \"[].protectionState\" -o tsv 2>/dev/null)\n  if [ -n \"$items\" ]; then\n    echo 'AZ104_VERIFIED: vault still present — protected items refuse deletion'\n  else\n    echo 'vault exists but holds no protected items — the refusal path was not exercised; run the step command first'\n    exit 1\n  fi\nelif echo \"$out\" | grep -qiE 'rsv-az104|RecoveryServicesVault' && echo \"$out\" | grep -qiE '\\(ResourceNotFound\\)|was not found|not found'; then\n  echo 'AZ104_VERIFIED: vault deleted or absent'\nelse\n  printf '%s\\n' \"$out\"; echo 'vault check failed'; exit 1\nfi",
             "expectContains": "AZ104_VERIFIED"
           }
         }

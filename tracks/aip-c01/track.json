@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.2",
+  "version": "1.2.3",
   "id": "aip-c01",
   "code": "AIP-C01",
   "title": "AWS AIP-C01 Workbench",
@@ -1667,13 +1667,13 @@
           "commands": [
             {
               "label": "Run golden JSON regression + truncation test and query structured errors in Logs Insights",
-              "command": "python3 - <<'PY'\nimport json, subprocess\ndef call(prompt, max_tok):\n  out = subprocess.check_output([\n    \"aws\",\"bedrock-runtime\",\"converse\",\n    \"--model-id\",\"amazon.nova-lite-v1:0\",\n    \"--messages\", json.dumps([{\"role\":\"user\",\"content\":[{\"text\":prompt}]}]),\n    \"--inference-config\", json.dumps({\"maxTokens\":max_tok,\"temperature\":0}),\n    \"--output\",\"json\"\n  ])\n  return json.loads(out)\nr_ok = call('Return valid JSON only with keys \"status\" and \"score\": {\"status\":\"pass\",\"score\":1}', 64)\nr_trunc = call('Write a 200-word essay explaining AWS KMS envelope encryption.', 8)\ntxt = r_ok[\"output\"][\"message\"][\"content\"][0][\"text\"].strip()\nprint(f\"OK_STOP={r_ok['stopReason']} TRUNC_STOP={r_trunc['stopReason']} SAMPLE={txt[:60]}\")\nPY\naws logs create-log-group --log-group-name /aip-c01/troubleshoot 2>/dev/null || true\naws logs create-log-stream --log-group-name /aip-c01/troubleshoot --log-stream-name run-1 2>/dev/null || true\nNOW_MS=$(($(date +%s) * 1000))\nprintf '[{\"timestamp\":%s,\"message\":\"{\\\\\"event\\\\\":\\\\\"fm_call\\\\\",\\\\\"stopReason\\\\\":\\\\\"max_tokens\\\\\",\\\\\"error\\\\\":\\\\\"TRUNCATED_OUTPUT\\\\\"}\"}]' \"$NOW_MS\" > /tmp/aip-log-events.json\naws logs put-log-events --log-group-name /aip-c01/troubleshoot --log-stream-name run-1 --log-events file:///tmp/aip-log-events.json >/dev/null\necho \"LOGGED_GENAI_DIAGNOSTIC=OK\""
+              "command": "python3 - <<'PY'\nimport json, subprocess\ndef call(prompt, max_tok):\n  out = subprocess.check_output([\n    \"aws\",\"bedrock-runtime\",\"converse\",\n    \"--model-id\",\"amazon.nova-lite-v1:0\",\n    \"--messages\", json.dumps([{\"role\":\"user\",\"content\":[{\"text\":prompt}]}]),\n    \"--inference-config\", json.dumps({\"maxTokens\":max_tok,\"temperature\":0}),\n    \"--output\",\"json\"\n  ])\n  return json.loads(out)\nr_ok = call('Return valid JSON only with keys \"status\" and \"score\": {\"status\":\"pass\",\"score\":1}', 64)\nr_trunc = call('Write a 200-word essay explaining AWS KMS envelope encryption.', 8)\ntxt = r_ok[\"output\"][\"message\"][\"content\"][0][\"text\"].strip()\nprint(f\"OK_STOP={r_ok['stopReason']} TRUNC_STOP={r_trunc['stopReason']} SAMPLE={txt[:60]}\")\nPY\naws logs create-log-group --log-group-name /aip-c01/troubleshoot 2>/dev/null || true\naws logs create-log-stream --log-group-name /aip-c01/troubleshoot --log-stream-name run-1 2>/dev/null || true\nNOW_MS=$(($(date +%s) * 1000))\nprintf '[{\"timestamp\":%s,\"message\":\"{\\\\\"event\\\\\":\\\\\"fm_call\\\\\",\\\\\"stopReason\\\\\":\\\\\"max_tokens\\\\\",\\\\\"error\\\\\":\\\\\"TRUNCATED_OUTPUT\\\\\"}\"}]' \"$NOW_MS\" > /tmp/aip-log-events.json\naws logs put-log-events --log-group-name /aip-c01/troubleshoot --log-stream-name run-1 --log-events file:///tmp/aip-log-events.json >/dev/null && echo \"LOGGED_GENAI_DIAGNOSTIC=OK\" || echo \"put-log-events failed — check the log group and stream exist\""
             }
           ],
           "verification": {
-            "description": "Confirm structured GenAI diagnostic log group and stream exist",
-            "command": "aws logs describe-log-streams --log-group-name /aip-c01/troubleshoot --log-stream-name-prefix run-1 --query \"logStreams[0].logStreamName\" --output text",
-            "expectContains": "run-1"
+            "description": "Confirm the truncated-call diagnostic event was actually written to the stream",
+            "command": "aws logs filter-log-events --log-group-name /aip-c01/troubleshoot --log-stream-names run-1 --filter-pattern TRUNCATED_OUTPUT --query 'events[0].message' --output text | grep -q TRUNCATED_OUTPUT && echo \"LOG_EVENT_VERIFIED\"",
+            "expectContains": "LOG_EVENT_VERIFIED"
           }
         }
       ],

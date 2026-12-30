@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.37",
+  "version": "1.2.38",
   "id": "sap-c03",
   "code": "SAP-C03",
   "title": "AWS SAP-C03 Workbench",
@@ -769,7 +769,7 @@
             }
           ],
           "isChallenge": true,
-          "hint": "Use the AWS Budgets Console link above to create a MONTHLY COST budget (e.g. $15\u2013$50/month; defaults to <= $50 or set MAX_MONTHLY_BUDGET) with an ACTUAL or FORECASTED email notification at <= 100% (or <= budget limit for absolute USD thresholds), then re-run Verify.",
+          "hint": "Use the AWS Budgets Console link above to create a MONTHLY COST budget (e.g. $15–$50/month; defaults to <= $50 or set MAX_MONTHLY_BUDGET) with an ACTUAL or FORECASTED email notification at <= 100% (or <= budget limit for absolute USD thresholds), then re-run Verify.",
           "verification": {
             "description": "Confirm a MONTHLY COST budget (<= $50 default, or MAX_MONTHLY_BUDGET) with an EMAIL notification subscriber (<= 100% or <= budget limit) is configured",
             "command": "ACCT=$(aws sts get-caller-identity --query Account --output text) && MAX_USD=\"${MAX_MONTHLY_BUDGET:-50}\" && python3 - \"$ACCT\" \"$MAX_USD\" <<'PY'\nimport json, subprocess, sys\nacct, max_usd = sys.argv[1], float(sys.argv[2])\nbudgets = json.loads(subprocess.check_output([\"aws\",\"budgets\",\"describe-budgets\",\"--account-id\",acct,\"--output\",\"json\"])).get(\"Budgets\", [])\nfor b in budgets:\n    if b.get(\"BudgetType\") != \"COST\" or b.get(\"TimeUnit\") != \"MONTHLY\":\n        continue\n    try:\n        amt = float(b.get(\"BudgetLimit\", {}).get(\"Amount\", \"999999\"))\n    except (TypeError, ValueError):\n        continue\n    if amt < 0 or amt > max_usd:\n        continue\n    name = b[\"BudgetName\"]\n    notifs = json.loads(subprocess.check_output([\"aws\",\"budgets\",\"describe-notifications-for-budget\",\"--account-id\",acct,\"--budget-name\",name,\"--output\",\"json\"])).get(\"Notifications\", [])\n    for n in notifs:\n        if n.get(\"NotificationType\") not in (\"ACTUAL\", \"FORECASTED\"):\n            continue\n        ttype = n.get(\"ThresholdType\", \"PERCENTAGE\")\n        try:\n            thresh = float(n.get(\"Threshold\", 999999))\n        except (TypeError, ValueError):\n            continue\n        if ttype == \"PERCENTAGE\" and (thresh <= 0 or thresh > 100.0):\n            continue\n        if ttype == \"ABSOLUTE_VALUE\" and (thresh < 0 or thresh > amt):\n            continue\n        if ttype not in (\"PERCENTAGE\", \"ABSOLUTE_VALUE\"):\n            continue\n        subs = json.loads(subprocess.check_output([\"aws\",\"budgets\",\"describe-subscribers-for-notification\",\"--account-id\",acct,\"--budget-name\",name,\"--notification\",json.dumps(n),\"--output\",\"json\"])).get(\"Subscribers\", [])\n        emails = [s[\"Address\"] for s in subs if s.get(\"SubscriptionType\") == \"EMAIL\" and s.get(\"Address\")]\n        if emails:\n            unit = \"%\" if ttype == \"PERCENTAGE\" else \" USD\"\n            print(f\"BUDGET_ALERT_VERIFIED: {name} (${amt:.2f}/mo, {n.get('NotificationType')} {thresh:g}{unit}) -> {','.join(emails)}\")\n            sys.exit(0)\nprint(f\"No MONTHLY COST budget <= ${max_usd:.2f} with a valid ACTUAL/FORECASTED EMAIL subscriber found.\", file=sys.stderr)\nsys.exit(1)\nPY",
@@ -2081,16 +2081,21 @@
           "title": "Challenge: Prove the 3-way permission intersection (S3 allowed, EC2 AccessDenied)",
           "explanation": "Attach `ReadOnlyAccess` (which grants BOTH `s3:ListAllMyBuckets` and `ec2:DescribeInstances`) to `sap-c03-dev-role`, then assume the role with an inline Session Policy restricted to `s3:ListAllMyBuckets`. Using those temporary credentials, prove live that `aws s3 ls` **succeeds** while `aws ec2 describe-instances` fails with **`UnauthorizedOperation` / `AccessDenied`** \u2014 demonstrating Identity \u2229 Boundary \u2229 Session Policy in action!",
           "isChallenge": true,
-          "hint": "Attach `arn:aws:iam::aws:policy/ReadOnlyAccess`, call `aws sts assume-role` with `--policy`, export the returned temporary keys in a subshell, and test both `aws s3 ls` (succeeds) and `aws ec2 describe-instances` (denied).",
+          "hint": "Attach `arn:aws:iam::aws:policy/ReadOnlyAccess`, call `aws sts assume-role` with `--policy`, store the returned credentials in a `sap-assumed` profile, then probe `aws s3 ls --profile sap-assumed` (succeeds) and `aws ec2 describe-instances --profile sap-assumed` (denied).",
           "commands": [
             {
-              "label": "Assume role with narrowing session policy & run positive/negative IAM proof",
-              "command": "aws iam attach-role-policy --role-name sap-c03-dev-role --policy-arn arn:aws:iam::aws:policy/ReadOnlyAccess\nsleep 5\nROLE_ARN=$(aws iam get-role --role-name sap-c03-dev-role --query Role.Arn --output text)\nCREDS=$(aws sts assume-role --role-arn \"$ROLE_ARN\" --role-session-name sap-c03-lab-session --policy '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:ListAllMyBuckets\",\"Resource\":\"*\"}]}' --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' --output text)\nread -r AK SK ST <<< \"$CREDS\"\nAWS_ACCESS_KEY_ID=\"$AK\" AWS_SECRET_ACCESS_KEY=\"$SK\" AWS_SESSION_TOKEN=\"$ST\" aws s3 ls >/dev/null && echo \"POSITIVE_S3_LIST_ALLOWED\"\nAWS_ACCESS_KEY_ID=\"$AK\" AWS_SECRET_ACCESS_KEY=\"$SK\" AWS_SESSION_TOKEN=\"$ST\" aws ec2 describe-instances --max-results 5 2>&1 | grep -Eq \"UnauthorizedOperation|AccessDenied\" && echo \"NEGATIVE_EC2_DENIED_BY_BOUNDARY\""
+              "label": "Assume role with narrowing session policy and store it as the `sap-assumed` profile",
+              "command": "aws iam attach-role-policy --role-name sap-c03-dev-role --policy-arn arn:aws:iam::aws:policy/ReadOnlyAccess\nsleep 5\nROLE_ARN=$(aws iam get-role --role-name sap-c03-dev-role --query Role.Arn --output text)\nCREDS=$(aws sts assume-role --role-arn \"$ROLE_ARN\" --role-session-name sap-c03-lab-session --policy '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:ListAllMyBuckets\",\"Resource\":\"*\"}]}' --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' --output text)\nread -r AK SK ST <<< \"$CREDS\"\npython3 - \"$AK\" \"$SK\" \"$ST\" <<'PY'\nimport configparser, os, sys\nak, sk, st = sys.argv[1:4]\np = os.path.expanduser('~/.aws/credentials')\nos.makedirs(os.path.dirname(p), exist_ok=True)\ncfg = configparser.RawConfigParser()\ncfg.read(p)\nif not cfg.has_section('sap-assumed'):\n    cfg.add_section('sap-assumed')\ncfg.set('sap-assumed', 'aws_access_key_id', ak)\ncfg.set('sap-assumed', 'aws_secret_access_key', sk)\ncfg.set('sap-assumed', 'aws_session_token', st)\nwith open(p, 'w') as f:\n    cfg.write(f)\nprint('ASSUMED_PROFILE_WRITTEN=sap-assumed')\nPY",
+              "note": "Stores the session credentials as a real `sap-assumed` profile instead of inline env vars, so the probe step uses a literal `--profile` flag the safety check can verify. Lab teardown removes the profile section."
+            },
+            {
+              "label": "Run positive and negative IAM probes under `sap-assumed`",
+              "command": "aws s3 ls --profile sap-assumed >/dev/null && echo \"POSITIVE_S3_LIST_ALLOWED\"\naws ec2 describe-instances --max-results 5 --profile sap-assumed 2>&1 | grep -Eq \"UnauthorizedOperation|AccessDenied\" && echo \"NEGATIVE_EC2_DENIED_BY_BOUNDARY\""
             }
           ],
           "verification": {
             "description": "Prove assumed role allows s3:ListAllMyBuckets while denying ec2:DescribeInstances",
-            "command": "ROLE_ARN=$(aws iam get-role --role-name sap-c03-dev-role --query Role.Arn --output text)\nCREDS=$(aws sts assume-role --role-arn \"$ROLE_ARN\" --role-session-name sap-c03-verify --policy '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:ListAllMyBuckets\",\"Resource\":\"*\"}]}' --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' --output text)\nread -r AK SK ST <<< \"$CREDS\"\nAWS_ACCESS_KEY_ID=\"$AK\" AWS_SECRET_ACCESS_KEY=\"$SK\" AWS_SESSION_TOKEN=\"$ST\" aws s3 ls >/dev/null && AWS_ACCESS_KEY_ID=\"$AK\" AWS_SECRET_ACCESS_KEY=\"$SK\" AWS_SESSION_TOKEN=\"$ST\" aws ec2 describe-instances --max-results 5 2>&1 | grep -Eq \"UnauthorizedOperation|AccessDenied\" && echo \"IAM_INTERSECTION_PROVEN\"",
+            "command": "set -e\naws sts get-caller-identity --profile sap-assumed --query Arn --output text | grep -q assumed-role || { echo \"sap-assumed profile missing or stale — run the step commands first\"; exit 1; }\naws s3 ls --profile sap-assumed >/dev/null || { echo \"s3 ls failed — session policy should allow it\"; exit 1; }\naws ec2 describe-instances --max-results 5 --profile sap-assumed 2>&1 | grep -Eq \"UnauthorizedOperation|AccessDenied\" || { echo \"ec2 describe was not denied — boundary not enforced\"; exit 1; }\necho \"IAM_INTERSECTION_PROVEN\"",
             "expectContains": "IAM_INTERSECTION_PROVEN"
           }
         }
@@ -2098,7 +2103,7 @@
       "teardownCommands": [
         {
           "label": "Detach policies, delete role, boundary policy, and temp files",
-          "command": "aws iam detach-role-policy --role-name sap-c03-dev-role --policy-arn arn:aws:iam::aws:policy/ReadOnlyAccess || true\naws iam delete-role --role-name sap-c03-dev-role || true\nBOUNDARY_ARN=$(aws iam list-policies --scope Local --query \"Policies[?PolicyName=='sap-c03-dev-boundary'].Arn | [0]\" --output text)\n[ -n \"$BOUNDARY_ARN\" ] && [ \"$BOUNDARY_ARN\" != \"None\" ] && aws iam delete-policy --policy-arn \"$BOUNDARY_ARN\" || true\nrm -f ./sap-c03-boundary.json ./sap-c03-trust.json"
+          "command": "aws iam detach-role-policy --role-name sap-c03-dev-role --policy-arn arn:aws:iam::aws:policy/ReadOnlyAccess || true\naws iam delete-role --role-name sap-c03-dev-role || true\nBOUNDARY_ARN=$(aws iam list-policies --scope Local --query \"Policies[?PolicyName=='sap-c03-dev-boundary'].Arn | [0]\" --output text)\n[ -n \"$BOUNDARY_ARN\" ] && [ \"$BOUNDARY_ARN\" != \"None\" ] && aws iam delete-policy --policy-arn \"$BOUNDARY_ARN\" || true\nrm -f ./sap-c03-boundary.json ./sap-c03-trust.json\npython3 - <<'PY'\nimport configparser, os\np = os.path.expanduser('~/.aws/credentials')\ncfg = configparser.RawConfigParser()\ncfg.read(p)\nif cfg.has_section('sap-assumed'):\n    cfg.remove_section('sap-assumed')\n    with open(p, 'w') as f:\n        cfg.write(f)\nPY"
         }
       ]
     },
@@ -2474,8 +2479,14 @@
       ],
       "teardownCommands": [
         {
-          "label": "Delete AWS RAM Resource Share and the unattached lab RCP",
-          "command": "SHARE_ARN=$(aws ram get-resource-shares --resource-owner SELF --name sap-c03-shared-services --query \"resourceShares[?status=='ACTIVE'].resourceShareArn | [0]\" --output text)\n[ -n \"$SHARE_ARN\" ] && [ \"$SHARE_ARN\" != \"None\" ] && aws ram delete-resource-share --resource-share-arn \"$SHARE_ARN\" || true\nPOL=$(aws organizations list-policies --filter RESOURCE_CONTROL_POLICY --profile sap-mgmt --query \"Policies[?Name=='sap-c03-s3-data-perimeter'].Id | [0]\" --output text)\nif [ -n \"$POL\" ] && [ \"$POL\" != \"None\" ]; then\n  for TARGET in $(aws organizations list-targets-for-policy --policy-id \"$POL\" --profile sap-mgmt --query 'Targets[].TargetId' --output text); do\n    [ -z \"$TARGET\" ] || [ \"$TARGET\" = \"None\" ] && continue\n    aws organizations detach-policy --policy-id \"$POL\" --target-id \"$TARGET\" --profile sap-mgmt || true\n  done\n  aws organizations delete-policy --policy-id \"$POL\" --profile sap-mgmt || true\nfi\nrm -f /tmp/sap-c03-s3-rcp.json"
+          "label": "Delete the AWS RAM resource share",
+          "command": "SHARE_ARN=$(aws ram get-resource-shares --resource-owner SELF --name sap-c03-shared-services --profile sap-lab --query \"resourceShares[?status=='ACTIVE'].resourceShareArn | [0]\" --output text)\n[ -n \"$SHARE_ARN\" ] && [ \"$SHARE_ARN\" != \"None\" ] && aws ram delete-resource-share --resource-share-arn \"$SHARE_ARN\" --profile sap-lab || true",
+          "note": "The share was created unpinned in the sandbox profile (module 0 `sap-lab`) — pinned here so the run lands in the sandbox account, not management."
+        },
+        {
+          "label": "Detach and delete the unattached lab RCP",
+          "command": "POL=$(aws organizations list-policies --filter RESOURCE_CONTROL_POLICY --profile sap-mgmt --query \"Policies[?Name=='sap-c03-s3-data-perimeter'].Id | [0]\" --output text)\nif [ -n \"$POL\" ] && [ \"$POL\" != \"None\" ]; then\n  for TARGET in $(aws organizations list-targets-for-policy --policy-id \"$POL\" --profile sap-mgmt --query 'Targets[].TargetId' --output text); do\n    [ -z \"$TARGET\" ] || [ \"$TARGET\" = \"None\" ] && continue\n    aws organizations detach-policy --policy-id \"$POL\" --target-id \"$TARGET\" --profile sap-mgmt || true\n  done\n  aws organizations delete-policy --policy-id \"$POL\" --profile sap-mgmt || true\nfi\nrm -f /tmp/sap-c03-s3-rcp.json",
+          "note": "Management-account operations — pinned to `sap-mgmt` so confirmation verifies the management identity."
         }
       ]
     },

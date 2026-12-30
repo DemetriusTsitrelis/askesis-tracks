@@ -3,7 +3,7 @@
 
 - **Track:** HashiCorp Terraform Associate (004) Workbench (`terraform-004`)
 - **Exam:** HashiCorp Certified: Terraform Associate (004)
-- **Version:** `1.2.11` (Terraform Associate (004) — Askesis Weighted Curriculum, reviewed 2026-12-26)
+- **Version:** `1.2.12` (Terraform Associate (004) — Askesis Weighted Curriculum, reviewed 2026-12-26)
 - **Alignment:** `official-partial` (HashiCorp · Terraform Associate 004 (Custom Domain Weights))
 - **Totals:** **15 skills** (**15 hands-on `lab`**, **0 `drill`**) across **10 labs**
 

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.11",
+  "version": "1.2.12",
   "id": "terraform-004",
   "code": "Terraform 004",
   "title": "HashiCorp Terraform Associate (004) Workbench",
@@ -851,7 +851,7 @@
           ],
           "verification": {
             "description": "Confirm saved plan recorded delete+create on random_id.node and subsequent plan -detailed-exitcode returns 0 (zero drift)",
-            "command": "set -e\ncd /workspace/tf004-lab-3-3\njq -e '.resource_changes[] | select(.address==\"random_id.node\") | .change.actions == [\"delete\",\"create\"]' replace.plan.json >/dev/null\nrc=0\nterraform plan -detailed-exitcode -no-color >/dev/null || rc=$?\n[ \"$rc\" -eq 2 ] || { echo \"expected plan exit 2 (replace diff pending), got $rc\"; exit 1; }\necho \"TF004_PLAN_REPLACE_VERIFIED\"",
+            "command": "set -e\ncd /workspace/tf004-lab-3-3\njq -e '.resource_changes[] | select(.address==\"random_id.node\") | .change.actions == [\"delete\",\"create\"]' replace.plan.json >/dev/null\nrc=0\nterraform plan -detailed-exitcode -no-color >/dev/null || rc=$?\n[ \"$rc\" -eq 0 ] || { echo \"expected clean plan exit 0 after apply (no diff), got $rc\"; exit 1; }\necho \"TF004_PLAN_REPLACE_VERIFIED\"",
             "expectContains": "TF004_PLAN_REPLACE_VERIFIED"
           },
           "explanation": "Verify that -replace produces a [delete, create] action in terraform show -json and leaves exit code 0 after apply."
