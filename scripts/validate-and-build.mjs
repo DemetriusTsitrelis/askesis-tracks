@@ -4,6 +4,7 @@ import { execSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { imageContexts } from './imageContexts.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const REPO_ROOT = path.resolve(__dirname, '..');
@@ -39,6 +40,55 @@ function listFilesRecursive(rootDir, relDir = '') {
 
 function assert(cond, msg) {
   if (!cond) throw new Error(msg);
+}
+
+// Non-fatal findings (drifted image pins, ...). Printed at the end — they
+// can't be hard errors because repinning is only possible after CI builds
+// the post-merge images.
+const WARNINGS = [];
+
+// GHCR images built by container-images.yml carry a `# sha-<commit>` comment
+// recording which CI build produced the pinned digest. Drift happens when the
+// image's build context changed after that commit — the pin is then silently
+// running stale code. Detect by checking whether the context's last-touch
+// commit is an ancestor of the pinned build commit.
+const GHCR_PIN = /image:\s*ghcr\.io\/[\w.-]+\/askesis-tracks\/([\w.-]+)@sha256:[0-9a-f]{64}\s*#\s*sha-([0-9a-f]{7,12})/g;
+function checkImageProvenance(dirName, composeText) {
+  if (process.env.SKIP_IMAGE_PROVENANCE) return;
+  const contexts = imageContexts();
+  for (const m of composeText.matchAll(GHCR_PIN)) {
+    const [, imageName, shortSha] = m;
+    const context = contexts.get(imageName);
+    if (!context) {
+      WARNINGS.push(`${dirName}: compose pins ${imageName} which is not in the container-images.yml matrix`);
+      continue;
+    }
+    let lastTouch;
+    try {
+      // compose.yaml never enters an image build — repin commits touching only
+      // compose files must not count as context drift (gitlab-cicd-runner's
+      // context is the whole stack dir).
+      lastTouch = execSync(
+        `git log -1 --format=%H -- "${context}" ":(exclude)${context}/compose.yaml"`,
+        { cwd: REPO_ROOT, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] }
+      ).trim();
+      execSync(`git rev-parse --verify ${shortSha}^{commit}`, {
+        cwd: REPO_ROOT, stdio: 'pipe',
+      });
+    } catch {
+      continue; // shallow clone / missing history — can't verify
+    }
+    if (!lastTouch) continue;
+    try {
+      execSync(`git merge-base --is-ancestor ${lastTouch} ${shortSha}`, {
+        cwd: REPO_ROOT, stdio: 'pipe',
+      });
+    } catch {
+      WARNINGS.push(
+        `${dirName}: ${imageName} pinned to build sha-${shortSha} but ${context} has newer changes — run scripts/repin-images.mjs after the next container-images build`
+      );
+    }
+  }
 }
 
 // Reject inline locale-map objects ({en: ..., es: ...}) anywhere outside the
@@ -382,6 +432,15 @@ function validateTrack(dirName, track, trackDir) {
           !('expectedOutput' in step.verification),
           `${dirName}: step ${step.id} verification uses unsupported expectedOutput (use expectContains)`
         );
+        // A verification that prints a *_VERIFIED marker needs a failure path
+        // (`set -e` or an explicit exit-on-failure) — otherwise a failing check
+        // earlier in the script is ignored and the marker still prints.
+        if (/\b[A-Z0-9_]+_VERIFIED\b/.test(step.verification.command)) {
+          assert(
+            /(^|\n)[ \t]*set -[a-z]*e|\bexit [1-9]|\|\| *\(|&&|sys\.exit\(|raise|\bassert\b/.test(step.verification.command),
+            `${dirName}: step ${step.id} verification prints a *_VERIFIED marker but has no failure path (add 'set -e' or '|| exit 1' guards)`
+          );
+        }
       }
     }
   }
@@ -463,6 +522,7 @@ function validateTrack(dirName, track, trackDir) {
     assert(track.composeStack && track.composeStack.id === track.id, `${dirName}: composeStack.id must match track.id`);
     const composePath = path.join(trackDir, 'stack', 'compose.yaml');
     assert(fs.existsSync(composePath), `${dirName}: missing stack/compose.yaml`);
+    checkImageProvenance(dirName, fs.readFileSync(composePath, 'utf8'));
   }
 }
 
@@ -655,6 +715,8 @@ const registry = {
 };
 
 const serialized = JSON.stringify(registry, null, 2) + '\n';
+
+for (const w of WARNINGS) console.warn(`WARNING: ${w}`);
 
 if (CHECK_ONLY) {
   console.log(`Catalog check passed: ${entries.length} tracks verified (ref ${CATALOG_REF.slice(0, 7)}).`);

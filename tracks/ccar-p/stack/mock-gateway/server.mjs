@@ -1,8 +1,12 @@
 import http from 'http';
 import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
 
 const PORT = Number(process.env.PORT || 8091);
 const HMAC_SECRET = 'ccar-p-local-deterministic-approval-secret';
+const DATA_DIR = process.env.STATE_DATA_DIR || '/data';
+const WORKFLOWS_FILE = path.join(DATA_DIR, 'workflows.json');
 
 const traces = [];
 const auditLogs = [];
@@ -14,6 +18,45 @@ const idempotencyStore = new Map();
 const evalRuns = [];
 const workflowCheckpoints = new Map();
 const workflowApprovals = new Map();
+
+// Workflow checkpoints/approvals are the "durable workflow" surface — persist them
+// to disk so they survive a gateway restart, like the terraform state store does.
+function loadWorkflows() {
+  try {
+    if (!fs.existsSync(WORKFLOWS_FILE)) return;
+    const data = JSON.parse(fs.readFileSync(WORKFLOWS_FILE, 'utf8'));
+    if (data && typeof data === 'object') {
+      if (data.checkpoints && typeof data.checkpoints === 'object') {
+        for (const [k, v] of Object.entries(data.checkpoints)) workflowCheckpoints.set(k, v);
+      }
+      if (data.approvals && typeof data.approvals === 'object') {
+        for (const [k, v] of Object.entries(data.approvals)) workflowApprovals.set(k, v);
+      }
+    }
+  } catch (err) {
+    console.warn(`[mock-gateway] Could not load persisted workflows from ${WORKFLOWS_FILE}:`, err.message);
+  }
+}
+
+function saveWorkflows() {
+  try {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+    const tmp = `${WORKFLOWS_FILE}.${process.pid}.${Date.now()}.tmp`;
+    fs.writeFileSync(
+      tmp,
+      JSON.stringify({
+        checkpoints: Object.fromEntries(workflowCheckpoints.entries()),
+        approvals: Object.fromEntries(workflowApprovals.entries()),
+      }),
+      'utf8'
+    );
+    fs.renameSync(tmp, WORKFLOWS_FILE);
+  } catch (err) {
+    console.warn(`[mock-gateway] Could not persist workflows to ${WORKFLOWS_FILE}:`, err.message);
+  }
+}
+
+loadWorkflows();
 const costLedger = {
   byTier: {
     haiku: { requests: 0, inputTokens: 0, outputTokens: 0, costUsd: 0 },
@@ -1064,6 +1107,7 @@ const server = http.createServer(async (req, res) => {
     evalRuns.length = 0;
     workflowCheckpoints.clear();
     workflowApprovals.clear();
+    saveWorkflows();
     for (const tier of Object.keys(costLedger.byTier)) {
       costLedger.byTier[tier] = { requests: 0, inputTokens: 0, outputTokens: 0, costUsd: 0 };
     }
@@ -1210,11 +1254,16 @@ const server = http.createServer(async (req, res) => {
     try {
       const body = await readJsonBody(req);
       const wfId = String(body.workflow_id || '');
-      const tokensUsed = Number(body.tokens_used || 0);
-      const tokenBudget = Number(body.token_budget || 10000);
+      const tokensUsed = Number(body.tokens_used ?? 0);
+      const tokenBudget = body.token_budget === undefined ? 10000 : Number(body.token_budget);
       if (!wfId) {
         res.writeHead(400, { 'content-type': 'application/json' });
         res.end(JSON.stringify({ error: 'missing_workflow_id' }));
+        return;
+      }
+      if (!Number.isFinite(tokensUsed) || tokensUsed < 0 || !Number.isFinite(tokenBudget) || tokenBudget < 0) {
+        res.writeHead(400, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ error: 'invalid_tokens', message: 'tokens_used and token_budget must be finite non-negative numbers' }));
         return;
       }
       if (tokensUsed > tokenBudget) {
@@ -1246,6 +1295,7 @@ const server = http.createServer(async (req, res) => {
         updated_at: new Date().toISOString(),
       };
       workflowCheckpoints.set(wfId, cp);
+      saveWorkflows();
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify(cp));
     } catch (err) {
@@ -1281,6 +1331,7 @@ const server = http.createServer(async (req, res) => {
         created_at: new Date().toISOString(),
       };
       workflowApprovals.set(approvalId, record);
+      saveWorkflows();
       res.writeHead(200, { 'content-type': 'application/json' });
       res.end(JSON.stringify(record));
     } catch (err) {

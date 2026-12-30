@@ -830,7 +830,7 @@
           ],
           "verification": {
             "description": "The original artifact verifies and a tampered copy is rejected",
-            "command": "cosign verify-blob --key /workspace/cks-cosign/cosign.pub --signature /workspace/cks-cosign/artifact.sig --insecure-ignore-tlog=true /workspace/cks-cosign/artifact 2>&1 | grep -q 'Verified OK' || exit 1\ncp /workspace/cks-cosign/artifact /tmp/cks-tampered\nprintf 'tampered\\n' >> /tmp/cks-tampered\nif cosign verify-blob --key /workspace/cks-cosign/cosign.pub --signature /workspace/cks-cosign/artifact.sig --insecure-ignore-tlog=true /tmp/cks-tampered; then\n  exit 1\nfi\necho \"COSIGN_PROVENANCE_OK\"",
+            "command": "set -e\ncosign verify-blob --key /workspace/cks-cosign/cosign.pub --signature /workspace/cks-cosign/artifact.sig --insecure-ignore-tlog=true /workspace/cks-cosign/artifact 2>&1 | grep -q 'Verified OK' || exit 1\ncp /workspace/cks-cosign/artifact /tmp/cks-tampered\nprintf 'tampered\\n' >> /tmp/cks-tampered\nif cosign verify-blob --key /workspace/cks-cosign/cosign.pub --signature /workspace/cks-cosign/artifact.sig --insecure-ignore-tlog=true /tmp/cks-tampered; then\n  exit 1\nfi\necho \"COSIGN_PROVENANCE_OK\"",
             "expectContains": "COSIGN_PROVENANCE_OK"
           }
         }
@@ -966,7 +966,7 @@
           ],
           "verification": {
             "description": "Confirm forensic artifacts (ps, beacon, API audit events) + SHA256SUMS exist, suspect pod remains preserved, and quarantine NetworkPolicy blocks both Ingress and Egress",
-            "command": "sync-kubeconfig\ngrep -q \"EXFIL_MARKER_99\" /workspace/cks-ir-evidence/beacon.txt\n[ -s /workspace/cks-ir-evidence/audit-events.jsonl ]\nsha256sum -c /workspace/cks-ir-evidence/SHA256SUMS >/dev/null\nkubectl -n cks-ir get netpol quarantine-suspect-pods -o json | jq -e '.spec.podSelector.matchLabels.quarantine == \"true\" and (.spec.policyTypes | index(\"Ingress\")) != null and (.spec.policyTypes | index(\"Egress\")) != null' >/dev/null\nkubectl -n cks-ir get pod suspect-app -o jsonpath='{.status.phase}' | grep -q Running\necho \"CKS_RUNTIME_IR_VERIFIED\"",
+            "command": "set -e\nsync-kubeconfig\ngrep -q \"EXFIL_MARKER_99\" /workspace/cks-ir-evidence/beacon.txt\n[ -s /workspace/cks-ir-evidence/audit-events.jsonl ]\nsha256sum -c /workspace/cks-ir-evidence/SHA256SUMS >/dev/null\nkubectl -n cks-ir get netpol quarantine-suspect-pods -o json | jq -e '.spec.podSelector.matchLabels.quarantine == \"true\" and (.spec.policyTypes | index(\"Ingress\")) != null and (.spec.policyTypes | index(\"Egress\")) != null' >/dev/null\nkubectl -n cks-ir get pod suspect-app -o jsonpath='{.status.phase}' | grep -q Running\necho \"CKS_RUNTIME_IR_VERIFIED\"",
             "expectContains": "CKS_RUNTIME_IR_VERIFIED"
           },
           "explanation": "Preserve process/filesystem evidence from a running pod and isolate all ingress/egress traffic via a quarantine NetworkPolicy."

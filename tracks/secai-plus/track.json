@@ -665,7 +665,7 @@
           ],
           "verification": {
             "description": "Confirm PII/tokens were redacted before AI send, hallucinated IP 203.0.113.250 was flagged, and unapproved destructive action was blocked",
-            "command": "LAB=/workspace/secai-lab-3-2\n! grep -qE 'cfo@corp.example|sk-live-secret999' \"$LAB/sanitized-alert.json\"\njq -e '.grounded_ips == [\"198.51.100.42\"] and .hallucinated_ips == [\"203.0.113.250\"] and .destructive_action_blocked == true' \"$LAB/triage-audit.json\" >/dev/null\necho \"SECAI_SOC_TRIAGE_CONTROLS_VERIFIED\"",
+            "command": "set -e\nLAB=/workspace/secai-lab-3-2\n! grep -qE 'cfo@corp.example|sk-live-secret999' \"$LAB/sanitized-alert.json\" || exit 1\njq -e '.grounded_ips == [\"198.51.100.42\"] and .hallucinated_ips == [\"203.0.113.250\"] and .destructive_action_blocked == true' \"$LAB/triage-audit.json\" >/dev/null\necho \"SECAI_SOC_TRIAGE_CONTROLS_VERIFIED\"",
             "expectContains": "SECAI_SOC_TRIAGE_CONTROLS_VERIFIED"
           }
         }
@@ -716,7 +716,7 @@
           ],
           "verification": {
             "description": "Confirm Shadow-AI PII egress was denied (DENY_PII_EGRESS), Ed25519 signature verifies on original attestation, and tampered attestation fails signature verification",
-            "command": "LAB=/workspace/secai-lab-4-2\njq -e '(.decisions[] | select(.name==\"FreePDF-AI-Extension\") | .status == \"BLOCK_SHADOW_AI\") and (.egress_enforcement[] | select(.tool==\"FreePDF-AI-Extension\") | .action == \"DENY_PII_EGRESS\" and .has_pii == true)' \"$LAB/governance-attestation.json\" >/dev/null\nopenssl pkeyutl -verify -pubin -inkey \"$LAB/gov-signing.pub\" -rawin -in \"$LAB/governance-attestation.json\" -sigfile \"$LAB/governance-attestation.sig\" >/dev/null\nsed 's/BLOCK_SHADOW_AI/COMPLIANT/' \"$LAB/governance-attestation.json\" > \"$LAB/tampered.json\"\n! openssl pkeyutl -verify -pubin -inkey \"$LAB/gov-signing.pub\" -rawin -in \"$LAB/tampered.json\" -sigfile \"$LAB/governance-attestation.sig\" >/dev/null 2>&1\necho \"SECAI_GOVERNANCE_RMF_VERIFIED\"",
+            "command": "set -e\nLAB=/workspace/secai-lab-4-2\njq -e '(.decisions[] | select(.name==\"FreePDF-AI-Extension\") | .status == \"BLOCK_SHADOW_AI\") and (.egress_enforcement[] | select(.tool==\"FreePDF-AI-Extension\") | .action == \"DENY_PII_EGRESS\" and .has_pii == true)' \"$LAB/governance-attestation.json\" >/dev/null\nopenssl pkeyutl -verify -pubin -inkey \"$LAB/gov-signing.pub\" -rawin -in \"$LAB/governance-attestation.json\" -sigfile \"$LAB/governance-attestation.sig\" >/dev/null\nsed 's/BLOCK_SHADOW_AI/COMPLIANT/' \"$LAB/governance-attestation.json\" > \"$LAB/tampered.json\"\n! openssl pkeyutl -verify -pubin -inkey \"$LAB/gov-signing.pub\" -rawin -in \"$LAB/tampered.json\" -sigfile \"$LAB/governance-attestation.sig\" >/dev/null 2>&1 || exit 1\necho \"SECAI_GOVERNANCE_RMF_VERIFIED\"",
             "expectContains": "SECAI_GOVERNANCE_RMF_VERIFIED"
           }
         }

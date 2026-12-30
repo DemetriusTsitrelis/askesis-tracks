@@ -660,7 +660,7 @@
           ],
           "verification": {
             "description": "Confirm DestinationRule defines v1/v2 subsets, VirtualService enforces x-canary header match + 2s timeout + 2 retries, and istioctl analyze succeeds",
-            "command": "sync-kubeconfig\nkubectl -n ica-canary get dr checkout-subsets -o json | jq -e '([.spec.subsets[].name] | sort) == [\"v1\",\"v2\"]' >/dev/null\nkubectl -n ica-canary get vs checkout-routing -o json | jq -e '.spec.http[0].match[0].headers[\"x-canary\"].exact == \"true\" and .spec.http[0].timeout == \"2s\" and .spec.http[0].retries.attempts == 2' >/dev/null\nistioctl analyze -n ica-canary >/dev/null\necho \"ICA_HEADER_CANARY_VERIFIED\"",
+            "command": "set -e\nsync-kubeconfig\nkubectl -n ica-canary get dr checkout-subsets -o json | jq -e '([.spec.subsets[].name] | sort) == [\"v1\",\"v2\"]' >/dev/null\nkubectl -n ica-canary get vs checkout-routing -o json | jq -e '.spec.http[0].match[0].headers[\"x-canary\"].exact == \"true\" and .spec.http[0].timeout == \"2s\" and .spec.http[0].retries.attempts == 2' >/dev/null\nistioctl analyze -n ica-canary >/dev/null\necho \"ICA_HEADER_CANARY_VERIFIED\"",
             "expectContains": "ICA_HEADER_CANARY_VERIFIED"
           }
         }
@@ -714,7 +714,7 @@
           ],
           "verification": {
             "description": "Confirm Sidecar restricts egress hosts to ./* and istio-system/*, ServiceEntry registers api.payments.example as MESH_EXTERNAL, and istioctl analyze passes",
-            "command": "sync-kubeconfig\nkubectl -n ica-scope get sidecar default-egress-scope -o json | jq -e '(.spec.egress[0].hosts | index(\"./*\")) != null and (.spec.egress[0].hosts | index(\"istio-system/*\")) != null' >/dev/null\nkubectl -n ica-scope get serviceentry external-payments-api -o json | jq -e '.spec.location == \"MESH_EXTERNAL\" and (.spec.hosts | index(\"api.payments.example\")) != null' >/dev/null\nistioctl analyze -n ica-scope >/dev/null\necho \"ICA_SIDECAR_SCOPE_VERIFIED\"",
+            "command": "set -e\nsync-kubeconfig\nkubectl -n ica-scope get sidecar default-egress-scope -o json | jq -e '(.spec.egress[0].hosts | index(\"./*\")) != null and (.spec.egress[0].hosts | index(\"istio-system/*\")) != null' >/dev/null\nkubectl -n ica-scope get serviceentry external-payments-api -o json | jq -e '.spec.location == \"MESH_EXTERNAL\" and (.spec.hosts | index(\"api.payments.example\")) != null' >/dev/null\nistioctl analyze -n ica-scope >/dev/null\necho \"ICA_SIDECAR_SCOPE_VERIFIED\"",
             "expectContains": "ICA_SIDECAR_SCOPE_VERIFIED"
           }
         }

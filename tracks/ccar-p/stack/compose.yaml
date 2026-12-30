@@ -8,6 +8,10 @@ services:
       dockerfile: Containerfile
     container_name: cert-workbench-ccar-p-mock-gateway
     restart: unless-stopped
+    environment:
+      - STATE_DATA_DIR=/data
+    volumes:
+      - ccar-p-gateway-data:/data
     ports:
       - "127.0.0.1:8091:8091"
     networks:
@@ -42,3 +46,4 @@ networks:
 
 volumes:
   ccar-p-workspace:
+  ccar-p-gateway-data:

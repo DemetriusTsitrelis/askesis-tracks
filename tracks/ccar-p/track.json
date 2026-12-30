@@ -740,7 +740,7 @@
           ],
           "verification": {
             "description": "Confirm valid CISO exception is accepted, expired/unapproved HITL exception triggers OPEN_HIGH_FINDING + BLOCK gate, and SHA-256 matches",
-            "command": "LAB=/workspace/ccar-p-lab-5-2\njq -e '.release_gate == \"BLOCK\" and (.findings[] | select(.control==\"CTRL-MCP-DPA\") | .disposition == \"ACCEPTED_EXCEPTION\") and (.findings[] | select(.control==\"CTRL-HITL\") | .disposition == \"OPEN_HIGH_FINDING\" and .sla_days == 7)' \"$LAB/audit-findings.json\" >/dev/null\n[ \"$(sha256sum \"$LAB/audit-findings.json\" | awk '{print $1}')\" = \"$(cat \"$LAB/audit-findings.sha256\")\" ]\necho \"CCAR_P_CONTROL_EVIDENCE_VERIFIED\"",
+            "command": "set -e\nLAB=/workspace/ccar-p-lab-5-2\njq -e '.release_gate == \"BLOCK\" and (.findings[] | select(.control==\"CTRL-MCP-DPA\") | .disposition == \"ACCEPTED_EXCEPTION\") and (.findings[] | select(.control==\"CTRL-HITL\") | .disposition == \"OPEN_HIGH_FINDING\" and .sla_days == 7)' \"$LAB/audit-findings.json\" >/dev/null\n[ \"$(sha256sum \"$LAB/audit-findings.json\" | awk '{print $1}')\" = \"$(cat \"$LAB/audit-findings.sha256\")\" ]\necho \"CCAR_P_CONTROL_EVIDENCE_VERIFIED\"",
             "expectContains": "CCAR_P_CONTROL_EVIDENCE_VERIFIED"
           }
         }

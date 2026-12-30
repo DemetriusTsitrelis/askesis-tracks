@@ -248,7 +248,7 @@
       "domainId": "ace-domain-2",
       "number": "2",
       "title": "Compute Engine VM + VPC Firewall Rule",
-      "summary": "Launch an e2-micro Compute Engine instance tagged env=ace in the lab VPC, then author a targeted firewall rule — the compute+networking pairing at the heart of the ACE exam.",
+      "summary": "Launch an e2-micro Compute Engine instance tagged env-ace in the lab VPC, then author a targeted firewall rule — the compute+networking pairing at the heart of the ACE exam.",
       "estimatedMinutes": 25,
       "estimatedCost": "$0.00–$0.05 USD (e2-micro is free-tier eligible in us regions; otherwise ~$0.007/hr)",
       "taskIds": [
@@ -262,7 +262,7 @@
       "prerequisites": [
         "Lab 1 (project + APIs enabled)"
       ],
-      "architectureDiagram": "VPC: default\n    ├── Firewall rule: ace-allow-http\n    │   └── ingress TCP/80 → target tag env=ace\n    └── VM: ace-vm-01  (e2-micro, zone us-east1-b)\n        └── network tag: env=ace",
+      "architectureDiagram": "VPC: default\n    ├── Firewall rule: ace-allow-http\n    │   └── ingress TCP/80 → target tag env-ace\n    └── VM: ace-vm-01  (e2-micro, zone us-east1-b)\n        └── network tag: env-ace",
       "objectives": [
         "Create a firewall rule scoped by network tag",
         "Launch an e2-micro VM carrying that tag",
@@ -273,28 +273,28 @@
         {
           "id": "ace-2.1",
           "title": "Create the tagged firewall rule first",
-          "explanation": "GCP firewall rules attach to targets via network tags — create the rule before the VM so the instance is reachable the moment it boots. `--target-tags=env=ace` scopes it to only the lab VM.",
+          "explanation": "GCP firewall rules attach to targets via network tags — create the rule before the VM so the instance is reachable the moment it boots. `--target-tags=env-ace` scopes it to only the lab VM.",
           "commands": [
             {
-              "label": "Allow TCP/80 to env=ace targets",
-              "command": "gcloud compute firewall-rules create ace-allow-http --network=default --direction=INGRESS --action=ALLOW --rules=tcp:80 --target-tags=env=ace --source-ranges=0.0.0.0/0",
+              "label": "Allow TCP/80 to env-ace targets",
+              "command": "gcloud compute firewall-rules create ace-allow-http --network=default --direction=INGRESS --action=ALLOW --rules=tcp:80 --target-tags=env-ace --source-ranges=0.0.0.0/0",
               "note": "0.0.0.0/0 is lab-only — scope to your IP or IAP in production."
             }
           ],
           "verification": {
-            "description": "Confirm the firewall rule exists and targets env=ace",
-            "command": "gcloud compute firewall-rules describe ace-allow-http --format='value(targetTags)' 2>/dev/null | grep -q 'env=ace' && echo 'ACE_VERIFIED: firewall rule targets env=ace' || (echo 'rule missing or mis-targeted' && exit 1)",
+            "description": "Confirm the firewall rule exists and targets env-ace",
+            "command": "gcloud compute firewall-rules describe ace-allow-http --format='value(targetTags)' 2>/dev/null | grep -q 'env-ace' && echo 'ACE_VERIFIED: firewall rule targets env-ace' || (echo 'rule missing or mis-targeted' && exit 1)",
             "expectContains": "ACE_VERIFIED"
           }
         },
         {
           "id": "ace-2.2",
           "title": "Launch the e2-micro instance",
-          "explanation": "e2-micro is the free-tier-eligible shared-core type in us-* regions — the standard ACE answer for 'cheapest always-on VM'. `--tags=env=ace` binds it to the firewall rule from step 1.",
+          "explanation": "e2-micro is the free-tier-eligible shared-core type in us-* regions — the standard ACE answer for 'cheapest always-on VM'. `--tags=env-ace` binds it to the firewall rule from step 1.",
           "commands": [
             {
               "label": "Create ace-vm-01",
-              "command": "export ZONE=us-east1-b\ngcloud compute instances create ace-vm-01 --zone=$ZONE --machine-type=e2-micro --tags=env=ace --labels=env=ace,track=ace --image-family=debian-12 --image-project=debian-cloud",
+              "command": "export ZONE=us-east1-b\ngcloud compute instances create ace-vm-01 --zone=$ZONE --machine-type=e2-micro --tags=env-ace --labels=env=ace,track=ace --image-family=debian-12 --image-project=debian-cloud",
               "note": "1–2 minutes to reach RUNNING."
             }
           ],
@@ -311,7 +311,7 @@
           "commands": [
             {
               "label": "Show effective firewall rules for the VM",
-              "command": "gcloud compute firewall-rules list --filter='targetTags:env=ace' --format='table(name,direction,priority,sourceRanges.list():label=SRC,allowed)'"
+              "command": "gcloud compute firewall-rules list --filter='targetTags:env-ace' --format='table(name,direction,priority,sourceRanges.list():label=SRC,allowed)'"
             }
           ],
           "consoleUrl": "https://console.cloud.google.com/compute/instances",
@@ -380,12 +380,12 @@
             {
               "label": "curl the service URL twice and compare latency",
               "note": "",
-              "command": "URL=$(gcloud run services describe ace-hello --region \"$R\" --format=\"value(status.url)\")\necho \"$URL\"\ntime curl -s \"$URL\" -o /dev/null -w \"first: %{http_code} in %{time_total}s\\n\"\ntime curl -s \"$URL\" -o /dev/null -w \"second: %{http_code} in %{time_total}s\\n\""
+              "command": "URL=$(gcloud run services describe ace-hello --region \"$(gcloud config get-value compute/region 2>/dev/null || echo us-east1)\" --format=\"value(status.url)\")\necho \"$URL\"\ntime curl -s \"$URL\" -o /dev/null -w \"first: %{http_code} in %{time_total}s\\n\"\ntime curl -s \"$URL\" -o /dev/null -w \"second: %{http_code} in %{time_total}s\\n\""
             }
           ],
           "verification": {
             "description": "Confirm the service responds 200",
-            "command": "URL=$(gcloud run services describe ace-hello --region \"$R\" --format=\"value(status.url)\") && curl -s -o /dev/null -w \"%{http_code}\" \"$URL\" | grep -q 200 && echo 'ACE_VERIFIED: HTTPS endpoint serving' || (echo 'probe failed' && exit 1)",
+            "command": "URL=$(gcloud run services describe ace-hello --region \"$(gcloud config get-value compute/region 2>/dev/null || echo us-east1)\" --format=\"value(status.url)\") && curl -s -o /dev/null -w \"%{http_code}\" \"$URL\" | grep -q 200 && echo 'ACE_VERIFIED: HTTPS endpoint serving' || (echo 'probe failed' && exit 1)",
             "expectContains": "ACE_VERIFIED"
           }
         }
@@ -393,7 +393,7 @@
       "teardownCommands": [
         {
           "label": "Delete the Cloud Run service",
-          "command": "gcloud run services delete ace-hello --region \"$R\" --quiet"
+          "command": "gcloud run services delete ace-hello --region \"$(gcloud config get-value compute/region 2>/dev/null || echo us-east1)\" --quiet"
         }
       ],
       "teardownNote": "Deleting the service removes the URL and stops all billing — no leftover charges."

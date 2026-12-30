@@ -657,7 +657,7 @@
           ],
           "verification": {
             "description": "Confirm the alert links a non-empty actions list",
-            "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} monitor metrics alert show -g rg-az104-lab -n alert-az104-tx --query \"length(actions)\" -o tsv | grep -qx \"0\" && (echo 'no action group linked' && exit 1) || echo 'AZ104_VERIFIED: action group linked'",
+            "command": "n=$(az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} monitor metrics alert show -g rg-az104-lab -n alert-az104-tx --query \"length(actions)\" -o tsv 2>/dev/null) || { echo 'alert lookup failed'; exit 1; }\nif [ \"$n\" = \"0\" ]; then echo 'no action group linked'; exit 1; fi\necho \"AZ104_VERIFIED: action group linked\"",
             "expectContains": "AZ104_VERIFIED"
           }
         }
@@ -746,7 +746,7 @@
           ],
           "verification": {
             "description": "Confirm the vault is gone or protected — both outcomes complete this step; a failed lookup does not",
-            "command": "out=$(az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} backup vault show -g rg-az104-lab -n rsv-az104 2>&1); rc=$?\nif [ $rc -eq 0 ]; then echo 'AZ104_VERIFIED: vault still present (soft-delete protection refused deletion)';\nelif echo \"$out\" | grep -qiE '\\(ResourceNotFound\\)|rsv-az104.*was not found|was not found.*rsv-az104'; then echo 'AZ104_VERIFIED: vault deleted or absent';\nelse printf '%s\\n' \"$out\"; echo 'vault check failed'; exit 1; fi",
+            "command": "out=$(az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} backup vault show -g rg-az104-lab -n rsv-az104 2>&1); rc=$?\nif [ $rc -eq 0 ]; then\n  items=$(az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} backup item list -g rg-az104-lab -v rsv-az104 --query \"[].protectionState\" -o tsv 2>/dev/null)\n  if [ -n \"$items\" ]; then\n    echo 'AZ104_VERIFIED: vault still present — protected items refuse deletion'\n  else\n    echo 'vault exists but holds no protected items — the refusal path was not exercised; run the step command first'\n    exit 1\n  fi\nelif echo \"$out\" | grep -qiE '\\(ResourceNotFound\\)|rsv-az104.*was not found|was not found.*rsv-az104'; then\n  echo 'AZ104_VERIFIED: vault deleted or absent'\nelse\n  printf '%s\\n' \"$out\"; echo 'vault check failed'; exit 1\nfi",
             "expectContains": "AZ104_VERIFIED"
           }
         }
@@ -754,11 +754,11 @@
       "teardownCommands": [
         {
           "label": "Disable backup protection if enabled",
-          "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} backup protection disable -g rg-az104-net --vault-name rsv-az104 -c \"rg-az104-net;vnet-vm\" -i vnet-vm --backup-management-type AzureIaasVM --workload-type VM --delete-backup-data true 2>/dev/null; true"
+          "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} backup protection disable -g rg-az104-lab --vault-name rsv-az104 -c \"rg-az104-net;vm-az104\" -i vm-az104 --backup-management-type AzureIaasVM --workload-type VM --delete-backup-data true || echo \"WARN: protection disable failed — inspect 'az backup item list -g rg-az104-lab -v rsv-az104'\""
         },
         {
           "label": "Delete the vault (fails if items remain protected — by design!)",
-          "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} backup vault delete -g rg-az104-lab -n rsv-az104 --yes 2>/dev/null || az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} backup vault delete -g rg-az104-lab -n rsv-az104 2>/dev/null; true"
+          "command": "az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} backup vault delete -g rg-az104-lab -n rsv-az104 --yes || az${AZURE_SUBSCRIPTION_ID:+ --subscription \"$AZURE_SUBSCRIPTION_ID\"} backup vault delete -g rg-az104-lab -n rsv-az104 || echo \"WARN: vault delete failed — protected/soft-deleted items may remain ('az backup item list -g rg-az104-lab -v rsv-az104')\""
         }
       ],
       "teardownNote": "The vault is empty, so it deletes for real. If you enabled protection in lab 2, disable it first (the teardown lists the disable command)."

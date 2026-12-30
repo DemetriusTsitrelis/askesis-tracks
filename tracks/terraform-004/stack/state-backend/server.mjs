@@ -523,6 +523,9 @@ const server = http.createServer(async (req, res) => {
       }
 
       if (method === 'POST' || method === 'PUT') {
+        // Read the body BEFORE checking the lock — awaiting it yields the event
+        // loop, so a lock acquired mid-upload must still block this write.
+        const raw = await readRawBody(req);
         const lockId = parsedUrl.searchParams.get('ID');
         const existingLock = locks.get(name);
         if (existingLock && existingLock.ID !== lockId) {
@@ -530,7 +533,6 @@ const server = http.createServer(async (req, res) => {
           sendJson(res, 423, existingLock);
           return;
         }
-        const raw = await readRawBody(req);
         const summary = summarizeState(name, raw);
         states.set(name, {
           raw,

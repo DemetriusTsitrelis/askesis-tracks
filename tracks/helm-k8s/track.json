@@ -762,7 +762,7 @@
           ],
           "verification": {
             "description": "Confirm Chart.lock exists, cache.enabled=true renders rel-subcache, and cache.enabled=false omits it",
-            "command": "LAB=/workspace/helm-lab-4.2\n[ -f \"$LAB/umbrella/Chart.lock\" ]\ngrep -q \"name: rel-subcache\" \"$LAB/with-cache.yaml\"\n! grep -q \"name: rel-subcache\" \"$LAB/no-cache.yaml\"\necho \"HELM_DEPS_LOCK_VERIFIED\"",
+            "command": "set -e\nLAB=/workspace/helm-lab-4.2\n[ -f \"$LAB/umbrella/Chart.lock\" ]\ngrep -q \"name: rel-subcache\" \"$LAB/with-cache.yaml\"\n! grep -q \"name: rel-subcache\" \"$LAB/no-cache.yaml\" || exit 1\necho \"HELM_DEPS_LOCK_VERIFIED\"",
             "expectContains": "HELM_DEPS_LOCK_VERIFIED"
           }
         }
@@ -813,7 +813,7 @@
           ],
           "verification": {
             "description": "Confirm release strat automatically rolled back to revision 3 with deployed status and busybox:1.36 image",
-            "command": "sync-kubeconfig\nhelm status strat -n helm-strat -o json | jq -e '.info.status == \"deployed\" and .version >= 3' >/dev/null\nkubectl -n helm-strat get deploy strat-web -o jsonpath='{.spec.template.spec.containers[0].image}' | grep -q \"busybox:1.36\"\necho \"HELM_ATOMIC_ROLLBACK_VERIFIED\"",
+            "command": "set -e\nsync-kubeconfig\nhelm status strat -n helm-strat -o json | jq -e '.info.status == \"deployed\" and .version >= 3' >/dev/null\nkubectl -n helm-strat get deploy strat-web -o jsonpath='{.spec.template.spec.containers[0].image}' | grep -q \"busybox:1.36\"\necho \"HELM_ATOMIC_ROLLBACK_VERIFIED\"",
             "expectContains": "HELM_ATOMIC_ROLLBACK_VERIFIED"
           }
         }
