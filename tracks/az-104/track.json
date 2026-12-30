@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.10",
+  "version": "1.1.11",
   "id": "az-104",
   "code": "AZ-104",
   "title": "Microsoft Azure Administrator (AZ-104) Workbench",
@@ -3325,6 +3325,1494 @@
             }
           ],
           "takeaway": "Οι προϋπολογισμοί ειδοποιούν για πραγματική ή προβλεπόμενη δαπάνη. Για «ειδοποίησέ με πριν την υπέρβαση», πρόσθεσε συνθήκη βάσει πρόβλεψης — οι ειδοποιήσεις πραγματικής δαπάνης ενεργοποιούνται αφού ξοδευτούν τα χρήματα."
+        }
+      }
+    },
+    "ja": {
+      "name": "日本語",
+      "track": {
+        "title": "Microsoft Azure Administrator (AZ-104) ワークベンチ",
+        "examName": "Microsoft Certified: Azure Administrator Associate (AZ-104)",
+        "shortBadge": "AZ-104 • 2026年12月"
+      },
+      "domains": {
+        "az104-domain-1": {
+          "title": "Azure の ID とガバナンスを管理する",
+          "shortTitle": "ID とガバナンス",
+          "description": "Microsoft Entra ID、RBAC、サブスクリプション、管理グループ、リソースグループ、タグ、Azure Policy。",
+          "tasks": {
+            "1.1": {
+              "title": "Microsoft Entra ID のユーザー、グループ、RBAC の割り当てを管理する。"
+            },
+            "1.2": {
+              "title": "リソースグループとタグでサブスクリプションとリソースを整理する。"
+            },
+            "1.3": {
+              "title": "予算とコストアラートを設定し、コスト分析を読み解く。"
+            },
+            "1.4": {
+              "title": "管理グループと Azure Policy でサブスクリプションを整理する。"
+            }
+          }
+        },
+        "az104-domain-2": {
+          "title": "ストレージを実装して管理する",
+          "shortTitle": "ストレージ",
+          "description": "ストレージアカウント、BLOB コンテナー、アクセス層、冗長性、Shared Access Signature。",
+          "tasks": {
+            "2.1": {
+              "title": "ストレージアカウントと BLOB コンテナーを作成して構成する。"
+            },
+            "2.2": {
+              "title": "データの冗長性（LRS/ZRS/GRS）とアクセス層を選択する。"
+            },
+            "2.3": {
+              "title": "AzCopy と Storage Explorer でデータを移動する。ライフサイクルルール。"
+            },
+            "2.4": {
+              "title": "Azure Files の共有と File Sync（SMB）を構成する。"
+            }
+          }
+        },
+        "az104-domain-3": {
+          "title": "Azure のコンピューティングリソースをデプロイして管理する",
+          "shortTitle": "コンピューティング",
+          "description": "仮想マシン、可用性オプション、Azure App Service、コンテナーサービス。",
+          "tasks": {
+            "3.1": {
+              "title": "SSH アクセス付きの仮想マシンをプロビジョニングし、サイズを決める。"
+            },
+            "3.2": {
+              "title": "ワークロードに応じて VM、App Service、ACI、AKS を選び分ける。"
+            },
+            "3.3": {
+              "title": "App Service プランに Web アプリをデプロイする。"
+            },
+            "3.4": {
+              "title": "Azure Container Instances でコンテナーを実行する。"
+            },
+            "3.5": {
+              "title": "スケールと可用性: VMSS、可用性ゾーン、可用性セット。"
+            }
+          }
+        },
+        "az104-domain-4": {
+          "title": "仮想ネットワークを構成して管理する",
+          "shortTitle": "ネットワーク",
+          "description": "VNet、サブネット、NSG、ピアリング、DNS、VPN Gateway、ExpressRoute。",
+          "tasks": {
+            "4.1": {
+              "title": "VNet、サブネット、ネットワークセキュリティグループの規則を作成する。"
+            },
+            "4.2": {
+              "title": "NSG の有効な規則とルートテーブルのトラブルシューティングを行う。"
+            },
+            "4.3": {
+              "title": "VNet ピアリングと Azure DNS プライベートゾーンを構成する。"
+            },
+            "4.4": {
+              "title": "Load Balancer と Application Gateway を選び分ける。"
+            }
+          }
+        },
+        "az104-domain-5": {
+          "title": "Azure リソースを監視して保守する",
+          "shortTitle": "監視とバックアップ",
+          "description": "Azure Monitor、Log Analytics、アラート、Azure Backup、Recovery Services コンテナー。",
+          "tasks": {
+            "5.1": {
+              "title": "アラートを構成し、Azure Monitor のメトリックを読み解く。"
+            },
+            "5.2": {
+              "title": "Log Analytics ワークスペースで KQL を使ってログを照会する。"
+            },
+            "5.3": {
+              "title": "Recovery Services コンテナーのバックアップポリシーで VM を保護する。"
+            },
+            "5.4": {
+              "title": "論理的な削除を理解する: 保護された項目を含むコンテナーを削除できない理由。"
+            }
+          }
+        }
+      },
+      "labs": {
+        "az104-lab-1-rg-storage": {
+          "title": "リソースグループ、ストレージアカウント、BLOB コンテナー",
+          "summary": "Azure の管理の基本単位であるリソースグループと、タグ付きのストレージアカウントをプロビジョニングし、BLOB コンテナーを作成してオブジェクトをアップロードします。すべて Azure CLI で行い、すべてのリソースに track=az104 のタグを付けるので、「リソースをスキャン」の監査で残ったリソースを見つけられます。",
+          "objectives": [
+            "選択した Azure の場所にリソースグループを作成する",
+            "グローバルに一意な Standard_LRS のストレージアカウントをタグ付きでプロビジョニングする",
+            "プライベートな BLOB コンテナーを作成し、BLOB をアップロード／ダウンロードする",
+            "`az` のクエリでリソースを確認し、クリーンアップする"
+          ],
+          "steps": {
+            "az104-1.1": {
+              "title": "セッション変数を設定し、リソースグループを作成する",
+              "explanation": "リソースグループは、このラボのすべてのリソースのライフサイクルの境界です。グループを削除すると中のリソースがすべて削除されるため、破棄はコマンド 1 つで済みます。トップバーに表示されている場所を選ぶか、eastus のままにしてください。`az group create` はべき等なので、再実行しても安全です。",
+              "commands": [
+                {
+                  "label": "ラボ用のリソースグループを作成する",
+                  "note": "track=az104 のタグを付けておくと、あとで「リソースをスキャン」ボタンが残ったリソースを見つけられます。"
+                }
+              ],
+              "verification": {
+                "description": "リソースグループが存在し、provisioningState=Succeeded と報告されることを確認します"
+              }
+            },
+            "az104-1.2": {
+              "title": "グローバルに一意なストレージアカウントを作成する",
+              "explanation": "ストレージアカウント名は 3～24 文字で、小文字の英字と数字のみを使い、Azure 全体で一意でなければなりません。$RANDOM の 16 進サフィックスでこれを満たします。Standard_LRS（ローカル冗長）は最も安い構成で、使い捨てのラボデータに適しています。",
+              "commands": [
+                {
+                  "label": "ストレージアカウントを作成する",
+                  "note": "表示された名前を控えておいてください。以降のステップで $ST を再利用します。"
+                }
+              ],
+              "verification": {
+                "description": "ラボのリソースグループに、トラックのタグが付いたストレージアカウントがあることを確認します"
+              }
+            },
+            "az104-1.3": {
+              "title": "BLOB コンテナーを作成してオブジェクトをアップロードする",
+              "explanation": "BLOB ストレージはオブジェクトをコンテナー（フォルダーのようなもの）に整理します。`--auth-mode login` を使うと、サインイン中の `az` の ID で、アカウントキーなしにコンテナーと BLOB を作成できます。試験が本番環境向けに想定している、RBAC に基づくパターンです。",
+              "commands": [
+                {
+                  "label": "コンテナーを作成して BLOB をアップロードする",
+                  "note": "アップロードが承認エラーで失敗する場合は、アカウントに「Storage Blob Data Contributor」ロールが必要です。または --auth-mode key に切り替えてください。"
+                }
+              ],
+              "verification": {
+                "description": "lab-data コンテナーに BLOB があることを確認します"
+              }
+            },
+            "az104-1.4": {
+              "title": "アクセス層と冗長性オプションを調べる",
+              "explanation": "試験では、Hot/Cool/Cold/Archive の選び分けや、LRS・ZRS・GRS の違いが問われます。アカウントの SKU を一覧表示し、BLOB の層を確認しましょう。作成したものはすべて既定で Hot + LRS です。",
+              "commands": [
+                {
+                  "label": "SKU、層、冗長性を表示する",
+                  "note": ""
+                }
+              ]
+            }
+          },
+          "estimatedCost": "$0.00～$0.02 USD（Standard_LRS ストレージは 1 GB あたり月額数セント）",
+          "teardownCommands": [
+            {
+              "label": "ラボ全体を削除する（リソースグループを削除すると中のリソースがすべて削除されます）"
+            },
+            {
+              "label": "az104 タグの付いた他のリソースグループを一掃する"
+            },
+            {
+              "label": "一時的な BLOB ファイルを削除する"
+            }
+          ]
+        },
+        "az104-lab-2-vnet-vm": {
+          "title": "仮想ネットワーク、NSG 規則、B1s 仮想マシン",
+          "summary": "AZ-104 の定番の構成要素をデプロイします。サブネットを 1 つ持つ仮想ネットワーク、SSH を許可するネットワークセキュリティグループ、そして小さな Standard_B1s の Ubuntu VM です。安くて速く、コンピューティングとネットワークの試験問題の多くの土台になっているパターンです。",
+          "objectives": [
+            "アドレス空間とサブネットを持つ VNet を作成する",
+            "NSG を関連付け、受信の許可規則を作成する",
+            "B1s の VM をデプロイし、PowerState が running になることを確認する",
+            "リソースグループごとすべてを破棄する"
+          ],
+          "steps": {
+            "az104-2.1": {
+              "title": "ネットワーク用のリソースグループと VNet を作成する",
+              "explanation": "ネットワークは専用のリソースグループに分けておくと、破棄がコマンド 1 つで済みます。`az network vnet create` は同じ呼び出しで既定のサブネットも作成します。試験で最もよく見る省略形です。",
+              "commands": [
+                {
+                  "label": "リソースグループ、VNet、サブネットを作成する",
+                  "note": ""
+                }
+              ],
+              "verification": {
+                "description": "rg-az104-net に VNet とサブネットがあることを確認します"
+              }
+            },
+            "az104-2.2": {
+              "title": "NSG を作成し、受信の SSH を許可する",
+              "explanation": "NSG は、優先度の順に評価されるステートフルな 5 タプルのフィルターです（数値が小さいほうが優先）。Azure の既定の規則は、VNet 間の通信を許可し、インターネットからの受信を拒否しています。追加する規則は SSH 用に TCP/22 を開けるだけで十分です。",
+              "commands": [
+                {
+                  "label": "NSG と SSH 規則を作成する",
+                  "note": "使い捨てのラボなら送信元「*」で問題ありません。実環境では自分の IP に限定してください。"
+                }
+              ],
+              "verification": {
+                "description": "allow-ssh 規則が優先度 100 で存在することを確認します"
+              }
+            },
+            "az104-2.3": {
+              "title": "Standard_B1s の Ubuntu VM をデプロイする",
+              "explanation": "Standard_B1s は最も安いバースト可能なサイズ（1 時間あたり約 $0.012）で、AZ-104 のラボの定番です。`--generate-ssh-keys` は ~/.ssh にキーペアを作成します。VM はパブリック IP 付きでラボのサブネットに配置されます。",
+              "commands": [
+                {
+                  "label": "VM を作成する",
+                  "note": "1～2 分かかります。JSON 出力に publicIpAddress が含まれるので、ssh azureuser@<ip> で中を見ることもできます。"
+                }
+              ],
+              "verification": {
+                "description": "VM がプロビジョニングされ、実行中であることを確認します"
+              }
+            },
+            "az104-2.4": {
+              "title": "チャレンジ: VM の有効なセキュリティ規則を確認する",
+              "explanation": "ポータルでは、VM の「ネットワーク」ブレードに「有効なセキュリティ規則」が表示されます。サブネットと NIC の NSG を統合したビューです。試験では、規則が間違った NSG にある問題がよく出ます。ポータルのペインを開き、VM の NIC を実際に保護している NSG を見つけてください。",
+              "commands": [
+                {
+                  "label": "CLI での同等の操作 — NSG の関連付けを一覧表示する",
+                  "note": ""
+                }
+              ],
+              "consoleLabel": "Azure Portal で VM を開く"
+            }
+          },
+          "estimatedCost": "$0.01～$0.05 USD（Standard_B1s は 1 時間あたり約 $0.012 — 終わったらリソースグループを削除してください）",
+          "teardownCommands": [
+            {
+              "label": "ラボのネットワークと VM のリソースをすべて削除する"
+            },
+            {
+              "label": "az104 タグの付いた他のグループを一掃する"
+            }
+          ]
+        },
+        "az104-lab-3-identity-rbac": {
+          "title": "Microsoft Entra ID のユーザー、グループ、RBAC",
+          "summary": "テストユーザーを作成してグループに追加し、そのグループにスコープを限定したロールを付与します。実際のテナントで、ユーザーごとの割り当ての代わりに使われるパターンです。",
+          "objectives": [
+            "Microsoft Entra ID のテストユーザーを作成する",
+            "セキュリティグループを作成し、ユーザーを追加する",
+            "グループにスコープを限定した RBAC ロールを割り当てる"
+          ],
+          "teardownNote": "割り当て、グループ、ユーザーを削除します。ラボを再実行する前に実行してください（UPN は一意である必要があります）。",
+          "steps": {
+            "az104-3.1": {
+              "title": "テナントにテストユーザーを作成する",
+              "explanation": "ユーザープリンシパル名はテナント内で一意でなければなりません。テナントのドメインはサインイン中のアカウントから取得します。また、パスワードの強制変更を無効にしているので、繰り返し実行してもユーザーをそのまま使えます。",
+              "commands": [
+                {
+                  "label": "テナントのドメインを取得してユーザーを作成する",
+                  "note": "表示された UPN は以降のステップで再利用します。シェルは開いたままにしてください。"
+                }
+              ]
+            },
+            "az104-3.2": {
+              "title": "セキュリティグループを作成し、ユーザーを追加する",
+              "explanation": "グループへの割り当てが、管理しやすいパターンです。ユーザーはグループに出入りしますが、ロールの割り当ては変わりません。mail-nickname はセキュリティグループでも必須です。",
+              "commands": [
+                {
+                  "label": "グループを作成してユーザーを追加する",
+                  "note": ""
+                }
+              ]
+            },
+            "az104-3.3": {
+              "title": "ラボのリソースグループで、グループに Storage Blob Data Reader を割り当てる",
+              "explanation": "RBAC のスコープは下位に継承されます。リソースグループのスコープで付与したロールは、その中のすべてに適用されますが、サブスクリプションのレベルでは見えません。Storage Blob Data * のロールは、Contributor のような管理プレーンのロールに対応するデータプレーンのロールです。",
+              "commands": [
+                {
+                  "label": "スコープを限定したロールの割り当てを作成する",
+                  "note": "割り当てが反映されるまで数分かかります。"
+                }
+              ]
+            }
+          },
+          "estimatedCost": "$0.00 USD（Entra ID の RBAC とグループは無料）",
+          "teardownCommands": [
+            {
+              "label": "ロールの割り当てを削除する"
+            },
+            {
+              "label": "グループを削除する"
+            },
+            {
+              "label": "ラボのユーザーを削除する"
+            }
+          ]
+        },
+        "az104-lab-4-appservice-aci": {
+          "title": "App Service の Web アプリと Azure Container Instances",
+          "summary": "AZ-104 のコンピューティングの 4 つの選択肢のうち 2 つを並べて試します。無料の F1 プラン上の PaaS の Web アプリと、秒単位で課金されるコンテナーインスタンスです。",
+          "objectives": [
+            "無料の F1 App Service プランを作成する",
+            "そこに Web アプリをデプロイする",
+            "ACI でパブリックなコンテナーを実行する"
+          ],
+          "teardownNote": "ACI は削除すると課金が止まります。F1 プランは無料ですが、Web アプリの名前は削除するまでグローバルに確保されたままです。",
+          "steps": {
+            "az104-4.1": {
+              "title": "F1 の App Service プランを作成する",
+              "explanation": "F1（Free）レベルはインフラを共有し、アイドル時にスリープし、デプロイスロットがありません。だからこそ試験では、Basic や Standard へのアップグレードが必要になる場面が問われます。",
+              "commands": [
+                {
+                  "label": "プランを作成する",
+                  "note": "F1 は無料です。共有クォータは 1 日あたり CPU 60 分です。"
+                }
+              ]
+            },
+            "az104-4.2": {
+              "title": "Web アプリをデプロイする",
+              "explanation": "Web アプリの名前はグローバルです（<name>.azurewebsites.net になります）。既定のページが自動的に用意されるので、表示されたホスト名に curl でアクセスできます。",
+              "commands": [
+                {
+                  "label": "Web アプリを作成して応答を確認する",
+                  "note": ""
+                }
+              ]
+            },
+            "az104-4.3": {
+              "title": "ACI でパブリックなコンテナーを実行する",
+              "explanation": "ACI は、秒単位課金でオーケストレーター不要の選択肢です。イメージ 1 つと DNS ラベル 1 つを指定すれば、Azure が実行します。VM のラボと手間を比べてみてください。その差こそが、試験のコンピューティング選択問題の大半を占めます。",
+              "commands": [
+                {
+                  "label": "コンテナーインスタンスを作成する",
+                  "note": "aci-helloworld は Microsoft の小さなデモ用イメージです。"
+                }
+              ]
+            }
+          },
+          "estimatedCost": "$0.00～$0.05 USD（F1 App Service プランは無料。ACI は実行中、秒単位で課金されます）",
+          "teardownCommands": [
+            {
+              "label": "コンテナーインスタンスを削除する"
+            },
+            {
+              "label": "Web アプリとプランを削除する"
+            }
+          ]
+        },
+        "az104-lab-5-monitor": {
+          "title": "Azure Monitor: アクショングループとメトリックアラート",
+          "summary": "アラートの経路全体を一度つないでみます。メトリックのシグナル → アラートルール → アクショングループ → 通知です。試験では、どの段階の構成が誤っているかがよく問われます。",
+          "objectives": [
+            "アクショングループ（通知側）を作成する",
+            "ストレージアカウントにメトリックアラートルールを作成する",
+            "アラートの関連付けを確認する"
+          ],
+          "teardownNote": "どちらのリソースも独立しているため、削除してもサブスクリプションには影響しません。",
+          "steps": {
+            "az104-5.1": {
+              "title": "アクショングループを作成する",
+              "explanation": "アクショングループは、受信者（メール、SMS、Webhook、Function）に名前を付けてまとめたものにすぎません。アラートはリソース ID でこれを参照します。実務で最も多いミスは、アラートが削除済みまたは空のアクショングループを指していることです。",
+              "commands": [
+                {
+                  "label": "メール受信者を含むアクショングループを作成する",
+                  "note": "使い捨てのアドレスを使ってください。ラボでは実際には何も送信されません。"
+                }
+              ]
+            },
+            "az104-5.2": {
+              "title": "ラボのストレージアカウントにメトリックアラートを作成する",
+              "explanation": "メトリックアラートは、数値の系列（Transactions、Ingress、待機時間）を 1 分ごとに評価します。--condition の文法は `<集計> <メトリック> <演算子> <値>` です。アラートに必要なのはアクショングループの名前ではなく、リソース ID です。",
+              "commands": [
+                {
+                  "label": "ID を解決してアラートを作成する",
+                  "note": "5 分間のウィンドウで合計トランザクションが 5 を超えると発報します。"
+                }
+              ]
+            },
+            "az104-5.3": {
+              "title": "アラート → アクショングループの関連付けを確認する",
+              "explanation": "アラートの `actions` の一覧を開き、アクショングループのリソース ID を参照していることを確認します。この一覧が空でもアラートは評価されますが、誰にも通知されません。試験でおなじみの「アラートは発報したのにメールが届かない」シナリオです。",
+              "commands": [
+                {
+                  "label": "関連付けられたアクショングループを表示する",
+                  "note": ""
+                }
+              ]
+            }
+          },
+          "estimatedCost": "$0.00 USD（この規模では、メトリックアラートとアクショングループに固定料金はかかりません）",
+          "teardownCommands": [
+            {
+              "label": "メトリックアラートを削除する"
+            },
+            {
+              "label": "アクショングループを削除する"
+            }
+          ]
+        },
+        "az104-lab-6-backup-vault": {
+          "title": "Recovery Services コンテナーと VM のバックアップ",
+          "summary": "バックアップを保持するコンテナーを作成し、組み込みのポリシーを確認してから、あえてコンテナーの削除を試みます。論理的な削除によって失敗する、というのがこのラボの要点です。",
+          "objectives": [
+            "Recovery Services コンテナーを作成する",
+            "既定のバックアップポリシーを確認する",
+            "コンテナーの削除を試み、エラーを読む"
+          ],
+          "teardownNote": "コンテナーは空なので、実際に削除されます。ラボ 2 で保護を有効にした場合は、先に無効にしてください（破棄の手順に無効化のコマンドがあります）。",
+          "steps": {
+            "az104-6.1": {
+              "title": "コンテナーを作成する",
+              "explanation": "Recovery Services コンテナーは、VM のバックアップとサイト回復のデータを保持します。論理的な削除は既定でオンです。削除されたバックアップは約 14 日間保持されるため、保護データを含むコンテナーは削除できません。",
+              "commands": [
+                {
+                  "label": "コンテナーを作成する",
+                  "note": ""
+                }
+              ]
+            },
+            "az104-6.2": {
+              "title": "既定のバックアップポリシーを確認する",
+              "explanation": "どのコンテナーにも DefaultPolicy（日次スナップショット、30 日間保持）が用意されています。`az backup protection enable-for-vm` は VM をポリシーに結び付けます。コンテナーの削除を妨げるのは、この保護された項目です。",
+              "commands": [
+                {
+                  "label": "コンテナーのバックアップポリシーを一覧表示する",
+                  "note": ""
+                }
+              ]
+            },
+            "az104-6.3": {
+              "title": "コンテナーの削除を試み、論理的な削除のエラーを読む",
+              "explanation": "空のコンテナーは問題なく削除できます。ラボ 2 の VM の保護を有効にしていた場合、削除は拒否されます。論理的な削除によって復旧ポイントが 14 日間保持されるためです。対処: 保護を無効にし、待つか、論理的に削除された項目を消去します。",
+              "commands": [
+                {
+                  "label": "コンテナーの削除を試す",
+                  "note": "ここでは成功するはずです。コンテナーは空だからです。項目が保護されるとメッセージが変わります。"
+                }
+              ]
+            }
+          },
+          "estimatedCost": "約 $0.00 USD（空の Recovery Services コンテナーに固定料金はかかりません）",
+          "teardownCommands": [
+            {
+              "label": "バックアップの保護が有効なら無効にする"
+            },
+            {
+              "label": "コンテナーを削除する（保護された項目が残っていると失敗します — 仕様どおりです！）"
+            }
+          ]
+        }
+      },
+      "decisionPractice": {
+        "az104-lab-1-rg-storage": {
+          "scenarios": {
+            "az104-dp-1": {
+              "prompt": "ある BLOB は 30 日間は頻繁にアクセスされ、その後 2 年間はほとんどアクセスされませんが、必要なときには数秒以内にすぐ取り出せなければなりません。最も安く、かつ要件を満たす層と冗長性の組み合わせはどれですか？",
+              "options": [
+                {
+                  "label": "保持期間全体を Hot 層 + GRS",
+                  "explanation": "Hot + GRS は最も高い組み合わせです。めったに読まないデータを即座に取り出すのに Hot は必要ありません。"
+                },
+                {
+                  "label": "30 日後に Cool 層 + LRS",
+                  "explanation": "Cool 層は、より低い保存コストで即時（ミリ秒単位）の取り出しに対応します。LRS は最も安い冗長性です。Archive では「数秒以内」の要件を満たせません。"
+                },
+                {
+                  "label": "30 日後に Archive 層 + LRS",
+                  "explanation": "Archive は保存コストが最も安いですが、リハイドレートに数時間かかるため、即時取り出しの要件に反します。"
+                },
+                {
+                  "label": "30 日後に Cold 層 + ZRS",
+                  "explanation": "Cold 自体は有効ですが、耐久性の要件が示されていないのに ZRS は LRS より高くつきます。Cool + LRS が最も安い正解です。"
+                }
+              ],
+              "takeaway": "層は保存料金だけでなく、取り出しの待機時間で選びます。Hot/Cool/Cold は即座に読めますが、Archive はリハイドレートに数時間かかります。シナリオに耐久性や DR の要件がなければ LRS を選びます。"
+            }
+          }
+        },
+        "az104-lab-3-identity-rbac": {
+          "scenarios": {
+            "az104-dp-2": {
+              "prompt": "ある契約社員の契約が金曜日に終了します。この人は、リソースグループで Blob Data Reader を持つグループ「az104-storage-readers」に所属しています。アクセスを取り消す最もすっきりした方法はどれですか？",
+              "options": [
+                {
+                  "label": "ロールの割り当てを削除する",
+                  "explanation": "それでは契約社員だけでなく、グループの全員のアクセスが取り消されます。"
+                },
+                {
+                  "label": "契約社員をグループから削除する",
+                  "explanation": "グループのメンバーシップが割り当ての単位です。1 回の削除で、そのユーザーだけのアクセスが取り消されます。"
+                },
+                {
+                  "label": "契約社員のユーザーアカウントを削除する",
+                  "explanation": "監査証跡や他の割り当てまで失われます。グループからの削除で十分です。"
+                }
+              ],
+              "takeaway": "グループに割り当て、メンバーシップを管理します。「グループから削除する」だけで済むことが、グループベースの RBAC が優れている理由です。"
+            }
+          }
+        },
+        "az104-lab-4-appservice-aci": {
+          "scenarios": {
+            "az104-dp-3": {
+              "prompt": "金曜日に 2 つのワークロードをリリースします。負荷に応じてスケールする必要があるパブリックな REST API と、毎晩 30 分間実行して終了する請求書レンダリング用のコンテナーです。コストと運用の手間が最も少ない組み合わせはどれですか？",
+              "options": [
+                {
+                  "label": "両方とも ACI",
+                  "explanation": "ACI には、パブリック API 向けのスケールアウトや常時稼働の Web の仕組みがありません。"
+                },
+                {
+                  "label": "API は App Service、バッチジョブは ACI",
+                  "explanation": "App Service は API にスケーリングと常時稼働を提供し、ACI はバッチを秒単位で課金するのでアイドル時のコストがかかりません。"
+                },
+                {
+                  "label": "両方とも可用性セット内の VM",
+                  "explanation": "運用の負担もアイドル時の課金も最大になります。動作はしますが、最も高くつく選択肢です。"
+                }
+              ],
+              "takeaway": "コンピューティングの形に合わせます。常時稼働 + スケーリング → App Service、短時間で終わる処理 → ACI。"
+            }
+          }
+        }
+      },
+      "diagnosticTrapQuestions": {
+        "az104-tq-1": {
+          "topic": "NSG の規則の評価",
+          "prompt": "ある NSG に、規則 100 の TCP/22 許可と、規則 110 の TCP/22 拒否があり、送信元と宛先は同じです。それでも SSH は通ります。なぜですか？",
+          "options": [
+            {
+              "label": "優先度に関係なく、許可は常に拒否より優先される",
+              "explanation": "アクションの種類で優劣は決まりません。決めるのは優先度の数値です。"
+            },
+            {
+              "label": "優先度の数値が小さいほうが先に評価されるため、規則 100 が一致して評価が止まる",
+              "explanation": "NSG は最初に一致した規則で評価を止めます。優先度 100 の許可が一致するので、110 の拒否は評価されません。"
+            },
+            {
+              "label": "VM の NIC は NSG の規則を無視する",
+              "explanation": "NSG は NIC にもサブネットにも確実に適用されます。拒否の規則まで到達しないだけです。"
+            }
+          ],
+          "takeaway": "最初に一致した規則が勝ちます。つまり優先度の数値が最も小さい規則です。SSH/RDP が「ブロックされるはず」なのに通るときは、拒否を覆い隠している、より小さい番号の許可を探します。"
+        },
+        "az104-tq-2": {
+          "topic": "ストレージアカウントの名前付け",
+          "prompt": "`az storage account create --name MyLab.Storage` が即座に失敗します。何が問題ですか？",
+          "options": [
+            {
+              "label": "その名前は別のサブスクリプションですでに使われている",
+              "explanation": "一意性のエラーはサーバー側で発生し、もっと時間がかかります。これはクライアント側の検証で失敗しています。"
+            },
+            {
+              "label": "ストレージ名は 3～24 文字の小文字の英字と数字のみ — 大文字、ドット、ハイフンは使えない",
+              "explanation": "名前付けの制約は一意性の確認より前に適用されます。小文字の英数字のみです。"
+            },
+            {
+              "label": "StorageV2 には --kind の明示的な指定が必要",
+              "explanation": "StorageV2 が既定の種類です。エラーの原因はフラグではなく名前です。"
+            }
+          ],
+          "takeaway": "Azure の名前付け規則は、即座に検証で弾かれる罠です。ストレージアカウントのパターン（3～24 文字、小文字の英数字、グローバルに一意）を覚えておきましょう。"
+        },
+        "az104-tq-3": {
+          "topic": "コンピューティングサービスの選択",
+          "prompt": "あるチームは、1 日 1 回、約 20 分間実行されるコンテナー化されたバッチジョブを動かす必要があります。受信 HTTP トラフィックはなく、オーケストレーションの要件もありません。アイドル時間に料金を払わずに済む、最も適したコンピューティングの選択肢はどれですか？",
+          "options": [
+            {
+              "label": "Azure Kubernetes Service (AKS)",
+              "explanation": "AKS はクラスター管理の負担が加わり、オーケストレーションされた複数サービスのワークロード向けです。スケジュールされた単一のジョブには大げさすぎます。"
+            },
+            {
+              "label": "Azure Container Instances (ACI)",
+              "explanation": "ACI はオーケストレーターなしで、秒単位の課金でコンテナーを実行します。短時間でスケジュールされた独立したバッチジョブに最適です。"
+            },
+            {
+              "label": "Azure App Service",
+              "explanation": "App Service は継続的に稼働する Web アプリや API 向けです。1 日 20 分のジョブでも、常時稼働のプランの料金がかかります。"
+            }
+          ],
+          "takeaway": "サービスをワークロードの形に合わせます。一時的なコンテナーには ACI、Web ワークロードには App Service、オーケストレーションには AKS、OS を完全に制御する必要があるときだけ VM です。"
+        },
+        "az104-tq-4": {
+          "topic": "リソースのロック",
+          "prompt": "あるユーザーはリソースグループの Contributor ロールを持っていますが、その中の VM を削除しようとすると「拒否」されます。RBAC は何も変更されていません。最も可能性の高い原因は何ですか？",
+          "options": [
+            {
+              "label": "VM が停止しており、先に割り当て解除が必要",
+              "explanation": "停止状態は削除の権限に影響しません。"
+            },
+            {
+              "label": "VM またはそのリソースグループに ReadOnly または Delete のロックがある",
+              "explanation": "ロックは Contributor や Owner を含むすべてのプリンシパルに適用されます。RBAC の外側にある、典型的な落とし穴です。"
+            },
+            {
+              "label": "RBAC の割り当てには 24 時間かかる",
+              "explanation": "反映にかかるのは数分で、1 日ではありません。"
+            }
+          ],
+          "takeaway": "ロックは全員に対して RBAC より優先されます。「Contributor なのに削除できない」ときは、リソース、そのリソースグループ、サブスクリプションのロックを探します。"
+        },
+        "az104-tq-5": {
+          "topic": "RBAC のスコープの方向",
+          "prompt": "ある開発者には、リソースグループ「rg-app」だけに Reader が割り当てられています。rg-app の中はすべて読めますが、サブスクリプションの他のリソースグループが見えないと言っています。これは想定どおりですか？",
+          "options": [
+            {
+              "label": "いいえ — リソースグループのスコープには常にサブスクリプション全体が含まれる",
+              "explanation": "スコープは下位に継承され、上位には継承されません。"
+            },
+            {
+              "label": "はい — スコープは下に流れ、上には流れない。他のリソースグループを見るには、サブスクリプションのスコープで Reader を付与する",
+              "explanation": "リソースグループのスコープの Reader が対象とするのは rg-app の中のリソースだけです。並列するリソースグループを見るには、サブスクリプション（または管理グループ）のスコープでの割り当てが必要です。"
+            },
+            {
+              "label": "いいえ — これは割り当てが失敗したことを意味する",
+              "explanation": "割り当ては、指定したスコープのとおりに機能しています。"
+            }
+          ],
+          "takeaway": "スコープの方向は一方通行です: 管理グループ → サブスクリプション → リソースグループ → リソース。並列するものを見るには、より上位で割り当てます。"
+        },
+        "az104-tq-6": {
+          "topic": "Archive 層のリハイドレート",
+          "prompt": "ライフサイクルルールによって、BLOB が 30 日後に Archive に移動されました。あるユーザーが 1 つのファイルを至急必要としていますが、ダウンロードボタンが無効になっています。最初に何をする必要がありますか？",
+          "options": [
+            {
+              "label": "Hot 層にコピーする（リハイドレートには数時間かかることがある）",
+              "explanation": "Archive の BLOB はオフラインです。Hot/Cool にリハイドレートする（またはコピーした BLOB から読む）必要があります。標準の優先度では数秒ではなく数時間かかります。"
+            },
+            {
+              "label": "匿名の読み取りアクセスを有効にする",
+              "explanation": "アクセスレベルは、層のオンライン／オフライン状態とは無関係です。"
+            },
+            {
+              "label": "1 回限りの取り出し料金を払えば即座に解除される",
+              "explanation": "即座に解除する方法はありません。あるのはリハイドレートの優先度（Standard か High か）だけです。"
+            }
+          ],
+          "takeaway": "Archive はオフラインのストレージです。「即時取り出し」の要件があれば、Archive は必ず除外されます。試験でよく出る罠です。"
+        },
+        "az104-tq-7": {
+          "topic": "App Service のデプロイスロット",
+          "prompt": "F1（Free）の App Service プラン上の Web アプリで、ダウンタイムなしのデプロイのためにステージングスロットが必要です。「スロットの追加」ボタンが使えません。なぜですか？",
+          "options": [
+            {
+              "label": "スロットには Standard レベル以上のプランが必要",
+              "explanation": "デプロイスロットは Standard 以上の機能です。F1/Shared と Basic では作成できません。"
+            },
+            {
+              "label": "F1 プランにはアプリを 1 つしか置けない",
+              "explanation": "複数のアプリが 1 つのプランを共有できます。スロットは、レベルによって使える別の機能です。"
+            },
+            {
+              "label": "先にアプリを停止する必要がある",
+              "explanation": "スロットはアプリの実行中でも追加できます。ただし有料のレベルが必要です。"
+            }
+          ],
+          "takeaway": "レベルごとの機能の境目を覚えておきましょう。スロット + 自動スケール + バックアップ = Standard、カスタムドメインは Basic 以上です。"
+        },
+        "az104-tq-8": {
+          "topic": "VNet ピアリングの推移性",
+          "prompt": "VNet A は VNet B とピアリングされ、VNet B は VNet C とピアリングされています。A の VM から C の VM に到達できません。ピアリングが壊れているのでしょうか？",
+          "options": [
+            {
+              "label": "はい — ピアリングは推移的である",
+              "explanation": "ピアリングは意図的に非推移的です。ホップごとに個別のピアリングが必要です。"
+            },
+            {
+              "label": "いいえ — ピアリングは非推移的。A↔C を追加するか、B の NVA/ハブ経由でルーティングする",
+              "explanation": "スポーク間の通信には、直接のピアリングか中継用のデバイスが必要です。試験に出るハブ＆スポークのパターンです。"
+            },
+            {
+              "label": "いいえ — NSG を開けるだけでよい",
+              "explanation": "NSG はトラフィックをフィルターしますが、ピアリングがないところに経路を作ることはできません。"
+            }
+          ],
+          "takeaway": "ピアリングは連鎖しません。推移的な通信が必要なら、ゲートウェイや NVA を使うハブ＆スポークにするか、すべての組み合わせをピアリングします。"
+        },
+        "az104-tq-9": {
+          "topic": "コンテナーの削除と論理的な削除",
+          "prompt": "先週 VM をバックアップした Recovery Services コンテナーを削除しようとしています。削除は「既存のリソースがあるためコンテナーを削除できません」というエラーで失敗します。VM はすでに削除済みです。なぜですか？",
+          "options": [
+            {
+              "label": "コンテナーは不変で、30 日待つ必要がある",
+              "explanation": "不変性ではありません。保持されているバックアップ項目が原因です。"
+            },
+            {
+              "label": "論理的な削除が VM の復旧ポイントを約 14 日間保持している。保護／論理的な削除を無効にして消去してから削除する",
+              "explanation": "元の VM を削除しても、バックアップ項目は削除されません。論理的な削除によって復旧可能な状態で保持され、消去するまでコンテナーの削除が妨げられます。"
+            },
+            {
+              "label": "コンテナーはポータルからしか空にできない",
+              "explanation": "CLI でも保護の無効化と消去はできます。妨げているのはツールではなく保持です。"
+            }
+          ],
+          "takeaway": "論理的な削除は復旧のための機能ですが、削除を妨げる要因にもなります。バックアップに関する試験問題では必ず意識しましょう。"
+        },
+        "az104-tq-10": {
+          "topic": "アラート → アクショングループの関連付け",
+          "prompt": "あるメトリックアラートは、ポータルの履歴では「発生」と表示されていますが、誰にもメールが届いていません。アクショングループは存在し、受信者も正しく設定されています。最初に確認すべきことは何ですか？",
+          "options": [
+            {
+              "label": "アラートルールの actions の一覧が、実際にそのアクショングループの ID を参照していること",
+              "explanation": "評価と通知は別々のつながりです。アラートは、アクションの参照がゼロでも誤っていても発生します。"
+            },
+            {
+              "label": "受信者のメールアドレスが検証済みであること",
+              "explanation": "Azure のアクショングループのメール受信者には（SNS とは違い）検証は必要ありません。"
+            },
+            {
+              "label": "アラートの重大度が十分に高いこと",
+              "explanation": "重大度はトリアージ用のラベルであり、通知の配信を左右しません。"
+            }
+          ],
+          "takeaway": "発生 ≠ 通知。アラート → アクショングループの参照こそ、気付かないうちに抜け落ちるつながりです。"
+        },
+        "az104-tq-11": {
+          "topic": "予算アラートのスコープと予測",
+          "prompt": "あなたのチームは、月額 $500 の予算に 80% のアラートを設定しました。経理部門は、すでに超過したときではなく、月末までにサブスクリプションが $500 を超えると Azure が*予測*した時点で知らせてほしいと言っています。何を追加しますか？",
+          "options": [
+            {
+              "label": "同じ予算に、「予測」のコストの種類で 100% の 2 つ目のアラート条件を追加する",
+              "explanation": "予算は実績または予測の支出でアラートを出せます。予測に基づく条件なら、上限を超える前に警告できます。"
+            },
+            {
+              "label": "80% のアラートが遅く発報するように、予算を大きくする",
+              "explanation": "予算を引き上げても、警告が遅くなるだけで、予測的にはなりません。"
+            },
+            {
+              "label": "新しいデプロイに対する Azure Policy の拒否ルール",
+              "explanation": "Policy は構成のコンプライアンスを強制するもので、支出の予測や通知は行いません。"
+            }
+          ],
+          "takeaway": "予算は実績または予測の支出でアラートを出せます。「超える前に知らせてほしい」なら、予測に基づくアラート条件を追加します。実績に基づくアラートは、お金を使ったあとにしか発報しません。"
+        }
+      }
+    },
+    "pt": {
+      "name": "Português (Brasil)",
+      "track": {
+        "title": "Bancada Microsoft Azure Administrator (AZ-104)",
+        "examName": "Microsoft Certified: Azure Administrator Associate (AZ-104)",
+        "shortBadge": "AZ-104 • dez. 2026"
+      },
+      "domains": {
+        "az104-domain-1": {
+          "title": "Gerenciar identidades e governança do Azure",
+          "shortTitle": "Identidades e governança",
+          "description": "Microsoft Entra ID, RBAC, assinaturas, grupos de gerenciamento, grupos de recursos, marcas e Azure Policy.",
+          "tasks": {
+            "1.1": {
+              "title": "Gerenciar usuários, grupos e atribuições de RBAC do Microsoft Entra ID."
+            },
+            "1.2": {
+              "title": "Organizar assinaturas e recursos com grupos de recursos e marcas."
+            },
+            "1.3": {
+              "title": "Definir orçamentos e alertas de custo; interpretar a análise de custos."
+            },
+            "1.4": {
+              "title": "Organizar assinaturas com grupos de gerenciamento e Azure Policy."
+            }
+          }
+        },
+        "az104-domain-2": {
+          "title": "Implementar e gerenciar o armazenamento",
+          "shortTitle": "Armazenamento",
+          "description": "Contas de armazenamento, contêineres de blobs, camadas de acesso, redundância e assinaturas de acesso compartilhado.",
+          "tasks": {
+            "2.1": {
+              "title": "Criar e configurar contas de armazenamento e contêineres de blobs."
+            },
+            "2.2": {
+              "title": "Escolher a redundância (LRS/ZRS/GRS) e as camadas de acesso dos dados."
+            },
+            "2.3": {
+              "title": "Mover dados com o AzCopy e o Storage Explorer; regras de ciclo de vida."
+            },
+            "2.4": {
+              "title": "Configurar compartilhamentos dos Arquivos do Azure e a Sincronização de Arquivos (SMB)."
+            }
+          }
+        },
+        "az104-domain-3": {
+          "title": "Implantar e gerenciar recursos de computação do Azure",
+          "shortTitle": "Computação",
+          "description": "Máquinas virtuais, opções de disponibilidade, Serviço de Aplicativo do Azure e serviços de contêiner.",
+          "tasks": {
+            "3.1": {
+              "title": "Provisionar e dimensionar máquinas virtuais com acesso por SSH."
+            },
+            "3.2": {
+              "title": "Escolher entre VMs, App Service, ACI e AKS para uma carga de trabalho."
+            },
+            "3.3": {
+              "title": "Implantar um aplicativo Web em um plano do App Service."
+            },
+            "3.4": {
+              "title": "Executar um contêiner com as Instâncias de Contêiner do Azure."
+            },
+            "3.5": {
+              "title": "Escala e disponibilidade: VMSS, zonas de disponibilidade e conjuntos de disponibilidade."
+            }
+          }
+        },
+        "az104-domain-4": {
+          "title": "Configurar e gerenciar redes virtuais",
+          "shortTitle": "Rede",
+          "description": "VNets, sub-redes, NSGs, emparelhamento, DNS, Gateway de VPN e ExpressRoute.",
+          "tasks": {
+            "4.1": {
+              "title": "Criar VNets, sub-redes e regras de grupo de segurança de rede."
+            },
+            "4.2": {
+              "title": "Solucionar problemas de regras efetivas de NSG e de tabelas de rotas."
+            },
+            "4.3": {
+              "title": "Configurar o emparelhamento de VNets e as zonas privadas do DNS do Azure."
+            },
+            "4.4": {
+              "title": "Escolher entre o Load Balancer e o Gateway de Aplicativo."
+            }
+          }
+        },
+        "az104-domain-5": {
+          "title": "Monitorar e manter recursos do Azure",
+          "shortTitle": "Monitoramento e backup",
+          "description": "Azure Monitor, Log Analytics, alertas, Backup do Azure e cofres dos Serviços de Recuperação.",
+          "tasks": {
+            "5.1": {
+              "title": "Configurar alertas e interpretar métricas do Azure Monitor."
+            },
+            "5.2": {
+              "title": "Consultar logs com KQL em workspaces do Log Analytics."
+            },
+            "5.3": {
+              "title": "Proteger uma VM com uma política de backup de um cofre dos Serviços de Recuperação."
+            },
+            "5.4": {
+              "title": "Entender a exclusão reversível: por que um cofre com itens protegidos não pode ser excluído."
+            }
+          }
+        }
+      },
+      "labs": {
+        "az104-lab-1-rg-storage": {
+          "title": "Grupos de recursos, contas de armazenamento e contêineres de blobs",
+          "summary": "Provisione o limite básico de gerenciamento do Azure (um grupo de recursos) e uma conta de armazenamento com marcas; depois crie um contêiner de blobs e envie um objeto. Tudo com a CLI do Azure e com todos os recursos marcados com track=az104, para que a auditoria de Verificar recursos encontre o que sobrar.",
+          "objectives": [
+            "Criar um grupo de recursos em um local do Azure à sua escolha",
+            "Provisionar uma conta de armazenamento Standard_LRS com nome globalmente exclusivo e com marcas",
+            "Criar um contêiner de blobs privado e enviar/baixar um blob",
+            "Verificar os recursos com consultas `az` e fazer a limpeza"
+          ],
+          "steps": {
+            "az104-1.1": {
+              "title": "Definir as variáveis da sessão e criar o grupo de recursos",
+              "explanation": "Os grupos de recursos são o limite do ciclo de vida de tudo neste laboratório: excluir o grupo exclui todos os recursos dentro dele, e é por isso que a desmontagem é um único comando. Escolha o local mostrado na barra superior ou mantenha eastus. O `az group create` é idempotente, então é seguro executar de novo.",
+              "commands": [
+                {
+                  "label": "Criar o grupo de recursos do laboratório",
+                  "note": "Marcar com track=az104 permite que o botão Verificar recursos encontre as sobras depois."
+                }
+              ],
+              "verification": {
+                "description": "Confirma que o grupo de recursos existe e informa provisioningState=Succeeded"
+              }
+            },
+            "az104-1.2": {
+              "title": "Criar uma conta de armazenamento com nome globalmente exclusivo",
+              "explanation": "Os nomes de conta de armazenamento devem ter de 3 a 24 caracteres, apenas letras minúsculas e dígitos, e ser exclusivos em todo o Azure — o sufixo hexadecimal de $RANDOM resolve isso. Standard_LRS (redundância local) é a opção mais barata e a correta para dados descartáveis de laboratório.",
+              "commands": [
+                {
+                  "label": "Criar a conta de armazenamento",
+                  "note": "Anote o nome exibido — as próximas etapas reutilizam $ST."
+                }
+              ],
+              "verification": {
+                "description": "Confirma que existe uma conta de armazenamento com a marca da trilha no grupo de recursos do laboratório"
+              }
+            },
+            "az104-1.3": {
+              "title": "Criar um contêiner de blobs e enviar um objeto",
+              "explanation": "O armazenamento de blobs organiza os objetos em contêineres (como pastas). O `--auth-mode login` permite que a sua identidade conectada no `az` crie o contêiner e o blob sem uma chave de conta — o mesmo padrão baseado em RBAC que o exame espera para produção.",
+              "commands": [
+                {
+                  "label": "Criar o contêiner e enviar um blob",
+                  "note": "Se o envio falhar com erro de autorização, sua conta precisa da função 'Storage Blob Data Contributor' — ou use --auth-mode key como alternativa."
+                }
+              ],
+              "verification": {
+                "description": "Confirma que o blob existe no contêiner lab-data"
+              }
+            },
+            "az104-1.4": {
+              "title": "Examinar as camadas de acesso e as opções de redundância",
+              "explanation": "O exame cobra quando escolher Hot/Cool/Cold/Archive e LRS, ZRS ou GRS. Liste o SKU da conta e confira a camada do blob — tudo o que você criou usa Hot + LRS por padrão.",
+              "commands": [
+                {
+                  "label": "Mostrar o SKU, a camada e a redundância",
+                  "note": ""
+                }
+              ]
+            }
+          },
+          "estimatedCost": "US$ 0,00–0,02 (o armazenamento Standard_LRS custa centavos por GB por mês)",
+          "teardownCommands": [
+            {
+              "label": "Excluir o laboratório inteiro (o grupo de recursos exclui todos os recursos dentro dele)"
+            },
+            {
+              "label": "Remover quaisquer outros grupos de recursos com a marca az104"
+            },
+            {
+              "label": "Remover o arquivo de blob temporário"
+            }
+          ]
+        },
+        "az104-lab-2-vnet-vm": {
+          "title": "Rede virtual, regra de NSG e uma máquina virtual B1s",
+          "summary": "Implante o bloco de construção clássico do AZ-104: uma rede virtual com uma sub-rede, um grupo de segurança de rede que permite SSH e uma pequena VM Ubuntu Standard_B1s. Barato, rápido e o padrão por trás da maioria das questões de computação e rede do exame.",
+          "objectives": [
+            "Criar uma VNet com um espaço de endereços e uma sub-rede",
+            "Associar um NSG e criar uma regra de permissão de entrada",
+            "Implantar uma VM B1s e confirmar que ela chega a PowerState running",
+            "Desmontar tudo pelo grupo de recursos"
+          ],
+          "steps": {
+            "az104-2.1": {
+              "title": "Criar o grupo de recursos de rede e a VNet",
+              "explanation": "Mantenha a rede em um grupo de recursos próprio para que a desmontagem continue sendo um único comando. O `az network vnet create` cria a sub-rede padrão na mesma chamada — o atalho mais comum no exame.",
+              "commands": [
+                {
+                  "label": "Criar o grupo de recursos, a VNet e a sub-rede",
+                  "note": ""
+                }
+              ],
+              "verification": {
+                "description": "Confirma que a VNet e a sub-rede existem em rg-az104-net"
+              }
+            },
+            "az104-2.2": {
+              "title": "Criar um NSG e permitir SSH de entrada",
+              "explanation": "Os NSGs são filtros de 5 tuplas com estado, avaliados por prioridade (o número menor vence). As regras padrão do Azure já permitem o tráfego de VNet para VNet e negam a entrada vinda da internet — a sua regra só precisa abrir a porta TCP/22 para o SSH.",
+              "commands": [
+                {
+                  "label": "Criar o NSG e a regra de SSH",
+                  "note": "A origem '*' serve para um laboratório descartável — em ambientes reais, restrinja ao seu IP."
+                }
+              ],
+              "verification": {
+                "description": "Confirma que a regra allow-ssh existe com prioridade 100"
+              }
+            },
+            "az104-2.3": {
+              "title": "Implantar uma VM Ubuntu Standard_B1s",
+              "explanation": "Standard_B1s é o tamanho com capacidade de intermitência mais barato (~US$ 0,012/h) e o mais usado nos laboratórios do AZ-104. O `--generate-ssh-keys` cria um par de chaves em ~/.ssh; a VM fica na sub-rede do laboratório com um IP público.",
+              "commands": [
+                {
+                  "label": "Criar a VM",
+                  "note": "Leva de 1 a 2 minutos. A saída JSON inclui publicIpAddress — você pode usar ssh azureuser@<ip> para explorar."
+                }
+              ],
+              "verification": {
+                "description": "Confirma que a VM foi provisionada e está em execução"
+              }
+            },
+            "az104-2.4": {
+              "title": "Desafio: conferir as regras de segurança efetivas da VM",
+              "explanation": "No portal, a folha Rede da VM mostra as 'regras de segurança efetivas' — a visão combinada dos NSGs da sub-rede e da NIC. O exame adora questões em que a regra existe no NSG errado. Abra o painel do portal e descubra qual NSG realmente protege a NIC da sua VM.",
+              "commands": [
+                {
+                  "label": "Equivalente na CLI — listar as associações de NSG",
+                  "note": ""
+                }
+              ],
+              "consoleLabel": "Abrir as VMs no portal do Azure"
+            }
+          },
+          "estimatedCost": "US$ 0,01–0,05 (Standard_B1s ≈ US$ 0,012/h — exclua o grupo de recursos ao terminar)",
+          "teardownCommands": [
+            {
+              "label": "Excluir todos os recursos de rede e a VM do laboratório"
+            },
+            {
+              "label": "Remover quaisquer outros grupos com a marca az104"
+            }
+          ]
+        },
+        "az104-lab-3-identity-rbac": {
+          "title": "Usuários, grupos e RBAC do Microsoft Entra ID",
+          "summary": "Crie um usuário de teste, coloque-o em um grupo e conceda a esse grupo uma função com escopo — o padrão que os locatários reais usam em vez de atribuições por usuário.",
+          "objectives": [
+            "Criar um usuário de teste no Microsoft Entra ID",
+            "Criar um grupo de segurança e adicionar o usuário",
+            "Atribuir ao grupo uma função de RBAC com escopo"
+          ],
+          "teardownNote": "Exclui a atribuição, o grupo e o usuário. Execute antes de refazer o laboratório (os UPNs precisam ser exclusivos).",
+          "steps": {
+            "az104-3.1": {
+              "title": "Criar o usuário de teste no seu locatário",
+              "explanation": "O nome UPN precisa ser exclusivo dentro do locatário. O domínio do locatário é obtido da sua conta conectada, e a troca obrigatória de senha fica desativada para que o usuário continue utilizável em execuções repetidas.",
+              "commands": [
+                {
+                  "label": "Obter o domínio do locatário e criar o usuário",
+                  "note": "O UPN exibido é reutilizado nas próximas etapas — mantenha o shell aberto."
+                }
+              ]
+            },
+            "az104-3.2": {
+              "title": "Criar um grupo de segurança e adicionar o usuário",
+              "explanation": "A atribuição por grupo é o padrão gerenciável: os usuários entram e saem dos grupos, e a atribuição de função permanece estável. O mail-nickname é obrigatório até para grupos de segurança.",
+              "commands": [
+                {
+                  "label": "Criar o grupo e adicionar o usuário",
+                  "note": ""
+                }
+              ]
+            },
+            "az104-3.3": {
+              "title": "Atribuir ao grupo a função Storage Blob Data Reader no grupo de recursos do laboratório",
+              "explanation": "Os escopos de RBAC se propagam para baixo: uma função no escopo do grupo de recursos vale para tudo dentro dele, mas não aparece no nível da assinatura. As funções Storage Blob Data * são o equivalente, no plano de dados, de funções do plano de gerenciamento como Contributor.",
+              "commands": [
+                {
+                  "label": "Criar a atribuição de função com escopo",
+                  "note": "As atribuições levam alguns minutos para se propagar."
+                }
+              ]
+            }
+          },
+          "estimatedCost": "US$ 0,00 (RBAC e grupos do Entra ID são gratuitos)",
+          "teardownCommands": [
+            {
+              "label": "Excluir a atribuição de função"
+            },
+            {
+              "label": "Excluir o grupo"
+            },
+            {
+              "label": "Excluir o usuário do laboratório"
+            }
+          ]
+        },
+        "az104-lab-4-appservice-aci": {
+          "title": "Aplicativo Web do App Service e Instâncias de Contêiner do Azure",
+          "summary": "Duas das quatro respostas de computação do AZ-104, lado a lado: um aplicativo Web PaaS em um plano F1 gratuito e uma instância de contêiner cobrada por segundo.",
+          "objectives": [
+            "Criar um plano F1 gratuito do App Service",
+            "Implantar um aplicativo Web nele",
+            "Executar um contêiner público com o ACI"
+          ],
+          "teardownNote": "O ACI para de cobrar ao ser excluído; os planos F1 são gratuitos, mas o nome do aplicativo Web fica reservado globalmente até a exclusão.",
+          "steps": {
+            "az104-4.1": {
+              "title": "Criar o plano F1 do App Service",
+              "explanation": "A camada F1 (Gratuita) compartilha infraestrutura, hiberna quando ociosa e não tem slots de implantação — e é exatamente por isso que o exame pergunta quando é preciso subir para Basic ou Standard.",
+              "commands": [
+                {
+                  "label": "Criar o plano",
+                  "note": "A F1 é gratuita — cota compartilhada de 60 minutos de CPU por dia."
+                }
+              ]
+            },
+            "az104-4.2": {
+              "title": "Implantar o aplicativo Web",
+              "explanation": "Os nomes de aplicativo Web são globais (viram <name>.azurewebsites.net). Uma página padrão é provisionada automaticamente; você pode usar o curl no nome de host exibido.",
+              "commands": [
+                {
+                  "label": "Criar e testar o aplicativo Web",
+                  "note": ""
+                }
+              ]
+            },
+            "az104-4.3": {
+              "title": "Executar um contêiner público com o ACI",
+              "explanation": "O ACI é a resposta por segundo e sem orquestrador: uma imagem, um rótulo DNS, e o Azure executa. Compare o esforço com o do laboratório de VM — essa diferença responde à maioria das questões de escolha de computação do exame.",
+              "commands": [
+                {
+                  "label": "Criar a instância de contêiner",
+                  "note": "aci-helloworld é a pequena imagem de demonstração da Microsoft."
+                }
+              ]
+            }
+          },
+          "estimatedCost": "US$ 0,00–0,05 (o plano F1 do App Service é gratuito; o ACI cobra por segundo enquanto está em execução)",
+          "teardownCommands": [
+            {
+              "label": "Excluir a instância de contêiner"
+            },
+            {
+              "label": "Excluir o aplicativo Web e o plano"
+            }
+          ]
+        },
+        "az104-lab-5-monitor": {
+          "title": "Azure Monitor: grupos de ações e alertas de métrica",
+          "summary": "Monte uma vez o caminho completo do alerta: sinal de métrica → regra de alerta → grupo de ações → notificação. O exame adora perguntar qual trecho foi configurado errado.",
+          "objectives": [
+            "Criar um grupo de ações (o lado da notificação)",
+            "Criar uma regra de alerta de métrica na conta de armazenamento",
+            "Examinar o vínculo do alerta"
+          ],
+          "teardownNote": "Os dois recursos são independentes; excluí-los não afeta a sua assinatura.",
+          "steps": {
+            "az104-5.1": {
+              "title": "Criar o grupo de ações",
+              "explanation": "Um grupo de ações é só um conjunto nomeado de destinatários (email, SMS, webhook, Function). Os alertas fazem referência a ele pela ID do recurso — a falha mais comum no mundo real é um alerta apontando para um grupo de ações excluído ou vazio.",
+              "commands": [
+                {
+                  "label": "Criar o grupo de ações com um destinatário de email",
+                  "note": "Use um endereço descartável; nada é enviado de fato no laboratório."
+                }
+              ]
+            },
+            "az104-5.2": {
+              "title": "Criar o alerta de métrica na conta de armazenamento do laboratório",
+              "explanation": "Os alertas de métrica avaliam séries numéricas (Transactions, Ingress, latência) a cada minuto. A gramática de --condition é `<agregação> <métrica> <operador> <valor>`; o alerta precisa da ID do recurso do grupo de ações, e não do nome.",
+              "commands": [
+                {
+                  "label": "Resolver as IDs e criar o alerta",
+                  "note": "Dispara com mais de 5 transações no total em uma janela de 5 minutos."
+                }
+              ]
+            },
+            "az104-5.3": {
+              "title": "Examinar o vínculo alerta → grupo de ações",
+              "explanation": "Abra a lista `actions` do alerta e confirme que ela faz referência à ID do recurso do grupo de ações. Se a lista estiver vazia, o alerta continua sendo avaliado — só não notifica ninguém, que é o cenário clássico de exame \"o alerta disparou, mas não chegou email\".",
+              "commands": [
+                {
+                  "label": "Mostrar o grupo de ações vinculado",
+                  "note": ""
+                }
+              ]
+            }
+          },
+          "estimatedCost": "US$ 0,00 (alertas de métrica e grupos de ações não têm custo fixo nesta escala)",
+          "teardownCommands": [
+            {
+              "label": "Excluir o alerta de métrica"
+            },
+            {
+              "label": "Excluir o grupo de ações"
+            }
+          ]
+        },
+        "az104-lab-6-backup-vault": {
+          "title": "Cofre dos Serviços de Recuperação e backup de VM",
+          "summary": "Crie o cofre que guarda os backups, veja a política interna e tente excluir o cofre — de propósito. A exclusão reversível faz isso falhar, e esse é o objetivo.",
+          "objectives": [
+            "Criar um cofre dos Serviços de Recuperação",
+            "Revisar a política de backup padrão",
+            "Tentar excluir o cofre e ler o erro"
+          ],
+          "teardownNote": "O cofre está vazio, então é excluído de verdade. Se você habilitou a proteção no laboratório 2, desabilite-a primeiro (a desmontagem lista o comando para isso).",
+          "steps": {
+            "az104-6.1": {
+              "title": "Criar o cofre",
+              "explanation": "Os cofres dos Serviços de Recuperação guardam dados de backup de VMs e de recuperação de site. A exclusão reversível vem ATIVADA por padrão: os backups excluídos são mantidos por cerca de 14 dias, então um cofre com dados de proteção recusa a exclusão.",
+              "commands": [
+                {
+                  "label": "Criar o cofre",
+                  "note": ""
+                }
+              ]
+            },
+            "az104-6.2": {
+              "title": "Revisar a política de backup padrão",
+              "explanation": "Todo cofre vem com uma DefaultPolicy (instantâneo diário, retenção de 30 dias). O `az backup protection enable-for-vm` vincula uma VM a uma política — são os itens protegidos que bloqueiam a exclusão do cofre.",
+              "commands": [
+                {
+                  "label": "Listar as políticas de backup do cofre",
+                  "note": ""
+                }
+              ]
+            },
+            "az104-6.3": {
+              "title": "Tentar excluir o cofre e ler o erro de exclusão reversível",
+              "explanation": "Cofres vazios são excluídos sem problemas. Se você habilitou a proteção para a VM do laboratório 2, a exclusão é recusada — a exclusão reversível mantém os pontos de recuperação por 14 dias. Solução: desabilite a proteção e depois aguarde ou limpe os itens excluídos de forma reversível.",
+              "commands": [
+                {
+                  "label": "Tentar excluir o cofre",
+                  "note": "Aqui deve funcionar — o cofre está vazio. A mensagem muda quando há itens protegidos."
+                }
+              ]
+            }
+          },
+          "estimatedCost": "~US$ 0,00 (um cofre dos Serviços de Recuperação vazio não tem custo fixo)",
+          "teardownCommands": [
+            {
+              "label": "Desabilitar a proteção de backup, se estiver habilitada"
+            },
+            {
+              "label": "Excluir o cofre (falha se ainda houver itens protegidos — é de propósito!)"
+            }
+          ]
+        }
+      },
+      "decisionPractice": {
+        "az104-lab-1-rg-storage": {
+          "scenarios": {
+            "az104-dp-1": {
+              "prompt": "Um blob é acessado com frequência por 30 dias e depois quase nunca por 2 anos, mas precisa continuar recuperável em segundos quando necessário. Qual combinação de camada e redundância é a opção correta mais barata?",
+              "options": [
+                {
+                  "label": "Camada Hot + GRS durante todo o período de retenção",
+                  "explanation": "Hot + GRS é a combinação mais cara; a recuperação imediata não exige Hot para dados lidos raramente."
+                },
+                {
+                  "label": "Camada Cool após 30 dias + LRS",
+                  "explanation": "A camada Cool oferece recuperação imediata (em milissegundos) com custo de armazenamento menor; LRS é a redundância mais barata. A Archive não atenderia ao requisito de 'em segundos'."
+                },
+                {
+                  "label": "Camada Archive após 30 dias + LRS",
+                  "explanation": "A Archive é a mais barata para armazenar, mas a reidratação leva horas — viola o requisito de recuperação imediata."
+                },
+                {
+                  "label": "Camada Cold após 30 dias + ZRS",
+                  "explanation": "A Cold é válida, mas a ZRS custa mais que a LRS sem que haja um requisito de durabilidade; Cool + LRS é a resposta correta mais barata."
+                }
+              ],
+              "takeaway": "Escolha a camada pela latência de recuperação, e não só pelo preço de armazenamento: Hot/Cool/Cold leem na hora; a Archive reidrata em horas. Use LRS, a menos que o cenário traga um requisito de durabilidade ou de DR."
+            }
+          }
+        },
+        "az104-lab-3-identity-rbac": {
+          "scenarios": {
+            "az104-dp-2": {
+              "prompt": "O contrato de um prestador de serviço termina na sexta-feira. Ele pertence ao grupo \"az104-storage-readers\", que tem Blob Data Reader no grupo de recursos. Qual é a forma mais limpa de revogar o acesso?",
+              "options": [
+                {
+                  "label": "Excluir a atribuição de função",
+                  "explanation": "Isso revoga o acesso de TODOS no grupo, e não só o do prestador."
+                },
+                {
+                  "label": "Remover o prestador do grupo",
+                  "explanation": "A associação ao grupo é a unidade de atribuição — uma única remoção revoga exatamente aquele usuário."
+                },
+                {
+                  "label": "Excluir a conta de usuário do prestador",
+                  "explanation": "Destrói a trilha de auditoria e quaisquer outras atribuições; remover do grupo é suficiente."
+                }
+              ],
+              "takeaway": "Atribua a grupos e gerencie as associações — o padrão \"remover do grupo\" é o motivo de o RBAC baseado em grupos ser melhor."
+            }
+          }
+        },
+        "az104-lab-4-appservice-aci": {
+          "scenarios": {
+            "az104-dp-3": {
+              "prompt": "Duas cargas de trabalho entram em produção na sexta-feira: uma API REST pública que precisa escalar sob carga e um contêiner noturno de geração de faturas que roda por 30 minutos e encerra. Qual combinação minimiza custo e operação?",
+              "options": [
+                {
+                  "label": "As duas no ACI",
+                  "explanation": "O ACI não tem escalabilidade horizontal nem o comportamento sempre ativo que uma API pública exige."
+                },
+                {
+                  "label": "API no App Service, tarefa em lote no ACI",
+                  "explanation": "O App Service dá à API escalabilidade e disponibilidade contínua; o ACI cobra o lote por segundo, sem custo ocioso."
+                },
+                {
+                  "label": "As duas em VMs em um conjunto de disponibilidade",
+                  "explanation": "Máximo de trabalho operacional e de cobrança ociosa — funciona, mas é a opção cara."
+                }
+              ],
+              "takeaway": "Combine com o formato da computação: sempre ativo + escala → App Service; curta duração → ACI."
+            }
+          }
+        }
+      },
+      "diagnosticTrapQuestions": {
+        "az104-tq-1": {
+          "topic": "Avaliação de regras de NSG",
+          "prompt": "Um NSG tem a regra 100 Permitir TCP/22 e a regra 110 Negar TCP/22, com origem e destino idênticos. O SSH continua funcionando. Por quê?",
+          "options": [
+            {
+              "label": "Permitir sempre vence Negar, independentemente da prioridade",
+              "explanation": "O tipo de ação não desempata — quem decide é o número da prioridade."
+            },
+            {
+              "label": "O número de prioridade menor é avaliado primeiro, então a regra 100 corresponde e a avaliação para",
+              "explanation": "Os NSGs param na primeira regra correspondente. A regra Permitir de prioridade 100 corresponde antes que a regra Negar 110 seja avaliada."
+            },
+            {
+              "label": "A NIC da VM ignora as regras de NSG",
+              "explanation": "Os NSGs se aplicam, sim, a NICs e sub-redes; a regra de negação simplesmente nunca é alcançada."
+            }
+          ],
+          "takeaway": "A primeira correspondência vence — o menor número de prioridade. Quando o SSH/RDP 'deveria estar bloqueado' e não está, procure uma regra Permitir de número menor encobrindo a regra Negar."
+        },
+        "az104-tq-2": {
+          "topic": "Nomenclatura de contas de armazenamento",
+          "prompt": "`az storage account create --name MyLab.Storage` falha na hora. O que está errado?",
+          "options": [
+            {
+              "label": "O nome já está em uso por outra assinatura",
+              "explanation": "As falhas de exclusividade acontecem no servidor e demoram mais — esta falha na validação do lado do cliente."
+            },
+            {
+              "label": "Os nomes de armazenamento devem ter de 3 a 24 letras minúsculas/dígitos — sem maiúsculas, pontos ou hifens",
+              "explanation": "As restrições de nomenclatura são aplicadas antes de qualquer verificação de exclusividade: só caracteres alfanuméricos minúsculos."
+            },
+            {
+              "label": "O StorageV2 exige --kind de forma explícita",
+              "explanation": "StorageV2 é o tipo padrão; o erro está no nome, e não no parâmetro."
+            }
+          ],
+          "takeaway": "As regras de nomenclatura do Azure são armadilhas de validação imediata — memorize o padrão das contas de armazenamento (3 a 24, alfanumérico minúsculo, globalmente exclusivo)."
+        },
+        "az104-tq-3": {
+          "topic": "Escolha do serviço de computação",
+          "prompt": "Uma equipe precisa executar uma tarefa em lote em contêiner que roda por cerca de 20 minutos, uma vez por dia, sem tráfego HTTP de entrada e sem requisitos de orquestração. Qual opção de computação se encaixa melhor sem pagar por tempo ocioso?",
+          "options": [
+            {
+              "label": "Serviço de Kubernetes do Azure (AKS)",
+              "explanation": "O AKS acrescenta o trabalho de gerenciar um cluster e é voltado a cargas orquestradas com vários serviços — um exagero enorme para uma única tarefa agendada."
+            },
+            {
+              "label": "Instâncias de Contêiner do Azure (ACI)",
+              "explanation": "O ACI executa contêineres com cobrança por segundo e sem orquestrador — ideal para tarefas em lote de curta duração, agendadas e isoladas."
+            },
+            {
+              "label": "Serviço de Aplicativo do Azure",
+              "explanation": "O App Service é para aplicativos Web e APIs em execução contínua; uma tarefa diária de 20 minutos ainda pagaria pelo plano sempre ativo."
+            }
+          ],
+          "takeaway": "Combine o serviço com o formato da carga: ACI para contêineres efêmeros, App Service para cargas Web, AKS para orquestração e VMs só quando você precisa de controle total do sistema operacional."
+        },
+        "az104-tq-4": {
+          "topic": "Bloqueios de recursos",
+          "prompt": "Um usuário tem a função Contributor em um grupo de recursos, mas recebe \"negado\" ao excluir uma VM dentro dele. Nada mudou no RBAC. Qual é a causa mais provável?",
+          "options": [
+            {
+              "label": "A VM está parada e precisa ser desalocada primeiro",
+              "explanation": "O estado parado não afeta a permissão de exclusão."
+            },
+            {
+              "label": "Um bloqueio ReadOnly ou Delete na VM ou no grupo de recursos dela",
+              "explanation": "Os bloqueios valem para TODAS as entidades de segurança, inclusive Contributor/Owner — ficam fora do RBAC e são a pegadinha clássica."
+            },
+            {
+              "label": "As atribuições de RBAC levam 24 horas",
+              "explanation": "A propagação leva minutos, e não um dia."
+            }
+          ],
+          "takeaway": "Os bloqueios prevalecem sobre o RBAC para todos. Quando \"o Contributor não consegue excluir\", procure bloqueios no recurso, no grupo de recursos ou na assinatura."
+        },
+        "az104-tq-5": {
+          "topic": "Direção do escopo de RBAC",
+          "prompt": "Um desenvolvedor recebeu a função Reader apenas no grupo de recursos \"rg-app\". Ele consegue ler tudo em rg-app, mas diz que não vê os outros grupos de recursos da assinatura. Isso é esperado?",
+          "options": [
+            {
+              "label": "Não — o escopo do grupo de recursos sempre inclui a assinatura inteira",
+              "explanation": "Os escopos são herdados para baixo, nunca para cima."
+            },
+            {
+              "label": "Sim — o escopo desce, não sobe; conceda Reader no escopo da assinatura para ver os outros grupos de recursos",
+              "explanation": "O Reader no escopo do grupo de recursos cobre só os recursos dentro de rg-app. Ver os grupos vizinhos exige uma atribuição no escopo da assinatura (ou do grupo de gerenciamento)."
+            },
+            {
+              "label": "Não — isso significa que a atribuição falhou",
+              "explanation": "A atribuição funciona exatamente conforme o escopo definido."
+            }
+          ],
+          "takeaway": "A direção do escopo é de mão única: grupo de gerenciamento → assinatura → grupo de recursos → recurso. Para ver os vizinhos, atribua em um nível acima."
+        },
+        "az104-tq-6": {
+          "topic": "Reidratação da camada Archive",
+          "prompt": "Uma regra de ciclo de vida moveu os blobs para a Archive após 30 dias. Agora um usuário precisa de um arquivo com urgência, mas o botão de download está desabilitado. O que precisa acontecer primeiro?",
+          "options": [
+            {
+              "label": "Copiá-lo para a camada Hot (a reidratação pode levar horas)",
+              "explanation": "Os blobs na Archive ficam offline: reidrate para Hot/Cool (ou leia por um blob copiado) — a prioridade padrão leva horas, e não segundos."
+            },
+            {
+              "label": "Habilitar o acesso de leitura anônimo",
+              "explanation": "O nível de acesso não tem relação com o estado online/offline da camada."
+            },
+            {
+              "label": "Pagar uma taxa única de recuperação para liberar na hora",
+              "explanation": "Não existe liberação imediata — só a prioridade (Standard ou High) da reidratação."
+            }
+          ],
+          "takeaway": "Archive = armazenamento offline. Requisitos de \"recuperação imediata\" sempre eliminam a Archive — uma armadilha favorita do exame."
+        },
+        "az104-tq-7": {
+          "topic": "Slots de implantação do App Service",
+          "prompt": "Um aplicativo Web em um plano F1 (Gratuito) do App Service precisa de um slot de preparo para implantações sem tempo de inatividade. O botão \"Adicionar slot\" está indisponível. Por quê?",
+          "options": [
+            {
+              "label": "Os slots exigem um plano da camada Standard ou superior",
+              "explanation": "Os slots de implantação são um recurso da Standard em diante — F1/Shared e Basic não podem criá-los."
+            },
+            {
+              "label": "Só é permitido um aplicativo por plano F1",
+              "explanation": "Vários aplicativos podem compartilhar um plano; os slots são um recurso separado, liberado por camada."
+            },
+            {
+              "label": "O aplicativo precisa ser parado primeiro",
+              "explanation": "É possível adicionar slots com o aplicativo em execução — em uma camada paga."
+            }
+          ],
+          "takeaway": "Conheça os limites de recursos por camada: slots + dimensionamento automático + backups = Standard; domínios personalizados exigem Basic ou superior."
+        },
+        "az104-tq-8": {
+          "topic": "Transitividade do emparelhamento de VNets",
+          "prompt": "A VNet A está emparelhada com a VNet B, e a VNet B está emparelhada com a VNet C. Uma VM em A não alcança uma VM em C. O emparelhamento está com defeito?",
+          "options": [
+            {
+              "label": "Sim — o emparelhamento é transitivo",
+              "explanation": "Ele é não transitivo de propósito; cada salto precisa do seu próprio emparelhamento."
+            },
+            {
+              "label": "Não — o emparelhamento não é transitivo; adicione A↔C ou roteie por uma NVA/hub em B",
+              "explanation": "A comunicação entre spokes exige emparelhamento direto ou um dispositivo de trânsito — o padrão hub-spoke do exame."
+            },
+            {
+              "label": "Não — basta abrir os NSGs",
+              "explanation": "Os NSGs filtram o tráfego, mas não criam uma rota onde não há emparelhamento."
+            }
+          ],
+          "takeaway": "O emparelhamento não se encadeia. Para ter transitividade, use hub-spoke com um gateway/NVA — ou emparelhe todos os pares."
+        },
+        "az104-tq-9": {
+          "topic": "Exclusão de cofre e exclusão reversível",
+          "prompt": "Você tenta excluir um cofre dos Serviços de Recuperação que fez backup de uma VM na semana passada. A exclusão falha com \"o cofre não pode ser excluído porque há recursos existentes\". A VM já foi excluída. Por quê?",
+          "options": [
+            {
+              "label": "O cofre é imutável e precisa esperar 30 dias",
+              "explanation": "Não é imutabilidade — são itens de backup retidos."
+            },
+            {
+              "label": "A exclusão reversível mantém os pontos de recuperação da VM por cerca de 14 dias; desabilite a proteção/exclusão reversível, limpe os itens e então exclua",
+              "explanation": "Excluir a VM de origem não exclui os itens de backup dela — a exclusão reversível os mantém recuperáveis, o que bloqueia a exclusão do cofre até a limpeza."
+            },
+            {
+              "label": "O cofre só pode ser esvaziado pelo portal",
+              "explanation": "A CLI também desabilita a proteção e faz a limpeza; o bloqueio é a retenção, e não a ferramenta."
+            }
+          ],
+          "takeaway": "A exclusão reversível é um recurso de recuperação que acaba bloqueando exclusões. Espere por ela em toda questão de backup do exame."
+        },
+        "az104-tq-10": {
+          "topic": "Vínculo alerta → grupo de ações",
+          "prompt": "Um alerta de métrica aparece como \"Disparado\" no histórico do portal, mas ninguém recebeu email. O grupo de ações existe e tem o destinatário certo. Qual é a PRIMEIRA coisa a conferir?",
+          "options": [
+            {
+              "label": "Se a lista de ações da regra de alerta realmente faz referência à ID do grupo de ações",
+              "explanation": "A avaliação e a notificação são vínculos separados — um alerta pode disparar com nenhuma referência de ação, ou com referências erradas."
+            },
+            {
+              "label": "Se o email do destinatário foi verificado",
+              "explanation": "Os destinatários de email de grupos de ações do Azure não exigem verificação (ao contrário do SNS)."
+            },
+            {
+              "label": "Se a severidade do alerta é alta o suficiente",
+              "explanation": "A severidade é um rótulo para triagem — não condiciona a entrega da notificação."
+            }
+          ],
+          "takeaway": "Disparado ≠ notificado. A referência alerta → grupo de ações é o vínculo que some sem aviso."
+        },
+        "az104-tq-11": {
+          "topic": "Escopo e previsão de alertas de orçamento",
+          "prompt": "Sua equipe definiu um orçamento mensal de US$ 500 com um alerta em 80%. Agora o financeiro quer ser avisado quando o Azure *projetar* que a assinatura vai passar de US$ 500 antes do fim do mês — e não quando isso já tiver acontecido. O que você adiciona?",
+          "options": [
+            {
+              "label": "Uma segunda condição de alerta no mesmo orçamento, com o tipo de custo Previsto em 100%",
+              "explanation": "Os orçamentos alertam sobre o gasto real OU previsto — uma condição baseada na previsão avisa antes de o limite ser ultrapassado."
+            },
+            {
+              "label": "Um orçamento maior para que o alerta de 80% dispare mais tarde",
+              "explanation": "Aumentar o orçamento adia o aviso em vez de torná-lo preditivo."
+            },
+            {
+              "label": "Uma regra de negação do Azure Policy para novas implantações",
+              "explanation": "O Policy impõe conformidade de configuração; não prevê nem notifica gastos."
+            }
+          ],
+          "takeaway": "Os orçamentos alertam sobre o gasto real ou previsto. Para 'avise antes de ultrapassarmos', adicione uma condição de alerta baseada na previsão — os alertas baseados no gasto real só disparam depois que o dinheiro foi gasto."
         }
       }
     }
