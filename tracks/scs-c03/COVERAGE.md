@@ -3,16 +3,16 @@
 
 - **Track:** AWS SCS-C03 Workbench (`scs-c03`)
 - **Exam:** AWS Certified Security – Specialty
-- **Version:** `1.2.1` (2026-Q4 (v1.2.0), reviewed 2026-12-29)
+- **Version:** `1.3.0` (2026-Q4 (v1.2.0), reviewed 2026-12-31)
 - **Alignment:** `official-aligned` (AWS · SCS-C03)
-- **Totals:** **71 skills** (**57 hands-on `lab`**, **14 `drill`**) across **18 labs**
+- **Totals:** **71 skills** (**58 hands-on `lab`**, **13 `drill`**) across **19 labs**
 
 ## Domain Summary
 
 | Domain | Weight | Skills | Hands-on (`lab`) | Drill (`drill`) | Labs |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Sandbox Foundation & Cost Guardrails | Setup | 1 | 1 | 0 | 1 |
-| Detection | 16% | 13 | 12 | 1 | 3 |
+| Detection | 16% | 13 | 13 | 0 | 4 |
 | Incident Response | 14% | 9 | 7 | 2 | 2 |
 | Infrastructure Security | 18% | 16 | 12 | 4 | 3 |
 | Identity and Access Management | 20% | 8 | 8 | 0 | 3 |
@@ -29,23 +29,23 @@ _Foundation setup · 1 skills (1 `lab`, 0 `drill`)_
 
 ## Detection
 
-_16% weight · 13 skills (12 `lab`, 1 `drill`)_
+_16% weight · 13 skills (13 `lab`, 0 `drill`)_
 
 | Skill | Objective | Type | Covered In |
 | --- | --- | --- | --- |
-| `1.1.1` | Analyze workloads to determine monitoring requirements. | `lab` | **Lab 1.1**: Tamper-Evident CloudTrail, GuardDuty & EventBridge Alerts |
-| `1.1.2` | Design and implement workload monitoring strategies (for example, by configuring resource health checks). | `lab` | **Lab 1.3**: VPC Flow Logs, Route 53 Query Logging & Log Delivery Troubleshooting |
-| `1.1.3` | Aggregate security and monitoring events. | `lab` | **Lab 1.1**: Tamper-Evident CloudTrail, GuardDuty & EventBridge Alerts |
-| `1.1.4` | Create metrics, alerts, and dashboards to detect anomalous data and events (for example, Amazon GuardDuty, Amazon Security Lake, AWS Security Hub, Amazon Macie). | `lab` | **Lab 1.1**: Tamper-Evident CloudTrail, GuardDuty & EventBridge Alerts; **Lab 6.3**: Security Hub CSPM Standards, Custom Insights & Automated EventBridge Routing |
-| `1.1.5` | Create and manage automations to perform regular assessments and investigations (for example, by deploying AWS Config conformance packs, Security Hub, AWS Systems Manager State Manager). | `lab` | **Lab 6.2**: AWS Config Recorder & One-Rule S3 Conformance Pack |
-| `1.2.1` | Identify sources for log ingestion and storage based on requirements. | `lab` | **Lab 1.1**: Tamper-Evident CloudTrail, GuardDuty & EventBridge Alerts |
-| `1.2.2` | Configure logging for AWS services and applications (for example, by configuring an AWS CloudTrail trail for an organization, by creating a dedicated Amazon CloudWatch logging account, by configuring the Amazon CloudWatch Logs agent). | `lab` | **Lab 1.1**: Tamper-Evident CloudTrail, GuardDuty & EventBridge Alerts |
-| `1.2.3` | Implement log storage and log data lakes (for example, Security Lake) and integrate with third-party security tools. | `drill` | Drill: `scs-drill-1.2.3-security-lake` |
-| `1.2.4` | Use AWS services to analyze logs (for example, CloudWatch Logs Insights, Amazon Athena, Security Hub findings). | `lab` | **Lab 1.2**: OCSF Security Log Normalization, CloudWatch Logs Insights & Anomaly Alerting |
-| `1.2.5` | Use AWS services to normalize, parse, and correlate logs (for example, Amazon OpenSearch Service, AWS Lambda, Amazon Managed Grafana). | `lab` | **Lab 1.2**: OCSF Security Log Normalization, CloudWatch Logs Insights & Anomaly Alerting |
-| `1.2.6` | Determine and configure appropriate log sources based on network design, threats, and attacks (for example, VPC Flow Logs, transit gateway flow logs, Amazon Route 53 Resolver logs). | `lab` | **Lab 1.3**: VPC Flow Logs, Route 53 Query Logging & Log Delivery Troubleshooting |
-| `1.3.1` | Analyze the functionality, permissions, and configuration of resources (for example, Lambda function logging, Amazon API Gateway logging, health checks, Amazon CloudFront logging). | `lab` | **Lab 1.3**: VPC Flow Logs, Route 53 Query Logging & Log Delivery Troubleshooting |
-| `1.3.2` | Remediate misconfiguration of resources (for example, by troubleshooting CloudWatch Agent configurations, troubleshooting missing logs). | `lab` | **Lab 1.3**: VPC Flow Logs, Route 53 Query Logging & Log Delivery Troubleshooting |
+| `1.1.1` | Analyze workloads to determine monitoring requirements. | `lab` | **Lab 1.1**: Tamper-Evident CloudTrail, GuardDuty Tuning & Security Hub Response; Drill: `scs-drill-1.1.1-data-events-scope`; Drill: `scs-drill-1.1.1-baseline-before-anomaly` |
+| `1.1.2` | Design and implement workload monitoring strategies (for example, by configuring resource health checks). | `lab` | **Lab 1.1**: Tamper-Evident CloudTrail, GuardDuty Tuning & Security Hub Response; **Lab 1.3**: VPC Flow Logs, Route 53 Query Logging & Log Delivery Troubleshooting; Drill: `scs-drill-1.1.2-guardduty-all-regions`; Drill: `scs-drill-1.1.2-guardduty-trusted-vs-suppression` |
+| `1.1.3` | Aggregate security and monitoring events. | `lab` | **Lab 1.1**: Tamper-Evident CloudTrail, GuardDuty Tuning & Security Hub Response; **Lab 1.2**: OCSF Log Normalization, Analysis, Forwarding to S3 & Anomaly Alerting |
+| `1.1.4` | Create metrics, alerts, and dashboards to detect anomalous data and events (for example, Amazon GuardDuty, Amazon Security Lake, AWS Security Hub, Amazon Macie). | `lab` | **Lab 1.1**: Tamper-Evident CloudTrail, GuardDuty Tuning & Security Hub Response; **Lab 1.2**: OCSF Log Normalization, Analysis, Forwarding to S3 & Anomaly Alerting; **Lab 6.3**: Security Hub CSPM Standards, Custom Insights & Automated EventBridge Routing |
+| `1.1.5` | Create and manage automations to perform regular assessments and investigations (for example, by deploying AWS Config conformance packs, Security Hub, AWS Systems Manager State Manager). | `lab` | **Lab 1.1**: Tamper-Evident CloudTrail, GuardDuty Tuning & Security Hub Response; **Lab 6.2**: AWS Config Recorder & One-Rule S3 Conformance Pack |
+| `1.2.1` | Identify sources for log ingestion and storage based on requirements. | `lab` | **Lab 1.1**: Tamper-Evident CloudTrail, GuardDuty Tuning & Security Hub Response |
+| `1.2.2` | Configure logging for AWS services and applications (for example, by configuring an AWS CloudTrail trail for an organization, by creating a dedicated Amazon CloudWatch logging account, by configuring the Amazon CloudWatch Logs agent). | `lab` | **Lab 1.1**: Tamper-Evident CloudTrail, GuardDuty Tuning & Security Hub Response; **Lab 1.4**: Edge & Application Logging: API Gateway Access Logs, X-Ray and AWS WAF |
+| `1.2.3` | Implement log storage and log data lakes (for example, Security Lake) and integrate with third-party security tools. | `lab` | **Lab 1.2**: OCSF Log Normalization, Analysis, Forwarding to S3 & Anomaly Alerting; Drill: `scs-drill-1.2.3-security-lake` |
+| `1.2.4` | Use AWS services to analyze logs (for example, CloudWatch Logs Insights, Amazon Athena, Security Hub findings). | `lab` | **Lab 1.2**: OCSF Log Normalization, Analysis, Forwarding to S3 & Anomaly Alerting; Drill: `scs-drill-1.2.4-visualization-choice` |
+| `1.2.5` | Use AWS services to normalize, parse, and correlate logs (for example, Amazon OpenSearch Service, AWS Lambda, Amazon Managed Grafana). | `lab` | **Lab 1.2**: OCSF Log Normalization, Analysis, Forwarding to S3 & Anomaly Alerting; Drill: `scs-drill-1.2.5-firehose-transform` |
+| `1.2.6` | Determine and configure appropriate log sources based on network design, threats, and attacks (for example, VPC Flow Logs, transit gateway flow logs, Amazon Route 53 Resolver logs). | `lab` | **Lab 1.3**: VPC Flow Logs, Route 53 Query Logging & Log Delivery Troubleshooting; **Lab 1.4**: Edge & Application Logging: API Gateway Access Logs, X-Ray and AWS WAF; Drill: `scs-drill-1.2.6-tgw-flow-logs`; Drill: `scs-drill-1.2.6-nfw-alert-vs-flow`; Drill: `scs-drill-1.2.6-cloudfront-realtime` |
+| `1.3.1` | Analyze the functionality, permissions, and configuration of resources (for example, Lambda function logging, Amazon API Gateway logging, health checks, Amazon CloudFront logging). | `lab` | **Lab 1.3**: VPC Flow Logs, Route 53 Query Logging & Log Delivery Troubleshooting; **Lab 1.4**: Edge & Application Logging: API Gateway Access Logs, X-Ray and AWS WAF; Drill: `scs-drill-1.3.1-permissions-boundary`; Drill: `scs-drill-1.3.1-apigw-no-logs` |
+| `1.3.2` | Remediate misconfiguration of resources (for example, by troubleshooting CloudWatch Agent configurations, troubleshooting missing logs). | `lab` | **Lab 1.3**: VPC Flow Logs, Route 53 Query Logging & Log Delivery Troubleshooting; Drill: `scs-drill-1.3.2-agent-permissions`; Drill: `scs-drill-1.3.2-agent-private-subnet`; Drill: `scs-drill-1.3.2-lambda-missing-loglines`; Drill: `scs-drill-1.3.2-xray-no-traces` |
 
 ## Incident Response
 

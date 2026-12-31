@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.1",
+  "version": "1.3.0",
   "id": "scs-c03",
   "code": "SCS-C03",
   "title": "AWS SCS-C03 Workbench",
   "examName": "AWS Certified Security – Specialty",
   "shortBadge": "SCS-C03 • Dec 2026",
   "contentVersion": "2026-Q4 (v1.2.0)",
-  "reviewedDate": "2026-12-29",
+  "reviewedDate": "2026-12-31",
   "provider": "container",
   "resourcePrefix": "scs-c03",
   "domains": [
@@ -72,7 +72,7 @@
         {
           "id": "1.2.3",
           "title": "Implement log storage and log data lakes (for example, Security Lake) and integrate with third-party security tools.",
-          "coverage": "drill"
+          "coverage": "lab"
         },
         {
           "id": "1.2.4",
@@ -587,21 +587,25 @@
       "id": "scs-lab-1.1-cloudtrail-eventbridge-detection",
       "domainId": "scs-domain-1",
       "number": "1.1",
-      "title": "Tamper-Evident CloudTrail, GuardDuty & EventBridge Alerts",
-      "summary": "Build a log-file-validated CloudTrail trail, enable a GuardDuty detector only when the account does not already have one, and route high-severity findings plus high-risk IAM API calls to SNS.",
-      "estimatedMinutes": 30,
-      "estimatedCost": "$0.00 – $0.02 (first management-event trail is free; a new GuardDuty detector starts the free trial and is deleted only if this lab created it)",
+      "title": "Tamper-Evident CloudTrail, GuardDuty Tuning & Security Hub Response",
+      "summary": "Build a log-validated multi-Region trail, alert on risky IAM calls and high-severity GuardDuty findings, then deepen it: S3 data events and CloudTrail Insights, GuardDuty threat and trusted IP lists, and a Security Hub custom action and automation rule.",
+      "estimatedMinutes": 45,
+      "estimatedCost": "$0.00–$0.50 (GuardDuty and Security Hub trials; CloudTrail Insights is billed per event analyzed until teardown)",
       "taskIds": [
         "1.1.1",
+        "1.1.2",
         "1.1.3",
         "1.1.4",
+        "1.1.5",
         "1.2.1",
         "1.2.2"
       ],
       "skillIds": [
         "Skill 1.1.1",
+        "Skill 1.1.2",
         "Skill 1.1.3",
         "Skill 1.1.4",
+        "Skill 1.1.5",
         "Skill 1.2.1",
         "Skill 1.2.2"
       ],
@@ -610,7 +614,10 @@
         "Enable CloudTrail log file integrity validation (SHA-256 digest chaining).",
         "Enforce TLS-only (`aws:SecureTransport`) and Block Public Access on the audit log bucket.",
         "Create an EventBridge rule matching high-risk IAM mutations (`CreateAccessKey`, `AttachUserPolicy`) routed to SNS.",
-        "Enable GuardDuty only when no detector exists, and route severity 7+ findings to a separate SNS topic."
+        "Enable GuardDuty only when no detector exists, and route severity 7+ findings to a separate SNS topic.",
+        "Scope CloudTrail S3 data events with advanced event selectors and enable Insights for API call and error rates.",
+        "Register a GuardDuty threat list and a trusted IP list from S3.",
+        "Route a Security Hub custom action through EventBridge and rewrite finding severity with an automation rule."
       ],
       "steps": [
         {
@@ -663,9 +670,64 @@
             "expectContains": "GUARDDUTY_ALERT_OK"
           },
           "hint": "Do not enable Security Hub standards in this lab. Sample findings (`create-sample-findings`) can take minutes and are not part of Verify. Organizations delegated admin is the multi-account pattern; this step only proves a detector plus a severity filter."
+        },
+        {
+          "id": "scs-1.1-step-4",
+          "title": "Record S3 Data Events and Turn On CloudTrail Insights",
+          "explanation": "A trail records management events by default. Object-level reads and writes are data events, which you opt into per resource, and Insights adds a baseline of API call and error rates so a burst of unusual activity raises its own event. Scope data events with advanced event selectors: logging every object in every bucket is the usual cause of a surprise CloudTrail bill.",
+          "commands": [
+            {
+              "label": "Add a scoped S3 data-event selector, enable Insights, and touch a probe object",
+              "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nBUCKET=\"scs-c03-audit-$ACCOUNT_ID-$REGION\"\ncat > /tmp/scs-ct-selectors.json <<EOF\n[\n  {\"Name\":\"All management events\",\"FieldSelectors\":[{\"Field\":\"eventCategory\",\"Equals\":[\"Management\"]}]},\n  {\"Name\":\"S3 object events under the probe prefix\",\"FieldSelectors\":[\n    {\"Field\":\"eventCategory\",\"Equals\":[\"Data\"]},\n    {\"Field\":\"resources.type\",\"Equals\":[\"AWS::S3::Object\"]},\n    {\"Field\":\"resources.ARN\",\"StartsWith\":[\"arn:aws:s3:::$BUCKET/data-event-probe/\"]}\n  ]}\n]\nEOF\naws cloudtrail put-event-selectors --trail-name scs-c03-sec-trail --advanced-event-selectors file:///tmp/scs-ct-selectors.json >/dev/null\naws cloudtrail put-insight-selectors --trail-name scs-c03-sec-trail --insight-selectors '[{\"InsightType\":\"ApiCallRateInsight\"},{\"InsightType\":\"ApiErrorRateInsight\"}]' >/dev/null\necho probe | aws s3 cp - \"s3://$BUCKET/data-event-probe/probe.txt\"\naws s3 cp \"s3://$BUCKET/data-event-probe/probe.txt\" - >/dev/null\necho \"PutObject and GetObject on the probe key arrive in the trail within about 5 minutes; Insights needs up to 36 hours of baseline before its first event.\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm the trail has two advanced selectors and both Insight types",
+            "command": "SEL=$(aws cloudtrail get-event-selectors --trail-name scs-c03-sec-trail --query \"length(AdvancedEventSelectors)\" --output text)\nINS=$(aws cloudtrail get-insight-selectors --trail-name scs-c03-sec-trail --query \"length(InsightSelectors)\" --output text)\necho \"Selectors=$SEL Insights=$INS\"",
+            "expectContains": "Selectors=2 Insights=2"
+          },
+          "hint": "Insights is billed per event analyzed and keeps charging while it is on. The teardown switches it off before deleting the trail."
+        },
+        {
+          "id": "scs-1.1-step-5",
+          "title": "Tune GuardDuty with a Threat List and a Trusted IP List",
+          "explanation": "GuardDuty accepts two kinds of customer lists. A threat list adds addresses you already distrust, so traffic to or from them produces findings. A trusted IP list does the opposite and suppresses findings for addresses such as your own scanners or egress NAT. Both are plain files in S3 that GuardDuty reads through its service-linked role, and both apply only to the detector in this Region.",
+          "commands": [
+            {
+              "label": "Upload both lists and register them with the detector",
+              "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nBUCKET=\"scs-c03-audit-$ACCOUNT_ID-$REGION\"\nDET_ID=$(aws guardduty list-detectors --region \"$REGION\" --query 'DetectorIds[0]' --output text)\nprintf '198.51.100.23\\n198.51.100.0/28\\n' | aws s3 cp - \"s3://$BUCKET/guardduty/threat-list.txt\"\nprintf '203.0.113.0/24\\n' | aws s3 cp - \"s3://$BUCKET/guardduty/trusted-list.txt\"\naws guardduty create-threat-intel-set --region \"$REGION\" --detector-id \"$DET_ID\" --name scs-c03-threat-list --format TXT --location \"s3://$BUCKET/guardduty/threat-list.txt\" --activate --query ThreatIntelSetId --output text\naws guardduty create-ip-set --region \"$REGION\" --detector-id \"$DET_ID\" --name scs-c03-trusted-list --format TXT --location \"s3://$BUCKET/guardduty/trusted-list.txt\" --activate --query IpSetId --output text"
+            }
+          ],
+          "verification": {
+            "description": "Confirm both lists are registered and active",
+            "command": "REGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nDET_ID=$(aws guardduty list-detectors --region \"$REGION\" --query 'DetectorIds[0]' --output text)\nsleep 10\nTI=$(aws guardduty list-threat-intel-sets --region \"$REGION\" --detector-id \"$DET_ID\" --query 'ThreatIntelSetIds[0]' --output text)\nIP=$(aws guardduty list-ip-sets --region \"$REGION\" --detector-id \"$DET_ID\" --query 'IpSetIds[0]' --output text)\nS1=$(aws guardduty get-threat-intel-set --region \"$REGION\" --detector-id \"$DET_ID\" --threat-intel-set-id \"$TI\" --query Status --output text)\nS2=$(aws guardduty get-ip-set --region \"$REGION\" --detector-id \"$DET_ID\" --ip-set-id \"$IP\" --query Status --output text)\necho \"Threat=$S1 Trusted=$S2\"",
+            "expectContains": "Threat=ACTIVE Trusted=ACTIVE"
+          },
+          "hint": "A detector allows one trusted IP list. If this account already has one, create-ip-set fails; skip that command and check only the threat list. The addresses are documentation ranges (RFC 5737), so they never match real traffic."
+        },
+        {
+          "id": "scs-1.1-step-6",
+          "title": "Add a Security Hub Custom Action and an Automation Rule",
+          "explanation": "Two Security Hub features cover the gap between a finding and a response. A custom action is a button an analyst presses on selected findings; it emits an EventBridge event that you route to a runbook, queue or topic. An automation rule needs no analyst: it rewrites fields such as severity or workflow status when a finding matches its criteria. Here the action notifies an SNS topic and the rule raises anything tagged env=prod to CRITICAL.",
+          "commands": [
+            {
+              "label": "Enable Security Hub if needed, then create the action, its EventBridge route, and the rule",
+              "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nif ! aws securityhub describe-hub --region \"$REGION\" >/dev/null 2>&1; then\n  aws securityhub enable-security-hub --region \"$REGION\" --no-enable-default-standards\n  aws ssm put-parameter --region \"$REGION\" --name /scs-c03/securityhub-lab-enabled --value true --type String --overwrite >/dev/null\n  echo \"Enabled Security Hub without default standards\"\nelse\n  echo \"Security Hub already enabled; teardown will leave it on\"\nfi\nACTION_ARN=$(aws securityhub create-action-target --region \"$REGION\" --name ScsEscalate --description \"Escalate selected findings to the security on-call topic\" --id ScsEscalate --query ActionTargetArn --output text)\nTOPIC_ARN=$(aws sns create-topic --region \"$REGION\" --name scs-c03-hub-actions --query TopicArn --output text)\nRULE_ARN=$(aws events put-rule --region \"$REGION\" --name scs-c03-hub-custom-action --event-pattern \"{\\\"source\\\":[\\\"aws.securityhub\\\"],\\\"detail-type\\\":[\\\"Security Hub Findings - Custom Action\\\"],\\\"resources\\\":[\\\"$ACTION_ARN\\\"]}\" --state ENABLED --query RuleArn --output text)\ncat > /tmp/scs-hub-sns-policy.json <<EOF\n{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"AllowEventBridgePublish\",\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"events.amazonaws.com\"},\"Action\":\"sns:Publish\",\"Resource\":\"$TOPIC_ARN\",\"Condition\":{\"ArnEquals\":{\"aws:SourceArn\":\"$RULE_ARN\"}}}]}\nEOF\naws sns set-topic-attributes --region \"$REGION\" --topic-arn \"$TOPIC_ARN\" --attribute-name Policy --attribute-value file:///tmp/scs-hub-sns-policy.json\naws events put-targets --region \"$REGION\" --rule scs-c03-hub-custom-action --targets \"Id=1,Arn=$TOPIC_ARN\" >/dev/null\naws securityhub create-automation-rule --region \"$REGION\" --rule-name scs-c03-raise-prod --rule-order 1 --rule-status ENABLED --description \"Raise active findings on resources tagged env=prod to CRITICAL\" --criteria '{\"ResourceTags\":[{\"Key\":\"env\",\"Value\":\"prod\",\"Comparison\":\"EQUALS\"}],\"RecordState\":[{\"Value\":\"ACTIVE\",\"Comparison\":\"EQUALS\"}]}' --actions '[{\"Type\":\"FINDING_FIELDS_UPDATE\",\"FindingFieldsUpdate\":{\"Severity\":{\"Label\":\"CRITICAL\"},\"Note\":{\"Text\":\"Severity raised by the scs-c03 lab rule\",\"UpdatedBy\":\"scs-c03-lab\"}}}]' --query RuleArn --output text"
+            }
+          ],
+          "verification": {
+            "description": "Confirm the custom action and the automation rule exist",
+            "command": "REGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nACT=$(aws securityhub describe-action-targets --region \"$REGION\" --query \"ActionTargets[?Name=='ScsEscalate'].Name | [0]\" --output text)\nRULE=$(aws securityhub list-automation-rules --region \"$REGION\" --query \"AutomationRulesMetadata[?RuleName=='scs-c03-raise-prod'].RuleStatus | [0]\" --output text)\necho \"Action=$ACT Rule=$RULE\"",
+            "expectContains": "Action=ScsEscalate Rule=ENABLED"
+          },
+          "hint": "Automation rules can be created only by a standalone account or the Security Hub administrator; a member account gets AccessDenied. Security Hub is enabled here without standards, so no control checks run and nothing is billed for them."
         }
       ],
       "teardownCommands": [
+        {
+          "label": "Remove the Insights, GuardDuty list and Security Hub additions (run first)",
+          "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\naws cloudtrail put-insight-selectors --trail-name scs-c03-sec-trail --insight-selectors '[]' >/dev/null 2>&1 || true\nDET_ID=$(aws guardduty list-detectors --region \"$REGION\" --query 'DetectorIds[0]' --output text 2>/dev/null || true)\nif [ -n \"$DET_ID\" ] && [ \"$DET_ID\" != \"None\" ]; then\n  for ID in $(aws guardduty list-threat-intel-sets --region \"$REGION\" --detector-id \"$DET_ID\" --query 'ThreatIntelSetIds[]' --output text); do\n    N=$(aws guardduty get-threat-intel-set --region \"$REGION\" --detector-id \"$DET_ID\" --threat-intel-set-id \"$ID\" --query Name --output text)\n    [ \"$N\" = \"scs-c03-threat-list\" ] && aws guardduty delete-threat-intel-set --region \"$REGION\" --detector-id \"$DET_ID\" --threat-intel-set-id \"$ID\" || true\n  done\n  for ID in $(aws guardduty list-ip-sets --region \"$REGION\" --detector-id \"$DET_ID\" --query 'IpSetIds[]' --output text); do\n    N=$(aws guardduty get-ip-set --region \"$REGION\" --detector-id \"$DET_ID\" --ip-set-id \"$ID\" --query Name --output text)\n    [ \"$N\" = \"scs-c03-trusted-list\" ] && aws guardduty delete-ip-set --region \"$REGION\" --detector-id \"$DET_ID\" --ip-set-id \"$ID\" || true\n  done\nfi\naws events remove-targets --region \"$REGION\" --rule scs-c03-hub-custom-action --ids 1 >/dev/null 2>&1 || true\naws events delete-rule --region \"$REGION\" --name scs-c03-hub-custom-action 2>/dev/null || true\nHUB_TOPIC=$(aws sns list-topics --region \"$REGION\" --query \"Topics[?ends_with(TopicArn, ':scs-c03-hub-actions')].TopicArn | [0]\" --output text)\n[ -n \"$HUB_TOPIC\" ] && [ \"$HUB_TOPIC\" != \"None\" ] && aws sns delete-topic --region \"$REGION\" --topic-arn \"$HUB_TOPIC\" || true\naws securityhub delete-action-target --region \"$REGION\" --action-target-arn \"arn:aws:securityhub:$REGION:$ACCOUNT_ID:action/custom/ScsEscalate\" >/dev/null 2>&1 || true\nAR=$(aws securityhub list-automation-rules --region \"$REGION\" --query \"AutomationRulesMetadata[?RuleName=='scs-c03-raise-prod'].RuleArn | [0]\" --output text 2>/dev/null || true)\n[ -n \"$AR\" ] && [ \"$AR\" != \"None\" ] && aws securityhub batch-delete-automation-rules --region \"$REGION\" --automation-rules-arns \"$AR\" >/dev/null || true\nif aws ssm get-parameter --region \"$REGION\" --name /scs-c03/securityhub-lab-enabled >/dev/null 2>&1; then\n  aws securityhub disable-security-hub --region \"$REGION\" || true\n  aws ssm delete-parameter --region \"$REGION\" --name /scs-c03/securityhub-lab-enabled || true\nfi"
+        },
         {
           "label": "Tear down SCS-C03 Lab 1.1 resources",
           "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nBUCKET=\"scs-c03-audit-$ACCOUNT_ID-$REGION\"\naws events remove-targets --region us-east-1 --rule scs-c03-iam-high-risk --ids 1 || true\naws events delete-rule --region us-east-1 --name scs-c03-iam-high-risk || true\nTOPIC_ARN=$(aws sns list-topics --region us-east-1 --query \"Topics[?ends_with(TopicArn, ':scs-c03-sec-alerts')].TopicArn | [0]\" --output text)\n[ -n \"$TOPIC_ARN\" ] && [ \"$TOPIC_ARN\" != \"None\" ] && aws sns delete-topic --region us-east-1 --topic-arn \"$TOPIC_ARN\" || true\naws cloudtrail delete-trail --name scs-c03-sec-trail || true\naws s3 rb \"s3://$BUCKET\" --force || true\nDET_ID=$(aws ssm get-parameter --region \"$REGION\" --name /scs-c03/guardduty-lab-detector --query Parameter.Value --output text 2>/dev/null || true)\nif [ -n \"$DET_ID\" ] && [ \"$DET_ID\" != \"None\" ]; then\n  aws guardduty delete-detector --region \"$REGION\" --detector-id \"$DET_ID\" || true\n  aws ssm delete-parameter --region \"$REGION\" --name /scs-c03/guardduty-lab-detector || true\nfi\naws events remove-targets --region \"$REGION\" --rule scs-c03-guardduty-high --ids 1 || true\naws events delete-rule --region \"$REGION\" --name scs-c03-guardduty-high || true\nGD_TOPIC=$(aws sns list-topics --region \"$REGION\" --query \"Topics[?ends_with(TopicArn, ':scs-c03-gd-alerts')].TopicArn | [0]\" --output text)\n[ -n \"$GD_TOPIC\" ] && [ \"$GD_TOPIC\" != \"None\" ] && aws sns delete-topic --region \"$REGION\" --topic-arn \"$GD_TOPIC\" || true\nrm -f /tmp/scs-gd-sns-policy.json"
@@ -1071,15 +1133,21 @@
       "id": "scs-lab-1.2-ocsf-security-log-correlation",
       "domainId": "scs-domain-1",
       "number": "1.2",
-      "title": "OCSF Security Log Normalization, CloudWatch Logs Insights & Anomaly Alerting",
-      "summary": "Ingest Open Cybersecurity Schema Framework (OCSF) Security Finding events into a KMS-ready CloudWatch Logs group, configure a metric filter + CloudWatch Alarm for Critical/High findings, and run a Logs Insights correlation query to isolate affected principals.",
-      "estimatedMinutes": 25,
-      "estimatedCost": "$0.00 (CloudWatch Logs + 1 Metric Alarm within Free Tier)",
+      "title": "OCSF Log Normalization, Analysis, Forwarding to S3 & Anomaly Alerting",
+      "summary": "Ingest OCSF-shaped findings into CloudWatch Logs, alarm on them, forward the high-severity ones through a subscription filter and Data Firehose to a lifecycle-managed S3 archive, and add Contributor Insights and anomaly detection.",
+      "estimatedMinutes": 40,
+      "estimatedCost": "$0.00–$0.05 (Firehose and S3 at lab volume; Contributor Insights rule pro-rated until teardown)",
       "taskIds": [
+        "1.1.3",
+        "1.1.4",
+        "1.2.3",
         "1.2.4",
         "1.2.5"
       ],
       "skillIds": [
+        "Skill 1.1.3",
+        "Skill 1.1.4",
+        "Skill 1.2.3",
         "Skill 1.2.4",
         "Skill 1.2.5"
       ],
@@ -1087,7 +1155,10 @@
       "objectives": [
         "Create a dedicated security log group with explicit retention for OCSF-normalized security findings.",
         "Create a CloudWatch Logs metric filter matching OCSF High/Critical findings (severity_id >= 4) and wire an alarm.",
-        "Ingest synthetic OCSF events and query them with CloudWatch Logs Insights to correlate actor identity and target resource."
+        "Ingest synthetic OCSF events and query them with CloudWatch Logs Insights to correlate actor identity and target resource.",
+        "Forward matching log events to S3 with a subscription filter and Amazon Data Firehose, using a separate role for each hop.",
+        "Apply an S3 lifecycle rule that archives and then expires stored logs.",
+        "Rank the principals behind high-severity events with Contributor Insights and alarm on an anomaly detection band."
       ],
       "examSignals": [
         "Normalize multi-account CloudTrail, VPC Flow Logs, Route 53, and third-party security telemetry into Parquet/OCSF -> Amazon Security Lake.",
@@ -1111,9 +1182,51 @@
             "command": "LG=\"/aws/security/scs-c03-ocsf\"\nMF=$(aws logs describe-metric-filters --log-group-name \"$LG\" --filter-name-prefix scs-c03-ocsf-high-crit --query \"metricFilters[0].filterName\" --output text)\nALM=$(aws cloudwatch describe-alarms --alarm-names scs-c03-ocsf-high-crit-alarm --query \"MetricAlarms[0].AlarmName\" --output text)\nEV=$(aws logs get-log-events --log-group-name \"$LG\" --log-stream-name findings-stream --limit 5 --output json | jq -r '.events[].message' | grep -c \"compromised-ci-role\")\n[ \"$MF\" = \"scs-c03-ocsf-high-crit\" ] && [ \"$ALM\" = \"scs-c03-ocsf-high-crit-alarm\" ] && [ \"$EV\" -ge 1 ] && echo \"OCSF_CORRELATION_VERIFIED\"",
             "expectContains": "OCSF_CORRELATION_VERIFIED"
           }
+        },
+        {
+          "id": "scs-1.2-step-2",
+          "title": "Forward High-Severity Events Through a Subscription Filter and Firehose to S3",
+          "explanation": "A log group is a poor long-term archive and other accounts cannot query it easily. A subscription filter copies matching events, as they arrive, to a destination such as Amazon Data Firehose, which batches them into S3 where lifecycle rules, Athena and a data lake can take over. Two roles are involved and they are a common exam trap: CloudWatch Logs assumes one to write to Firehose, and Firehose assumes another to write to the bucket.",
+          "commands": [
+            {
+              "label": "Create the archive bucket, both roles, the Firehose stream and the subscription filter",
+              "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nLG=\"/aws/security/scs-c03-ocsf\"\nLOGB=\"scs-c03-logarchive-$ACCOUNT_ID-$REGION\"\naws s3api create-bucket --bucket \"$LOGB\" --region \"$REGION\" $([ \"$REGION\" = \"us-east-1\" ] || echo \"--create-bucket-configuration LocationConstraint=$REGION\") >/dev/null\naws s3api put-public-access-block --bucket \"$LOGB\" --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true\naws s3api put-bucket-lifecycle-configuration --bucket \"$LOGB\" --lifecycle-configuration '{\"Rules\":[{\"ID\":\"archive-then-expire\",\"Status\":\"Enabled\",\"Filter\":{\"Prefix\":\"ocsf/\"},\"Transitions\":[{\"Days\":90,\"StorageClass\":\"GLACIER\"}],\"Expiration\":{\"Days\":365}}]}'\ncat > /tmp/scs-fh-trust.json <<EOF\n{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"firehose.amazonaws.com\"},\"Action\":\"sts:AssumeRole\",\"Condition\":{\"StringEquals\":{\"sts:ExternalId\":\"$ACCOUNT_ID\"}}}]}\nEOF\naws iam create-role --role-name scs-c03-firehose-s3-role --assume-role-policy-document file:///tmp/scs-fh-trust.json >/dev/null 2>&1 || true\ncat > /tmp/scs-fh-policy.json <<EOF\n{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:AbortMultipartUpload\",\"s3:GetBucketLocation\",\"s3:ListBucket\",\"s3:ListBucketMultipartUploads\",\"s3:PutObject\"],\"Resource\":[\"arn:aws:s3:::$LOGB\",\"arn:aws:s3:::$LOGB/*\"]}]}\nEOF\naws iam put-role-policy --role-name scs-c03-firehose-s3-role --policy-name WriteArchive --policy-document file:///tmp/scs-fh-policy.json\ncat > /tmp/scs-cwl-trust.json <<EOF\n{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"logs.amazonaws.com\"},\"Action\":\"sts:AssumeRole\",\"Condition\":{\"StringLike\":{\"aws:SourceArn\":\"arn:aws:logs:$REGION:$ACCOUNT_ID:*\"}}}]}\nEOF\naws iam create-role --role-name scs-c03-cwl-firehose-role --assume-role-policy-document file:///tmp/scs-cwl-trust.json >/dev/null 2>&1 || true\ncat > /tmp/scs-cwl-policy.json <<EOF\n{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"firehose:PutRecord\",\"firehose:PutRecordBatch\"],\"Resource\":\"arn:aws:firehose:$REGION:$ACCOUNT_ID:deliverystream/scs-c03-sec-logs\"}]}\nEOF\naws iam put-role-policy --role-name scs-c03-cwl-firehose-role --policy-name PutToFirehose --policy-document file:///tmp/scs-cwl-policy.json\nsleep 15\naws firehose create-delivery-stream --region \"$REGION\" --delivery-stream-name scs-c03-sec-logs --delivery-stream-type DirectPut --extended-s3-destination-configuration \"RoleARN=arn:aws:iam::$ACCOUNT_ID:role/scs-c03-firehose-s3-role,BucketARN=arn:aws:s3:::$LOGB,Prefix=ocsf/,ErrorOutputPrefix=errors/,BufferingHints={SizeInMBs=1,IntervalInSeconds=60},CompressionFormat=UNCOMPRESSED\" >/dev/null\nfor i in $(seq 1 30); do\n  ST=$(aws firehose describe-delivery-stream --region \"$REGION\" --delivery-stream-name scs-c03-sec-logs --query DeliveryStreamDescription.DeliveryStreamStatus --output text)\n  [ \"$ST\" = \"ACTIVE\" ] && break; sleep 10\ndone\naws logs put-subscription-filter --region \"$REGION\" --log-group-name \"$LG\" --filter-name scs-c03-high-to-firehose --filter-pattern '{ $.severity_id >= 4 }' --destination-arn \"arn:aws:firehose:$REGION:$ACCOUNT_ID:deliverystream/scs-c03-sec-logs\" --role-arn \"arn:aws:iam::$ACCOUNT_ID:role/scs-c03-cwl-firehose-role\"\nTS=$(($(date +%s)*1000))\nMSG='{\"class_uid\":3002,\"activity_id\":1,\"severity_id\":4,\"severity\":\"High\",\"actor\":{\"user\":{\"name\":\"batch-export-role\"}},\"src_endpoint\":{\"ip\":\"198.51.100.23\"},\"finding_info\":{\"title\":\"Repeated failed console sign-in\"}}'\njq -n --argjson ts \"$TS\" --arg msg \"$MSG\" '[{timestamp:$ts,message:$msg}]' > ./scs-c03-ocsf-events.json\naws logs put-log-events --region \"$REGION\" --log-group-name \"$LG\" --log-stream-name findings-stream --log-events file://./scs-c03-ocsf-events.json >/dev/null\necho \"FORWARDING_CONFIGURED stream=$ST\""
+            },
+            {
+              "label": "Check delivery (wait about 2 minutes first)",
+              "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\naws s3 ls \"s3://scs-c03-logarchive-$ACCOUNT_ID-$REGION/ocsf/\" --recursive\naws cloudwatch get-metric-statistics --region \"$REGION\" --namespace AWS/Firehose --metric-name DeliveryToS3.Success --dimensions Name=DeliveryStreamName,Value=scs-c03-sec-logs --start-time \"$(date -u -d '-15 minutes' +%Y-%m-%dT%H:%M:%SZ)\" --end-time \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\" --period 300 --statistics Average --query \"Datapoints[].Average\" --output text"
+            }
+          ],
+          "verification": {
+            "description": "Confirm the subscription filter exists and the stream is active",
+            "command": "REGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nF=$(aws logs describe-subscription-filters --region \"$REGION\" --log-group-name /aws/security/scs-c03-ocsf --query \"subscriptionFilters[0].filterName\" --output text)\nS=$(aws firehose describe-delivery-stream --region \"$REGION\" --delivery-stream-name scs-c03-sec-logs --query DeliveryStreamDescription.DeliveryStreamStatus --output text)\necho \"Filter=$F Stream=$S\"",
+            "expectContains": "Filter=scs-c03-high-to-firehose Stream=ACTIVE"
+          },
+          "hint": "CloudWatch Logs gzips what it sends to Firehose, so the objects in S3 are compressed even though the stream says UNCOMPRESSED. An average of 1 for DeliveryToS3.Success means every delivery attempt worked; a value below 1 points at the Firehose role or the bucket policy."
+        },
+        {
+          "id": "scs-1.2-step-3",
+          "title": "Rank Offenders with Contributor Insights and Alarm on an Anomaly Band",
+          "explanation": "A fixed threshold answers \"did it exceed 5?\". Two other tools answer better questions. Contributor Insights reads the log group and keeps a ranked list of who is producing the events, such as the principal behind most high-severity findings. Anomaly detection learns the metric's normal range and alarms when the value leaves that band, which suits signals whose normal level changes through the day.",
+          "commands": [
+            {
+              "label": "Create the Contributor Insights rule, the anomaly detector and its alarm",
+              "command": "REGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\ncat > /tmp/scs-ci-rule.json <<'EOF'\n{\"Schema\":{\"Name\":\"CloudWatchLogRule\",\"Version\":1},\"LogGroupNames\":[\"/aws/security/scs-c03-ocsf\"],\"LogFormat\":\"JSON\",\"Contribution\":{\"Keys\":[\"$.actor.user.name\"],\"Filters\":[{\"Match\":\"$.severity_id\",\"GreaterThan\":3}]},\"AggregateOn\":\"Count\"}\nEOF\naws cloudwatch put-insight-rule --region \"$REGION\" --rule-name scs-c03-top-actors --rule-state ENABLED --rule-definition file:///tmp/scs-ci-rule.json\naws cloudwatch put-anomaly-detector --region \"$REGION\" --single-metric-anomaly-detector Namespace=Askesis/SCS,MetricName=OcsfHighCritFindings,Stat=Sum\naws cloudwatch put-metric-alarm --region \"$REGION\" --alarm-name scs-c03-ocsf-anomaly --comparison-operator GreaterThanUpperThreshold --evaluation-periods 1 --threshold-metric-id band --treat-missing-data notBreaching --metrics '[{\"Id\":\"m1\",\"MetricStat\":{\"Metric\":{\"Namespace\":\"Askesis/SCS\",\"MetricName\":\"OcsfHighCritFindings\"},\"Period\":300,\"Stat\":\"Sum\"},\"ReturnData\":true},{\"Id\":\"band\",\"Expression\":\"ANOMALY_DETECTION_BAND(m1, 2)\",\"Label\":\"Expected range\",\"ReturnData\":true}]'\necho \"ANOMALY_ALARM_CREATED\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm the rule is enabled and the anomaly alarm exists",
+            "command": "REGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nR=$(aws cloudwatch describe-insight-rules --region \"$REGION\" --query \"InsightRules[?Name=='scs-c03-top-actors'].State | [0]\" --output text)\nA=$(aws cloudwatch describe-alarms --region \"$REGION\" --alarm-names scs-c03-ocsf-anomaly --query \"MetricAlarms[0].ThresholdMetricId\" --output text)\necho \"Rule=$R Band=$A\"",
+            "expectContains": "Rule=ENABLED Band=band"
+          },
+          "hint": "The alarm stays in INSUFFICIENT_DATA until the detector has trained on enough history; that is expected in a short lab. Contributor Insights only counts events that arrive after the rule is created."
         }
       ],
       "teardownCommands": [
+        {
+          "label": "Delete the forwarding path, Contributor Insights rule and anomaly alarm (run first)",
+          "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\naws logs delete-subscription-filter --region \"$REGION\" --log-group-name /aws/security/scs-c03-ocsf --filter-name scs-c03-high-to-firehose 2>/dev/null || true\naws firehose delete-delivery-stream --region \"$REGION\" --delivery-stream-name scs-c03-sec-logs >/dev/null 2>&1 || true\naws iam delete-role-policy --role-name scs-c03-cwl-firehose-role --policy-name PutToFirehose 2>/dev/null || true\naws iam delete-role --role-name scs-c03-cwl-firehose-role 2>/dev/null || true\naws iam delete-role-policy --role-name scs-c03-firehose-s3-role --policy-name WriteArchive 2>/dev/null || true\naws iam delete-role --role-name scs-c03-firehose-s3-role 2>/dev/null || true\naws s3 rb \"s3://scs-c03-logarchive-$ACCOUNT_ID-$REGION\" --force 2>/dev/null || true\naws cloudwatch delete-alarms --region \"$REGION\" --alarm-names scs-c03-ocsf-anomaly || true\naws cloudwatch delete-anomaly-detector --region \"$REGION\" --single-metric-anomaly-detector Namespace=Askesis/SCS,MetricName=OcsfHighCritFindings,Stat=Sum 2>/dev/null || true\naws cloudwatch delete-insight-rules --region \"$REGION\" --rule-names scs-c03-top-actors >/dev/null 2>&1 || true"
+        },
         {
           "label": "Delete CloudWatch Alarm, Metric Filter & OCSF Log Group",
           "command": "aws cloudwatch delete-alarms --alarm-names scs-c03-ocsf-high-crit-alarm || true\naws logs delete-metric-filter --log-group-name /aws/security/scs-c03-ocsf --filter-name scs-c03-ocsf-high-crit || true\naws logs delete-log-group --log-group-name /aws/security/scs-c03-ocsf || true\nrm -f ./scs-c03-ocsf-events.json"
@@ -1287,7 +1400,7 @@
       "number": "1.3",
       "title": "VPC Flow Logs, Route 53 Query Logging & Log Delivery Troubleshooting",
       "summary": "Configure VPC Flow Logs and Route 53 Resolver query logging to CloudWatch Logs, create a resource health-check alarm, and diagnose/remediate IAM log-delivery permission failures.",
-      "estimatedMinutes": 20,
+      "estimatedMinutes": 30,
       "estimatedCost": "$0.00 (Free Tier / < $0.01)",
       "taskIds": [
         "1.1.2",
@@ -1305,7 +1418,8 @@
       "objectives": [
         "Create an isolated VPC and attach a VPC Flow Log delivering ALL traffic metadata to CloudWatch Logs.",
         "Configure a Route 53 Resolver Query Logging Config associated with the VPC for DNS exfiltration detection.",
-        "Inspect delivery status and simulate/remediate a missing IAM log-delivery permission using IAM Policy Simulator."
+        "Inspect delivery status and simulate/remediate a missing IAM log-delivery permission using IAM Policy Simulator.",
+        "Diagnose four causes of missing logs: retention, filter patterns, a delivery role without permission, and a function role missing CloudWatch Logs or X-Ray actions."
       ],
       "steps": [
         {
@@ -1339,12 +1453,125 @@
             "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=$(aws configure get region || echo us-east-1)\nDEC=$(aws iam simulate-principal-policy --policy-source-arn \"arn:aws:iam::${ACCOUNT_ID}:role/scs-c03-flowlogs-role\" --action-names logs:PutLogEvents --resource-arns \"arn:aws:logs:${REGION}:${ACCOUNT_ID}:log-group:/scs-c03/vpc-flow-logs:*\" --query \"EvaluationResults[0].EvalDecision\" --output text)\nALM=$(aws cloudwatch describe-alarms --alarm-names scs-c03-flowlog-delivery-health --query \"MetricAlarms[0].AlarmName\" --output text)\necho \"Decision=$DEC Alarm=$ALM\"",
             "expectContains": "Decision=allowed Alarm=scs-c03-flowlog-delivery-health"
           }
+        },
+        {
+          "id": "scs-1.3-step-3",
+          "title": "Break and Fix Log Delivery Four Ways",
+          "explanation": "Missing logs usually come down to one of four causes, and each has a quick test. (1) Retention deleted them: read the log group's retention. (2) A filter pattern matches nothing: test the pattern against a sample line before blaming the pipeline. (3) The delivery role lost its permission: simulate the exact action. (4) A function's role never had the three CloudWatch Logs permissions: simulate the policy before deploying it. Check identity permissions first, then configuration.",
+          "commands": [
+            {
+              "label": "Case 1: retention too short",
+              "command": "aws logs put-retention-policy --log-group-name /scs-c03/vpc-flow-logs --retention-in-days 1\naws logs describe-log-groups --log-group-name-prefix /scs-c03/vpc-flow-logs --query \"logGroups[0].retentionInDays\" --output text\necho \"Yesterday's traffic is already gone at 1 day. Restoring the 7-day policy.\"\naws logs put-retention-policy --log-group-name /scs-c03/vpc-flow-logs --retention-in-days 7"
+            },
+            {
+              "label": "Case 2: a filter pattern that matches nothing",
+              "command": "LINE='2 123456789012 eni-0a1b2c3d 198.51.100.23 10.61.1.10 44321 22 6 3 180 1700000000 1700000060 REJECT OK'\necho \"Wrong pattern (JSON syntax against a space-delimited record):\"\naws logs test-metric-filter --filter-pattern '{ $.action = \"REJECT\" }' --log-event-messages \"$LINE\" --query \"length(matches)\" --output text\necho \"Right pattern (space-delimited fields):\"\naws logs test-metric-filter --filter-pattern '[version, account, eni, source, destination, srcport, destport=22, protocol, packets, bytes, start, end, action=\"REJECT\", status]' --log-event-messages \"$LINE\" --query \"length(matches)\" --output text"
+            },
+            {
+              "label": "Case 3: the delivery role lost its policy",
+              "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=$(aws configure get region || echo us-east-1)\nROLE=\"arn:aws:iam::${ACCOUNT_ID}:role/scs-c03-flowlogs-role\"\nRES=\"arn:aws:logs:${REGION}:${ACCOUNT_ID}:log-group:/scs-c03/vpc-flow-logs:*\"\naws iam get-role-policy --role-name scs-c03-flowlogs-role --policy-name DeliverFlowLogs --query PolicyDocument --output json > /tmp/scs-flow-policy-backup.json\naws iam delete-role-policy --role-name scs-c03-flowlogs-role --policy-name DeliverFlowLogs\nsleep 5\necho \"Broken: $(aws iam simulate-principal-policy --policy-source-arn \"$ROLE\" --action-names logs:PutLogEvents --resource-arns \"$RES\" --query \"EvaluationResults[0].EvalDecision\" --output text)\"\naws iam put-role-policy --role-name scs-c03-flowlogs-role --policy-name DeliverFlowLogs --policy-document file:///tmp/scs-flow-policy-backup.json\nsleep 5\necho \"Fixed: $(aws iam simulate-principal-policy --policy-source-arn \"$ROLE\" --action-names logs:PutLogEvents --resource-arns \"$RES\" --query \"EvaluationResults[0].EvalDecision\" --output text)\""
+            },
+            {
+              "label": "Case 4: a Lambda role that cannot create its log group",
+              "command": "aws iam simulate-custom-policy --policy-input-list '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"logs:CreateLogStream\",\"logs:PutLogEvents\"],\"Resource\":\"*\"}]}' --action-names logs:CreateLogGroup logs:CreateLogStream logs:PutLogEvents xray:PutTraceSegments --query \"EvaluationResults[].{Action:EvalActionName,Decision:EvalDecision}\" --output table\necho \"implicitDeny on logs:CreateLogGroup: the function runs but its log group is never created unless someone pre-creates it. implicitDeny on xray:PutTraceSegments: active tracing is on but no traces arrive.\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm retention is back to 7 days and the delivery role can write again",
+            "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=$(aws configure get region || echo us-east-1)\nRET=$(aws logs describe-log-groups --log-group-name-prefix /scs-c03/vpc-flow-logs --query \"logGroups[0].retentionInDays\" --output text)\nDEC=$(aws iam simulate-principal-policy --policy-source-arn \"arn:aws:iam::${ACCOUNT_ID}:role/scs-c03-flowlogs-role\" --action-names logs:PutLogEvents --resource-arns \"arn:aws:logs:${REGION}:${ACCOUNT_ID}:log-group:/scs-c03/vpc-flow-logs:*\" --query \"EvaluationResults[0].EvalDecision\" --output text)\necho \"Retention=$RET Role=$DEC\"",
+            "expectContains": "Retention=7 Role=allowed"
+          },
+          "hint": "If Case 3 is interrupted after the delete, re-run Step 1: it recreates the DeliverFlowLogs policy. Nothing in this step creates a billable resource."
         }
       ],
       "teardownCommands": [
         {
           "label": "Delete Flow Logs, Resolver Query Log, VPC, alarm, log groups, and IAM role",
           "command": "VPC_ID=$(aws ec2 describe-vpcs --filters Name=tag:Name,Values=scs-c03-telemetry-vpc --query \"Vpcs[0].VpcId\" --output text 2>/dev/null || true)\nQLC_ID=$(aws route53resolver list-resolver-query-log-configs --filters Name=Name,Values=scs-c03-dns-qlog --query \"ResolverQueryLogConfigs[0].Id\" --output text 2>/dev/null || true)\nif [ -n \"$VPC_ID\" ] && [ \"$VPC_ID\" != \"None\" ]; then\n  FL_IDS=$(aws ec2 describe-flow-logs --filter Name=resource-id,Values=\"$VPC_ID\" --query \"FlowLogs[].FlowLogId\" --output text 2>/dev/null || true)\n  [ -n \"$FL_IDS\" ] && aws ec2 delete-flow-logs --flow-log-ids $FL_IDS >/dev/null 2>&1 || true\n  [ -n \"$QLC_ID\" ] && [ \"$QLC_ID\" != \"None\" ] && aws route53resolver disassociate-resolver-query-log-config --resolver-query-log-config-id \"$QLC_ID\" --resource-id \"$VPC_ID\" >/dev/null 2>&1 || true\n  sleep 3\n  aws ec2 delete-vpc --vpc-id \"$VPC_ID\" >/dev/null 2>&1 || true\nfi\n[ -n \"$QLC_ID\" ] && [ \"$QLC_ID\" != \"None\" ] && aws route53resolver delete-resolver-query-log-config --resolver-query-log-config-id \"$QLC_ID\" >/dev/null 2>&1 || true\naws cloudwatch delete-alarms --alarm-names scs-c03-flowlog-delivery-health >/dev/null 2>&1 || true\naws logs delete-log-group --log-group-name /scs-c03/vpc-flow-logs >/dev/null 2>&1 || true\naws logs delete-log-group --log-group-name /scs-c03/dns-query-logs >/dev/null 2>&1 || true\naws iam delete-role-policy --role-name scs-c03-flowlogs-role --policy-name DeliverFlowLogs >/dev/null 2>&1 || true\naws iam delete-role --role-name scs-c03-flowlogs-role >/dev/null 2>&1 || true\nrm -f /tmp/scs-flow-trust.json /tmp/scs-flow-policy.json"
+        }
+      ]
+    },
+    {
+      "id": "scs-lab-1.4-edge-application-logging",
+      "domainId": "scs-domain-1",
+      "number": "1.4",
+      "title": "Edge & Application Logging: API Gateway Access Logs, X-Ray and AWS WAF",
+      "summary": "Put a mock REST API behind an AWS WAF web ACL and turn on the three telemetry sources an investigator needs at the application edge: API Gateway access logs, X-Ray tracing and WAF logs with a redacted header.",
+      "estimatedMinutes": 30,
+      "estimatedCost": "$0.01–$0.10 (web ACL and one rule are pro-rated hourly; tear down the same day)",
+      "taskIds": [
+        "1.2.2",
+        "1.2.6",
+        "1.3.1"
+      ],
+      "skillIds": [
+        "Skill 1.2.2",
+        "Skill 1.2.6",
+        "Skill 1.3.1"
+      ],
+      "architectureDiagram": "┌────────┐  HTTPS  ┌───────────────┐      ┌──────────────────────────┐\n│ Client │ ──────► │ AWS WAF       │ ───► │ aws-waf-logs-scs-c03     │\n└────────┘         │ web ACL       │      └──────────────────────────┘\n                   └───────┬───────┘\n                           ▼\n                   ┌───────────────┐      ┌──────────────────────────┐\n                   │ API Gateway   │ ───► │ /scs-c03/apigw-access    │\n                   │ stage \"lab\"   │      └──────────────────────────┘\n                   │ (mock GET /)  │ ───► X-Ray traces\n                   └───────────────┘",
+      "objectives": [
+        "Enable API Gateway stage access logging and X-Ray tracing, including the account-level CloudWatch role it depends on.",
+        "Attach a web ACL and send its logs to a correctly named log group with a sensitive header redacted.",
+        "Generate traffic and read the same requests in all three sources."
+      ],
+      "steps": [
+        {
+          "id": "scs-1.4-step-1",
+          "title": "Create a Mock API with Access Logging and X-Ray Tracing",
+          "explanation": "API Gateway keeps two kinds of logs. Execution logs describe what the service did internally; access logs record one line per request in a format you define. Both need an account-level IAM role that lets API Gateway write to CloudWatch Logs, and logging is switched on per stage, never per API. Forgetting either is the usual reason an API produces no logs.",
+          "commands": [
+            {
+              "label": "Create the API, the account log role if none is set, and enable stage logging and tracing",
+              "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nCUR=$(aws apigateway get-account --region \"$REGION\" --query cloudwatchRoleArn --output text)\nif [ -z \"$CUR\" ] || [ \"$CUR\" = \"None\" ]; then\n  aws iam create-role --role-name scs-c03-apigw-logs-role --assume-role-policy-document '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"apigateway.amazonaws.com\"},\"Action\":\"sts:AssumeRole\"}]}' >/dev/null\n  aws iam attach-role-policy --role-name scs-c03-apigw-logs-role --policy-arn arn:aws:iam::aws:policy/service-role/AmazonAPIGatewayPushToCloudWatchLogs\n  sleep 15\n  aws apigateway update-account --region \"$REGION\" --patch-operations op=replace,path=/cloudwatchRoleArn,value=\"arn:aws:iam::$ACCOUNT_ID:role/scs-c03-apigw-logs-role\" >/dev/null\n  aws ssm put-parameter --region \"$REGION\" --name /scs-c03/apigw-lab-account-role --value true --type String --overwrite >/dev/null\n  echo \"Set the account CloudWatch role for API Gateway\"\nelse\n  echo \"Account already has a CloudWatch role for API Gateway: $CUR\"\nfi\naws logs create-log-group --region \"$REGION\" --log-group-name /scs-c03/apigw-access 2>/dev/null || true\naws logs put-retention-policy --region \"$REGION\" --log-group-name /scs-c03/apigw-access --retention-in-days 7\nAPI_ID=$(aws apigateway create-rest-api --region \"$REGION\" --name scs-c03-logging-api --endpoint-configuration types=REGIONAL --query id --output text)\nROOT=$(aws apigateway get-resources --region \"$REGION\" --rest-api-id \"$API_ID\" --query 'items[0].id' --output text)\naws apigateway put-method --region \"$REGION\" --rest-api-id \"$API_ID\" --resource-id \"$ROOT\" --http-method GET --authorization-type NONE >/dev/null\naws apigateway put-integration --region \"$REGION\" --rest-api-id \"$API_ID\" --resource-id \"$ROOT\" --http-method GET --type MOCK --request-templates '{\"application/json\":\"{\\\"statusCode\\\": 200}\"}' >/dev/null\naws apigateway put-method-response --region \"$REGION\" --rest-api-id \"$API_ID\" --resource-id \"$ROOT\" --http-method GET --status-code 200 >/dev/null\naws apigateway put-integration-response --region \"$REGION\" --rest-api-id \"$API_ID\" --resource-id \"$ROOT\" --http-method GET --status-code 200 --response-templates '{\"application/json\":\"{\\\"ok\\\": true}\"}' >/dev/null\naws apigateway create-deployment --region \"$REGION\" --rest-api-id \"$API_ID\" --stage-name lab >/dev/null\ncat > /tmp/scs-apigw-patch.json <<EOF\n[\n  {\"op\":\"replace\",\"path\":\"/accessLogSettings/destinationArn\",\"value\":\"arn:aws:logs:$REGION:$ACCOUNT_ID:log-group:/scs-c03/apigw-access\"},\n  {\"op\":\"replace\",\"path\":\"/accessLogSettings/format\",\"value\":\"{\\\"requestId\\\":\\\"\\$context.requestId\\\",\\\"ip\\\":\\\"\\$context.identity.sourceIp\\\",\\\"method\\\":\\\"\\$context.httpMethod\\\",\\\"path\\\":\\\"\\$context.resourcePath\\\",\\\"status\\\":\\\"\\$context.status\\\",\\\"wafStatus\\\":\\\"\\$context.wafResponseCode\\\"}\"},\n  {\"op\":\"replace\",\"path\":\"/tracingEnabled\",\"value\":\"true\"}\n]\nEOF\naws apigateway update-stage --region \"$REGION\" --rest-api-id \"$API_ID\" --stage-name lab --patch-operations file:///tmp/scs-apigw-patch.json >/dev/null\necho \"API https://$API_ID.execute-api.$REGION.amazonaws.com/lab\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm the stage has an access-log destination and tracing enabled",
+            "command": "REGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nAPI_ID=$(aws apigateway get-rest-apis --region \"$REGION\" --query \"items[?name=='scs-c03-logging-api'].id | [0]\" --output text)\naws apigateway get-stage --region \"$REGION\" --rest-api-id \"$API_ID\" --stage-name lab --query \"join(' ', [join('=', ['Tracing', to_string(tracingEnabled)]), accessLogSettings.destinationArn])\" --output text",
+            "expectContains": "Tracing=true"
+          },
+          "hint": "The account CloudWatch role is one setting per Region shared by every API. The lab sets it only when it is empty and records that in Parameter Store so the teardown can put it back."
+        },
+        {
+          "id": "scs-1.4-step-2",
+          "title": "Attach a Web ACL and Log It with a Redacted Header",
+          "explanation": "AWS WAF logs every inspected request, including the rule that matched and the action taken. The destination can be a CloudWatch Logs group, an S3 bucket or a Firehose stream, and in every case its name must begin with aws-waf-logs- or the call is rejected. Request headers can carry credentials, so redact fields such as Authorization before they reach the log.",
+          "commands": [
+            {
+              "label": "Create a rate-limiting web ACL, associate it with the stage and enable logging",
+              "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nAPI_ID=$(aws apigateway get-rest-apis --region \"$REGION\" --query \"items[?name=='scs-c03-logging-api'].id | [0]\" --output text)\naws logs create-log-group --region \"$REGION\" --log-group-name aws-waf-logs-scs-c03 2>/dev/null || true\naws logs put-retention-policy --region \"$REGION\" --log-group-name aws-waf-logs-scs-c03 --retention-in-days 7\ncat > /tmp/scs-waf-rules.json <<'EOF'\n[{\"Name\":\"rate-limit-per-ip\",\"Priority\":0,\"Statement\":{\"RateBasedStatement\":{\"Limit\":100,\"AggregateKeyType\":\"IP\"}},\"Action\":{\"Block\":{}},\"VisibilityConfig\":{\"SampledRequestsEnabled\":true,\"CloudWatchMetricsEnabled\":true,\"MetricName\":\"scs-c03-rate-limit\"}}]\nEOF\nACL_ARN=$(aws wafv2 create-web-acl --region \"$REGION\" --name scs-c03-api-acl --scope REGIONAL --default-action Allow={} --rules file:///tmp/scs-waf-rules.json --visibility-config SampledRequestsEnabled=true,CloudWatchMetricsEnabled=true,MetricName=scs-c03-api-acl --query Summary.ARN --output text)\nfor i in 1 2 3 4 5 6; do\n  aws wafv2 associate-web-acl --region \"$REGION\" --web-acl-arn \"$ACL_ARN\" --resource-arn \"arn:aws:apigateway:$REGION::/restapis/$API_ID/stages/lab\" && break\n  sleep 10\ndone\ncat > /tmp/scs-waf-logging.json <<EOF\n{\"ResourceArn\":\"$ACL_ARN\",\"LogDestinationConfigs\":[\"arn:aws:logs:$REGION:$ACCOUNT_ID:log-group:aws-waf-logs-scs-c03\"],\"RedactedFields\":[{\"SingleHeader\":{\"Name\":\"authorization\"}}]}\nEOF\naws wafv2 put-logging-configuration --region \"$REGION\" --logging-configuration file:///tmp/scs-waf-logging.json --query \"LoggingConfiguration.LogDestinationConfigs[0]\" --output text"
+            }
+          ],
+          "verification": {
+            "description": "Confirm the web ACL logs to the aws-waf-logs- group and redacts one field",
+            "command": "REGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nACL_ARN=$(aws wafv2 list-web-acls --region \"$REGION\" --scope REGIONAL --query \"WebACLs[?Name=='scs-c03-api-acl'].ARN | [0]\" --output text)\nN=$(aws wafv2 get-logging-configuration --region \"$REGION\" --resource-arn \"$ACL_ARN\" --query \"length(LoggingConfiguration.RedactedFields)\" --output text)\nDEST=$(aws wafv2 get-logging-configuration --region \"$REGION\" --resource-arn \"$ACL_ARN\" --query \"LoggingConfiguration.LogDestinationConfigs[0]\" --output text)\necho \"Redacted=$N Dest=${DEST##*:}\"",
+            "expectContains": "Redacted=1 Dest=aws-waf-logs-scs-c03"
+          },
+          "hint": "A new web ACL can take up to a minute before it can be associated, which is why the command retries. Use --scope CLOUDFRONT and us-east-1 only when the ACL protects a CloudFront distribution."
+        },
+        {
+          "id": "scs-1.4-step-3",
+          "title": "Send Requests and Read Them in All Three Sources",
+          "explanation": "The point of logging at several layers is correlation. The same request appears in the WAF log with the action WAF took, in the API Gateway access log with the status the client received, and in X-Ray as a trace with timing. If a request is in the WAF log but not the access log, WAF blocked it before it reached the API.",
+          "commands": [
+            {
+              "label": "Call the API five times, one with an Authorization header, then query the logs and traces",
+              "command": "REGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nAPI_ID=$(aws apigateway get-rest-apis --region \"$REGION\" --query \"items[?name=='scs-c03-logging-api'].id | [0]\" --output text)\nURL=\"https://$API_ID.execute-api.$REGION.amazonaws.com/lab\"\nfor i in 1 2 3 4; do curl -s -o /dev/null -w \"%{http_code}\\n\" \"$URL\"; done\ncurl -s -o /dev/null -w \"%{http_code}\\n\" -H \"Authorization: Bearer lab-secret-value\" \"$URL\"\necho \"Waiting 60 seconds for delivery...\"; sleep 60\necho \"--- API Gateway access log\"\naws logs filter-log-events --region \"$REGION\" --log-group-name /scs-c03/apigw-access --limit 3 --query \"events[].message\" --output text\necho \"--- WAF log: action and whether the secret survived\"\naws logs filter-log-events --region \"$REGION\" --log-group-name aws-waf-logs-scs-c03 --limit 5 --query \"events[].message\" --output text | grep -c '\"action\":\"ALLOW\"' || true\naws logs filter-log-events --region \"$REGION\" --log-group-name aws-waf-logs-scs-c03 --filter-pattern '\"lab-secret-value\"' --query \"length(events)\" --output text\necho \"--- X-Ray traces in the last 10 minutes\"\naws xray get-trace-summaries --region \"$REGION\" --start-time \"$(date -u -d '-10 minutes' +%s)\" --end-time \"$(date -u +%s)\" --query \"length(TraceSummaries)\" --output text"
+            }
+          ],
+          "verification": {
+            "description": "Confirm the access log received at least one request",
+            "command": "REGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nN=$(aws logs filter-log-events --region \"$REGION\" --log-group-name /scs-c03/apigw-access --limit 1 --query \"length(events)\" --output text)\n[ \"${N:-0}\" -ge 1 ] 2>/dev/null && echo \"AccessLog=present\" || echo \"AccessLog=empty\"",
+            "expectContains": "AccessLog=present"
+          },
+          "hint": "The search for lab-secret-value should print 0: the header was redacted before WAF wrote the record. X-Ray samples requests, so the trace count can be lower than five."
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Delete the web ACL, API, log groups and the account role if the lab set it",
+          "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nAPI_ID=$(aws apigateway get-rest-apis --region \"$REGION\" --query \"items[?name=='scs-c03-logging-api'].id | [0]\" --output text 2>/dev/null || true)\nACL_ARN=$(aws wafv2 list-web-acls --region \"$REGION\" --scope REGIONAL --query \"WebACLs[?Name=='scs-c03-api-acl'].ARN | [0]\" --output text 2>/dev/null || true)\nACL_ID=$(aws wafv2 list-web-acls --region \"$REGION\" --scope REGIONAL --query \"WebACLs[?Name=='scs-c03-api-acl'].Id | [0]\" --output text 2>/dev/null || true)\nif [ -n \"$ACL_ARN\" ] && [ \"$ACL_ARN\" != \"None\" ]; then\n  [ -n \"$API_ID\" ] && [ \"$API_ID\" != \"None\" ] && aws wafv2 disassociate-web-acl --region \"$REGION\" --resource-arn \"arn:aws:apigateway:$REGION::/restapis/$API_ID/stages/lab\" 2>/dev/null || true\n  aws wafv2 delete-logging-configuration --region \"$REGION\" --resource-arn \"$ACL_ARN\" 2>/dev/null || true\n  sleep 10\n  TOKEN=$(aws wafv2 get-web-acl --region \"$REGION\" --name scs-c03-api-acl --scope REGIONAL --id \"$ACL_ID\" --query LockToken --output text)\n  aws wafv2 delete-web-acl --region \"$REGION\" --name scs-c03-api-acl --scope REGIONAL --id \"$ACL_ID\" --lock-token \"$TOKEN\" || true\nfi\n[ -n \"$API_ID\" ] && [ \"$API_ID\" != \"None\" ] && aws apigateway delete-rest-api --region \"$REGION\" --rest-api-id \"$API_ID\" || true\naws logs delete-log-group --region \"$REGION\" --log-group-name /scs-c03/apigw-access 2>/dev/null || true\naws logs delete-log-group --region \"$REGION\" --log-group-name aws-waf-logs-scs-c03 2>/dev/null || true\nif aws ssm get-parameter --region \"$REGION\" --name /scs-c03/apigw-lab-account-role >/dev/null 2>&1; then\n  aws apigateway update-account --region \"$REGION\" --patch-operations op=replace,path=/cloudwatchRoleArn,value= >/dev/null 2>&1 || true\n  aws iam detach-role-policy --role-name scs-c03-apigw-logs-role --policy-arn arn:aws:iam::aws:policy/service-role/AmazonAPIGatewayPushToCloudWatchLogs || true\n  aws iam delete-role --role-name scs-c03-apigw-logs-role || true\n  aws ssm delete-parameter --region \"$REGION\" --name /scs-c03/apigw-lab-account-role || true\nfi\nrm -f /tmp/scs-apigw-patch.json /tmp/scs-waf-rules.json /tmp/scs-waf-logging.json"
         }
       ]
     },
@@ -2981,6 +3208,427 @@
       "takeaway": "Amazon Security Lake standardizes multi-account AWS and third-party security logs into OCSF Parquet with managed SIEM/Athena subscribers."
     },
     {
+      "id": "scs-drill-1.2.6-tgw-flow-logs",
+      "domainId": "scs-domain-1",
+      "labId": "scs-lab-1.3-vpc-flow-logs-troubleshooting",
+      "labNumber": "1.3",
+      "topic": "Skill 1.2.6 — Log Sources for Hub-and-Spoke Networks",
+      "isDiagnosticTrap": true,
+      "prompt": "Forty VPCs and two on-premises sites connect through one AWS Transit Gateway in a network account. The security team must see which source and destination pairs communicate across VPC and site boundaries, without enabling logging separately in every spoke account. Which log source fits?",
+      "options": [
+        {
+          "label": "VPC Flow Logs on every subnet in every spoke VPC.",
+          "explanation": "This works but needs configuration in all forty VPCs and accounts, which the requirement rules out."
+        },
+        {
+          "label": "Transit Gateway Flow Logs on the transit gateway, delivered to a central S3 bucket.",
+          "explanation": "Correct. One flow log on the transit gateway records traffic between its attachments, so cross-VPC and site-to-VPC flows are visible from the network account alone."
+        },
+        {
+          "label": "Route 53 Resolver query logs shared through AWS RAM.",
+          "explanation": "Query logs show which names were resolved, not which IP flows crossed the transit gateway."
+        },
+        {
+          "label": "AWS Network Firewall alert logs in an inspection VPC.",
+          "explanation": "Alert logs record only traffic that matched a rule with an alert or drop action, and only if an inspection VPC is in the path."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Traffic **between** VPCs and sites through a hub = **Transit Gateway Flow Logs**; traffic inside one VPC = VPC Flow Logs."
+    },
+    {
+      "id": "scs-drill-1.2.6-nfw-alert-vs-flow",
+      "domainId": "scs-domain-1",
+      "topic": "Skill 1.2.6 — Network Firewall Alert vs Flow Logs",
+      "isDiagnosticTrap": true,
+      "prompt": "An AWS Network Firewall uses Suricata-compatible stateful rules to drop outbound connections to unapproved domains. Investigators need, for each blocked connection, the rule that fired and the requested domain. Which logging configuration provides that?",
+      "options": [
+        {
+          "label": "Enable the firewall's FLOW log type only.",
+          "explanation": "Flow logs record standard network flow information for all traffic through the stateful engine but not which rule matched."
+        },
+        {
+          "label": "Enable VPC Flow Logs on the firewall subnet.",
+          "explanation": "VPC Flow Logs show ACCEPT or REJECT at the ENI level and contain no rule or domain information."
+        },
+        {
+          "label": "Enable the firewall's ALERT log type and send it to CloudWatch Logs, S3 or Firehose.",
+          "explanation": "Correct. Alert logs are written for traffic that matches a stateful rule whose action is drop, reject or alert, and include the rule signature and details such as the TLS SNI or HTTP host."
+        },
+        {
+          "label": "Enable CloudTrail data events for network-firewall.amazonaws.com.",
+          "explanation": "CloudTrail records API calls that manage the firewall, not the packets it inspects."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Network Firewall: **ALERT** logs = which rule matched and why; **FLOW** logs = all stateful flows without rule detail."
+    },
+    {
+      "id": "scs-drill-1.2.6-cloudfront-realtime",
+      "domainId": "scs-domain-1",
+      "labId": "scs-lab-1.4-edge-application-logging",
+      "labNumber": "1.4",
+      "topic": "Skill 1.2.6 — CloudFront Standard vs Real-Time Logs",
+      "isDiagnosticTrap": true,
+      "prompt": "A media site behind Amazon CloudFront is hit by credential-stuffing bursts that last under two minutes. The detection pipeline must see requests within seconds and can afford to analyze a sample of them. Which option meets this?",
+      "options": [
+        {
+          "label": "CloudFront standard logs delivered to S3.",
+          "explanation": "Standard logs arrive in batches minutes later, sometimes much longer, which is too slow for a two-minute burst."
+        },
+        {
+          "label": "VPC Flow Logs on the origin's load balancer subnets.",
+          "explanation": "These show CloudFront edge addresses reaching the origin, not the viewer request, and cached responses never reach the origin."
+        },
+        {
+          "label": "CloudTrail data events for CloudFront.",
+          "explanation": "CloudTrail does not record viewer requests to a distribution."
+        },
+        {
+          "label": "CloudFront real-time logs with a sampling rate, delivered to Kinesis Data Streams.",
+          "explanation": "Correct. Real-time logs are delivered within seconds to a Kinesis data stream, with a configurable sampling rate and field list."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "Seconds matter = CloudFront **real-time logs to Kinesis Data Streams**; cheap complete history = standard logs to S3."
+    },
+    {
+      "id": "scs-drill-1.1.1-data-events-scope",
+      "domainId": "scs-domain-1",
+      "labId": "scs-lab-1.1-cloudtrail-eventbridge-detection",
+      "labNumber": "1.1",
+      "topic": "Skill 1.1.1 — Matching Monitoring Depth to Data Sensitivity",
+      "isDiagnosticTrap": true,
+      "prompt": "An account holds 300 S3 buckets. Twelve contain cardholder data and must have every object read and write attributed to a principal for PCI DSS. Finance has asked security to keep logging cost proportional to risk. What should the security engineer configure?",
+      "options": [
+        {
+          "label": "CloudTrail data events for all S3 buckets, so nothing is missed.",
+          "explanation": "This meets the requirement but logs high-volume, low-risk buckets and is the usual cause of an unexpectedly large CloudTrail bill."
+        },
+        {
+          "label": "CloudTrail advanced event selectors that record S3 data events only for the twelve cardholder buckets.",
+          "explanation": "Correct. Data events are opt-in and can be scoped by resource ARN, so the object-level audit trail exists exactly where the classification demands it."
+        },
+        {
+          "label": "Management events only, plus Amazon Macie on the twelve buckets.",
+          "explanation": "Management events do not include GetObject or PutObject, and Macie discovers sensitive data rather than recording who accessed it."
+        },
+        {
+          "label": "S3 Storage Lens advanced metrics for the twelve buckets.",
+          "explanation": "Storage Lens reports aggregate usage and activity metrics, not per-request attribution."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Classify first, then scope: **data events are opt-in and selectable per resource**, so monitoring depth follows data sensitivity."
+    },
+    {
+      "id": "scs-drill-1.1.1-baseline-before-anomaly",
+      "domainId": "scs-domain-1",
+      "topic": "Skill 1.1.1 — Baselines Before Anomaly Alerting",
+      "isDiagnosticTrap": true,
+      "prompt": "A team launches a new batch workload and, on day one, creates static CloudWatch alarms for API error counts. The alarms fire every night during the scheduled batch window and the on-call engineers start ignoring them. What is the best correction?",
+      "options": [
+        {
+          "label": "Raise every threshold until the alarms stop firing.",
+          "explanation": "This hides the nightly noise but also hides a genuine spike of the same size at an unusual time."
+        },
+        {
+          "label": "Disable the alarms during the batch window with a maintenance schedule.",
+          "explanation": "An attacker active during the window would then go undetected."
+        },
+        {
+          "label": "Let the workload run to establish normal patterns, then use CloudWatch anomaly detection bands and CloudTrail Insights instead of fixed thresholds.",
+          "explanation": "Correct. Both learn the expected range, including daily cycles, and alert on deviation from it, which removes predictable false positives without creating a blind spot."
+        },
+        {
+          "label": "Send the alarms to a lower-priority SNS topic.",
+          "explanation": "Rerouting does not make the signal meaningful; it only moves the noise."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Signals with a daily rhythm need a **learned baseline** (anomaly detection band, CloudTrail Insights), not a fixed number."
+    },
+    {
+      "id": "scs-drill-1.3.2-agent-permissions",
+      "domainId": "scs-domain-1",
+      "labId": "scs-lab-1.3-vpc-flow-logs-troubleshooting",
+      "labNumber": "1.3",
+      "topic": "Skill 1.3.2 — CloudWatch Agent Sends Nothing",
+      "isDiagnosticTrap": true,
+      "prompt": "The unified CloudWatch agent is installed on an EC2 instance in a public subnet. `amazon-cloudwatch-agent-ctl -a status` reports the agent as running, but no log streams or metrics appear. The agent's own log file shows repeated AccessDenied errors. What is the most likely cause?",
+      "options": [
+        {
+          "label": "The instance profile lacks permissions such as logs:CreateLogStream, logs:PutLogEvents and cloudwatch:PutMetricData.",
+          "explanation": "Correct. A running agent with AccessDenied in its log is an identity problem; attaching CloudWatchAgentServerPolicy to the instance role is the standard fix."
+        },
+        {
+          "label": "The agent configuration JSON has a syntax error.",
+          "explanation": "A malformed configuration prevents the agent from starting or loading the config, rather than producing AccessDenied at run time."
+        },
+        {
+          "label": "The security group blocks inbound port 443.",
+          "explanation": "The agent makes outbound calls; inbound rules are not involved."
+        },
+        {
+          "label": "The log group must be created manually before the agent starts.",
+          "explanation": "With logs:CreateLogGroup the agent creates it; and a missing group produces a different error from AccessDenied on every call."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Agent running + AccessDenied in `/opt/aws/amazon-cloudwatch-agent/logs/` = fix the **instance role**, not the config."
+    },
+    {
+      "id": "scs-drill-1.3.2-agent-private-subnet",
+      "domainId": "scs-domain-1",
+      "topic": "Skill 1.3.2 — CloudWatch Agent in a Private Subnet",
+      "isDiagnosticTrap": true,
+      "prompt": "Instances in a private subnet with no NAT gateway run the CloudWatch agent with a correct instance role. The agent log shows connection timeouts to the logs and monitoring endpoints. The company forbids internet egress from this subnet. What should be added?",
+      "options": [
+        {
+          "label": "A NAT gateway in a public subnet.",
+          "explanation": "This would work but creates the internet egress path the policy forbids."
+        },
+        {
+          "label": "An S3 gateway endpoint.",
+          "explanation": "A gateway endpoint for S3 does not carry CloudWatch or CloudWatch Logs API traffic."
+        },
+        {
+          "label": "A resource policy on the log group allowing the VPC.",
+          "explanation": "Log group policies do not create network reachability."
+        },
+        {
+          "label": "Interface VPC endpoints for CloudWatch Logs and CloudWatch monitoring, with private DNS enabled and security groups allowing 443 from the instances.",
+          "explanation": "Correct. Timeouts indicate a network path problem; interface endpoints give the agent private reachability to both services."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "Timeouts = network, AccessDenied = identity. Private subnets reach CloudWatch through **interface endpoints** (`logs`, `monitoring`)."
+    },
+    {
+      "id": "scs-drill-1.3.1-permissions-boundary",
+      "domainId": "scs-domain-1",
+      "topic": "Skill 1.3.1 — Permissions Boundary Blocking Log Delivery",
+      "isDiagnosticTrap": true,
+      "prompt": "A Lambda function's execution role has AWSLambdaBasicExecutionRole attached, yet the function writes no logs. IAM Policy Simulator shows logs:PutLogEvents as denied for the role. The role was created by a developer through a self-service pipeline. What should the engineer check next?",
+      "options": [
+        {
+          "label": "Whether the function's reserved concurrency is zero.",
+          "explanation": "That would stop invocations entirely, not produce a denied simulation result."
+        },
+        {
+          "label": "Whether the role has a permissions boundary that does not include CloudWatch Logs actions.",
+          "explanation": "Correct. Effective permissions are the intersection of the identity policy and the boundary, so an allow in the managed policy is not enough if the boundary omits the action."
+        },
+        {
+          "label": "Whether the log group has a resource policy.",
+          "explanation": "Same-account delivery from a Lambda role does not depend on a log group resource policy."
+        },
+        {
+          "label": "Whether CloudTrail is logging data events for Lambda.",
+          "explanation": "That affects the audit trail of invocations, not the function's ability to write its own logs."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Policy allows but simulator denies: look for a **permissions boundary** or an SCP. Effective permission is the intersection."
+    },
+    {
+      "id": "scs-drill-1.3.1-apigw-no-logs",
+      "domainId": "scs-domain-1",
+      "labId": "scs-lab-1.4-edge-application-logging",
+      "labNumber": "1.4",
+      "topic": "Skill 1.3.1 — API Gateway Produces No Access Logs",
+      "isDiagnosticTrap": true,
+      "prompt": "A REST API in Amazon API Gateway has an IAM role with the AmazonAPIGatewayPushToCloudWatchLogs policy set as the account-level CloudWatch role. A log group exists. The prod stage still writes no access logs. What is missing?",
+      "options": [
+        {
+          "label": "The log group name must begin with aws-apigateway-logs-.",
+          "explanation": "That prefix rule belongs to AWS WAF (aws-waf-logs-), not to API Gateway access logs."
+        },
+        {
+          "label": "X-Ray tracing must be enabled before logging works.",
+          "explanation": "Tracing and logging are independent settings."
+        },
+        {
+          "label": "Access logging is not enabled on the stage: it needs a destination ARN and a log format in the stage settings.",
+          "explanation": "Correct. The account role only grants permission; logging is configured per stage, and access logs additionally require a format string."
+        },
+        {
+          "label": "The API must be redeployed to a new stage named logs.",
+          "explanation": "Stage names are arbitrary; logging is a property of whichever stage serves the traffic."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "API Gateway logging has two parts: an **account-level role** (permission) and **stage-level settings** (destination + format)."
+    },
+    {
+      "id": "scs-drill-1.3.2-lambda-missing-loglines",
+      "domainId": "scs-domain-1",
+      "topic": "Skill 1.3.2 — Some Lambda Invocations Leave No Logs",
+      "isDiagnosticTrap": true,
+      "prompt": "A Lambda function with a correct execution role logs most invocations, but during traffic peaks some requests have no log lines at all. CloudWatch shows a non-zero Throttles metric for the function at the same times. What explains the gap?",
+      "options": [
+        {
+          "label": "CloudWatch Logs drops events once a log group exceeds 1 GB.",
+          "explanation": "There is no such size limit on a log group."
+        },
+        {
+          "label": "The log group retention period is too short.",
+          "explanation": "Retention removes old events on a schedule; it would not selectively remove events from peak minutes."
+        },
+        {
+          "label": "The function needs Lambda Insights to log during peaks.",
+          "explanation": "Lambda Insights adds system-level metrics; it is not required for the function's own log output."
+        },
+        {
+          "label": "Throttled invocations never ran, so there is no function code execution to write logs; the evidence is in the Throttles metric and the caller's 429 errors.",
+          "explanation": "Correct. A throttled request is rejected by the service before the handler starts, so absence of logs is expected; raise or reserve concurrency, or have callers retry."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "No logs for some requests + Throttles > 0 = those invocations **never executed**. Look at metrics, not log permissions."
+    },
+    {
+      "id": "scs-drill-1.3.2-xray-no-traces",
+      "domainId": "scs-domain-1",
+      "topic": "Skill 1.3.2 — Active Tracing On, No Traces",
+      "isDiagnosticTrap": true,
+      "prompt": "A security engineer enables active tracing on a Lambda function through infrastructure as code. The deployment succeeds, logs arrive normally, but no traces appear in AWS X-Ray. What should be corrected?",
+      "options": [
+        {
+          "label": "Add xray:PutTraceSegments and xray:PutTelemetryRecords to the execution role.",
+          "explanation": "Correct. The function needs permission to send segments; the console adds it automatically, but a role defined in code must include it (for example via AWSXRayDaemonWriteAccess)."
+        },
+        {
+          "label": "Add logs:CreateLogGroup to the execution role.",
+          "explanation": "Logs already arrive, so CloudWatch Logs permissions are not the problem."
+        },
+        {
+          "label": "Enable CloudTrail Insights on the account trail.",
+          "explanation": "Insights analyzes management API rates and has no role in trace delivery."
+        },
+        {
+          "label": "Move the function into a VPC with an X-Ray interface endpoint.",
+          "explanation": "A function outside a VPC already reaches X-Ray; adding a VPC only introduces a new connectivity requirement."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Tracing enabled but empty = execution role lacks **xray:PutTraceSegments / PutTelemetryRecords**."
+    },
+    {
+      "id": "scs-drill-1.2.5-firehose-transform",
+      "domainId": "scs-domain-1",
+      "labId": "scs-lab-1.2-ocsf-security-log-correlation",
+      "labNumber": "1.2",
+      "topic": "Skill 1.2.5 — Normalizing Logs in Transit",
+      "isDiagnosticTrap": true,
+      "prompt": "Application logs from several teams arrive in CloudWatch Logs in different JSON shapes. They must be converted to one schema, enriched with the account's business unit, and stored in S3 partitioned by date for Athena, with as little custom infrastructure as possible. Which design fits?",
+      "options": [
+        {
+          "label": "A scheduled Lambda function that exports each log group to S3 and rewrites the objects nightly.",
+          "explanation": "This adds a day of latency and custom orchestration for something a managed delivery service does."
+        },
+        {
+          "label": "Subscription filters to an Amazon Data Firehose stream that invokes a Lambda transformation and writes to S3 with a date-based prefix.",
+          "explanation": "Correct. Firehose handles batching, retries and delivery; the transformation function reshapes and enriches each record in transit; prefixes provide the partitions."
+        },
+        {
+          "label": "CloudWatch Logs Insights queries saved to a dashboard.",
+          "explanation": "Insights analyzes logs in place and does not rewrite or store them in S3."
+        },
+        {
+          "label": "Amazon Managed Grafana with a CloudWatch data source.",
+          "explanation": "Grafana visualizes existing data; it does not normalize or store it."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Reshape and enrich on the way to storage = **subscription filter → Firehose + Lambda transform → S3**."
+    },
+    {
+      "id": "scs-drill-1.2.4-visualization-choice",
+      "domainId": "scs-domain-1",
+      "topic": "Skill 1.2.4 — Choosing an Analysis and Dashboard Tool",
+      "isDiagnosticTrap": true,
+      "prompt": "Security logs are already in S3 in Parquet with a Glue Data Catalog table. Compliance managers, who do not write queries, want a weekly dashboard of failed sign-ins by business unit. Analysts want to keep running ad hoc SQL. Which combination is the best fit?",
+      "options": [
+        {
+          "label": "Amazon OpenSearch Service with a new ingestion pipeline for all historical logs.",
+          "explanation": "This duplicates data that is already queryable and adds a cluster to operate, without a stated need for full-text search."
+        },
+        {
+          "label": "CloudWatch Contributor Insights rules on the S3 bucket.",
+          "explanation": "Contributor Insights reads CloudWatch Logs log groups, not objects in S3."
+        },
+        {
+          "label": "Amazon Athena for the analysts' SQL and Amazon QuickSight dashboards on the same Athena tables for managers.",
+          "explanation": "Correct. Athena queries the data where it is, and QuickSight builds scheduled, shareable dashboards on Athena without the managers writing queries."
+        },
+        {
+          "label": "AWS Security Hub insights.",
+          "explanation": "Insights group Security Hub findings; they do not query arbitrary log tables."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Logs already in S3 with a catalog: **Athena** for SQL, **QuickSight** on Athena for non-technical dashboards. OpenSearch is for search and near-real-time correlation."
+    },
+    {
+      "id": "scs-drill-1.1.2-guardduty-all-regions",
+      "domainId": "scs-domain-1",
+      "labId": "scs-lab-1.1-cloudtrail-eventbridge-detection",
+      "labNumber": "1.1",
+      "topic": "Skill 1.1.2 — GuardDuty Regional Coverage",
+      "isDiagnosticTrap": true,
+      "prompt": "A company runs workloads only in eu-west-1 and has enabled Amazon GuardDuty there. An SCP is planned to deny unused Regions but is not yet in place. A reviewer asks whether GuardDuty coverage is sufficient. What is the best answer?",
+      "options": [
+        {
+          "label": "Yes. GuardDuty is a global service, so one Region covers the account.",
+          "explanation": "GuardDuty is Regional; a detector analyzes only its own Region's events."
+        },
+        {
+          "label": "Yes, because CloudTrail is multi-Region and GuardDuty reads the trail.",
+          "explanation": "GuardDuty consumes its own independent event stream per Region and does not depend on your trail configuration."
+        },
+        {
+          "label": "No. Add a second detector in us-east-1 only, since global events appear there.",
+          "explanation": "This helps with global-service events but still leaves every other Region unmonitored."
+        },
+        {
+          "label": "No. Enable GuardDuty in all supported Regions, including unused ones, so that activity such as crypto-mining launched in an idle Region is detected.",
+          "explanation": "Correct. Attackers favour Regions nobody watches; a detector with no activity costs almost nothing."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "GuardDuty is **Regional**: enable it everywhere, especially where you run nothing."
+    },
+    {
+      "id": "scs-drill-1.1.2-guardduty-trusted-vs-suppression",
+      "domainId": "scs-domain-1",
+      "labId": "scs-lab-1.1-cloudtrail-eventbridge-detection",
+      "labNumber": "1.1",
+      "topic": "Skill 1.1.2 — Trusted IP Lists vs Suppression Rules",
+      "isDiagnosticTrap": true,
+      "prompt": "A company's own vulnerability scanner, running from two fixed Elastic IP addresses, generates dozens of GuardDuty Recon:EC2/Portscan findings every night. The team wants GuardDuty to stop generating findings for traffic from those two addresses while leaving all other detection untouched. What should they configure?",
+      "options": [
+        {
+          "label": "A threat list containing the two addresses.",
+          "explanation": "A threat list does the opposite: it marks addresses as malicious and produces more findings."
+        },
+        {
+          "label": "A trusted IP list containing the two addresses.",
+          "explanation": "Correct. GuardDuty does not generate VPC flow log and CloudTrail findings for addresses on the trusted IP list."
+        },
+        {
+          "label": "Disable the Recon:EC2/Portscan finding type for the detector.",
+          "explanation": "Finding types cannot be switched off individually, and doing so would hide real port scans from other sources."
+        },
+        {
+          "label": "An EventBridge rule that drops all Recon findings.",
+          "explanation": "This discards genuine reconnaissance findings from every source, not only the scanner."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Known-good source addresses = **trusted IP list**. Known-bad = threat list. Noise by finding attributes = suppression rule (findings still generated, auto-archived)."
+    },
+    {
       "id": "scs-drill-2.1.3-ir-testing-fis",
       "domainId": "scs-domain-2",
       "topic": "Skill 2.1.3 — Testing & Validating Incident Response Plans with AWS FIS & Game Days",
@@ -3324,6 +3972,6 @@
     "provider": "AWS",
     "blueprintVersion": "SCS-C03",
     "blueprintUrl": "https://docs.aws.amazon.com/aws-certification/latest/security-specialty-03/security-specialty-03.html",
-    "reviewedDate": "2026-12-29"
+    "reviewedDate": "2026-12-31"
   }
 }
