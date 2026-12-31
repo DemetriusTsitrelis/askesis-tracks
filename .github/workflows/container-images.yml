@@ -25,6 +25,12 @@ jobs:
           - image_name: aws-workbench
             context: images/aws-workbench
             file: images/aws-workbench/Containerfile
+          - image_name: azure-workbench
+            context: images/azure-workbench
+            file: images/azure-workbench/Containerfile
+          - image_name: gcp-workbench
+            context: images/gcp-workbench
+            file: images/gcp-workbench/Containerfile
           - image_name: cks-workbench
             context: tracks/cks/stack/workbench
             file: tracks/cks/stack/workbench/Containerfile

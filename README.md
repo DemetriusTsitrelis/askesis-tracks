@@ -32,6 +32,8 @@ Each track lives under `tracks/<id>/` with its own independent semver (`version`
 ```text
 images/
   aws-workbench/        # Shared multi-arch AWS CLI v2 + jq + Python image (GHCR)
+  azure-workbench/      # Shared multi-arch Azure CLI + jq + Python image (GHCR)
+  gcp-workbench/        # Shared multi-arch Google Cloud CLI + jq + Python image (GHCR)
 tracks/
   <id>/
     track.json          # Versioned ExamTrack curriculum pack (schemaVersion: 1)

@@ -1,0 +1,40 @@
+FROM debian:trixie-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    bash \
+    ca-certificates \
+    curl \
+    git \
+    gnupg \
+    jq \
+    less \
+    openssh-client \
+    openssl \
+    python3 \
+    unzip \
+    zip \
+  && rm -rf /var/lib/apt/lists/*
+
+# Google Cloud CLI from Google's apt repository (amd64 and arm64)
+RUN curl -fsSL https://packages.cloud.google.com/apt/doc/apt-key.gpg \
+    | gpg --dearmor -o /usr/share/keyrings/cloud.google.gpg \
+  && echo "deb [signed-by=/usr/share/keyrings/cloud.google.gpg] https://packages.cloud.google.com/apt cloud-sdk main" \
+    > /etc/apt/sources.list.d/google-cloud-sdk.list \
+  && apt-get update && apt-get install -y --no-install-recommends google-cloud-cli \
+  && rm -rf /var/lib/apt/lists/* \
+  && gcloud --version
+
+RUN useradd -m -s /bin/bash learner \
+  && mkdir -p /workspace /home/learner/.config/gcloud \
+  && chown -R learner:learner /workspace /home/learner/.config
+
+USER learner
+WORKDIR /workspace
+
+# Askesis mounts the host gcloud configuration directory at ~/.config/gcloud
+ENV CLOUDSDK_CORE_DISABLE_USAGE_REPORTING=true \
+    TERM=xterm-256color \
+    HOME=/home/learner
+
+RUN gcloud --version && jq --version && git --version && python3 --version
+CMD ["sleep", "infinity"]

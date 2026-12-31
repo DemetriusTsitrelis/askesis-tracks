@@ -22,6 +22,8 @@ These images are referenced by digest in `tracks/*/stack/compose.yaml` and pulle
 | Component | Upstream | License | Notes |
 | --- | --- | --- | --- |
 | **AWS CLI v2** | [aws/aws-cli](https://github.com/aws/aws-cli) | Apache-2.0 | Bundled in `aws-workbench` |
+| **Azure CLI** | [Azure/azure-cli](https://github.com/Azure/azure-cli) | MIT | Bundled in `azure-workbench` |
+| **Google Cloud CLI** | [cloud.google.com/sdk](https://cloud.google.com/sdk) | Apache-2.0 (with Google Cloud terms) | Bundled in `gcp-workbench` |
 | **Terraform CLI** | [hashicorp/terraform](https://github.com/hashicorp/terraform) | BSL-1.1 | Bundled in `terraform-004-workbench` (subject to HashiCorp BSL-1.1 terms; personal/educational study use) |
 | **kubectl** | [kubernetes/kubernetes](https://github.com/kubernetes/kubernetes) | Apache-2.0 | Bundled in `cks`, `helm-k8s`, `ica` |
 | **Helm** | [helm/helm](https://github.com/helm/helm) | Apache-2.0 | Bundled in `helm-k8s` |
