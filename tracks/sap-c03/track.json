@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.54",
+  "version": "1.2.55",
   "id": "sap-c03",
   "code": "SAP-C03",
   "title": "AWS SAP-C03 Workbench",
@@ -8403,6 +8403,470 @@
       ],
       "correctIndex": 2,
       "takeaway": "IBM z/OS COBOL/VSAM automated refactor to Java on AWS -> AWS Mainframe Modernization (Blu Age)."
+    },
+    {
+      "id": "drill-d2-control-tower-landing-zone-account-factory",
+      "domainId": "domain-2",
+      "labId": "lab-2.5-governance-ram-config-quotas",
+      "labNumber": "2.5",
+      "topic": "Control Tower Landing Zone vs. Hand-Built Organization",
+      "isDiagnosticTrap": true,
+      "prompt": "A company with 12 unmanaged accounts expects to reach 150 within a year. It wants every new account to arrive with centralized logging, baseline guardrails and SSO access, with the LEAST ongoing engineering effort. Which design fits?",
+      "options": [
+        {
+          "label": "Set up an AWS Control Tower landing zone, enroll the existing accounts, and create new ones through Account Factory with controls enabled per OU.",
+          "explanation": "Correct. Control Tower builds the log archive and audit accounts, applies preventive, detective and proactive controls by OU, and vends accounts that are compliant from the first minute."
+        },
+        {
+          "label": "Write CloudFormation templates for a baseline and ask each account owner to deploy them.",
+          "explanation": "Depends on every owner doing it and gives no central view of drift."
+        },
+        {
+          "label": "Create one large account and separate teams with IAM policies and tags.",
+          "explanation": "A single account gives no blast-radius or billing isolation and quickly hits quotas."
+        },
+        {
+          "label": "Use AWS Organizations with one SCP at the root and configure logging later.",
+          "explanation": "SCPs alone do not create logging, audit accounts or account vending."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Many accounts, governed from day one, least effort = **Control Tower** (landing zone + Account Factory + controls per OU)."
+    },
+    {
+      "id": "drill-d2-delegated-admin-security-tooling-account",
+      "domainId": "domain-2",
+      "labId": "lab-2.5-governance-ram-config-quotas",
+      "labNumber": "2.5",
+      "topic": "Where Organization-Wide Security Services Are Administered",
+      "isDiagnosticTrap": true,
+      "prompt": "A solutions architect is designing the account structure for GuardDuty, Security Hub, Macie and Inspector across 90 accounts. The security team must manage them centrally, and use of the management account must be minimal. Which design fits?",
+      "options": [
+        {
+          "label": "Administer all four services from the management account.",
+          "explanation": "Concentrates people and tools in the one account that guardrails cannot limit."
+        },
+        {
+          "label": "Register a dedicated security tooling account as the delegated administrator for each service and enable automatic enrollment of new accounts.",
+          "explanation": "Correct. Delegated administration moves daily operation out of the management account, which SCPs do not restrict, and auto-enable covers accounts as they are created."
+        },
+        {
+          "label": "Enable each service separately in each account and send findings to a shared mailbox.",
+          "explanation": "No central configuration or coverage guarantee for new accounts."
+        },
+        {
+          "label": "Run the services in the log archive account.",
+          "explanation": "The log archive account should hold immutable logs with very few principals; it is not the place for operational tooling."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Security services across an organization = **delegated administrator in a security tooling account** + **auto-enable**. Keep the management account nearly empty."
+    },
+    {
+      "id": "drill-d2-organization-trail-central-log-archive",
+      "domainId": "domain-2",
+      "labId": "lab-2.6-security-waf-guardduty-cloudtrail",
+      "labNumber": "2.6",
+      "topic": "Tamper-Resistant Audit Logs for Every Account",
+      "isDiagnosticTrap": true,
+      "prompt": "A regulator requires that API activity from every current and future account is retained for seven years and cannot be altered, even by account administrators. Which design meets this with the LEAST operational overhead?",
+      "options": [
+        {
+          "label": "A trail in each account delivering to a bucket in that account with versioning.",
+          "explanation": "Account administrators control both the trail and the bucket."
+        },
+        {
+          "label": "CloudTrail Event history in each account.",
+          "explanation": "Event history keeps 90 days of management events only."
+        },
+        {
+          "label": "An organization trail delivering to an S3 bucket in a dedicated log archive account, with Object Lock in compliance mode, log file validation, and an SCP preventing CloudTrail changes.",
+          "explanation": "Correct. One trail covers all accounts automatically, members cannot change it, and Object Lock makes the stored logs immutable for the retention period."
+        },
+        {
+          "label": "A CloudWatch Logs log group per account with a seven-year retention setting.",
+          "explanation": "Administrators can delete log groups, and it must be set up per account."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "All accounts, immutable, low effort = **organization trail → log archive account → S3 Object Lock (compliance)** + log file validation + SCP."
+    },
+    {
+      "id": "drill-d2-config-org-aggregator-vs-conformance-pack",
+      "domainId": "domain-2",
+      "labId": "lab-2.5-governance-ram-config-quotas",
+      "labNumber": "2.5",
+      "topic": "Deploying Rules Everywhere vs. Seeing Compliance Everywhere",
+      "isDiagnosticTrap": true,
+      "prompt": "A company needs two things across 200 accounts: the same set of 40 compliance rules deployed to every account, and a single query-able view of compliance for auditors. Which combination is correct?",
+      "options": [
+        {
+          "label": "An organization aggregator only; it deploys the rules to member accounts.",
+          "explanation": "Aggregators collect data. They deploy nothing."
+        },
+        {
+          "label": "An SCP that requires the rules to exist.",
+          "explanation": "SCPs deny API calls; they cannot create Config rules."
+        },
+        {
+          "label": "Security Hub cross-Region aggregation only.",
+          "explanation": "That consolidates Security Hub findings; it does not deploy custom Config rules or offer Config advanced queries."
+        },
+        {
+          "label": "Deploy an organization conformance pack from the delegated administrator account, and create an organization-wide AWS Config aggregator there.",
+          "explanation": "Correct. The conformance pack is the deployment mechanism for a set of rules and remediations; the aggregator is the read-only consolidated view. They are separate features."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "**Conformance pack (organization)** = deploy rules as a unit. **Config aggregator (organization)** = view compliance centrally. You usually need both."
+    },
+    {
+      "id": "drill-d2-firewall-manager-central-waf-policy",
+      "domainId": "domain-2",
+      "labId": "lab-2.6-security-waf-guardduty-cloudtrail",
+      "labNumber": "2.6",
+      "topic": "The Same Protections on Every Public Endpoint",
+      "isDiagnosticTrap": true,
+      "prompt": "Application teams in 60 accounts create their own Application Load Balancers and CloudFront distributions. The security team must guarantee that every one, including those created in future, has a baseline AWS WAF rule set, while letting teams add their own rules. Which design fits?",
+      "options": [
+        {
+          "label": "An AWS Firewall Manager WAF policy scoped to the organization, with first and last rule groups set centrally and automatic remediation enabled.",
+          "explanation": "Correct. Firewall Manager applies the web ACL to in-scope resources as they appear, and teams add their own rules between the central rule groups."
+        },
+        {
+          "label": "A CloudFormation template for the web ACL that each team must include.",
+          "explanation": "Nothing enforces its use or detects a team that removes it."
+        },
+        {
+          "label": "An SCP that denies creating load balancers.",
+          "explanation": "It blocks the business rather than protecting the endpoints."
+        },
+        {
+          "label": "A Config rule that reports resources without a web ACL.",
+          "explanation": "Detects only; someone still has to attach the web ACL each time."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Consistent WAF, Shield, security group, Network Firewall or DNS Firewall policy across accounts = **AWS Firewall Manager** (needs Organizations + Config)."
+    },
+    {
+      "id": "drill-d2-service-catalog-vs-ram-sharing",
+      "domainId": "domain-2",
+      "labId": "lab-2.5-governance-ram-config-quotas",
+      "labNumber": "2.5",
+      "topic": "Sharing a Resource vs. Sharing a Blueprint",
+      "isDiagnosticTrap": true,
+      "prompt": "A platform team has two requirements. (1) Application accounts must launch workloads into centrally owned subnets. (2) Application teams must be able to create approved, pre-hardened database stacks in their own accounts without holding the IAM permissions to build them. Which pairing is correct?",
+      "options": [
+        {
+          "label": "Service Catalog for both.",
+          "explanation": "Service Catalog provisions new resources; it cannot share an existing subnet."
+        },
+        {
+          "label": "AWS RAM to share the subnets, and AWS Service Catalog portfolios with launch constraints for the database stacks.",
+          "explanation": "Correct. RAM shares an existing resource for others to use. Service Catalog shares a template that provisions new resources in the consumer's account under a launch role."
+        },
+        {
+          "label": "AWS RAM for both.",
+          "explanation": "RAM shares resources, not approved templates with constrained provisioning."
+        },
+        {
+          "label": "VPC peering for the subnets and cross-account IAM roles for the databases.",
+          "explanation": "Peering does not let accounts place resources in another VPC's subnets, and the roles would create the databases in the wrong account."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "**AWS RAM** = share an existing resource (subnets, TGW, Resolver rules, Private CA). **Service Catalog** = share an approved product to provision."
+    },
+    {
+      "id": "drill-d2-centralized-root-access-member-accounts",
+      "domainId": "domain-2",
+      "labId": "lab-2.5-governance-ram-config-quotas",
+      "labNumber": "2.5",
+      "topic": "Root Credentials Across Hundreds of Accounts",
+      "isDiagnosticTrap": true,
+      "prompt": "An organization has 300 member accounts, each with a root password and MFA device that someone must track. The CISO wants this risk removed while keeping the ability to perform the rare tasks that need root. Which design fits?",
+      "options": [
+        {
+          "label": "Store all 300 root passwords in a password vault and rotate them quarterly.",
+          "explanation": "Still 300 sets of long-term credentials and MFA devices to manage."
+        },
+        {
+          "label": "Attach an SCP denying all root actions and leave the credentials in place.",
+          "explanation": "Useful as defence in depth, but the credentials still exist and root-only tasks become impossible."
+        },
+        {
+          "label": "Enable centralized root access in AWS Organizations, delete member root credentials, and use short-lived privileged root sessions from the management or delegated administrator account.",
+          "explanation": "Correct. Member accounts keep no root credentials to steal or lose, and root-only tasks are done with scoped, time-limited sessions."
+        },
+        {
+          "label": "Close and recreate accounts that need a root task.",
+          "explanation": "Not a workable operating model."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Root at scale = **centralized root access**: no member root credentials + **short root sessions** for the few root-only tasks."
+    },
+    {
+      "id": "drill-d2-declarative-policy-vs-scp-baseline",
+      "domainId": "domain-2",
+      "labId": "lab-2.9-organizations-rcp-compliance",
+      "labNumber": "2.9",
+      "topic": "Holding a Service Setting in Place Organization-Wide",
+      "isDiagnosticTrap": true,
+      "prompt": "A company wants EBS snapshots and AMIs never to be shared publicly, and the control must keep working when AWS adds new APIs or features that affect the same setting. Which mechanism fits BEST?",
+      "options": [
+        {
+          "label": "An SCP denying the current sharing API actions.",
+          "explanation": "Works today but depends on action names and must be updated as APIs change."
+        },
+        {
+          "label": "A resource control policy on EC2.",
+          "explanation": "RCPs support a limited set of services and are aimed at access to resources by principals, not service configuration baselines."
+        },
+        {
+          "label": "A Config rule with automatic remediation.",
+          "explanation": "A detective control: resources are public until remediation runs."
+        },
+        {
+          "label": "A declarative policy for EC2 attached at the organization root.",
+          "explanation": "Correct. Declarative policies state the desired service configuration and the service enforces it regardless of which API is called."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "**Declarative policy** = durable service configuration baseline. **SCP** = deny actions for principals. **RCP** = cap access to resources."
+    },
+    {
+      "id": "drill-d2-external-id-third-party-saas",
+      "domainId": "domain-2",
+      "labId": "lab-2-1-iam-boundaries-abac",
+      "labNumber": "2.1",
+      "topic": "Third-Party Access Without the Confused Deputy",
+      "isDiagnosticTrap": true,
+      "prompt": "A SaaS monitoring vendor needs read access to resources in a company's accounts. The vendor serves many customers from one AWS account. Which design is the MOST secure?",
+      "options": [
+        {
+          "label": "A cross-account IAM role in each account that trusts the vendor's account and requires the unique external ID the vendor assigned to this customer.",
+          "explanation": "Correct. The external ID condition stops another customer of the vendor from tricking it into assuming this company's role."
+        },
+        {
+          "label": "An IAM user with access keys given to the vendor.",
+          "explanation": "Long-term credentials held by a third party."
+        },
+        {
+          "label": "A role that trusts the vendor's account with no conditions.",
+          "explanation": "Any of the vendor's customers who learns the role ARN could have the vendor use it on their behalf."
+        },
+        {
+          "label": "Make the vendor a member account of the organization.",
+          "explanation": "Membership does not grant access and would put the vendor under the company's billing and policies."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Third party acting across many customers = **cross-account role + sts:ExternalId** condition (confused deputy protection)."
+    },
+    {
+      "id": "drill-d2-session-tags-abac-identity-center",
+      "domainId": "domain-2",
+      "labId": "lab-2-1-iam-boundaries-abac",
+      "labNumber": "2.1",
+      "topic": "One Permission Set for Many Teams",
+      "isDiagnosticTrap": true,
+      "prompt": "Fifty project teams sign in through IAM Identity Center with an external identity provider. Each must reach only resources tagged with its own project. The design must not need a new permission set per team. Which approach fits?",
+      "options": [
+        {
+          "label": "Fifty permission sets, each listing that team's resource ARNs.",
+          "explanation": "The design the question excludes, and it needs edits whenever resources change."
+        },
+        {
+          "label": "Enable attributes for access control in IAM Identity Center so the project attribute is passed as a session tag, and use one permission set whose policy compares aws:PrincipalTag/Project with aws:ResourceTag/Project.",
+          "explanation": "Correct. Attribute-based access control scales with tags instead of policies; a new team needs an attribute and tagged resources."
+        },
+        {
+          "label": "One permission set with AdministratorAccess and an honour system based on tags.",
+          "explanation": "No enforcement."
+        },
+        {
+          "label": "A permissions boundary per team.",
+          "explanation": "Boundaries cap permissions; one per team is the same sprawl."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Scale access by attribute: **IdP attribute → session tag → aws:PrincipalTag = aws:ResourceTag** in one policy."
+    },
+    {
+      "id": "drill-d2-identity-center-external-idp-scim",
+      "domainId": "domain-2",
+      "labId": "lab-2-1-iam-boundaries-abac",
+      "labNumber": "2.1",
+      "topic": "Workforce Federation for Many Accounts",
+      "isDiagnosticTrap": true,
+      "prompt": "A company uses a corporate identity provider and has 80 AWS accounts. Employees should sign in once, see only the accounts and roles they are assigned, and lose access automatically when they leave. Which design has the LEAST operational overhead?",
+      "options": [
+        {
+          "label": "A SAML identity provider and matching IAM roles created separately in each of the 80 accounts.",
+          "explanation": "Works, but every account must be configured and kept in step by hand."
+        },
+        {
+          "label": "IAM users in each account with the same user names.",
+          "explanation": "Long-term credentials and no central offboarding."
+        },
+        {
+          "label": "IAM Identity Center connected to the identity provider with SAML for sign-in and SCIM for provisioning, with permission sets assigned to groups per account.",
+          "explanation": "Correct. Users and groups are synchronised automatically, access is managed once in permission sets, and deprovisioning in the identity provider removes access everywhere."
+        },
+        {
+          "label": "Amazon Cognito user pools federated to the identity provider.",
+          "explanation": "Cognito is for application users, not workforce access to AWS accounts."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Workforce access to many accounts = **IAM Identity Center + external IdP (SAML sign-in, SCIM provisioning) + permission sets on groups**."
+    },
+    {
+      "id": "drill-d2-private-ca-shared-internal-mtls",
+      "domainId": "domain-2",
+      "labId": "lab-2.4-kms-mrk-acm-secrets",
+      "labNumber": "2.4",
+      "topic": "Certificates for Internal Services in Many Accounts",
+      "isDiagnosticTrap": true,
+      "prompt": "Microservices in 40 accounts must use mutual TLS with certificates for internal domain names that are not publicly resolvable. Certificates should renew automatically. Which design fits?",
+      "options": [
+        {
+          "label": "Public ACM certificates validated with DNS.",
+          "explanation": "Public certificates require publicly resolvable, owned domain names and cannot be used for client authentication in this way."
+        },
+        {
+          "label": "Self-signed certificates baked into each container image.",
+          "explanation": "No revocation, no central trust, manual renewal."
+        },
+        {
+          "label": "A separate private CA in every account.",
+          "explanation": "Forty trust hierarchies to distribute and pay for."
+        },
+        {
+          "label": "AWS Private CA with a subordinate issuing CA in a shared services account, shared to the organization with AWS RAM, with certificates issued through ACM in each account.",
+          "explanation": "Correct. Public ACM certificates cannot be issued for private names. A shared private CA gives one trust hierarchy and ACM handles managed renewal."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "Internal names or mTLS at scale = **AWS Private CA**, **shared with RAM**, issued through **ACM** for managed renewal."
+    },
+    {
+      "id": "drill-d2-kms-external-key-store-sovereignty",
+      "domainId": "domain-2",
+      "labId": "lab-2.4-kms-mrk-acm-secrets",
+      "labNumber": "2.4",
+      "topic": "Keys That Must Stay Outside AWS",
+      "isDiagnosticTrap": true,
+      "prompt": "A regulator requires that encryption keys for a workload on AWS are generated and held in the company's own HSM outside AWS, and that the company can cut off AWS's ability to decrypt at any moment. AWS services such as S3 and EBS must still encrypt with those keys. Which option fits?",
+      "options": [
+        {
+          "label": "An AWS KMS external key store (XKS) backed by the company's external key manager.",
+          "explanation": "Correct. KMS forwards cryptographic operations to the external key manager, so key material never enters AWS and disconnecting the proxy stops all use of the keys."
+        },
+        {
+          "label": "A KMS key with imported key material.",
+          "explanation": "The material is copied into KMS; the company can delete it, but it does reside in AWS while in use."
+        },
+        {
+          "label": "An AWS CloudHSM custom key store.",
+          "explanation": "The HSMs are single-tenant but are in AWS data centers."
+        },
+        {
+          "label": "SSE-S3 with a bucket policy.",
+          "explanation": "Keys are owned and managed entirely by AWS."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Key location ladder: **AWS managed** → **customer managed** → **imported material** (yours, stored in KMS) → **CloudHSM key store** (single-tenant, in AWS) → **XKS** (outside AWS)."
+    },
+    {
+      "id": "drill-d2-shield-advanced-ddos-architecture",
+      "domainId": "domain-2",
+      "labId": "lab-2.6-security-waf-guardduty-cloudtrail",
+      "labNumber": "2.6",
+      "topic": "Protecting a Revenue-Critical Site from DDoS",
+      "isDiagnosticTrap": true,
+      "prompt": "An online retailer's site runs behind CloudFront and an Application Load Balancer. It needs protection against large and application-layer DDoS attacks, access to AWS's response team during an attack, and protection from scaling charges caused by an attack. Which design fits?",
+      "options": [
+        {
+          "label": "Rely on AWS Shield Standard.",
+          "explanation": "Standard covers common network and transport layer attacks but has no response team, cost protection or application-layer mitigation."
+        },
+        {
+          "label": "Subscribe to AWS Shield Advanced, protect the CloudFront distribution, load balancer and Route 53 hosted zone, associate AWS WAF with rate-based rules, and configure health-based detection.",
+          "explanation": "Correct. Shield Advanced adds tailored detection, automatic application-layer mitigation with WAF, Shield Response Team access and cost protection."
+        },
+        {
+          "label": "Scale the Auto Scaling group to absorb the traffic.",
+          "explanation": "Pays for the attack and does nothing at the edge."
+        },
+        {
+          "label": "Put a Network Load Balancer in front of the Application Load Balancer.",
+          "explanation": "Adds no DDoS intelligence and removes nothing an attacker can reach."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Business-critical DDoS protection = **Shield Advanced** on CloudFront/ALB/Route 53 + **WAF rate-based rules**; includes SRT access and cost protection."
+    },
+    {
+      "id": "drill-d1-dns-firewall-egress-exfiltration",
+      "domainId": "domain-1",
+      "labId": "lab-1.11-ipv6-ipam-hybrid-dns",
+      "labNumber": "1.11",
+      "topic": "Blocking DNS-Based Data Exfiltration",
+      "isDiagnosticTrap": true,
+      "prompt": "Workloads in private subnets have no internet route, yet a test shows that data can be smuggled out through DNS queries to an attacker-controlled domain, because the VPC resolver answers them. Which design closes this path across all VPCs in the organization?",
+      "options": [
+        {
+          "label": "A network ACL denying UDP port 53 outbound.",
+          "explanation": "Queries to the VPC resolver do not pass through network ACLs, and blocking DNS entirely breaks the workloads."
+        },
+        {
+          "label": "Remove the NAT gateway.",
+          "explanation": "There already is no internet route; the resolver is the path."
+        },
+        {
+          "label": "Route 53 Resolver DNS Firewall rule groups that allow approved domains and block the rest, associated with every VPC and managed with AWS Firewall Manager.",
+          "explanation": "Correct. DNS Firewall filters queries made through the VPC resolver, which security groups, network ACLs and route tables do not see."
+        },
+        {
+          "label": "VPC Flow Logs with an alarm.",
+          "explanation": "Flow logs do not capture resolver queries and would only detect."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "DNS is its own egress path. Filter it with **Route 53 Resolver DNS Firewall** (and log with Resolver query logging); deploy centrally with Firewall Manager."
+    },
+    {
+      "id": "drill-d2-verified-access-vs-client-vpn",
+      "domainId": "domain-2",
+      "labId": "lab-2.3-cognito-verified-permissions",
+      "labNumber": "2.3",
+      "topic": "Remote Access to Internal Applications",
+      "isDiagnosticTrap": true,
+      "prompt": "Contractors on unmanaged networks need browser access to three internal web applications. Access must be evaluated on every request using the user's identity and the device's security posture, and contractors must not get network-level access to the VPC. Which service fits?",
+      "options": [
+        {
+          "label": "AWS Client VPN with a security group per application.",
+          "explanation": "A VPN places the client on the network; control is at the IP level and posture is not evaluated per request."
+        },
+        {
+          "label": "A bastion host in a public subnet.",
+          "explanation": "Network-level access through a host that must be hardened and managed."
+        },
+        {
+          "label": "Site-to-Site VPN to each contractor's office.",
+          "explanation": "Connects networks, not individual users, and contractors are on unmanaged networks."
+        },
+        {
+          "label": "AWS Verified Access with an identity trust provider and a device trust provider, and per-application access policies.",
+          "explanation": "Correct. Verified Access gives application-level, per-request, policy-based access without a VPN, so users never join the network."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "Per-request, identity- and device-aware access to specific apps = **Verified Access**. Network-level access for users = **Client VPN**."
     }
   ],
   "alignment": {
