@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.5.1",
+  "version": "1.6.0",
   "id": "scs-c03",
   "code": "SCS-C03",
   "title": "AWS SCS-C03 Workbench",
@@ -1359,27 +1359,36 @@
       "id": "scs-lab-3.2-network-firewall-domain-inspection",
       "domainId": "scs-domain-3",
       "number": "3.2",
-      "title": "AWS Network Firewall: Stateless/Stateful Domain Inspection & StrictOrder Policy",
-      "summary": "Author an AWS Network Firewall Stateful Domain List rule group (StrictOrder allowlist for *.amazonaws.com) and a Stateless drop-by-default rule group, assemble them into a Firewall Policy, and verify fail-closed default actions without incurring hourly firewall endpoint charges.",
-      "estimatedMinutes": 25,
-      "estimatedCost": "$0.00 (Rule Groups & Firewall Policies are free; no Firewall Endpoint provisioned)",
+      "title": "Network Controls: Segmentation, Network Firewall Rules & Reachability Analysis",
+      "summary": "Author an AWS Network Firewall Stateful Domain List rule group (StrictOrder allowlist for *.amazonaws.com) and a Stateless drop-by-default rule group, assemble them into a Firewall Policy, and verify fail-closed default actions without incurring hourly firewall endpoint charges. Then build a three-tier VPC segmented by route tables, chained security groups and a network ACL, add Suricata threat rules ahead of the allowlist, and prove with Reachability Analyzer that the database tier cannot be reached from the internet.",
+      "estimatedMinutes": 50,
+      "estimatedCost": "About $0.10 (one Reachability Analyzer analysis; rule groups, policies, VPC, subnets and security groups are free; no firewall endpoint is created)",
       "taskIds": [
         "3.1.4",
-        "3.3.1"
+        "3.3.1",
+        "3.3.4",
+        "3.3.5"
       ],
       "skillIds": [
         "Skill 3.1.4",
-        "Skill 3.3.1"
+        "Skill 3.3.1",
+        "Skill 3.3.4",
+        "Skill 3.3.5"
       ],
       "architectureDiagram": "┌──────────────────────────────────────────────────────────────┐\n│  AWS Network Firewall Policy: scs-c03-egress-policy          │\n│  1. Stateless Default: aws:forward_to_sfe                    │\n│  2. Stateful Engine:   STRICT_ORDER                          │\n│  3. Stateful Rule Grp: ALLOWLIST [.amazonaws.com] (HTTP/TLS) │\n│  4. Default Action:    aws:drop_established + aws:alert_all  │\n└──────────────────────────────────────────────────────────────┘",
       "objectives": [
         "Create a Network Firewall Stateful Domain List rule group using STRICT_ORDER to allowlist only approved HTTPS/SNI egress domains.",
         "Assemble a Firewall Policy forwarding stateless packets to the stateful engine (aws:forward_to_sfe) with fail-closed default drop actions.",
-        "Verify policy rule evaluation order and confirm unapproved domains are dropped by default."
+        "Verify policy rule evaluation order and confirm unapproved domains are dropped by default.",
+        "Segment a VPC so that only one tier faces the internet and each tier accepts traffic only from the tier in front of it.",
+        "Write Suricata-compatible stateful rules and order rule groups in a strict-order firewall policy.",
+        "Use Reachability Analyzer to prove that an unwanted network path does not exist and to name what blocks it."
       ],
       "examSignals": [
         "Inspect and filter outbound HTTPS traffic by FQDN/SNI across a centralized inspection VPC -> AWS Network Firewall Stateful Domain List Rule Group.",
-        "Deterministic top-down rule evaluation with explicit default drop -> StatefulEngineOptions: STRICT_ORDER + aws:drop_strict."
+        "Deterministic top-down rule evaluation with explicit default drop -> StatefulEngineOptions: STRICT_ORDER + aws:drop_strict.",
+        "Allowed by the security group but the connection times out -> stateless network ACL missing the return (ephemeral port) rule.",
+        "Prove whether a path exists without sending traffic -> Reachability Analyzer; find every path that breaks a rule -> Network Access Analyzer."
       ],
       "steps": [
         {
@@ -1399,12 +1408,77 @@
             "command": "POL=$(aws network-firewall describe-firewall-policy --firewall-policy-name scs-c03-egress-policy --output json)\necho \"$POL\" | jq -e '.FirewallPolicy.StatefulEngineOptions.RuleOrder == \"STRICT_ORDER\"' >/dev/null && \\\necho \"$POL\" | jq -e '.FirewallPolicy.StatelessDefaultActions | index(\"aws:forward_to_sfe\") != null' >/dev/null && \\\necho \"$POL\" | jq -e '.FirewallPolicy.StatefulDefaultActions | index(\"aws:drop_strict\") != null' >/dev/null && \\\necho \"NFW_STRICT_POLICY_VERIFIED\"",
             "expectContains": "NFW_STRICT_POLICY_VERIFIED"
           }
+        },
+        {
+          "id": "scs-3.2-step-2",
+          "title": "Segment a Three-Tier VPC with Security Groups, a Network ACL and an Isolated Subnet",
+          "explanation": "Segmentation is built from three controls that answer different questions. Route tables decide where traffic can go at all: a subnet with no route to an internet or NAT gateway is isolated, whatever its other rules say. Security groups are stateful and attach to the resource: when a rule names another security group as its source, the rule keeps working as instances are replaced and addresses change. Network ACLs are stateless and attach to the subnet: they can deny, they are evaluated in rule-number order, and return traffic needs its own rule. This step builds web, application and database subnets where only the web tier faces the internet (north/south), each tier accepts traffic only from the tier in front of it (east/west), and the database subnet has neither a default route nor any ACL rule except the application subnet's.",
+          "consoleUrl": "https://console.aws.amazon.com/vpc/home#SecurityGroups:",
+          "consoleLabel": "Open Security Groups",
+          "commands": [
+            {
+              "label": "Build the VPC, three subnets, chained security groups and the database-subnet ACL",
+              "command": "REGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nVPC=$(aws ec2 describe-vpcs --region \"$REGION\" --filters Name=tag:Name,Values=scs-c03-seg --query 'Vpcs[0].VpcId' --output text)\nif [ -n \"$VPC\" ] && [ \"$VPC\" != \"None\" ]; then\n  echo \"Segmented VPC already exists: $VPC\"\nelse\n  VPC=$(aws ec2 create-vpc --region \"$REGION\" --cidr-block 10.77.0.0/16 --tag-specifications 'ResourceType=vpc,Tags=[{Key=Name,Value=scs-c03-seg}]' --query Vpc.VpcId --output text)\n  AZ=$(aws ec2 describe-availability-zones --region \"$REGION\" --query 'AvailabilityZones[0].ZoneName' --output text)\n  mk_subnet() { aws ec2 create-subnet --region \"$REGION\" --vpc-id \"$VPC\" --availability-zone \"$AZ\" --cidr-block \"$2\" --tag-specifications \"ResourceType=subnet,Tags=[{Key=Name,Value=scs-c03-seg-$1}]\" --query Subnet.SubnetId --output text; }\n  WEB=$(mk_subnet web 10.77.1.0/24); APP=$(mk_subnet app 10.77.2.0/24); DB=$(mk_subnet db 10.77.3.0/24)\n\n  # North/south: only the web subnet gets a route to the internet gateway.\n  IGW=$(aws ec2 create-internet-gateway --region \"$REGION\" --tag-specifications 'ResourceType=internet-gateway,Tags=[{Key=Name,Value=scs-c03-seg-igw}]' --query InternetGateway.InternetGatewayId --output text)\n  aws ec2 attach-internet-gateway --region \"$REGION\" --internet-gateway-id \"$IGW\" --vpc-id \"$VPC\"\n  PUB_RT=$(aws ec2 create-route-table --region \"$REGION\" --vpc-id \"$VPC\" --tag-specifications 'ResourceType=route-table,Tags=[{Key=Name,Value=scs-c03-seg-public}]' --query RouteTable.RouteTableId --output text)\n  aws ec2 create-route --region \"$REGION\" --route-table-id \"$PUB_RT\" --destination-cidr-block 0.0.0.0/0 --gateway-id \"$IGW\" >/dev/null\n  aws ec2 associate-route-table --region \"$REGION\" --route-table-id \"$PUB_RT\" --subnet-id \"$WEB\" >/dev/null\n  # Isolated: the database subnet gets its own route table with only the local route.\n  DB_RT=$(aws ec2 create-route-table --region \"$REGION\" --vpc-id \"$VPC\" --tag-specifications 'ResourceType=route-table,Tags=[{Key=Name,Value=scs-c03-seg-isolated}]' --query RouteTable.RouteTableId --output text)\n  aws ec2 associate-route-table --region \"$REGION\" --route-table-id \"$DB_RT\" --subnet-id \"$DB\" >/dev/null\n\n  # East/west: each tier accepts traffic only from the security group of the tier in front of it.\n  mk_sg() { aws ec2 create-security-group --region \"$REGION\" --vpc-id \"$VPC\" --group-name \"scs-c03-seg-$1\" --description \"SCS-C03 $1 tier\" --query GroupId --output text; }\n  SG_WEB=$(mk_sg web); SG_APP=$(mk_sg app); SG_DB=$(mk_sg db)\n  aws ec2 authorize-security-group-ingress --region \"$REGION\" --group-id \"$SG_WEB\" --protocol tcp --port 443 --cidr 0.0.0.0/0 >/dev/null\n  aws ec2 authorize-security-group-ingress --region \"$REGION\" --group-id \"$SG_APP\" --protocol tcp --port 8080 --source-group \"$SG_WEB\" >/dev/null\n  aws ec2 authorize-security-group-ingress --region \"$REGION\" --group-id \"$SG_DB\" --protocol tcp --port 3306 --source-group \"$SG_APP\" >/dev/null\n\n  # Second layer: a stateless network ACL on the database subnet. Return traffic needs its own rule.\n  NACL=$(aws ec2 create-network-acl --region \"$REGION\" --vpc-id \"$VPC\" --tag-specifications 'ResourceType=network-acl,Tags=[{Key=Name,Value=scs-c03-seg-db-nacl}]' --query NetworkAcl.NetworkAclId --output text)\n  aws ec2 create-network-acl-entry --region \"$REGION\" --network-acl-id \"$NACL\" --ingress --rule-number 100 --protocol tcp --port-range From=3306,To=3306 --cidr-block 10.77.2.0/24 --rule-action allow\n  aws ec2 create-network-acl-entry --region \"$REGION\" --network-acl-id \"$NACL\" --egress --rule-number 100 --protocol tcp --port-range From=1024,To=65535 --cidr-block 10.77.2.0/24 --rule-action allow\n  ASSOC=$(aws ec2 describe-network-acls --region \"$REGION\" --filters Name=association.subnet-id,Values=\"$DB\" --query \"NetworkAcls[0].Associations[?SubnetId=='$DB'].NetworkAclAssociationId | [0]\" --output text)\n  aws ec2 replace-network-acl-association --region \"$REGION\" --association-id \"$ASSOC\" --network-acl-id \"$NACL\" >/dev/null\nfi\naws ec2 describe-security-groups --region \"$REGION\" --filters Name=vpc-id,Values=\"$VPC\" Name=group-name,Values='scs-c03-seg-*' --query 'SecurityGroups[].{Tier:GroupName,Port:IpPermissions[0].FromPort,FromCidr:IpPermissions[0].IpRanges[0].CidrIp,FromGroup:IpPermissions[0].UserIdGroupPairs[0].GroupId}' --output table"
+            }
+          ],
+          "verification": {
+            "description": "Confirm the database tier accepts traffic only from the application tier's security group and has no default route",
+            "command": "REGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nVPC=$(aws ec2 describe-vpcs --region \"$REGION\" --filters Name=tag:Name,Values=scs-c03-seg --query 'Vpcs[0].VpcId' --output text)\nsg() { aws ec2 describe-security-groups --region \"$REGION\" --filters Name=vpc-id,Values=\"$VPC\" Name=group-name,Values=\"scs-c03-seg-$1\" --query \"$2\" --output text; }\nSG_APP=$(sg app 'SecurityGroups[0].GroupId')\nSRC=$(sg db 'SecurityGroups[0].IpPermissions[0].UserIdGroupPairs[0].GroupId')\nDB=$(aws ec2 describe-subnets --region \"$REGION\" --filters Name=vpc-id,Values=\"$VPC\" Name=tag:Name,Values=scs-c03-seg-db --query 'Subnets[0].SubnetId' --output text)\nN=$(aws ec2 describe-route-tables --region \"$REGION\" --filters Name=association.subnet-id,Values=\"$DB\" --query \"length(RouteTables[0].Routes[?DestinationCidrBlock=='0.0.0.0/0'])\" --output text)\n[ -n \"$SRC\" ] && [ \"$SRC\" = \"$SG_APP\" ] && S=app-tier || S=other\necho \"DbSource=$S DbDefaultRoutes=$N\"",
+            "expectContains": "DbSource=app-tier DbDefaultRoutes=0"
+          },
+          "hint": "The ACL's outbound rule allows ports 1024 to 65535 because replies go to the client's ephemeral port. Forgetting that rule is the classic cause of a connection that the security group allows but that still times out. Nothing here is billed: no instance, NAT gateway or endpoint is created."
+        },
+        {
+          "id": "scs-3.2-step-3",
+          "title": "Add Suricata Threat Rules Ahead of the Domain Allowlist",
+          "explanation": "A domain list covers one job: which host names may be reached. Suricata-compatible stateful rules cover the rest, matching on protocol, direction, addresses and protocol fields, with drop, alert or pass actions. Here one rule drops TLS to a known exfiltration domain, one alerts on outbound SSH, and one drops traffic to listed address ranges. The firewall policy from step 1 uses strict order, so rule groups are evaluated by priority and rules inside a group in the order written. Giving the threat rules priority 5 puts them ahead of the allowlist at priority 10. The policy can only be changed by sending back its current update token, which stops two administrators silently overwriting each other.",
+          "consoleUrl": "https://console.aws.amazon.com/vpc/home#NetworkFirewallRuleGroups:",
+          "consoleLabel": "Open Network Firewall Rule Groups",
+          "commands": [
+            {
+              "label": "Create the Suricata rule group and place it first in the firewall policy",
+              "command": "cat > /tmp/scs-suricata.rules <<'EOF'\ndrop tls $HOME_NET any -> $EXTERNAL_NET any (tls.sni; content:\".example-exfil.com\"; nocase; endswith; flow:to_server; msg:\"Known exfiltration domain\"; sid:1000001; rev:1;)\nalert tcp $HOME_NET any -> $EXTERNAL_NET 22 (flow:to_server; msg:\"Outbound SSH from workload subnets\"; sid:1000002; rev:1;)\ndrop ip $HOME_NET any -> [198.51.100.0/24,203.0.113.0/24] any (msg:\"Known bad address ranges\"; sid:1000003; rev:1;)\nEOF\njq -n --rawfile rules /tmp/scs-suricata.rules '{RulesSource:{RulesString:$rules},RuleVariables:{IPSets:{HOME_NET:{Definition:[\"10.77.0.0/16\"]}}},StatefulRuleOptions:{RuleOrder:\"STRICT_ORDER\"}}' > /tmp/scs-threat-rg.json\nRG2=$(aws network-firewall describe-rule-group --rule-group-name scs-c03-threat-rules --type STATEFUL --query RuleGroupResponse.RuleGroupArn --output text 2>/dev/null)\nif [ -z \"$RG2\" ] || [ \"$RG2\" = \"None\" ]; then\n  RG2=$(aws network-firewall create-rule-group --rule-group-name scs-c03-threat-rules --type STATEFUL --capacity 50 --rule-group file:///tmp/scs-threat-rg.json --query RuleGroupResponse.RuleGroupArn --output text)\nfi\n\n# Put the threat rules ahead of the domain allowlist. Updates need the policy's current token.\nTOKEN=$(aws network-firewall describe-firewall-policy --firewall-policy-name scs-c03-egress-policy --query UpdateToken --output text)\naws network-firewall describe-firewall-policy --firewall-policy-name scs-c03-egress-policy --query FirewallPolicy --output json \\\n  | jq --arg arn \"$RG2\" '.StatefulRuleGroupReferences = ([{Priority:5,ResourceArn:$arn}] + [.StatefulRuleGroupReferences[] | select(.ResourceArn != $arn)])' > /tmp/scs-nfw-policy-v2.json\naws network-firewall update-firewall-policy --firewall-policy-name scs-c03-egress-policy --update-token \"$TOKEN\" --firewall-policy file:///tmp/scs-nfw-policy-v2.json --query 'FirewallPolicyResponse.FirewallPolicyStatus' --output text\naws network-firewall describe-firewall-policy --firewall-policy-name scs-c03-egress-policy --query 'FirewallPolicy.StatefulRuleGroupReferences[].[Priority,ResourceArn]' --output table"
+            }
+          ],
+          "verification": {
+            "description": "Confirm the policy has two stateful rule groups and the threat rules are evaluated first",
+            "command": "aws network-firewall describe-firewall-policy --firewall-policy-name scs-c03-egress-policy --output json \\\n  | jq -r '.FirewallPolicy.StatefulRuleGroupReferences | sort_by(.Priority) | \"Groups=\\(length) First=\\(.[0].ResourceArn | split(\"/\") | last)\"'",
+            "expectContains": "Groups=2 First=scs-c03-threat-rules"
+          },
+          "hint": "Run step 1 first: this step edits its policy. HOME_NET is set to the lab VPC's range; without it, the variable defaults to the range of the VPC where the firewall is deployed, which is wrong in a central inspection VPC that filters traffic for other VPCs. An alert rule only produces output once the firewall has an alert log destination."
+        },
+        {
+          "id": "scs-3.2-step-4",
+          "title": "Prove the Database Tier Is Unreachable from the Internet with Reachability Analyzer",
+          "explanation": "Reading rules by eye does not scale, and a single wrong route defeats a correct security group. Reachability Analyzer evaluates the configuration itself, with no packets sent: you name a source, a destination, a protocol and a port, and it reports whether a path exists and, if not, which component blocks it. This step asks whether the internet gateway can reach the database tier on port 3306. The same engine drives Network Access Analyzer, which works the other way round: you describe paths that must never exist, and it finds every one that does.",
+          "consoleUrl": "https://console.aws.amazon.com/networkinsights/home#ReachabilityAnalyzer",
+          "consoleLabel": "Open Reachability Analyzer",
+          "commands": [
+            {
+              "label": "Analyze the path from the internet gateway to the database tier",
+              "command": "REGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nVPC=$(aws ec2 describe-vpcs --region \"$REGION\" --filters Name=tag:Name,Values=scs-c03-seg --query 'Vpcs[0].VpcId' --output text)\nIGW=$(aws ec2 describe-internet-gateways --region \"$REGION\" --filters Name=attachment.vpc-id,Values=\"$VPC\" --query 'InternetGateways[0].InternetGatewayId' --output text)\nDB=$(aws ec2 describe-subnets --region \"$REGION\" --filters Name=vpc-id,Values=\"$VPC\" Name=tag:Name,Values=scs-c03-seg-db --query 'Subnets[0].SubnetId' --output text)\nSG_DB=$(aws ec2 describe-security-groups --region \"$REGION\" --filters Name=vpc-id,Values=\"$VPC\" Name=group-name,Values=scs-c03-seg-db --query 'SecurityGroups[0].GroupId' --output text)\n\n# A network interface stands in for the database: no instance is launched.\nENI=$(aws ec2 describe-network-interfaces --region \"$REGION\" --filters Name=subnet-id,Values=\"$DB\" Name=description,Values=scs-c03-seg-db-eni --query 'NetworkInterfaces[0].NetworkInterfaceId' --output text)\nif [ -z \"$ENI\" ] || [ \"$ENI\" = \"None\" ]; then\n  ENI=$(aws ec2 create-network-interface --region \"$REGION\" --subnet-id \"$DB\" --groups \"$SG_DB\" --description scs-c03-seg-db-eni --query NetworkInterface.NetworkInterfaceId --output text)\nfi\nNIP=$(aws ec2 describe-network-insights-paths --region \"$REGION\" --filters Name=tag:Name,Values=scs-c03-seg-path --query 'NetworkInsightsPaths[0].NetworkInsightsPathId' --output text)\nif [ -z \"$NIP\" ] || [ \"$NIP\" = \"None\" ]; then\n  NIP=$(aws ec2 create-network-insights-path --region \"$REGION\" --source \"$IGW\" --destination \"$ENI\" --protocol tcp --destination-port 3306 --tag-specifications 'ResourceType=network-insights-path,Tags=[{Key=Name,Value=scs-c03-seg-path}]' --query NetworkInsightsPath.NetworkInsightsPathId --output text)\nfi\nNIA=$(aws ec2 start-network-insights-analysis --region \"$REGION\" --network-insights-path-id \"$NIP\" --query NetworkInsightsAnalysis.NetworkInsightsAnalysisId --output text)\nfor i in $(seq 1 30); do\n  ST=$(aws ec2 describe-network-insights-analyses --region \"$REGION\" --network-insights-analysis-ids \"$NIA\" --query 'NetworkInsightsAnalyses[0].Status' --output text)\n  [ \"$ST\" = \"running\" ] || break\n  sleep 5\ndone\naws ec2 describe-network-insights-analyses --region \"$REGION\" --network-insights-analysis-ids \"$NIA\" --query 'NetworkInsightsAnalyses[0].{Status:Status,Reachable:NetworkPathFound,BlockedBy:Explanations[].ExplanationCode}' --output json"
+            }
+          ],
+          "verification": {
+            "description": "Confirm the analysis finished and found no path from the internet to the database tier",
+            "command": "REGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nNIP=$(aws ec2 describe-network-insights-paths --region \"$REGION\" --filters Name=tag:Name,Values=scs-c03-seg-path --query 'NetworkInsightsPaths[0].NetworkInsightsPathId' --output text)\nR=$(aws ec2 describe-network-insights-analyses --region \"$REGION\" --network-insights-path-id \"$NIP\" --query \"NetworkInsightsAnalyses[?Status=='succeeded'] | [0].NetworkPathFound\" --output text)\necho \"InternetToDatabase=$R\"",
+            "expectContains": "InternetToDatabase=False"
+          },
+          "hint": "Run step 2 first. Each analysis is billed (about $0.10), so the step runs one. The explanation codes name what blocked the path; expect the missing route and the security group rule. To see a positive result, analyze the same gateway against a network interface in the web subnet on port 443."
         }
       ],
       "teardownCommands": [
         {
+          "label": "Delete the reachability path and the segmented VPC (run first)",
+          "command": "REGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nfor NIP in $(aws ec2 describe-network-insights-paths --region \"$REGION\" --filters Name=tag:Name,Values=scs-c03-seg-path --query 'NetworkInsightsPaths[].NetworkInsightsPathId' --output text); do\n  for NIA in $(aws ec2 describe-network-insights-analyses --region \"$REGION\" --network-insights-path-id \"$NIP\" --query 'NetworkInsightsAnalyses[].NetworkInsightsAnalysisId' --output text); do\n    aws ec2 delete-network-insights-analysis --region \"$REGION\" --network-insights-analysis-id \"$NIA\" >/dev/null || true\n  done\n  aws ec2 delete-network-insights-path --region \"$REGION\" --network-insights-path-id \"$NIP\" >/dev/null || true\ndone\nVPC=$(aws ec2 describe-vpcs --region \"$REGION\" --filters Name=tag:Name,Values=scs-c03-seg --query 'Vpcs[0].VpcId' --output text)\nif [ -n \"$VPC\" ] && [ \"$VPC\" != \"None\" ]; then\n  for ENI in $(aws ec2 describe-network-interfaces --region \"$REGION\" --filters Name=vpc-id,Values=\"$VPC\" --query 'NetworkInterfaces[].NetworkInterfaceId' --output text); do\n    aws ec2 delete-network-interface --region \"$REGION\" --network-interface-id \"$ENI\" || true\n  done\n  # Database tier first: a security group cannot be deleted while another group's rule refers to it.\n  for TIER in db app web; do\n    SG=$(aws ec2 describe-security-groups --region \"$REGION\" --filters Name=vpc-id,Values=\"$VPC\" Name=group-name,Values=\"scs-c03-seg-$TIER\" --query 'SecurityGroups[0].GroupId' --output text)\n    [ -n \"$SG\" ] && [ \"$SG\" != \"None\" ] && aws ec2 delete-security-group --region \"$REGION\" --group-id \"$SG\" >/dev/null\n  done\n  for SN in $(aws ec2 describe-subnets --region \"$REGION\" --filters Name=vpc-id,Values=\"$VPC\" --query 'Subnets[].SubnetId' --output text); do\n    aws ec2 delete-subnet --region \"$REGION\" --subnet-id \"$SN\" || true\n  done\n  for NACL in $(aws ec2 describe-network-acls --region \"$REGION\" --filters Name=vpc-id,Values=\"$VPC\" Name=default,Values=false --query 'NetworkAcls[].NetworkAclId' --output text); do\n    aws ec2 delete-network-acl --region \"$REGION\" --network-acl-id \"$NACL\" || true\n  done\n  for RT in $(aws ec2 describe-route-tables --region \"$REGION\" --filters Name=vpc-id,Values=\"$VPC\" Name=tag:Name,Values='scs-c03-seg-*' --query 'RouteTables[].RouteTableId' --output text); do\n    aws ec2 delete-route-table --region \"$REGION\" --route-table-id \"$RT\" || true\n  done\n  for IGW in $(aws ec2 describe-internet-gateways --region \"$REGION\" --filters Name=attachment.vpc-id,Values=\"$VPC\" --query 'InternetGateways[].InternetGatewayId' --output text); do\n    aws ec2 detach-internet-gateway --region \"$REGION\" --internet-gateway-id \"$IGW\" --vpc-id \"$VPC\" || true\n    aws ec2 delete-internet-gateway --region \"$REGION\" --internet-gateway-id \"$IGW\" || true\n  done\n  aws ec2 delete-vpc --region \"$REGION\" --vpc-id \"$VPC\" || true\nfi\nrm -f /tmp/scs-suricata.rules /tmp/scs-threat-rg.json /tmp/scs-nfw-policy-v2.json"
+        },
+        {
           "label": "Delete Network Firewall Policy, Rule Group & local JSON fixtures",
           "command": "aws network-firewall delete-firewall-policy --firewall-policy-name scs-c03-egress-policy || true\naws network-firewall delete-rule-group --rule-group-name scs-c03-allowed-domains --type STATEFUL || true\nrm -f ./scs-c03-nfw-rg.json ./scs-c03-nfw-policy.json"
+        },
+        {
+          "label": "Delete the Suricata rule group once the policy is gone",
+          "command": "for i in 1 2 3 4 5 6; do\n  aws network-firewall delete-rule-group --rule-group-name scs-c03-threat-rules --type STATEFUL >/dev/null 2>&1 && break\n  aws network-firewall describe-rule-group --rule-group-name scs-c03-threat-rules --type STATEFUL >/dev/null 2>&1 || break\n  sleep 10\ndone"
         }
       ]
     },
@@ -5191,6 +5265,338 @@
       ],
       "correctIndex": 0,
       "takeaway": "Denial of wallet → **throttle and quota per client, cap tokens per request, alarm on spend**."
+    },
+    {
+      "id": "scs-drill-3.3.1-nacl-ephemeral-return",
+      "domainId": "scs-domain-3",
+      "labId": "scs-lab-3.2-network-firewall-domain-inspection",
+      "labNumber": "3.2",
+      "topic": "Skill 3.3.1 — Allowed by the Security Group, Still Timing Out",
+      "isDiagnosticTrap": true,
+      "prompt": "An application server cannot connect to a database on port 3306 in another subnet of the same VPC. The database security group allows 3306 from the application security group. The database subnet uses a custom network ACL with one inbound rule allowing TCP 3306 from the application subnet and no outbound rules besides the default deny. What is the cause?",
+      "options": [
+        {
+          "label": "Security groups cannot reference other security groups across subnets.",
+          "explanation": "They can; a group reference works anywhere in the VPC."
+        },
+        {
+          "label": "The network ACL is stateless, and no outbound rule allows the replies to the application server's ephemeral ports.",
+          "explanation": "Correct. A network ACL evaluates each direction separately, so the reply from the database is dropped unless an outbound rule allows the ephemeral port range back to the application subnet."
+        },
+        {
+          "label": "The database security group needs an outbound rule for port 3306.",
+          "explanation": "Security groups are stateful: a reply to an allowed inbound connection is allowed automatically."
+        },
+        {
+          "label": "The subnets need a VPC peering connection.",
+          "explanation": "Subnets in one VPC route to each other through the local route."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Security group = **stateful**; network ACL = **stateless**. With a custom ACL, always add the **return rule for ephemeral ports**."
+    },
+    {
+      "id": "scs-drill-3.3.1-nacl-deny-known-bad",
+      "domainId": "scs-domain-3",
+      "topic": "Skill 3.3.1 — Blocking a Specific Source Quickly",
+      "isDiagnosticTrap": true,
+      "prompt": "During an incident, traffic from one external address range must be blocked from every instance in a public subnet immediately. The instances use a dozen different security groups. Which control does this with the least change?",
+      "options": [
+        {
+          "label": "Add a deny rule for the range to each security group.",
+          "explanation": "Security groups have no deny rules; they only allow."
+        },
+        {
+          "label": "Remove the internet gateway route from the subnet.",
+          "explanation": "This blocks all internet traffic, not one range."
+        },
+        {
+          "label": "Add a lower-numbered deny entry for the range to the subnet's network ACL.",
+          "explanation": "Correct. A network ACL supports deny rules, applies to everything in the subnet, and evaluates entries in number order, so a deny placed before the allow rules takes effect at once."
+        },
+        {
+          "label": "Create a Reachability Analyzer path for the range.",
+          "explanation": "Reachability Analyzer reports on paths; it does not block traffic."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Need an explicit **deny** at the subnet boundary → **network ACL**, with a rule number lower than the allows."
+    },
+    {
+      "id": "scs-drill-3.3.1-nfw-routing-placement",
+      "domainId": "scs-domain-3",
+      "labId": "scs-lab-3.2-network-firewall-domain-inspection",
+      "labNumber": "3.2",
+      "topic": "Skill 3.3.1 — Traffic Bypassing AWS Network Firewall",
+      "isDiagnosticTrap": true,
+      "prompt": "A team deploys AWS Network Firewall in a VPC and attaches a strict policy, but workload traffic to the internet is not being filtered and no flow logs appear for it. The firewall endpoint was placed in the same subnet as the workloads. What should be changed?",
+      "options": [
+        {
+          "label": "Switch the policy from strict order to default action order.",
+          "explanation": "Rule ordering does not matter if traffic never reaches the firewall."
+        },
+        {
+          "label": "Add the workload security groups to the firewall.",
+          "explanation": "Network Firewall does not use security groups to select traffic."
+        },
+        {
+          "label": "Enable VPC Flow Logs on the workload subnet.",
+          "explanation": "Flow logs record traffic; they do not steer it through the firewall."
+        },
+        {
+          "label": "Place the firewall endpoints in dedicated subnets and update the route tables, including the internet gateway's edge route table, so traffic in both directions passes through the endpoint.",
+          "explanation": "Correct. The firewall inspects only what the route tables send to its endpoint. It needs its own subnet so that workload and gateway routes can point at it, with a symmetric return path."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "Network Firewall filters only what is **routed** to it: **dedicated firewall subnets**, workload routes and an **ingress route table** on the gateway."
+    },
+    {
+      "id": "scs-drill-3.3.4-tgw-appliance-mode",
+      "domainId": "scs-domain-3",
+      "topic": "Skill 3.3.4 — Dropped Connections Through a Central Inspection VPC",
+      "isDiagnosticTrap": true,
+      "prompt": "All traffic between spoke VPCs flows through a transit gateway to an inspection VPC that runs stateful firewall endpoints in two Availability Zones. Connections between instances in different zones fail intermittently, while connections within one zone work. What fixes this?",
+      "options": [
+        {
+          "label": "Enable appliance mode on the inspection VPC's transit gateway attachment.",
+          "explanation": "Correct. Without appliance mode the transit gateway can send the two directions of a flow through different zones, so a stateful firewall sees only half the conversation and drops it. Appliance mode keeps a flow in one zone for its lifetime."
+        },
+        {
+          "label": "Add a second transit gateway.",
+          "explanation": "Another gateway adds paths but does not make routing symmetric."
+        },
+        {
+          "label": "Increase the firewall rule group capacity.",
+          "explanation": "Capacity limits the number of rules, not flow symmetry."
+        },
+        {
+          "label": "Replace the firewall with network ACLs in each spoke.",
+          "explanation": "This removes central stateful inspection rather than fixing it."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Stateful inspection behind a transit gateway across zones → **appliance mode** on the inspection attachment."
+    },
+    {
+      "id": "scs-drill-3.3.4-tgw-route-table-isolation",
+      "domainId": "scs-domain-3",
+      "topic": "Skill 3.3.4 — Keeping Production and Development Apart on One Transit Gateway",
+      "isDiagnosticTrap": true,
+      "prompt": "Production, development and shared-services VPCs attach to one transit gateway. Production and development must each reach shared services but must never reach each other. Which design enforces this at the routing layer?",
+      "options": [
+        {
+          "label": "One transit gateway route table with all attachments propagating to it, and security groups to block the unwanted traffic.",
+          "explanation": "Every VPC learns a route to every other, so isolation rests on each team's security groups being right."
+        },
+        {
+          "label": "Separate transit gateway route tables: production and development attachments associate with tables that hold only the shared-services route, and the shared-services table receives propagated routes from both.",
+          "explanation": "Correct. Association chooses the table an attachment's traffic is looked up in, and propagation chooses whose routes appear there. With no route between production and development, the path does not exist."
+        },
+        {
+          "label": "VPC peering between production and development with restrictive network ACLs.",
+          "explanation": "Peering creates the path that the requirement forbids."
+        },
+        {
+          "label": "A blackhole route for 0.0.0.0/0 in every route table.",
+          "explanation": "This would drop the shared-services traffic as well."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Transit gateway segmentation = **separate route tables**; control reachability with **association** and **propagation**, not just security groups."
+    },
+    {
+      "id": "scs-drill-3.3.4-isolated-subnet-endpoints",
+      "domainId": "scs-domain-3",
+      "labId": "scs-lab-3.2-network-firewall-domain-inspection",
+      "labNumber": "3.2",
+      "topic": "Skill 3.3.4 — AWS Service Access from an Isolated Subnet",
+      "isDiagnosticTrap": true,
+      "prompt": "Instances in a subnet with no internet or NAT gateway route must read from one S3 bucket and fetch secrets from Secrets Manager. Security requires that the subnet stays without any internet path and that the instances cannot use the endpoints to reach other accounts' buckets. What should be configured?",
+      "options": [
+        {
+          "label": "A NAT gateway with a network ACL that allows only AWS address ranges.",
+          "explanation": "This adds an internet path and the address ranges cover every AWS customer."
+        },
+        {
+          "label": "An internet gateway with security groups that allow only HTTPS outbound.",
+          "explanation": "This makes the subnet public-capable and does not limit which buckets are reached."
+        },
+        {
+          "label": "A gateway endpoint for S3 and an interface endpoint for Secrets Manager, each with an endpoint policy limited to the required bucket and secrets.",
+          "explanation": "Correct. Endpoints give private access without an internet route, and the endpoint policy narrows what can be reached through them, which blocks copying data to a bucket in another account."
+        },
+        {
+          "label": "AWS Site-to-Site VPN to an on-premises proxy.",
+          "explanation": "This adds a dependency and a path through another network for traffic that can stay inside AWS."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Isolated subnet + AWS services → **VPC endpoints** (gateway for S3/DynamoDB, interface for the rest) with **endpoint policies** to stop exfiltration."
+    },
+    {
+      "id": "scs-drill-3.3.2-macsec-requirements",
+      "domainId": "scs-domain-3",
+      "topic": "Skill 3.3.2 — What MACsec Does and Does Not Give You",
+      "isDiagnosticTrap": true,
+      "prompt": "A company orders AWS Direct Connect and wants MACsec. Which statement is accurate for planning?",
+      "options": [
+        {
+          "label": "MACsec encrypts at layer 3 and replaces IPsec end to end between on-premises hosts and instances.",
+          "explanation": "MACsec works at layer 2 and protects only the link between the customer router and the Direct Connect location."
+        },
+        {
+          "label": "MACsec is available on any Direct Connect connection, including hosted connections of any speed.",
+          "explanation": "It is supported on dedicated connections at specific high port speeds, at locations that offer it."
+        },
+        {
+          "label": "MACsec is enabled by default on new connections.",
+          "explanation": "It must be configured with a connectivity association key pair on both ends."
+        },
+        {
+          "label": "MACsec encrypts at layer 2 on supported dedicated connections; traffic beyond that link needs its own protection, such as TLS or a VPN over the connection.",
+          "explanation": "Correct. MACsec gives line-rate encryption of the physical hop. It does not encrypt traffic inside the AWS network or on the customer's own network."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "MACsec = **layer 2**, **dedicated** Direct Connect at supported speeds and locations, hop-by-hop. End-to-end still needs **TLS or IPsec**."
+    },
+    {
+      "id": "scs-drill-3.3.2-vpn-dynamic-failover",
+      "domainId": "scs-domain-3",
+      "topic": "Skill 3.3.2 — Automatic Failover for Site-to-Site VPN",
+      "isDiagnosticTrap": true,
+      "prompt": "A Site-to-Site VPN with static routes fails over slowly and needs manual route changes when one tunnel goes down. The company wants automatic failover across both tunnels and a second customer gateway device. What should change?",
+      "options": [
+        {
+          "label": "Use dynamic routing with BGP on the VPN connections, with a second connection to the second customer gateway.",
+          "explanation": "Correct. With BGP, each side withdraws routes for a failed tunnel and traffic moves to a healthy one without manual changes; a second customer gateway removes the single device as a point of failure."
+        },
+        {
+          "label": "Increase the dead peer detection timeout.",
+          "explanation": "A longer timeout makes failure detection slower."
+        },
+        {
+          "label": "Add more static routes with longer prefixes.",
+          "explanation": "Static routes do not react to tunnel state."
+        },
+        {
+          "label": "Enable MACsec on the VPN.",
+          "explanation": "MACsec applies to Direct Connect links, not to VPN tunnels."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "VPN resilience → **BGP dynamic routing**, both tunnels in use, **redundant customer gateways**."
+    },
+    {
+      "id": "scs-drill-3.3.3-privatelink-vs-peering",
+      "domainId": "scs-domain-3",
+      "topic": "Skill 3.3.3 — Exposing One Service to a Partner Network",
+      "isDiagnosticTrap": true,
+      "prompt": "A partner's VPC must call one internal API hosted behind a Network Load Balancer. The partner must not be able to reach anything else in the provider VPC, and the two VPCs have overlapping address ranges. Which option fits?",
+      "options": [
+        {
+          "label": "VPC peering with security groups limited to the API.",
+          "explanation": "Peering does not work with overlapping ranges and exposes network-level routing between the VPCs."
+        },
+        {
+          "label": "A transit gateway attachment for both VPCs.",
+          "explanation": "Overlapping ranges still conflict, and this connects networks rather than one service."
+        },
+        {
+          "label": "An internet-facing load balancer restricted by source address.",
+          "explanation": "This puts the internal API on the internet."
+        },
+        {
+          "label": "An AWS PrivateLink endpoint service in front of the load balancer, with the partner creating an interface endpoint and the provider approving it.",
+          "explanation": "Correct. PrivateLink exposes a single service through an endpoint in the consumer's VPC, is one-directional, works with overlapping addresses, and lets the provider accept or reject each connection."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "Share **one service**, not a network, and tolerate overlapping CIDRs → **PrivateLink** (endpoint service + interface endpoint, acceptance required)."
+    },
+    {
+      "id": "scs-drill-3.3.5-which-analyzer",
+      "domainId": "scs-domain-3",
+      "labId": "scs-lab-3.2-network-firewall-domain-inspection",
+      "labNumber": "3.2",
+      "topic": "Skill 3.3.5 — Choosing the Right Tool to Find Unwanted Network Access",
+      "isDiagnosticTrap": true,
+      "prompt": "A security team must find, across all VPCs in an account, every path by which a resource in a database subnet could be reached from an internet gateway, and rerun the check after every change. Which tool is designed for this?",
+      "options": [
+        {
+          "label": "Reachability Analyzer, with one path per database resource.",
+          "explanation": "It answers whether one named source can reach one named destination; it does not discover every violating path."
+        },
+        {
+          "label": "Network Access Analyzer with a scope that describes internet gateway to database resources as paths that should not exist.",
+          "explanation": "Correct. An access scope states the requirement once, and each analysis returns every path in the environment that matches it, which suits repeated compliance checks."
+        },
+        {
+          "label": "VPC Flow Logs queried for accepted connections.",
+          "explanation": "Flow logs show traffic that happened, not paths that are possible but unused."
+        },
+        {
+          "label": "IAM Access Analyzer external access findings.",
+          "explanation": "These cover resource policies, not network paths."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "One source to one destination → **Reachability Analyzer**. Every path that breaks a rule → **Network Access Analyzer**. Open ports on instances → **Inspector network reachability**. What actually flowed → **Flow Logs**."
+    },
+    {
+      "id": "scs-drill-3.3.5-unused-sg-rules",
+      "domainId": "scs-domain-3",
+      "topic": "Skill 3.3.5 — Removing Network Access Nobody Uses",
+      "isDiagnosticTrap": true,
+      "prompt": "An audit finds hundreds of security group rules, many allowing wide address ranges. The team wants to remove what is not needed without breaking applications, and stop new wide-open rules appearing across the organization's accounts. Which approach does both?",
+      "options": [
+        {
+          "label": "Delete every rule that allows 0.0.0.0/0 immediately.",
+          "explanation": "Some of those rules are legitimate, for example a public HTTPS listener."
+        },
+        {
+          "label": "Replace all security groups with network ACLs.",
+          "explanation": "This loses stateful, resource-level control and does not identify unused rules."
+        },
+        {
+          "label": "Compare the rules with VPC Flow Logs to find rules with no matching traffic, remove those, and apply AWS Firewall Manager security group audit policies with AWS Config rules to flag or remediate overly permissive rules.",
+          "explanation": "Correct. Flow logs show which allowed paths carry traffic, which supports safe removal, and Firewall Manager with Config keeps the baseline enforced in every account."
+        },
+        {
+          "label": "Enable GuardDuty and wait for findings.",
+          "explanation": "GuardDuty detects threats; it does not review rule necessity."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Trim access with **evidence of use (Flow Logs)**, then keep it trimmed with **Firewall Manager audit policies and Config rules**."
+    },
+    {
+      "id": "scs-drill-3.3.3-verified-access-vs-vpn",
+      "domainId": "scs-domain-3",
+      "topic": "Skill 3.3.3 — What Verified Access Evaluates",
+      "isDiagnosticTrap": true,
+      "prompt": "A company replaces its client VPN for internal web applications with AWS Verified Access. A manager assumes that security groups on the applications are no longer needed. Which statement is correct?",
+      "options": [
+        {
+          "label": "Verified Access evaluates each request against policies that use identity and device posture, and the applications still need security groups that allow traffic only from the Verified Access endpoint.",
+          "explanation": "Correct. Verified Access makes a per-request decision using trust provider data, but it does not replace network controls: the application should accept traffic only through the endpoint so the policy cannot be bypassed."
+        },
+        {
+          "label": "Verified Access replaces security groups and network ACLs.",
+          "explanation": "It adds an identity-aware entry point; the network controls remain."
+        },
+        {
+          "label": "Verified Access checks identity once at sign-in, like a VPN.",
+          "explanation": "It evaluates every request, so a change in device posture takes effect mid-session."
+        },
+        {
+          "label": "Verified Access works only for users on the corporate network.",
+          "explanation": "Its purpose is access without a VPN from any network."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Verified Access = **per-request** identity + device posture policy, no VPN. Keep **security groups** so the endpoint is the only way in."
     },
     {
       "id": "scs-drill-5.1.3-inter-resource-encryption",
