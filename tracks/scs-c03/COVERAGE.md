@@ -5,7 +5,7 @@
 - **Exam:** AWS Certified Security – Specialty
 - **Version:** `1.5.0` (2026-Q4 (v1.2.0), reviewed 2026-12-31)
 - **Alignment:** `official-aligned` (AWS · SCS-C03)
-- **Totals:** **71 skills** (**59 hands-on `lab`**, **12 `drill`**) across **19 labs**
+- **Totals:** **71 skills** (**60 hands-on `lab`**, **11 `drill`**) across **19 labs**
 
 ## Domain Summary
 
@@ -14,7 +14,7 @@
 | Sandbox Foundation & Cost Guardrails | Setup | 1 | 1 | 0 | 1 |
 | Detection | 16% | 13 | 13 | 0 | 4 |
 | Incident Response | 14% | 9 | 8 | 1 | 2 |
-| Infrastructure Security | 18% | 16 | 12 | 4 | 3 |
+| Infrastructure Security | 18% | 16 | 13 | 3 | 3 |
 | Identity and Access Management | 20% | 8 | 8 | 0 | 3 |
 | Data Protection | 18% | 12 | 9 | 3 | 2 |
 | Security Foundations and Governance | 14% | 12 | 8 | 4 | 4 |
@@ -65,7 +65,7 @@ _14% weight · 9 skills (8 `lab`, 1 `drill`)_
 
 ## Infrastructure Security
 
-_18% weight · 16 skills (12 `lab`, 4 `drill`)_
+_18% weight · 16 skills (13 `lab`, 3 `drill`)_
 
 | Skill | Objective | Type | Covered In |
 | --- | --- | --- | --- |
@@ -73,18 +73,18 @@ _18% weight · 16 skills (12 `lab`, 4 `drill`)_
 | `3.1.2` | Implement appropriate network edge protection (for example, CloudFront headers, AWS WAF, AWS IoT policies, protecting against OWASP Top 10 threats, Amazon S3 cross-origin resource sharing [CORS], Shield Advanced). | `lab` | **Lab 3.1**: Edge Protection: WAF Rules, Security Headers, CORS, IoT Policy & IMDSv2; Drill: `scs-drill-3.1.2-clickjacking-header`; Drill: `scs-drill-3.1.2-count-before-block` |
 | `3.1.3` | Design and implement AWS edge controls and rules based on requirements (for example, geography, geolocation, rate limiting, client fingerprinting). | `lab` | **Lab 3.1**: Edge Protection: WAF Rules, Security Headers, CORS, IoT Policy & IMDSv2; Drill: `scs-drill-3.1.3-geo-restriction-vs-waf`; Drill: `scs-drill-3.1.3-rate-limit-forwarded-ip`; Drill: `scs-drill-3.1.3-fingerprint-rotation`; Drill: `scs-drill-3.1.3-viewer-country-redirect` |
 | `3.1.4` | Configure integrations with AWS edge services and third-party services (for example, by ingesting data in Open Cybersecurity Schema Framework [OCSF] format, by using third-party WAF rules). | `lab` | **Lab 3.2**: AWS Network Firewall: Stateless/Stateful Domain Inspection & StrictOrder Policy; Drill: `scs-drill-3.1.4-bot-control-sdk`; Drill: `scs-drill-3.1.4-waf-logs-ocsf`; Drill: `scs-drill-3.1.4-firewall-manager-waf` |
-| `3.2.1` | Design and implement hardened Amazon EC2 AMIs and container images to secure compute workloads and embed security controls (for example, Systems Manager, EC2 Image Builder). | `lab` | **Lab 3.1**: Edge Protection: WAF Rules, Security Headers, CORS, IoT Policy & IMDSv2 |
-| `3.2.2` | Apply instance profiles, service roles, and execution roles appropriately to authorize compute workloads. | `lab` | **Lab 3.3**: Compute Profiles, ECR Image Scanning, GenAI Guardrails & Network Segmentation |
-| `3.2.3` | Scan compute resources for known vulnerabilities (for example, scan container images and Lambda functions by using Amazon Inspector, monitor compute runtimes by using GuardDuty). | `lab` | **Lab 3.3**: Compute Profiles, ECR Image Scanning, GenAI Guardrails & Network Segmentation |
-| `3.2.4` | Deploy patches across compute resources to maintain secure and compliant environments by automating update processes and by integrating continuous validation (for example, Systems Manager Patch Manager, Amazon Inspector). | `drill` | Drill: `scs-drill-3.2.4-ssm-patch-manager` |
-| `3.2.5` | Configure secure administrative access to compute resources (for example, Systems Manager Session Manager, EC2 Instance Connect). | `lab` | **Lab 3.3**: Compute Profiles, ECR Image Scanning, GenAI Guardrails & Network Segmentation |
-| `3.2.6` | Configure security tools to discover and remediate vulnerabilities within a pipeline (for example, Amazon Q Developer, Amazon CodeGuru Security). | `drill` | Drill: `scs-drill-3.2.6-pipeline-sast-codeguru` |
-| `3.2.7` | Implement protections and guardrails for generative AI applications (for example, by applying GenAI OWASP Top 10 for LLM Applications protections). | `lab` | **Lab 3.3**: Compute Profiles, ECR Image Scanning, GenAI Guardrails & Network Segmentation |
+| `3.2.1` | Design and implement hardened Amazon EC2 AMIs and container images to secure compute workloads and embed security controls (for example, Systems Manager, EC2 Image Builder). | `lab` | **Lab 3.1**: Edge Protection: WAF Rules, Security Headers, CORS, IoT Policy & IMDSv2; **Lab 3.3**: Compute Hardening: Golden Images, Roles, Patching, ECR Scanning, GenAI Guardrails & Segmentation; Drill: `scs-drill-3.2.1-golden-image-pipeline`; Drill: `scs-drill-3.2.1-container-image-surface` |
+| `3.2.2` | Apply instance profiles, service roles, and execution roles appropriately to authorize compute workloads. | `lab` | **Lab 3.3**: Compute Hardening: Golden Images, Roles, Patching, ECR Scanning, GenAI Guardrails & Segmentation; Drill: `scs-drill-3.2.2-instance-profile-one-role` |
+| `3.2.3` | Scan compute resources for known vulnerabilities (for example, scan container images and Lambda functions by using Amazon Inspector, monitor compute runtimes by using GuardDuty). | `lab` | **Lab 3.3**: Compute Hardening: Golden Images, Roles, Patching, ECR Scanning, GenAI Guardrails & Segmentation; Drill: `scs-drill-3.2.3-guardduty-runtime`; Drill: `scs-drill-3.2.3-inspector-continuous` |
+| `3.2.4` | Deploy patches across compute resources to maintain secure and compliant environments by automating update processes and by integrating continuous validation (for example, Systems Manager Patch Manager, Amazon Inspector). | `lab` | **Lab 3.3**: Compute Hardening: Golden Images, Roles, Patching, ECR Scanning, GenAI Guardrails & Segmentation; Drill: `scs-drill-3.2.4-ssm-patch-manager`; Drill: `scs-drill-3.2.4-patch-compliance-view`; Drill: `scs-drill-3.2.4-replace-not-patch` |
+| `3.2.5` | Configure secure administrative access to compute resources (for example, Systems Manager Session Manager, EC2 Instance Connect). | `lab` | **Lab 3.3**: Compute Hardening: Golden Images, Roles, Patching, ECR Scanning, GenAI Guardrails & Segmentation; Drill: `scs-drill-3.2.5-session-manager-private`; Drill: `scs-drill-3.2.5-session-audit` |
+| `3.2.6` | Configure security tools to discover and remediate vulnerabilities within a pipeline (for example, Amazon Q Developer, Amazon CodeGuru Security). | `drill` | Drill: `scs-drill-3.2.6-pipeline-sast-codeguru`; Drill: `scs-drill-3.2.6-pipeline-gates` |
+| `3.2.7` | Implement protections and guardrails for generative AI applications (for example, by applying GenAI OWASP Top 10 for LLM Applications protections). | `lab` | **Lab 3.3**: Compute Hardening: Golden Images, Roles, Patching, ECR Scanning, GenAI Guardrails & Segmentation; Drill: `scs-drill-3.2.7-prompt-injection-layers`; Drill: `scs-drill-3.2.7-denial-of-wallet` |
 | `3.3.1` | Design and troubleshoot appropriate network controls to permit or prevent network traffic as required (for example, security groups, network ACLs, AWS Network Firewall). | `lab` | **Lab 3.2**: AWS Network Firewall: Stateless/Stateful Domain Inspection & StrictOrder Policy |
 | `3.3.2` | Design secure connectivity between hybrid and multi-cloud networks (for example, AWS Site-to-Site VPN, AWS Direct Connect, MAC Security [MACsec]). | `drill` | Drill: `scs-drill-3.3.2-hybrid-dx-macsec-vpn` |
 | `3.3.3` | Determine and configure security workload requirements for communication between hybrid environments and AWS (for example, by using AWS Verified Access). | `drill` | Drill: `scs-drill-3.3.3-verified-access-hybrid` |
-| `3.3.4` | Design network segmentation based on security requirements (for example, north/south and east/west traffic protections, isolated subnets). | `lab` | **Lab 3.3**: Compute Profiles, ECR Image Scanning, GenAI Guardrails & Network Segmentation |
-| `3.3.5` | Identify unnecessary network access (for example, AWS Verified Access, Network Access Analyzer, Amazon Inspector network reachability findings). | `lab` | **Lab 3.3**: Compute Profiles, ECR Image Scanning, GenAI Guardrails & Network Segmentation |
+| `3.3.4` | Design network segmentation based on security requirements (for example, north/south and east/west traffic protections, isolated subnets). | `lab` | **Lab 3.3**: Compute Hardening: Golden Images, Roles, Patching, ECR Scanning, GenAI Guardrails & Segmentation |
+| `3.3.5` | Identify unnecessary network access (for example, AWS Verified Access, Network Access Analyzer, Amazon Inspector network reachability findings). | `lab` | **Lab 3.3**: Compute Hardening: Golden Images, Roles, Patching, ECR Scanning, GenAI Guardrails & Segmentation |
 
 ## Identity and Access Management
 
