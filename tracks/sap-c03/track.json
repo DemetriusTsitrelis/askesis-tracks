@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.2.55",
+  "version": "1.2.56",
   "id": "sap-c03",
   "code": "SAP-C03",
   "title": "AWS SAP-C03 Workbench",
@@ -15433,6 +15433,374 @@
               "explanation": "CloudTrail registra las llamadas a la API de tu cuenta, no las atestaciones de cumplimiento de la infraestructura de AWS auditadas por terceros."
             }
           ]
+        },
+        "drill-d2-control-tower-landing-zone-account-factory": {
+          "topic": "Zona de aterrizaje de Control Tower frente a una organización hecha a mano",
+          "prompt": "Una empresa con 12 cuentas sin administrar espera llegar a 150 en un año. Quiere que cada cuenta nueva llegue con registro centralizado, barreras de protección de base y acceso con SSO, con el MENOR esfuerzo de ingeniería continuo. ¿Qué diseño encaja?",
+          "takeaway": "Muchas cuentas, gobernadas desde el primer día, con el menor esfuerzo = **Control Tower** (zona de aterrizaje + Account Factory + controles por OU).",
+          "options": [
+            {
+              "label": "Configurar una zona de aterrizaje de AWS Control Tower, inscribir las cuentas existentes y crear las nuevas con Account Factory, con controles habilitados por OU.",
+              "explanation": "Correcto. Control Tower crea las cuentas de archivo de registros y de auditoría, aplica controles preventivos, de detección y proactivos por OU, y entrega cuentas que cumplen desde el primer minuto."
+            },
+            {
+              "label": "Escribir plantillas de CloudFormation para una base y pedir a cada propietario de cuenta que las implemente.",
+              "explanation": "Depende de que cada propietario lo haga y no ofrece una vista central de la desviación."
+            },
+            {
+              "label": "Crear una sola cuenta grande y separar a los equipos con políticas de IAM y etiquetas.",
+              "explanation": "Una sola cuenta no aísla el radio de impacto ni la facturación y alcanza pronto las cuotas."
+            },
+            {
+              "label": "Usar AWS Organizations con una SCP en la raíz y configurar el registro más adelante.",
+              "explanation": "Las SCP por sí solas no crean el registro, las cuentas de auditoría ni la entrega de cuentas."
+            }
+          ]
+        },
+        "drill-d2-delegated-admin-security-tooling-account": {
+          "topic": "Dónde se administran los servicios de seguridad de toda la organización",
+          "prompt": "Un arquitecto de soluciones diseña la estructura de cuentas para GuardDuty, Security Hub, Macie e Inspector en 90 cuentas. El equipo de seguridad debe administrarlos de forma centralizada y el uso de la cuenta de administración debe ser mínimo. ¿Qué diseño encaja?",
+          "takeaway": "Servicios de seguridad en toda una organización = **administrador delegado en una cuenta de herramientas de seguridad** + **habilitación automática**. Mantenga la cuenta de administración casi vacía.",
+          "options": [
+            {
+              "label": "Administrar los cuatro servicios desde la cuenta de administración.",
+              "explanation": "Concentra personas y herramientas en la única cuenta que las barreras de protección no pueden limitar."
+            },
+            {
+              "label": "Registrar una cuenta dedicada de herramientas de seguridad como administrador delegado de cada servicio y habilitar la inscripción automática de las cuentas nuevas.",
+              "explanation": "Correcto. La administración delegada saca la operación diaria de la cuenta de administración, a la que las SCP no restringen, y la habilitación automática cubre las cuentas a medida que se crean."
+            },
+            {
+              "label": "Habilitar cada servicio por separado en cada cuenta y enviar los hallazgos a un buzón compartido.",
+              "explanation": "Sin configuración central ni garantía de cobertura para las cuentas nuevas."
+            },
+            {
+              "label": "Ejecutar los servicios en la cuenta de archivo de registros.",
+              "explanation": "La cuenta de archivo de registros debe guardar registros inmutables con muy pocas entidades principales; no es el lugar para las herramientas operativas."
+            }
+          ]
+        },
+        "drill-d2-organization-trail-central-log-archive": {
+          "topic": "Registros de auditoría resistentes a la manipulación para todas las cuentas",
+          "prompt": "Un regulador exige que la actividad de la API de todas las cuentas actuales y futuras se conserve durante siete años y no se pueda alterar, ni siquiera por los administradores de las cuentas. ¿Qué diseño lo cumple con la MENOR sobrecarga operativa?",
+          "takeaway": "Todas las cuentas, inmutable, poco esfuerzo = **registro de seguimiento de la organización → cuenta de archivo de registros → S3 Object Lock (cumplimiento)** + validación de archivos de registro + SCP.",
+          "options": [
+            {
+              "label": "Un registro de seguimiento en cada cuenta que entrega a un bucket de esa cuenta con control de versiones.",
+              "explanation": "Los administradores de la cuenta controlan tanto el registro de seguimiento como el bucket."
+            },
+            {
+              "label": "El historial de eventos de CloudTrail en cada cuenta.",
+              "explanation": "El historial de eventos conserva solo 90 días de eventos de administración."
+            },
+            {
+              "label": "Un registro de seguimiento de la organización que entrega a un bucket de S3 en una cuenta dedicada de archivo de registros, con Object Lock en modo de cumplimiento, validación de archivos de registro y una SCP que impide cambios en CloudTrail.",
+              "explanation": "Correcto. Un solo registro de seguimiento cubre todas las cuentas automáticamente, los miembros no pueden cambiarlo y Object Lock hace inmutables los registros almacenados durante el periodo de retención."
+            },
+            {
+              "label": "Un grupo de registros de CloudWatch Logs por cuenta con una retención de siete años.",
+              "explanation": "Los administradores pueden eliminar los grupos de registros y hay que configurarlo cuenta por cuenta."
+            }
+          ]
+        },
+        "drill-d2-config-org-aggregator-vs-conformance-pack": {
+          "topic": "Implementar reglas en todas partes frente a ver el cumplimiento en todas partes",
+          "prompt": "Una empresa necesita dos cosas en 200 cuentas: el mismo conjunto de 40 reglas de cumplimiento implementado en cada cuenta y una única vista consultable del cumplimiento para los auditores. ¿Qué combinación es correcta?",
+          "takeaway": "**Paquete de conformidad (organización)** = implementar reglas como una unidad. **Agregador de Config (organización)** = ver el cumplimiento de forma central. Normalmente hacen falta ambos.",
+          "options": [
+            {
+              "label": "Solo un agregador de la organización; este implementa las reglas en las cuentas miembro.",
+              "explanation": "Los agregadores recopilan datos. No implementan nada."
+            },
+            {
+              "label": "Una SCP que exija que las reglas existan.",
+              "explanation": "Las SCP deniegan llamadas a la API; no pueden crear reglas de Config."
+            },
+            {
+              "label": "Solo la agregación entre regiones de Security Hub.",
+              "explanation": "Eso consolida los hallazgos de Security Hub; no implementa reglas personalizadas de Config ni ofrece las consultas avanzadas de Config."
+            },
+            {
+              "label": "Implementar un paquete de conformidad de la organización desde la cuenta de administrador delegado y crear allí un agregador de AWS Config para toda la organización.",
+              "explanation": "Correcto. El paquete de conformidad es el mecanismo de implementación de un conjunto de reglas y correcciones; el agregador es la vista consolidada de solo lectura. Son características distintas."
+            }
+          ]
+        },
+        "drill-d2-firewall-manager-central-waf-policy": {
+          "topic": "Las mismas protecciones en cada punto de conexión público",
+          "prompt": "Los equipos de aplicaciones de 60 cuentas crean sus propios Application Load Balancers y distribuciones de CloudFront. El equipo de seguridad debe garantizar que todos, incluidos los que se creen en el futuro, tengan un conjunto de reglas de base de AWS WAF, y a la vez permitir que los equipos agreguen sus propias reglas. ¿Qué diseño encaja?",
+          "takeaway": "Política coherente de WAF, Shield, grupos de seguridad, Network Firewall o DNS Firewall entre cuentas = **AWS Firewall Manager** (requiere Organizations + Config).",
+          "options": [
+            {
+              "label": "Una política de WAF de AWS Firewall Manager con alcance de organización, con los grupos de reglas primero y último definidos de forma central y la corrección automática habilitada.",
+              "explanation": "Correcto. Firewall Manager aplica la ACL web a los recursos dentro del alcance a medida que aparecen, y los equipos agregan sus propias reglas entre los grupos de reglas centrales."
+            },
+            {
+              "label": "Una plantilla de CloudFormation para la ACL web que cada equipo debe incluir.",
+              "explanation": "Nada obliga a usarla ni detecta a un equipo que la quite."
+            },
+            {
+              "label": "Una SCP que deniegue la creación de balanceadores de carga.",
+              "explanation": "Bloquea al negocio en lugar de proteger los puntos de conexión."
+            },
+            {
+              "label": "Una regla de Config que informe de los recursos sin ACL web.",
+              "explanation": "Solo detecta; alguien tiene que asociar la ACL web cada vez."
+            }
+          ]
+        },
+        "drill-d2-service-catalog-vs-ram-sharing": {
+          "topic": "Compartir un recurso frente a compartir un modelo",
+          "prompt": "Un equipo de plataforma tiene dos requisitos. (1) Las cuentas de aplicaciones deben lanzar cargas de trabajo en subredes de propiedad central. (2) Los equipos de aplicaciones deben poder crear en sus propias cuentas pilas de bases de datos aprobadas y reforzadas de antemano, sin tener los permisos de IAM para construirlas. ¿Qué emparejamiento es correcto?",
+          "takeaway": "**AWS RAM** = compartir un recurso existente (subredes, TGW, reglas de Resolver, Private CA). **Service Catalog** = compartir un producto aprobado para aprovisionar.",
+          "options": [
+            {
+              "label": "Service Catalog para ambos.",
+              "explanation": "Service Catalog aprovisiona recursos nuevos; no puede compartir una subred existente."
+            },
+            {
+              "label": "AWS RAM para compartir las subredes y carteras de AWS Service Catalog con restricciones de lanzamiento para las pilas de bases de datos.",
+              "explanation": "Correcto. RAM comparte un recurso existente para que otros lo usen. Service Catalog comparte una plantilla que aprovisiona recursos nuevos en la cuenta del consumidor con un rol de lanzamiento."
+            },
+            {
+              "label": "AWS RAM para ambos.",
+              "explanation": "RAM comparte recursos, no plantillas aprobadas con aprovisionamiento restringido."
+            },
+            {
+              "label": "Emparejamiento de VPC para las subredes y roles de IAM entre cuentas para las bases de datos.",
+              "explanation": "El emparejamiento no permite que las cuentas coloquen recursos en las subredes de otra VPC, y los roles crearían las bases de datos en la cuenta equivocada."
+            }
+          ]
+        },
+        "drill-d2-centralized-root-access-member-accounts": {
+          "topic": "Credenciales raíz en cientos de cuentas",
+          "prompt": "Una organización tiene 300 cuentas miembro, cada una con una contraseña raíz y un dispositivo MFA que alguien debe controlar. El CISO quiere eliminar este riesgo y conservar la capacidad de realizar las pocas tareas que requieren el usuario raíz. ¿Qué diseño encaja?",
+          "takeaway": "Usuario raíz a escala = **acceso raíz centralizado**: sin credenciales raíz en las cuentas miembro + **sesiones raíz breves** para las pocas tareas exclusivas del usuario raíz.",
+          "options": [
+            {
+              "label": "Guardar las 300 contraseñas raíz en un almacén de contraseñas y rotarlas cada trimestre.",
+              "explanation": "Siguen siendo 300 conjuntos de credenciales a largo plazo y dispositivos MFA que administrar."
+            },
+            {
+              "label": "Asociar una SCP que deniegue todas las acciones del usuario raíz y dejar las credenciales en su sitio.",
+              "explanation": "Útil como defensa en profundidad, pero las credenciales siguen existiendo y las tareas exclusivas del usuario raíz se vuelven imposibles."
+            },
+            {
+              "label": "Habilitar el acceso raíz centralizado en AWS Organizations, eliminar las credenciales raíz de las cuentas miembro y usar sesiones raíz privilegiadas de corta duración desde la cuenta de administración o de administrador delegado.",
+              "explanation": "Correcto. Las cuentas miembro no conservan credenciales raíz que robar o perder, y las tareas exclusivas del usuario raíz se hacen con sesiones acotadas y de tiempo limitado."
+            },
+            {
+              "label": "Cerrar y volver a crear las cuentas que necesiten una tarea del usuario raíz.",
+              "explanation": "No es un modelo operativo viable."
+            }
+          ]
+        },
+        "drill-d2-declarative-policy-vs-scp-baseline": {
+          "topic": "Mantener una configuración de servicio en toda la organización",
+          "prompt": "Una empresa quiere que las instantáneas de EBS y las AMI nunca se compartan públicamente, y el control debe seguir funcionando cuando AWS agregue API o características nuevas que afecten a la misma configuración. ¿Qué mecanismo encaja MEJOR?",
+          "takeaway": "**Política declarativa** = base duradera de configuración de un servicio. **SCP** = denegar acciones a las entidades principales. **RCP** = limitar el acceso a los recursos.",
+          "options": [
+            {
+              "label": "Una SCP que deniegue las acciones actuales de la API para compartir.",
+              "explanation": "Funciona hoy, pero depende de los nombres de las acciones y hay que actualizarla cuando cambian las API."
+            },
+            {
+              "label": "Una política de control de recursos sobre EC2.",
+              "explanation": "Las RCP admiten un conjunto limitado de servicios y están pensadas para el acceso de las entidades principales a los recursos, no para bases de configuración de servicios."
+            },
+            {
+              "label": "Una regla de Config con corrección automática.",
+              "explanation": "Un control de detección: los recursos son públicos hasta que se ejecuta la corrección."
+            },
+            {
+              "label": "Una política declarativa para EC2 asociada a la raíz de la organización.",
+              "explanation": "Correcto. Las políticas declarativas establecen la configuración deseada del servicio y el servicio la hace cumplir sea cual sea la API que se llame."
+            }
+          ]
+        },
+        "drill-d2-external-id-third-party-saas": {
+          "topic": "Acceso de terceros sin el suplente confuso",
+          "prompt": "Un proveedor de monitoreo SaaS necesita acceso de lectura a recursos de las cuentas de una empresa. El proveedor atiende a muchos clientes desde una sola cuenta de AWS. ¿Qué diseño es el MÁS seguro?",
+          "takeaway": "Tercero que actúa para muchos clientes = **rol entre cuentas + condición sts:ExternalId** (protección contra el suplente confuso).",
+          "options": [
+            {
+              "label": "Un rol de IAM entre cuentas en cada cuenta que confíe en la cuenta del proveedor y exija el ID externo único que el proveedor asignó a este cliente.",
+              "explanation": "Correcto. La condición de ID externo impide que otro cliente del proveedor lo engañe para que asuma el rol de esta empresa."
+            },
+            {
+              "label": "Un usuario de IAM con claves de acceso entregadas al proveedor.",
+              "explanation": "Credenciales a largo plazo en manos de un tercero."
+            },
+            {
+              "label": "Un rol que confíe en la cuenta del proveedor sin condiciones.",
+              "explanation": "Cualquier cliente del proveedor que conozca el ARN del rol podría hacer que el proveedor lo use en su nombre."
+            },
+            {
+              "label": "Hacer del proveedor una cuenta miembro de la organización.",
+              "explanation": "Ser miembro no concede acceso y pondría al proveedor bajo la facturación y las políticas de la empresa."
+            }
+          ]
+        },
+        "drill-d2-session-tags-abac-identity-center": {
+          "topic": "Un conjunto de permisos para muchos equipos",
+          "prompt": "Cincuenta equipos de proyecto inician sesión a través de IAM Identity Center con un proveedor de identidades externo. Cada uno debe llegar solo a los recursos etiquetados con su propio proyecto. El diseño no debe requerir un conjunto de permisos nuevo por equipo. ¿Qué enfoque encaja?",
+          "takeaway": "Escalar el acceso por atributo: **atributo del IdP → etiqueta de sesión → aws:PrincipalTag = aws:ResourceTag** en una sola política.",
+          "options": [
+            {
+              "label": "Cincuenta conjuntos de permisos, cada uno con la lista de los ARN de los recursos de ese equipo.",
+              "explanation": "Es el diseño que la pregunta excluye, y hay que editarlo cada vez que cambian los recursos."
+            },
+            {
+              "label": "Habilitar los atributos para el control de acceso en IAM Identity Center para que el atributo de proyecto se pase como etiqueta de sesión, y usar un único conjunto de permisos cuya política compare aws:PrincipalTag/Project con aws:ResourceTag/Project.",
+              "explanation": "Correcto. El control de acceso basado en atributos escala con etiquetas en lugar de políticas; un equipo nuevo necesita un atributo y recursos etiquetados."
+            },
+            {
+              "label": "Un conjunto de permisos con AdministratorAccess y un sistema de confianza basado en etiquetas.",
+              "explanation": "No hay aplicación obligatoria."
+            },
+            {
+              "label": "Un límite de permisos por equipo.",
+              "explanation": "Los límites acotan los permisos; uno por equipo es la misma proliferación."
+            }
+          ]
+        },
+        "drill-d2-identity-center-external-idp-scim": {
+          "topic": "Federación del personal para muchas cuentas",
+          "prompt": "Una empresa usa un proveedor de identidades corporativo y tiene 80 cuentas de AWS. Los empleados deben iniciar sesión una vez, ver solo las cuentas y los roles que tienen asignados y perder el acceso automáticamente cuando se van. ¿Qué diseño tiene la MENOR sobrecarga operativa?",
+          "takeaway": "Acceso del personal a muchas cuentas = **IAM Identity Center + IdP externo (inicio de sesión con SAML, aprovisionamiento con SCIM) + conjuntos de permisos sobre grupos**.",
+          "options": [
+            {
+              "label": "Un proveedor de identidades SAML y roles de IAM equivalentes creados por separado en cada una de las 80 cuentas.",
+              "explanation": "Funciona, pero cada cuenta debe configurarse y mantenerse sincronizada a mano."
+            },
+            {
+              "label": "Usuarios de IAM en cada cuenta con los mismos nombres de usuario.",
+              "explanation": "Credenciales a largo plazo y sin baja centralizada."
+            },
+            {
+              "label": "IAM Identity Center conectado al proveedor de identidades con SAML para el inicio de sesión y SCIM para el aprovisionamiento, con conjuntos de permisos asignados a grupos por cuenta.",
+              "explanation": "Correcto. Los usuarios y grupos se sincronizan automáticamente, el acceso se administra una vez en los conjuntos de permisos y dar de baja en el proveedor de identidades quita el acceso en todas partes."
+            },
+            {
+              "label": "Grupos de usuarios de Amazon Cognito federados con el proveedor de identidades.",
+              "explanation": "Cognito es para usuarios de aplicaciones, no para el acceso del personal a cuentas de AWS."
+            }
+          ]
+        },
+        "drill-d2-private-ca-shared-internal-mtls": {
+          "topic": "Certificados para servicios internos en muchas cuentas",
+          "prompt": "Los microservicios de 40 cuentas deben usar TLS mutuo con certificados para nombres de dominio internos que no se pueden resolver públicamente. Los certificados deben renovarse automáticamente. ¿Qué diseño encaja?",
+          "takeaway": "Nombres internos o mTLS a escala = **AWS Private CA**, **compartida con RAM**, con emisión a través de **ACM** para la renovación administrada.",
+          "options": [
+            {
+              "label": "Certificados públicos de ACM validados con DNS.",
+              "explanation": "Los certificados públicos requieren nombres de dominio propios que se resuelvan públicamente y no sirven así para la autenticación de clientes."
+            },
+            {
+              "label": "Certificados autofirmados incluidos en cada imagen de contenedor.",
+              "explanation": "Sin revocación, sin confianza central, renovación manual."
+            },
+            {
+              "label": "Una CA privada distinta en cada cuenta.",
+              "explanation": "Cuarenta jerarquías de confianza que distribuir y pagar."
+            },
+            {
+              "label": "AWS Private CA con una CA subordinada emisora en una cuenta de servicios compartidos, compartida con la organización mediante AWS RAM, con certificados emitidos a través de ACM en cada cuenta.",
+              "explanation": "Correcto. No se pueden emitir certificados públicos de ACM para nombres privados. Una CA privada compartida da una sola jerarquía de confianza y ACM se encarga de la renovación administrada."
+            }
+          ]
+        },
+        "drill-d2-kms-external-key-store-sovereignty": {
+          "topic": "Claves que deben permanecer fuera de AWS",
+          "prompt": "Un regulador exige que las claves de cifrado de una carga de trabajo en AWS se generen y se guarden en el HSM de la propia empresa, fuera de AWS, y que la empresa pueda cortar en cualquier momento la capacidad de AWS para descifrar. Los servicios de AWS como S3 y EBS deben seguir cifrando con esas claves. ¿Qué opción encaja?",
+          "takeaway": "Escala de ubicación de las claves: **administradas por AWS** → **administradas por el cliente** → **material importado** (suyo, almacenado en KMS) → **almacén de claves de CloudHSM** (de un solo inquilino, en AWS) → **XKS** (fuera de AWS).",
+          "options": [
+            {
+              "label": "Un almacén de claves externo (XKS) de AWS KMS respaldado por el administrador de claves externo de la empresa.",
+              "explanation": "Correcto. KMS reenvía las operaciones criptográficas al administrador de claves externo, de modo que el material de claves nunca entra en AWS y desconectar el proxy detiene todo uso de las claves."
+            },
+            {
+              "label": "Una clave de KMS con material de claves importado.",
+              "explanation": "El material se copia en KMS; la empresa puede eliminarlo, pero reside en AWS mientras se usa."
+            },
+            {
+              "label": "Un almacén de claves personalizado de AWS CloudHSM.",
+              "explanation": "Los HSM son de un solo inquilino, pero están en centros de datos de AWS."
+            },
+            {
+              "label": "SSE-S3 con una política de bucket.",
+              "explanation": "Las claves son propiedad de AWS y AWS las administra por completo."
+            }
+          ]
+        },
+        "drill-d2-shield-advanced-ddos-architecture": {
+          "topic": "Proteger de DDoS un sitio crítico para los ingresos",
+          "prompt": "El sitio de un minorista en línea funciona detrás de CloudFront y un Application Load Balancer. Necesita protección contra ataques DDoS grandes y de capa de aplicación, acceso al equipo de respuesta de AWS durante un ataque y protección frente a los cargos por escalado causados por un ataque. ¿Qué diseño encaja?",
+          "takeaway": "Protección contra DDoS para sistemas críticos = **Shield Advanced** en CloudFront/ALB/Route 53 + **reglas de WAF basadas en frecuencia**; incluye acceso al SRT y protección de costos.",
+          "options": [
+            {
+              "label": "Confiar en AWS Shield Standard.",
+              "explanation": "Standard cubre los ataques comunes de las capas de red y transporte, pero no ofrece equipo de respuesta, protección de costos ni mitigación de capa de aplicación."
+            },
+            {
+              "label": "Suscribirse a AWS Shield Advanced, proteger la distribución de CloudFront, el balanceador de carga y la zona alojada de Route 53, asociar AWS WAF con reglas basadas en frecuencia y configurar la detección basada en el estado.",
+              "explanation": "Correcto. Shield Advanced agrega detección a medida, mitigación automática de capa de aplicación con WAF, acceso al Shield Response Team y protección de costos."
+            },
+            {
+              "label": "Escalar el grupo de Auto Scaling para absorber el tráfico.",
+              "explanation": "Paga el ataque y no hace nada en el borde."
+            },
+            {
+              "label": "Poner un Network Load Balancer delante del Application Load Balancer.",
+              "explanation": "No aporta inteligencia contra DDoS ni quita nada de lo que un atacante puede alcanzar."
+            }
+          ]
+        },
+        "drill-d1-dns-firewall-egress-exfiltration": {
+          "topic": "Bloquear la exfiltración de datos por DNS",
+          "prompt": "Las cargas de trabajo en subredes privadas no tienen ruta a Internet, pero una prueba muestra que se pueden sacar datos mediante consultas de DNS a un dominio controlado por un atacante, porque el solucionador de la VPC las responde. ¿Qué diseño cierra esta vía en todas las VPC de la organización?",
+          "takeaway": "El DNS es una vía de salida propia. Fíltrelo con **Route 53 Resolver DNS Firewall** (y regístrelo con el registro de consultas de Resolver); impleméntelo de forma central con Firewall Manager.",
+          "options": [
+            {
+              "label": "Una ACL de red que deniegue la salida por el puerto UDP 53.",
+              "explanation": "Las consultas al solucionador de la VPC no pasan por las ACL de red, y bloquear el DNS por completo rompe las cargas de trabajo."
+            },
+            {
+              "label": "Quitar la gateway NAT.",
+              "explanation": "Ya no hay ruta a Internet; la vía es el solucionador."
+            },
+            {
+              "label": "Grupos de reglas de Route 53 Resolver DNS Firewall que permitan los dominios aprobados y bloqueen el resto, asociados a cada VPC y administrados con AWS Firewall Manager.",
+              "explanation": "Correcto. DNS Firewall filtra las consultas hechas a través del solucionador de la VPC, que los grupos de seguridad, las ACL de red y las tablas de enrutamiento no ven."
+            },
+            {
+              "label": "Registros de flujo de VPC con una alarma.",
+              "explanation": "Los registros de flujo no capturan las consultas al solucionador y solo detectarían."
+            }
+          ]
+        },
+        "drill-d2-verified-access-vs-client-vpn": {
+          "topic": "Acceso remoto a aplicaciones internas",
+          "prompt": "Unos contratistas en redes no administradas necesitan acceso por navegador a tres aplicaciones web internas. El acceso debe evaluarse en cada solicitud con la identidad del usuario y el estado de seguridad del dispositivo, y los contratistas no deben obtener acceso de red a la VPC. ¿Qué servicio encaja?",
+          "takeaway": "Acceso por solicitud, con identidad y dispositivo, a aplicaciones concretas = **Verified Access**. Acceso de red para usuarios = **Client VPN**.",
+          "options": [
+            {
+              "label": "AWS Client VPN con un grupo de seguridad por aplicación.",
+              "explanation": "Una VPN coloca al cliente en la red; el control es a nivel de IP y el estado del dispositivo no se evalúa en cada solicitud."
+            },
+            {
+              "label": "Un host bastión en una subred pública.",
+              "explanation": "Acceso de red a través de un host que hay que reforzar y administrar."
+            },
+            {
+              "label": "Site-to-Site VPN con la oficina de cada contratista.",
+              "explanation": "Conecta redes, no usuarios individuales, y los contratistas están en redes no administradas."
+            },
+            {
+              "label": "AWS Verified Access con un proveedor de confianza de identidad y un proveedor de confianza de dispositivos, y políticas de acceso por aplicación.",
+              "explanation": "Correcto. Verified Access da acceso a nivel de aplicación, por solicitud y basado en políticas, sin VPN, de modo que los usuarios nunca se unen a la red."
+            }
+          ]
         }
       }
     },
@@ -21990,6 +22358,374 @@
             {
               "label": "将 AWS CloudTrail 日志导出到 Amazon Athena 并生成自定义的 SOC 2 报告。",
               "explanation": "CloudTrail 记录的是你账户的 API 调用，而不是经第三方审计的 AWS 基础设施合规证明。"
+            }
+          ]
+        },
+        "drill-d2-control-tower-landing-zone-account-factory": {
+          "topic": "Control Tower 登录区与手工搭建的组织",
+          "prompt": "一家公司有 12 个未受管理的账户，预计一年内会增加到 150 个。公司希望每个新账户在创建时就具备集中日志记录、基线防护机制和 SSO 访问，并且持续的工程投入最少。哪种设计合适？",
+          "takeaway": "账户多、从第一天起就受治理、投入最少 = **Control Tower**（登录区 + Account Factory + 按 OU 启用控制）。",
+          "options": [
+            {
+              "label": "设置 AWS Control Tower 登录区，注册现有账户，并通过 Account Factory 创建新账户，按 OU 启用控制。",
+              "explanation": "正确。Control Tower 会建立日志归档账户和审计账户，按 OU 应用预防性、检测性和主动性控制，并交付从一开始就合规的账户。"
+            },
+            {
+              "label": "为基线编写 CloudFormation 模板，并要求每个账户所有者自行部署。",
+              "explanation": "取决于每个所有者是否照做，也无法集中查看偏差。"
+            },
+            {
+              "label": "创建一个大账户，用 IAM 策略和标签区分各团队。",
+              "explanation": "单个账户无法隔离影响范围和账单，而且很快会达到配额上限。"
+            },
+            {
+              "label": "使用 AWS Organizations，在根上附加一个 SCP，日志记录以后再配置。",
+              "explanation": "仅靠 SCP 无法建立日志记录、审计账户或账户供应流程。"
+            }
+          ]
+        },
+        "drill-d2-delegated-admin-security-tooling-account": {
+          "topic": "在哪里管理整个组织的安全服务",
+          "prompt": "一位解决方案架构师正在为 90 个账户中的 GuardDuty、Security Hub、Macie 和 Inspector 设计账户结构。安全团队必须集中管理这些服务，并且要尽量少用管理账户。哪种设计合适？",
+          "takeaway": "组织范围的安全服务 = **在安全工具账户中设置委托管理员** + **自动启用**。让管理账户尽量保持空置。",
+          "options": [
+            {
+              "label": "在管理账户中管理这四项服务。",
+              "explanation": "把人员和工具集中在唯一不受防护机制限制的账户中。"
+            },
+            {
+              "label": "将一个专用的安全工具账户注册为每项服务的委托管理员，并为新账户启用自动注册。",
+              "explanation": "正确。委托管理把日常运维移出不受 SCP 限制的管理账户，自动启用则会在账户创建时覆盖它们。"
+            },
+            {
+              "label": "在每个账户中分别启用各项服务，并将调查发现发送到共享邮箱。",
+              "explanation": "没有集中配置，也无法保证新账户被覆盖。"
+            },
+            {
+              "label": "在日志归档账户中运行这些服务。",
+              "explanation": "日志归档账户应只保存不可变的日志，且主体极少；不适合放置运维工具。"
+            }
+          ]
+        },
+        "drill-d2-organization-trail-central-log-archive": {
+          "topic": "适用于所有账户的防篡改审计日志",
+          "prompt": "监管机构要求所有现有和未来账户的 API 活动保留七年，并且不能被更改，账户管理员也不行。哪种设计能以最少的运维开销满足要求？",
+          "takeaway": "所有账户、不可变、投入少 = **组织跟踪 → 日志归档账户 → S3 对象锁定（合规模式）** + 日志文件验证 + SCP。",
+          "options": [
+            {
+              "label": "在每个账户中创建跟踪，并传送到该账户中启用了版本控制的存储桶。",
+              "explanation": "账户管理员同时控制着跟踪和存储桶。"
+            },
+            {
+              "label": "每个账户中的 CloudTrail 事件历史记录。",
+              "explanation": "事件历史记录只保留 90 天的管理事件。"
+            },
+            {
+              "label": "创建组织跟踪，传送到专用日志归档账户中的 S3 存储桶，启用合规模式的对象锁定和日志文件验证，并用 SCP 阻止更改 CloudTrail。",
+              "explanation": "正确。一条跟踪自动覆盖所有账户，成员账户无法更改它，对象锁定使已存储的日志在保留期内不可变。"
+            },
+            {
+              "label": "每个账户一个 CloudWatch Logs 日志组，保留期设为七年。",
+              "explanation": "管理员可以删除日志组，而且必须逐个账户设置。"
+            }
+          ]
+        },
+        "drill-d2-config-org-aggregator-vs-conformance-pack": {
+          "topic": "在各处部署规则与在各处查看合规性",
+          "prompt": "一家公司在 200 个账户中需要两件事：在每个账户中部署相同的 40 条合规规则，以及为审计人员提供一个可查询的统一合规视图。哪种组合是正确的？",
+          "takeaway": "**一致性包（组织级）** = 把规则作为一个整体部署。**Config 聚合器（组织级）** = 集中查看合规性。通常两者都需要。",
+          "options": [
+            {
+              "label": "只使用组织聚合器；由它把规则部署到成员账户。",
+              "explanation": "聚合器只收集数据，不部署任何内容。"
+            },
+            {
+              "label": "使用一个要求规则必须存在的 SCP。",
+              "explanation": "SCP 用于拒绝 API 调用，无法创建 Config 规则。"
+            },
+            {
+              "label": "只使用 Security Hub 跨区域聚合。",
+              "explanation": "它汇总的是 Security Hub 的调查发现；不会部署自定义 Config 规则，也不提供 Config 高级查询。"
+            },
+            {
+              "label": "从委托管理员账户部署组织一致性包，并在该账户中创建组织范围的 AWS Config 聚合器。",
+              "explanation": "正确。一致性包是一组规则和修正措施的部署机制；聚合器是只读的汇总视图。两者是不同的功能。"
+            }
+          ]
+        },
+        "drill-d2-firewall-manager-central-waf-policy": {
+          "topic": "为每个公共端点提供相同的保护",
+          "prompt": "60 个账户中的应用团队各自创建 Application Load Balancer 和 CloudFront 分配。安全团队必须保证每一个（包括将来创建的）都带有基线 AWS WAF 规则集，同时允许各团队添加自己的规则。哪种设计合适？",
+          "takeaway": "跨账户统一的 WAF、Shield、安全组、Network Firewall 或 DNS Firewall 策略 = **AWS Firewall Manager**（需要 Organizations + Config）。",
+          "options": [
+            {
+              "label": "创建范围为整个组织的 AWS Firewall Manager WAF 策略，集中设置首尾规则组，并启用自动修正。",
+              "explanation": "正确。Firewall Manager 会在范围内的资源出现时为其应用 Web ACL，各团队可在集中规则组之间添加自己的规则。"
+            },
+            {
+              "label": "提供 Web ACL 的 CloudFormation 模板，要求每个团队都包含它。",
+              "explanation": "没有任何机制强制使用，也无法发现哪个团队把它删掉了。"
+            },
+            {
+              "label": "使用拒绝创建负载均衡器的 SCP。",
+              "explanation": "这是阻碍业务，而不是保护端点。"
+            },
+            {
+              "label": "使用报告缺少 Web ACL 的资源的 Config 规则。",
+              "explanation": "只能检测；每次仍需有人去关联 Web ACL。"
+            }
+          ]
+        },
+        "drill-d2-service-catalog-vs-ram-sharing": {
+          "topic": "共享资源与共享蓝图",
+          "prompt": "平台团队有两项要求。(1) 应用账户必须在集中拥有的子网中启动工作负载。(2) 应用团队必须能够在自己的账户中创建经过批准并预先加固的数据库堆栈，而不需要拥有构建它们的 IAM 权限。哪种搭配是正确的？",
+          "takeaway": "**AWS RAM** = 共享现有资源（子网、TGW、Resolver 规则、Private CA）。**Service Catalog** = 共享经批准、可供预置的产品。",
+          "options": [
+            {
+              "label": "两者都用 Service Catalog。",
+              "explanation": "Service Catalog 用于预置新资源，无法共享现有子网。"
+            },
+            {
+              "label": "用 AWS RAM 共享子网，用带有启动约束的 AWS Service Catalog 产品组合提供数据库堆栈。",
+              "explanation": "正确。RAM 共享现有资源供他人使用。Service Catalog 共享模板，通过启动角色在使用者账户中预置新资源。"
+            },
+            {
+              "label": "两者都用 AWS RAM。",
+              "explanation": "RAM 共享的是资源，而不是带有受限预置方式的已批准模板。"
+            },
+            {
+              "label": "子网用 VPC 对等连接，数据库用跨账户 IAM 角色。",
+              "explanation": "对等连接不能让账户把资源放进另一个 VPC 的子网，而这些角色会把数据库创建在错误的账户中。"
+            }
+          ]
+        },
+        "drill-d2-centralized-root-access-member-accounts": {
+          "topic": "数百个账户中的根凭证",
+          "prompt": "某组织有 300 个成员账户，每个账户都有根密码和 MFA 设备需要专人管理。CISO 希望消除这一风险，同时保留执行少数必须由根用户完成的任务的能力。哪种设计合适？",
+          "takeaway": "大规模管理根用户 = **集中式根访问**：成员账户不保留根凭证 + 用**短期根会话**完成少数仅限根用户的任务。",
+          "options": [
+            {
+              "label": "把 300 个根密码都存入密码保管库，并每季度轮换一次。",
+              "explanation": "仍然有 300 套长期凭证和 MFA 设备需要管理。"
+            },
+            {
+              "label": "附加拒绝所有根用户操作的 SCP，并保留这些凭证。",
+              "explanation": "可以作为纵深防御，但凭证依然存在，而且仅限根用户的任务将无法完成。"
+            },
+            {
+              "label": "在 AWS Organizations 中启用集中式根访问，删除成员账户的根凭证，并从管理账户或委托管理员账户使用短期特权根会话。",
+              "explanation": "正确。成员账户不再保留可能被窃取或遗失的根凭证，仅限根用户的任务通过有范围限制和时间限制的会话完成。"
+            },
+            {
+              "label": "关闭并重新创建需要执行根任务的账户。",
+              "explanation": "这不是可行的运营模式。"
+            }
+          ]
+        },
+        "drill-d2-declarative-policy-vs-scp-baseline": {
+          "topic": "在整个组织范围内固定某项服务设置",
+          "prompt": "一家公司希望 EBS 快照和 AMI 永远不被公开共享，并且当 AWS 新增影响同一设置的 API 或功能时，该控制必须继续有效。哪种机制最合适？",
+          "takeaway": "**声明式策略** = 持久的服务配置基线。**SCP** = 拒绝主体执行操作。**RCP** = 限制对资源的访问上限。",
+          "options": [
+            {
+              "label": "使用拒绝当前共享 API 操作的 SCP。",
+              "explanation": "现在有效，但依赖操作名称，API 变化时必须更新。"
+            },
+            {
+              "label": "对 EC2 使用资源控制策略。",
+              "explanation": "RCP 只支持有限的服务，针对的是主体对资源的访问，而不是服务配置基线。"
+            },
+            {
+              "label": "使用带自动修正的 Config 规则。",
+              "explanation": "属于检测性控制：在修正运行之前，资源处于公开状态。"
+            },
+            {
+              "label": "在组织的根上附加针对 EC2 的声明式策略。",
+              "explanation": "正确。声明式策略说明期望的服务配置，无论调用哪个 API，都由服务本身强制执行。"
+            }
+          ]
+        },
+        "drill-d2-external-id-third-party-saas": {
+          "topic": "避免混淆代理人问题的第三方访问",
+          "prompt": "一家 SaaS 监控供应商需要对某公司账户中的资源进行只读访问。该供应商用一个 AWS 账户为许多客户服务。哪种设计最安全？",
+          "takeaway": "为多个客户服务的第三方 = **跨账户角色 + sts:ExternalId 条件**（防止混淆代理人）。",
+          "options": [
+            {
+              "label": "在每个账户中创建跨账户 IAM 角色，信任供应商的账户，并要求提供供应商分配给该客户的唯一外部 ID。",
+              "explanation": "正确。外部 ID 条件可以防止供应商的其他客户诱使供应商代入这家公司的角色。"
+            },
+            {
+              "label": "创建 IAM 用户，并把访问密钥交给供应商。",
+              "explanation": "长期凭证落在第三方手中。"
+            },
+            {
+              "label": "创建无条件信任供应商账户的角色。",
+              "explanation": "供应商的任何客户只要知道角色 ARN，就可以让供应商代表自己使用该角色。"
+            },
+            {
+              "label": "把供应商作为成员账户加入组织。",
+              "explanation": "成员身份不会授予访问权限，还会让供应商受该公司的账单和策略约束。"
+            }
+          ]
+        },
+        "drill-d2-session-tags-abac-identity-center": {
+          "topic": "供多个团队使用的一个权限集",
+          "prompt": "五十个项目团队通过连接了外部身份提供商的 IAM Identity Center 登录。每个团队只能访问带有本项目标签的资源。设计不能要求为每个团队新建权限集。哪种方法合适？",
+          "takeaway": "按属性扩展访问控制：在一个策略中实现 **IdP 属性 → 会话标签 → aws:PrincipalTag = aws:ResourceTag**。",
+          "options": [
+            {
+              "label": "创建五十个权限集，每个列出该团队资源的 ARN。",
+              "explanation": "这正是题目排除的设计，而且资源一变就要修改。"
+            },
+            {
+              "label": "在 IAM Identity Center 中启用访问控制属性，把项目属性作为会话标签传递，并使用一个权限集，其策略比较 aws:PrincipalTag/Project 与 aws:ResourceTag/Project。",
+              "explanation": "正确。基于属性的访问控制靠标签而不是策略来扩展；新团队只需要一个属性和带标签的资源。"
+            },
+            {
+              "label": "使用一个带 AdministratorAccess 的权限集，并靠标签自觉遵守。",
+              "explanation": "没有任何强制手段。"
+            },
+            {
+              "label": "为每个团队设置一个权限边界。",
+              "explanation": "边界只限制权限上限；每个团队一个同样会造成数量膨胀。"
+            }
+          ]
+        },
+        "drill-d2-identity-center-external-idp-scim": {
+          "topic": "面向多个账户的员工身份联合",
+          "prompt": "一家公司使用企业身份提供商，并拥有 80 个 AWS 账户。员工应只登录一次，只看到分配给自己的账户和角色，离职时自动失去访问权限。哪种设计的运维开销最少？",
+          "takeaway": "员工访问多个账户 = **IAM Identity Center + 外部 IdP（SAML 登录、SCIM 预置）+ 分配给组的权限集**。",
+          "options": [
+            {
+              "label": "在 80 个账户中分别创建 SAML 身份提供商和对应的 IAM 角色。",
+              "explanation": "可行，但每个账户都要手动配置并保持同步。"
+            },
+            {
+              "label": "在每个账户中创建用户名相同的 IAM 用户。",
+              "explanation": "长期凭证，而且无法集中办理离职。"
+            },
+            {
+              "label": "将 IAM Identity Center 连接到身份提供商，用 SAML 登录、用 SCIM 预置，并按账户把权限集分配给组。",
+              "explanation": "正确。用户和组自动同步，访问权限在权限集中统一管理，在身份提供商中停用后所有访问权限随之取消。"
+            },
+            {
+              "label": "使用与身份提供商联合的 Amazon Cognito 用户池。",
+              "explanation": "Cognito 面向应用程序用户，不用于员工访问 AWS 账户。"
+            }
+          ]
+        },
+        "drill-d2-private-ca-shared-internal-mtls": {
+          "topic": "为多个账户中的内部服务提供证书",
+          "prompt": "40 个账户中的微服务必须使用双向 TLS，证书对应的是无法公开解析的内部域名。证书应自动续订。哪种设计合适？",
+          "takeaway": "大规模使用内部名称或 mTLS = **AWS Private CA**，**通过 RAM 共享**，并通过 **ACM** 颁发以实现托管续订。",
+          "options": [
+            {
+              "label": "使用通过 DNS 验证的 ACM 公有证书。",
+              "explanation": "公有证书要求域名归自己所有且可公开解析，也不能这样用于客户端身份验证。"
+            },
+            {
+              "label": "把自签名证书打包进每个容器映像。",
+              "explanation": "无法吊销，没有集中信任，需要手动续订。"
+            },
+            {
+              "label": "在每个账户中单独建立私有 CA。",
+              "explanation": "需要分发并付费维护四十套信任层次结构。"
+            },
+            {
+              "label": "在共享服务账户中使用 AWS Private CA 的从属颁发 CA，通过 AWS RAM 共享给组织，并在各账户中通过 ACM 颁发证书。",
+              "explanation": "正确。ACM 公有证书不能为私有名称颁发。共享的私有 CA 提供统一的信任层次结构，由 ACM 负责托管续订。"
+            }
+          ]
+        },
+        "drill-d2-kms-external-key-store-sovereignty": {
+          "topic": "必须留在 AWS 之外的密钥",
+          "prompt": "监管机构要求 AWS 上某工作负载的加密密钥必须在公司自己位于 AWS 之外的 HSM 中生成和保存，并且公司可以随时切断 AWS 的解密能力。S3 和 EBS 等 AWS 服务仍须使用这些密钥加密。哪个选项合适？",
+          "takeaway": "密钥位置阶梯：**AWS 托管** → **客户托管** → **导入的密钥材料**（归您所有，存放在 KMS 中）→ **CloudHSM 密钥存储**（单租户，位于 AWS 内）→ **XKS**（位于 AWS 之外）。",
+          "options": [
+            {
+              "label": "使用 AWS KMS 外部密钥存储 (XKS)，由公司的外部密钥管理器提供支持。",
+              "explanation": "正确。KMS 把加密操作转发给外部密钥管理器，密钥材料从不进入 AWS，断开代理即可停止对密钥的一切使用。"
+            },
+            {
+              "label": "使用带有导入密钥材料的 KMS 密钥。",
+              "explanation": "密钥材料会被复制到 KMS 中；公司可以删除它，但使用期间它确实存放在 AWS 内。"
+            },
+            {
+              "label": "使用 AWS CloudHSM 自定义密钥存储。",
+              "explanation": "HSM 是单租户的，但位于 AWS 数据中心内。"
+            },
+            {
+              "label": "使用 SSE-S3 并配置存储桶策略。",
+              "explanation": "密钥完全由 AWS 拥有和管理。"
+            }
+          ]
+        },
+        "drill-d2-shield-advanced-ddos-architecture": {
+          "topic": "保护关乎营收的网站免受 DDoS 攻击",
+          "prompt": "一家在线零售商的网站运行在 CloudFront 和 Application Load Balancer 之后。它需要防御大规模和应用层 DDoS 攻击，在遭受攻击时能够联系 AWS 的响应团队，并避免承担攻击造成的扩展费用。哪种设计合适？",
+          "takeaway": "业务关键型 DDoS 防护 = 在 CloudFront/ALB/Route 53 上启用 **Shield Advanced** + **WAF 基于速率的规则**；包含 SRT 支持和费用保护。",
+          "options": [
+            {
+              "label": "依靠 AWS Shield Standard。",
+              "explanation": "Standard 可防御常见的网络层和传输层攻击，但没有响应团队、费用保护或应用层缓解。"
+            },
+            {
+              "label": "订阅 AWS Shield Advanced，保护 CloudFront 分配、负载均衡器和 Route 53 托管区域，关联带有基于速率规则的 AWS WAF，并配置基于运行状况的检测。",
+              "explanation": "正确。Shield Advanced 增加了定制化检测、借助 WAF 的自动应用层缓解、Shield Response Team 支持以及费用保护。"
+            },
+            {
+              "label": "扩展 Auto Scaling 组来吸收流量。",
+              "explanation": "等于为攻击买单，而且在边缘没有任何防护。"
+            },
+            {
+              "label": "在 Application Load Balancer 前面放置 Network Load Balancer。",
+              "explanation": "没有增加任何 DDoS 防护能力，也没有减少攻击者可触及的范围。"
+            }
+          ]
+        },
+        "drill-d1-dns-firewall-egress-exfiltration": {
+          "topic": "阻止基于 DNS 的数据外泄",
+          "prompt": "私有子网中的工作负载没有通往互联网的路由，但测试表明，由于 VPC 解析器会应答查询，数据可以通过发往攻击者控制的域的 DNS 查询被偷运出去。哪种设计能在组织的所有 VPC 中封堵这条路径？",
+          "takeaway": "DNS 本身就是一条出站路径。用 **Route 53 Resolver DNS Firewall** 进行过滤（并用 Resolver 查询日志记录）；通过 Firewall Manager 集中部署。",
+          "options": [
+            {
+              "label": "使用拒绝 UDP 端口 53 出站的网络 ACL。",
+              "explanation": "发往 VPC 解析器的查询不经过网络 ACL，而完全阻止 DNS 会导致工作负载无法运行。"
+            },
+            {
+              "label": "移除 NAT 网关。",
+              "explanation": "本来就没有通往互联网的路由；路径是解析器。"
+            },
+            {
+              "label": "使用 Route 53 Resolver DNS Firewall 规则组，允许经批准的域并阻止其余域，关联到每个 VPC，并通过 AWS Firewall Manager 管理。",
+              "explanation": "正确。DNS Firewall 过滤经由 VPC 解析器发出的查询，而这些查询是安全组、网络 ACL 和路由表看不到的。"
+            },
+            {
+              "label": "使用 VPC 流日志并设置警报。",
+              "explanation": "流日志不记录发往解析器的查询，而且只能起到检测作用。"
+            }
+          ]
+        },
+        "drill-d2-verified-access-vs-client-vpn": {
+          "topic": "远程访问内部应用程序",
+          "prompt": "身处非受管网络的外包人员需要通过浏览器访问三个内部 Web 应用程序。每次请求都必须根据用户身份和设备安全状况评估访问权限，并且外包人员不能获得对 VPC 的网络级访问。哪项服务合适？",
+          "takeaway": "针对特定应用、按请求评估、基于身份和设备的访问 = **Verified Access**。面向用户的网络级访问 = **Client VPN**。",
+          "options": [
+            {
+              "label": "使用 AWS Client VPN，并为每个应用程序配置一个安全组。",
+              "explanation": "VPN 会把客户端接入网络；控制停留在 IP 层面，也不会按请求评估设备状况。"
+            },
+            {
+              "label": "在公有子网中部署堡垒主机。",
+              "explanation": "通过一台需要加固和维护的主机提供网络级访问。"
+            },
+            {
+              "label": "与每个外包人员的办公室建立 Site-to-Site VPN。",
+              "explanation": "它连接的是网络而不是单个用户，而且外包人员处于非受管网络中。"
+            },
+            {
+              "label": "使用 AWS Verified Access，配置身份信任提供商和设备信任提供商，并为每个应用程序设置访问策略。",
+              "explanation": "正确。Verified Access 无需 VPN 即可提供应用级、按请求评估、基于策略的访问，用户始终不会接入网络。"
             }
           ]
         }
@@ -28551,6 +29287,374 @@
               "explanation": "Το CloudTrail καταγράφει τις κλήσεις API του λογαριασμού σας, όχι βεβαιώσεις συμμόρφωσης της υποδομής του AWS ελεγμένες από τρίτους."
             }
           ]
+        },
+        "drill-d2-control-tower-landing-zone-account-factory": {
+          "topic": "Landing zone του Control Tower έναντι οργανισμού φτιαγμένου με το χέρι",
+          "prompt": "Μια εταιρεία με 12 μη διαχειριζόμενους λογαριασμούς αναμένει να φτάσει τους 150 μέσα σε έναν χρόνο. Θέλει κάθε νέος λογαριασμός να παραδίδεται με κεντρική καταγραφή, βασικά προστατευτικά όρια και πρόσβαση SSO, με τη ΜΙΚΡΟΤΕΡΗ συνεχή προσπάθεια μηχανικών. Ποιος σχεδιασμός ταιριάζει;",
+          "takeaway": "Πολλοί λογαριασμοί, με διακυβέρνηση από την πρώτη ημέρα, ελάχιστη προσπάθεια = **Control Tower** (landing zone + Account Factory + έλεγχοι ανά OU).",
+          "options": [
+            {
+              "label": "Ρύθμιση ενός landing zone του AWS Control Tower, εγγραφή των υπαρχόντων λογαριασμών και δημιουργία των νέων μέσω του Account Factory, με ελέγχους ενεργοποιημένους ανά OU.",
+              "explanation": "Σωστό. Το Control Tower δημιουργεί τους λογαριασμούς αρχείου καταγραφών και ελέγχου, εφαρμόζει προληπτικούς, ανιχνευτικούς και προδραστικούς ελέγχους ανά OU και παραδίδει λογαριασμούς που συμμορφώνονται από το πρώτο λεπτό."
+            },
+            {
+              "label": "Σύνταξη προτύπων CloudFormation για μια βάση και αίτημα σε κάθε κάτοχο λογαριασμού να τα αναπτύξει.",
+              "explanation": "Εξαρτάται από το αν θα το κάνει κάθε κάτοχος και δεν δίνει κεντρική εικόνα των αποκλίσεων."
+            },
+            {
+              "label": "Δημιουργία ενός μεγάλου λογαριασμού και διαχωρισμός των ομάδων με πολιτικές IAM και ετικέτες.",
+              "explanation": "Ένας μόνο λογαριασμός δεν απομονώνει την ακτίνα επίπτωσης ούτε τη χρέωση και φτάνει γρήγορα τα όρια."
+            },
+            {
+              "label": "Χρήση του AWS Organizations με ένα SCP στη ρίζα και ρύθμιση της καταγραφής αργότερα.",
+              "explanation": "Τα SCP από μόνα τους δεν δημιουργούν καταγραφή, λογαριασμούς ελέγχου ούτε παροχή λογαριασμών."
+            }
+          ]
+        },
+        "drill-d2-delegated-admin-security-tooling-account": {
+          "topic": "Από πού διαχειρίζονται οι υπηρεσίες ασφάλειας όλου του οργανισμού",
+          "prompt": "Ένας αρχιτέκτονας λύσεων σχεδιάζει τη δομή λογαριασμών για τα GuardDuty, Security Hub, Macie και Inspector σε 90 λογαριασμούς. Η ομάδα ασφάλειας πρέπει να τα διαχειρίζεται κεντρικά και η χρήση του λογαριασμού διαχείρισης πρέπει να είναι ελάχιστη. Ποιος σχεδιασμός ταιριάζει;",
+          "takeaway": "Υπηρεσίες ασφάλειας σε όλο τον οργανισμό = **εξουσιοδοτημένος διαχειριστής σε λογαριασμό εργαλείων ασφάλειας** + **αυτόματη ενεργοποίηση**. Κρατήστε τον λογαριασμό διαχείρισης σχεδόν άδειο.",
+          "options": [
+            {
+              "label": "Διαχείριση και των τεσσάρων υπηρεσιών από τον λογαριασμό διαχείρισης.",
+              "explanation": "Συγκεντρώνει ανθρώπους και εργαλεία στον μοναδικό λογαριασμό που τα προστατευτικά όρια δεν μπορούν να περιορίσουν."
+            },
+            {
+              "label": "Καταχώριση ενός αποκλειστικού λογαριασμού εργαλείων ασφάλειας ως εξουσιοδοτημένου διαχειριστή για κάθε υπηρεσία και ενεργοποίηση της αυτόματης εγγραφής των νέων λογαριασμών.",
+              "explanation": "Σωστό. Η εξουσιοδοτημένη διαχείριση βγάζει την καθημερινή λειτουργία από τον λογαριασμό διαχείρισης, τον οποίο τα SCP δεν περιορίζουν, και η αυτόματη ενεργοποίηση καλύπτει τους λογαριασμούς καθώς δημιουργούνται."
+            },
+            {
+              "label": "Ενεργοποίηση κάθε υπηρεσίας χωριστά σε κάθε λογαριασμό και αποστολή των ευρημάτων σε κοινόχρηστο γραμματοκιβώτιο.",
+              "explanation": "Καμία κεντρική ρύθμιση ούτε εγγύηση κάλυψης για νέους λογαριασμούς."
+            },
+            {
+              "label": "Εκτέλεση των υπηρεσιών στον λογαριασμό αρχείου καταγραφών.",
+              "explanation": "Ο λογαριασμός αρχείου καταγραφών πρέπει να κρατά αμετάβλητες καταγραφές με ελάχιστες οντότητες· δεν είναι ο χώρος για λειτουργικά εργαλεία."
+            }
+          ]
+        },
+        "drill-d2-organization-trail-central-log-archive": {
+          "topic": "Καταγραφές ελέγχου ανθεκτικές σε αλλοίωση για κάθε λογαριασμό",
+          "prompt": "Μια ρυθμιστική αρχή απαιτεί η δραστηριότητα API κάθε τωρινού και μελλοντικού λογαριασμού να διατηρείται επτά χρόνια και να μην μπορεί να αλλοιωθεί, ούτε από τους διαχειριστές των λογαριασμών. Ποιος σχεδιασμός το πετυχαίνει με το ΜΙΚΡΟΤΕΡΟ λειτουργικό φόρτο;",
+          "takeaway": "Όλοι οι λογαριασμοί, αμετάβλητο, λίγη προσπάθεια = **trail οργανισμού → λογαριασμός αρχείου καταγραφών → S3 Object Lock (compliance)** + επικύρωση αρχείων καταγραφής + SCP.",
+          "options": [
+            {
+              "label": "Ένα trail σε κάθε λογαριασμό που παραδίδει σε bucket του ίδιου λογαριασμού με versioning.",
+              "explanation": "Οι διαχειριστές του λογαριασμού ελέγχουν τόσο το trail όσο και το bucket."
+            },
+            {
+              "label": "Το ιστορικό συμβάντων του CloudTrail σε κάθε λογαριασμό.",
+              "explanation": "Το ιστορικό συμβάντων κρατά μόνο 90 ημέρες συμβάντων διαχείρισης."
+            },
+            {
+              "label": "Ένα trail οργανισμού που παραδίδει σε bucket S3 σε αποκλειστικό λογαριασμό αρχείου καταγραφών, με Object Lock σε λειτουργία compliance, επικύρωση αρχείων καταγραφής και ένα SCP που εμποδίζει αλλαγές στο CloudTrail.",
+              "explanation": "Σωστό. Ένα trail καλύπτει αυτόματα όλους τους λογαριασμούς, τα μέλη δεν μπορούν να το αλλάξουν και το Object Lock κάνει τις αποθηκευμένες καταγραφές αμετάβλητες για την περίοδο διατήρησης."
+            },
+            {
+              "label": "Μια ομάδα καταγραφών CloudWatch Logs ανά λογαριασμό με διατήρηση επτά ετών.",
+              "explanation": "Οι διαχειριστές μπορούν να διαγράψουν τις ομάδες καταγραφών και η ρύθμιση γίνεται λογαριασμό προς λογαριασμό."
+            }
+          ]
+        },
+        "drill-d2-config-org-aggregator-vs-conformance-pack": {
+          "topic": "Ανάπτυξη κανόνων παντού έναντι εικόνας συμμόρφωσης παντού",
+          "prompt": "Μια εταιρεία χρειάζεται δύο πράγματα σε 200 λογαριασμούς: το ίδιο σύνολο 40 κανόνων συμμόρφωσης ανεπτυγμένο σε κάθε λογαριασμό και μία ενιαία εικόνα συμμόρφωσης με δυνατότητα ερωτημάτων για τους ελεγκτές. Ποιος συνδυασμός είναι σωστός;",
+          "takeaway": "**Conformance pack (οργανισμού)** = ανάπτυξη κανόνων ως ενότητα. **Config aggregator (οργανισμού)** = κεντρική εικόνα συμμόρφωσης. Συνήθως χρειάζεστε και τα δύο.",
+          "options": [
+            {
+              "label": "Μόνο ένας aggregator οργανισμού· αυτός αναπτύσσει τους κανόνες στους λογαριασμούς-μέλη.",
+              "explanation": "Οι aggregators συλλέγουν δεδομένα. Δεν αναπτύσσουν τίποτα."
+            },
+            {
+              "label": "Ένα SCP που απαιτεί να υπάρχουν οι κανόνες.",
+              "explanation": "Τα SCP αρνούνται κλήσεις API· δεν μπορούν να δημιουργήσουν κανόνες Config."
+            },
+            {
+              "label": "Μόνο η συγκέντρωση μεταξύ Περιοχών του Security Hub.",
+              "explanation": "Αυτό ενοποιεί τα ευρήματα του Security Hub· δεν αναπτύσσει προσαρμοσμένους κανόνες Config ούτε προσφέρει τα σύνθετα ερωτήματα του Config."
+            },
+            {
+              "label": "Ανάπτυξη ενός conformance pack οργανισμού από τον λογαριασμό εξουσιοδοτημένου διαχειριστή και δημιουργία εκεί ενός aggregator του AWS Config για όλο τον οργανισμό.",
+              "explanation": "Σωστό. Το conformance pack είναι ο μηχανισμός ανάπτυξης ενός συνόλου κανόνων και διορθώσεων· ο aggregator είναι η ενοποιημένη εικόνα μόνο για ανάγνωση. Είναι ξεχωριστές δυνατότητες."
+            }
+          ]
+        },
+        "drill-d2-firewall-manager-central-waf-policy": {
+          "topic": "Οι ίδιες προστασίες σε κάθε δημόσιο σημείο πρόσβασης",
+          "prompt": "Ομάδες εφαρμογών σε 60 λογαριασμούς δημιουργούν δικούς τους Application Load Balancers και διανομές CloudFront. Η ομάδα ασφάλειας πρέπει να εγγυηθεί ότι όλα, και όσα δημιουργηθούν στο μέλλον, έχουν ένα βασικό σύνολο κανόνων AWS WAF, αφήνοντας τις ομάδες να προσθέτουν δικούς τους κανόνες. Ποιος σχεδιασμός ταιριάζει;",
+          "takeaway": "Συνεπής πολιτική WAF, Shield, security group, Network Firewall ή DNS Firewall σε όλους τους λογαριασμούς = **AWS Firewall Manager** (απαιτεί Organizations + Config).",
+          "options": [
+            {
+              "label": "Μια πολιτική WAF του AWS Firewall Manager με εμβέλεια τον οργανισμό, με τις πρώτες και τελευταίες ομάδες κανόνων ορισμένες κεντρικά και ενεργοποιημένη την αυτόματη διόρθωση.",
+              "explanation": "Σωστό. Το Firewall Manager εφαρμόζει το web ACL στους πόρους εντός εμβέλειας καθώς εμφανίζονται, και οι ομάδες προσθέτουν τους δικούς τους κανόνες ανάμεσα στις κεντρικές ομάδες κανόνων."
+            },
+            {
+              "label": "Ένα πρότυπο CloudFormation για το web ACL που κάθε ομάδα οφείλει να συμπεριλάβει.",
+              "explanation": "Τίποτα δεν επιβάλλει τη χρήση του ούτε εντοπίζει μια ομάδα που το αφαιρεί."
+            },
+            {
+              "label": "Ένα SCP που αρνείται τη δημιουργία load balancers.",
+              "explanation": "Μπλοκάρει την επιχείρηση αντί να προστατεύει τα σημεία πρόσβασης."
+            },
+            {
+              "label": "Ένας κανόνας Config που αναφέρει πόρους χωρίς web ACL.",
+              "explanation": "Μόνο ανιχνεύει· κάποιος πρέπει και πάλι να συνδέει το web ACL κάθε φορά."
+            }
+          ]
+        },
+        "drill-d2-service-catalog-vs-ram-sharing": {
+          "topic": "Κοινή χρήση πόρου έναντι κοινής χρήσης προτύπου",
+          "prompt": "Μια ομάδα πλατφόρμας έχει δύο απαιτήσεις. (1) Οι λογαριασμοί εφαρμογών πρέπει να εκκινούν φόρτους εργασίας σε subnets κεντρικής ιδιοκτησίας. (2) Οι ομάδες εφαρμογών πρέπει να μπορούν να δημιουργούν στους δικούς τους λογαριασμούς εγκεκριμένες, ήδη θωρακισμένες στοίβες βάσεων δεδομένων, χωρίς να έχουν τα δικαιώματα IAM για να τις φτιάξουν. Ποιο ζεύγος είναι σωστό;",
+          "takeaway": "**AWS RAM** = κοινή χρήση υπάρχοντος πόρου (subnets, TGW, κανόνες Resolver, Private CA). **Service Catalog** = κοινή χρήση εγκεκριμένου προϊόντος προς παροχή.",
+          "options": [
+            {
+              "label": "Service Catalog και για τα δύο.",
+              "explanation": "Το Service Catalog παρέχει νέους πόρους· δεν μπορεί να μοιραστεί ένα υπάρχον subnet."
+            },
+            {
+              "label": "AWS RAM για την κοινή χρήση των subnets και χαρτοφυλάκια AWS Service Catalog με περιορισμούς εκκίνησης για τις στοίβες βάσεων δεδομένων.",
+              "explanation": "Σωστό. Το RAM μοιράζεται έναν υπάρχοντα πόρο για χρήση από άλλους. Το Service Catalog μοιράζεται ένα πρότυπο που παρέχει νέους πόρους στον λογαριασμό του καταναλωτή με έναν ρόλο εκκίνησης."
+            },
+            {
+              "label": "AWS RAM και για τα δύο.",
+              "explanation": "Το RAM μοιράζεται πόρους, όχι εγκεκριμένα πρότυπα με περιορισμένη παροχή."
+            },
+            {
+              "label": "VPC peering για τα subnets και ρόλοι IAM μεταξύ λογαριασμών για τις βάσεις δεδομένων.",
+              "explanation": "Το peering δεν επιτρέπει σε λογαριασμούς να τοποθετούν πόρους στα subnets άλλου VPC, και οι ρόλοι θα δημιουργούσαν τις βάσεις σε λάθος λογαριασμό."
+            }
+          ]
+        },
+        "drill-d2-centralized-root-access-member-accounts": {
+          "topic": "Διαπιστευτήρια root σε εκατοντάδες λογαριασμούς",
+          "prompt": "Ένας οργανισμός έχει 300 λογαριασμούς-μέλη, καθέναν με κωδικό root και συσκευή MFA που κάποιος πρέπει να παρακολουθεί. Ο CISO θέλει να εξαλειφθεί αυτός ο κίνδυνος, διατηρώντας τη δυνατότητα για τις σπάνιες εργασίες που απαιτούν root. Ποιος σχεδιασμός ταιριάζει;",
+          "takeaway": "Root σε κλίμακα = **κεντρική πρόσβαση root**: χωρίς διαπιστευτήρια root στα μέλη + **σύντομες συνεδρίες root** για τις λίγες εργασίες που απαιτούν root.",
+          "options": [
+            {
+              "label": "Αποθήκευση και των 300 κωδικών root σε θησαυροφυλάκιο κωδικών και εναλλαγή τους κάθε τρίμηνο.",
+              "explanation": "Παραμένουν 300 σύνολα μακροχρόνιων διαπιστευτηρίων και συσκευών MFA προς διαχείριση."
+            },
+            {
+              "label": "Επισύναψη ενός SCP που αρνείται όλες τις ενέργειες root και διατήρηση των διαπιστευτηρίων ως έχουν.",
+              "explanation": "Χρήσιμο ως άμυνα σε βάθος, αλλά τα διαπιστευτήρια εξακολουθούν να υπάρχουν και οι εργασίες που απαιτούν root γίνονται αδύνατες."
+            },
+            {
+              "label": "Ενεργοποίηση της κεντρικής πρόσβασης root στο AWS Organizations, διαγραφή των διαπιστευτηρίων root των μελών και χρήση σύντομων προνομιακών συνεδριών root από τον λογαριασμό διαχείρισης ή εξουσιοδοτημένου διαχειριστή.",
+              "explanation": "Σωστό. Οι λογαριασμοί-μέλη δεν κρατούν διαπιστευτήρια root για να κλαπούν ή να χαθούν, και οι εργασίες που απαιτούν root γίνονται με συνεδρίες περιορισμένου εύρους και χρόνου."
+            },
+            {
+              "label": "Κλείσιμο και εκ νέου δημιουργία των λογαριασμών που χρειάζονται εργασία root.",
+              "explanation": "Δεν είναι βιώσιμο λειτουργικό μοντέλο."
+            }
+          ]
+        },
+        "drill-d2-declarative-policy-vs-scp-baseline": {
+          "topic": "Σταθερή ρύθμιση υπηρεσίας σε όλο τον οργανισμό",
+          "prompt": "Μια εταιρεία θέλει τα snapshots EBS και τα AMI να μην κοινοποιούνται ποτέ δημόσια, και ο έλεγχος πρέπει να συνεχίσει να λειτουργεί όταν το AWS προσθέτει νέα API ή δυνατότητες που επηρεάζουν την ίδια ρύθμιση. Ποιος μηχανισμός ταιριάζει ΚΑΛΥΤΕΡΑ;",
+          "takeaway": "**Δηλωτική πολιτική** = ανθεκτική βάση ρύθμισης υπηρεσίας. **SCP** = άρνηση ενεργειών σε οντότητες. **RCP** = ανώτατο όριο πρόσβασης σε πόρους.",
+          "options": [
+            {
+              "label": "Ένα SCP που αρνείται τις τωρινές ενέργειες API κοινής χρήσης.",
+              "explanation": "Λειτουργεί σήμερα, αλλά εξαρτάται από ονόματα ενεργειών και πρέπει να ενημερώνεται όταν αλλάζουν τα API."
+            },
+            {
+              "label": "Μια πολιτική ελέγχου πόρων για το EC2.",
+              "explanation": "Τα RCP υποστηρίζουν περιορισμένο σύνολο υπηρεσιών και αφορούν την πρόσβαση οντοτήτων σε πόρους, όχι βάσεις ρύθμισης υπηρεσιών."
+            },
+            {
+              "label": "Ένας κανόνας Config με αυτόματη διόρθωση.",
+              "explanation": "Ανιχνευτικός έλεγχος: οι πόροι είναι δημόσιοι μέχρι να εκτελεστεί η διόρθωση."
+            },
+            {
+              "label": "Μια δηλωτική πολιτική για το EC2 επισυναπτόμενη στη ρίζα του οργανισμού.",
+              "explanation": "Σωστό. Οι δηλωτικές πολιτικές ορίζουν την επιθυμητή ρύθμιση της υπηρεσίας και η υπηρεσία την επιβάλλει όποιο API κι αν κληθεί."
+            }
+          ]
+        },
+        "drill-d2-external-id-third-party-saas": {
+          "topic": "Πρόσβαση τρίτων χωρίς το πρόβλημα του μπερδεμένου αντιπροσώπου",
+          "prompt": "Ένας προμηθευτής παρακολούθησης SaaS χρειάζεται πρόσβαση ανάγνωσης σε πόρους στους λογαριασμούς μιας εταιρείας. Ο προμηθευτής εξυπηρετεί πολλούς πελάτες από έναν λογαριασμό AWS. Ποιος σχεδιασμός είναι ο ΠΙΟ ασφαλής;",
+          "takeaway": "Τρίτος που ενεργεί για πολλούς πελάτες = **ρόλος μεταξύ λογαριασμών + συνθήκη sts:ExternalId** (προστασία από τον μπερδεμένο αντιπρόσωπο).",
+          "options": [
+            {
+              "label": "Ένας ρόλος IAM μεταξύ λογαριασμών σε κάθε λογαριασμό, που εμπιστεύεται τον λογαριασμό του προμηθευτή και απαιτεί το μοναδικό external ID που ο προμηθευτής ανέθεσε σε αυτόν τον πελάτη.",
+              "explanation": "Σωστό. Η συνθήκη external ID εμποδίζει άλλον πελάτη του προμηθευτή να τον ξεγελάσει ώστε να αναλάβει τον ρόλο αυτής της εταιρείας."
+            },
+            {
+              "label": "Ένας χρήστης IAM με κλειδιά πρόσβασης που δίνονται στον προμηθευτή.",
+              "explanation": "Μακροχρόνια διαπιστευτήρια στα χέρια τρίτου."
+            },
+            {
+              "label": "Ένας ρόλος που εμπιστεύεται τον λογαριασμό του προμηθευτή χωρίς συνθήκες.",
+              "explanation": "Οποιοσδήποτε πελάτης του προμηθευτή μάθει το ARN του ρόλου θα μπορούσε να βάλει τον προμηθευτή να τον χρησιμοποιήσει για λογαριασμό του."
+            },
+            {
+              "label": "Ένταξη του προμηθευτή ως λογαριασμού-μέλους του οργανισμού.",
+              "explanation": "Η ιδιότητα μέλους δεν δίνει πρόσβαση και θα έβαζε τον προμηθευτή κάτω από τη χρέωση και τις πολιτικές της εταιρείας."
+            }
+          ]
+        },
+        "drill-d2-session-tags-abac-identity-center": {
+          "topic": "Ένα σύνολο δικαιωμάτων για πολλές ομάδες",
+          "prompt": "Πενήντα ομάδες έργων συνδέονται μέσω του IAM Identity Center με εξωτερικό πάροχο ταυτότητας. Καθεμία πρέπει να φτάνει μόνο σε πόρους με ετικέτα του δικού της έργου. Ο σχεδιασμός δεν πρέπει να απαιτεί νέο σύνολο δικαιωμάτων ανά ομάδα. Ποια προσέγγιση ταιριάζει;",
+          "takeaway": "Κλιμάκωση πρόσβασης με χαρακτηριστικά: **χαρακτηριστικό IdP → ετικέτα συνεδρίας → aws:PrincipalTag = aws:ResourceTag** σε μία πολιτική.",
+          "options": [
+            {
+              "label": "Πενήντα σύνολα δικαιωμάτων, καθένα με τη λίστα των ARN των πόρων της ομάδας.",
+              "explanation": "Είναι ο σχεδιασμός που αποκλείει η ερώτηση, και θέλει αλλαγές κάθε φορά που αλλάζουν οι πόροι."
+            },
+            {
+              "label": "Ενεργοποίηση των χαρακτηριστικών για έλεγχο πρόσβασης στο IAM Identity Center ώστε το χαρακτηριστικό έργου να περνά ως ετικέτα συνεδρίας, και χρήση ενός συνόλου δικαιωμάτων του οποίου η πολιτική συγκρίνει το aws:PrincipalTag/Project με το aws:ResourceTag/Project.",
+              "explanation": "Σωστό. Ο έλεγχος πρόσβασης βάσει χαρακτηριστικών κλιμακώνεται με ετικέτες αντί για πολιτικές· μια νέα ομάδα χρειάζεται ένα χαρακτηριστικό και πόρους με ετικέτες."
+            },
+            {
+              "label": "Ένα σύνολο δικαιωμάτων με AdministratorAccess και σύστημα εμπιστοσύνης βασισμένο σε ετικέτες.",
+              "explanation": "Καμία επιβολή."
+            },
+            {
+              "label": "Ένα όριο δικαιωμάτων ανά ομάδα.",
+              "explanation": "Τα όρια περιορίζουν τα δικαιώματα· ένα ανά ομάδα είναι η ίδια διασπορά."
+            }
+          ]
+        },
+        "drill-d2-identity-center-external-idp-scim": {
+          "topic": "Ομοσπονδία προσωπικού για πολλούς λογαριασμούς",
+          "prompt": "Μια εταιρεία χρησιμοποιεί εταιρικό πάροχο ταυτότητας και έχει 80 λογαριασμούς AWS. Οι εργαζόμενοι πρέπει να συνδέονται μία φορά, να βλέπουν μόνο τους λογαριασμούς και τους ρόλους που τους έχουν ανατεθεί και να χάνουν αυτόματα την πρόσβαση όταν αποχωρούν. Ποιος σχεδιασμός έχει το ΜΙΚΡΟΤΕΡΟ λειτουργικό φόρτο;",
+          "takeaway": "Πρόσβαση προσωπικού σε πολλούς λογαριασμούς = **IAM Identity Center + εξωτερικός IdP (σύνδεση SAML, παροχή SCIM) + σύνολα δικαιωμάτων σε ομάδες**.",
+          "options": [
+            {
+              "label": "Ένας πάροχος ταυτότητας SAML και αντίστοιχοι ρόλοι IAM που δημιουργούνται χωριστά σε καθέναν από τους 80 λογαριασμούς.",
+              "explanation": "Λειτουργεί, αλλά κάθε λογαριασμός πρέπει να ρυθμίζεται και να συγχρονίζεται με το χέρι."
+            },
+            {
+              "label": "Χρήστες IAM σε κάθε λογαριασμό με τα ίδια ονόματα χρήστη.",
+              "explanation": "Μακροχρόνια διαπιστευτήρια και καμία κεντρική αποχώρηση."
+            },
+            {
+              "label": "IAM Identity Center συνδεδεμένο με τον πάροχο ταυτότητας με SAML για τη σύνδεση και SCIM για την παροχή, με σύνολα δικαιωμάτων ανατεθειμένα σε ομάδες ανά λογαριασμό.",
+              "explanation": "Σωστό. Χρήστες και ομάδες συγχρονίζονται αυτόματα, η πρόσβαση διαχειρίζεται μία φορά στα σύνολα δικαιωμάτων και η κατάργηση στον πάροχο ταυτότητας αφαιρεί την πρόσβαση παντού."
+            },
+            {
+              "label": "Δεξαμενές χρηστών Amazon Cognito ομόσπονδες με τον πάροχο ταυτότητας.",
+              "explanation": "Το Cognito είναι για χρήστες εφαρμογών, όχι για πρόσβαση προσωπικού σε λογαριασμούς AWS."
+            }
+          ]
+        },
+        "drill-d2-private-ca-shared-internal-mtls": {
+          "topic": "Πιστοποιητικά για εσωτερικές υπηρεσίες σε πολλούς λογαριασμούς",
+          "prompt": "Μικροϋπηρεσίες σε 40 λογαριασμούς πρέπει να χρησιμοποιούν αμοιβαίο TLS με πιστοποιητικά για εσωτερικά ονόματα τομέα που δεν επιλύονται δημόσια. Τα πιστοποιητικά πρέπει να ανανεώνονται αυτόματα. Ποιος σχεδιασμός ταιριάζει;",
+          "takeaway": "Εσωτερικά ονόματα ή mTLS σε κλίμακα = **AWS Private CA**, **κοινόχρηστη μέσω RAM**, με έκδοση μέσω **ACM** για διαχειριζόμενη ανανέωση.",
+          "options": [
+            {
+              "label": "Δημόσια πιστοποιητικά ACM με επικύρωση DNS.",
+              "explanation": "Τα δημόσια πιστοποιητικά απαιτούν δημόσια επιλύσιμα ονόματα τομέα που σας ανήκουν και δεν κάνουν έτσι για έλεγχο ταυτότητας πελάτη."
+            },
+            {
+              "label": "Αυτο-υπογεγραμμένα πιστοποιητικά ενσωματωμένα σε κάθε εικόνα container.",
+              "explanation": "Καμία ανάκληση, καμία κεντρική εμπιστοσύνη, χειροκίνητη ανανέωση."
+            },
+            {
+              "label": "Ξεχωριστή ιδιωτική CA σε κάθε λογαριασμό.",
+              "explanation": "Σαράντα ιεραρχίες εμπιστοσύνης για διανομή και πληρωμή."
+            },
+            {
+              "label": "AWS Private CA με υφιστάμενη εκδότρια CA σε λογαριασμό κοινόχρηστων υπηρεσιών, κοινόχρηστη στον οργανισμό μέσω AWS RAM, με πιστοποιητικά που εκδίδονται μέσω ACM σε κάθε λογαριασμό.",
+              "explanation": "Σωστό. Δεν εκδίδονται δημόσια πιστοποιητικά ACM για ιδιωτικά ονόματα. Μια κοινόχρηστη ιδιωτική CA δίνει μία ιεραρχία εμπιστοσύνης και το ACM αναλαμβάνει τη διαχειριζόμενη ανανέωση."
+            }
+          ]
+        },
+        "drill-d2-kms-external-key-store-sovereignty": {
+          "topic": "Κλειδιά που πρέπει να μένουν εκτός AWS",
+          "prompt": "Μια ρυθμιστική αρχή απαιτεί τα κλειδιά κρυπτογράφησης ενός φόρτου εργασίας στο AWS να δημιουργούνται και να φυλάσσονται στο HSM της ίδιας της εταιρείας, εκτός AWS, και η εταιρεία να μπορεί ανά πάσα στιγμή να διακόψει τη δυνατότητα του AWS να αποκρυπτογραφεί. Υπηρεσίες AWS όπως τα S3 και EBS πρέπει να συνεχίσουν να κρυπτογραφούν με αυτά τα κλειδιά. Ποια επιλογή ταιριάζει;",
+          "takeaway": "Κλίμακα θέσης κλειδιών: **διαχειριζόμενα από το AWS** → **διαχειριζόμενα από τον πελάτη** → **εισαγόμενο υλικό** (δικό σας, αποθηκευμένο στο KMS) → **χώρος κλειδιών CloudHSM** (ενός μισθωτή, στο AWS) → **XKS** (εκτός AWS).",
+          "options": [
+            {
+              "label": "Ένας εξωτερικός χώρος κλειδιών (XKS) του AWS KMS που στηρίζεται στον εξωτερικό διαχειριστή κλειδιών της εταιρείας.",
+              "explanation": "Σωστό. Το KMS προωθεί τις κρυπτογραφικές λειτουργίες στον εξωτερικό διαχειριστή κλειδιών, οπότε το υλικό κλειδιού δεν μπαίνει ποτέ στο AWS και η αποσύνδεση του proxy σταματά κάθε χρήση των κλειδιών."
+            },
+            {
+              "label": "Ένα κλειδί KMS με εισαγόμενο υλικό κλειδιού.",
+              "explanation": "Το υλικό αντιγράφεται στο KMS· η εταιρεία μπορεί να το διαγράψει, αλλά βρίσκεται στο AWS όσο χρησιμοποιείται."
+            },
+            {
+              "label": "Ένας προσαρμοσμένος χώρος κλειδιών AWS CloudHSM.",
+              "explanation": "Τα HSM είναι ενός μισθωτή, αλλά βρίσκονται σε κέντρα δεδομένων του AWS."
+            },
+            {
+              "label": "SSE-S3 με πολιτική bucket.",
+              "explanation": "Τα κλειδιά ανήκουν στο AWS και τα διαχειρίζεται εξ ολοκλήρου το AWS."
+            }
+          ]
+        },
+        "drill-d2-shield-advanced-ddos-architecture": {
+          "topic": "Προστασία από DDoS για ιστότοπο κρίσιμο για τα έσοδα",
+          "prompt": "Ο ιστότοπος ενός διαδικτυακού εμπόρου λειτουργεί πίσω από το CloudFront και έναν Application Load Balancer. Χρειάζεται προστασία από μεγάλες επιθέσεις DDoS και επιθέσεις επιπέδου εφαρμογής, πρόσβαση στην ομάδα απόκρισης του AWS κατά τη διάρκεια επίθεσης και προστασία από χρεώσεις κλιμάκωσης που προκαλεί μια επίθεση. Ποιος σχεδιασμός ταιριάζει;",
+          "takeaway": "Προστασία DDoS για κρίσιμα συστήματα = **Shield Advanced** σε CloudFront/ALB/Route 53 + **κανόνες WAF βάσει ρυθμού**· περιλαμβάνει πρόσβαση στην SRT και προστασία κόστους.",
+          "options": [
+            {
+              "label": "Στήριξη στο AWS Shield Standard.",
+              "explanation": "Το Standard καλύπτει τις συνήθεις επιθέσεις επιπέδου δικτύου και μεταφοράς, αλλά δεν έχει ομάδα απόκρισης, προστασία κόστους ούτε μετριασμό επιπέδου εφαρμογής."
+            },
+            {
+              "label": "Συνδρομή στο AWS Shield Advanced, προστασία της διανομής CloudFront, του load balancer και της hosted zone του Route 53, σύνδεση του AWS WAF με κανόνες βάσει ρυθμού και ρύθμιση ανίχνευσης βάσει υγείας.",
+              "explanation": "Σωστό. Το Shield Advanced προσθέτει προσαρμοσμένη ανίχνευση, αυτόματο μετριασμό επιπέδου εφαρμογής με το WAF, πρόσβαση στην Shield Response Team και προστασία κόστους."
+            },
+            {
+              "label": "Κλιμάκωση της ομάδας Auto Scaling για να απορροφήσει την κίνηση.",
+              "explanation": "Πληρώνει την επίθεση και δεν κάνει τίποτα στο άκρο του δικτύου."
+            },
+            {
+              "label": "Τοποθέτηση ενός Network Load Balancer μπροστά από τον Application Load Balancer.",
+              "explanation": "Δεν προσθέτει ευφυΐα για DDoS ούτε αφαιρεί κάτι που μπορεί να φτάσει ο επιτιθέμενος."
+            }
+          ]
+        },
+        "drill-d1-dns-firewall-egress-exfiltration": {
+          "topic": "Αποκλεισμός διαρροής δεδομένων μέσω DNS",
+          "prompt": "Φόρτοι εργασίας σε ιδιωτικά subnets δεν έχουν διαδρομή προς το διαδίκτυο, όμως μια δοκιμή δείχνει ότι δεδομένα μπορούν να βγουν κρυφά μέσω ερωτημάτων DNS προς τομέα που ελέγχει επιτιθέμενος, επειδή ο resolver του VPC τα απαντά. Ποιος σχεδιασμός κλείνει αυτή τη διαδρομή σε όλα τα VPC του οργανισμού;",
+          "takeaway": "Το DNS είναι ξεχωριστή διαδρομή εξόδου. Φιλτράρετέ το με το **Route 53 Resolver DNS Firewall** (και καταγράψτε το με την καταγραφή ερωτημάτων του Resolver)· αναπτύξτε κεντρικά με το Firewall Manager.",
+          "options": [
+            {
+              "label": "Ένα network ACL που αρνείται την έξοδο στη θύρα UDP 53.",
+              "explanation": "Τα ερωτήματα προς τον resolver του VPC δεν περνούν από τα network ACL, και ο πλήρης αποκλεισμός του DNS χαλά τους φόρτους εργασίας."
+            },
+            {
+              "label": "Αφαίρεση του NAT gateway.",
+              "explanation": "Ήδη δεν υπάρχει διαδρομή προς το διαδίκτυο· η διαδρομή είναι ο resolver."
+            },
+            {
+              "label": "Ομάδες κανόνων του Route 53 Resolver DNS Firewall που επιτρέπουν τους εγκεκριμένους τομείς και αποκλείουν τους υπόλοιπους, συνδεδεμένες με κάθε VPC και διαχειριζόμενες με το AWS Firewall Manager.",
+              "explanation": "Σωστό. Το DNS Firewall φιλτράρει τα ερωτήματα που γίνονται μέσω του resolver του VPC, τα οποία δεν βλέπουν τα security groups, τα network ACL και οι πίνακες δρομολόγησης."
+            },
+            {
+              "label": "VPC Flow Logs με συναγερμό.",
+              "explanation": "Τα flow logs δεν καταγράφουν ερωτήματα προς τον resolver και θα έκαναν μόνο ανίχνευση."
+            }
+          ]
+        },
+        "drill-d2-verified-access-vs-client-vpn": {
+          "topic": "Απομακρυσμένη πρόσβαση σε εσωτερικές εφαρμογές",
+          "prompt": "Εξωτερικοί συνεργάτες σε μη διαχειριζόμενα δίκτυα χρειάζονται πρόσβαση μέσω προγράμματος περιήγησης σε τρεις εσωτερικές εφαρμογές web. Η πρόσβαση πρέπει να αξιολογείται σε κάθε αίτημα με βάση την ταυτότητα του χρήστη και την κατάσταση ασφάλειας της συσκευής, και οι συνεργάτες δεν πρέπει να αποκτούν πρόσβαση επιπέδου δικτύου στο VPC. Ποια υπηρεσία ταιριάζει;",
+          "takeaway": "Πρόσβαση ανά αίτημα, με βάση ταυτότητα και συσκευή, σε συγκεκριμένες εφαρμογές = **Verified Access**. Πρόσβαση επιπέδου δικτύου για χρήστες = **Client VPN**.",
+          "options": [
+            {
+              "label": "AWS Client VPN με ένα security group ανά εφαρμογή.",
+              "explanation": "Ένα VPN βάζει τον πελάτη στο δίκτυο· ο έλεγχος είναι σε επίπεδο IP και η κατάσταση της συσκευής δεν αξιολογείται ανά αίτημα."
+            },
+            {
+              "label": "Ένας bastion host σε δημόσιο subnet.",
+              "explanation": "Πρόσβαση επιπέδου δικτύου μέσω ενός host που πρέπει να θωρακίζεται και να συντηρείται."
+            },
+            {
+              "label": "Site-to-Site VPN προς το γραφείο κάθε συνεργάτη.",
+              "explanation": "Συνδέει δίκτυα, όχι μεμονωμένους χρήστες, και οι συνεργάτες βρίσκονται σε μη διαχειριζόμενα δίκτυα."
+            },
+            {
+              "label": "AWS Verified Access με έναν πάροχο εμπιστοσύνης ταυτότητας και έναν πάροχο εμπιστοσύνης συσκευής, και πολιτικές πρόσβασης ανά εφαρμογή.",
+              "explanation": "Σωστό. Το Verified Access δίνει πρόσβαση επιπέδου εφαρμογής, ανά αίτημα και βάσει πολιτικών, χωρίς VPN, οπότε οι χρήστες δεν μπαίνουν ποτέ στο δίκτυο."
+            }
+          ]
         }
       }
     },
@@ -35108,6 +36212,374 @@
             {
               "label": "AWS CloudTrail のログを Amazon Athena にエクスポートし、カスタムの SOC 2 レポートを生成する。",
               "explanation": "CloudTrail が記録するのは自分のアカウントの API 呼び出しであり、第三者が監査した AWS のインフラストラクチャのコンプライアンスの証明ではありません。"
+            }
+          ]
+        },
+        "drill-d2-control-tower-landing-zone-account-factory": {
+          "topic": "Control Tower のランディングゾーンと手作りの組織",
+          "prompt": "管理されていないアカウントを 12 個持つ企業が、1 年以内に 150 個まで増える見込みです。新しいアカウントはすべて、一元的なログ記録、ベースラインのガードレール、SSO アクセスを備えた状態で用意し、継続的なエンジニアリング作業は最小限にしたいと考えています。どの設計が適切ですか？",
+          "takeaway": "多数のアカウントを初日から統制し、手間は最小限 = **Control Tower**（ランディングゾーン + Account Factory + OU ごとのコントロール）。",
+          "options": [
+            {
+              "label": "AWS Control Tower のランディングゾーンを設定し、既存のアカウントを登録して、新しいアカウントは Account Factory で作成し、OU ごとにコントロールを有効にする。",
+              "explanation": "正解です。Control Tower はログアーカイブアカウントと監査アカウントを構築し、予防、検出、プロアクティブの各コントロールを OU 単位で適用し、最初から準拠したアカウントを払い出します。"
+            },
+            {
+              "label": "ベースライン用の CloudFormation テンプレートを作成し、各アカウントの所有者にデプロイを依頼する。",
+              "explanation": "所有者全員が実施することに依存し、ドリフトを一元的に把握できません。"
+            },
+            {
+              "label": "大きなアカウントを 1 つ作成し、IAM ポリシーとタグでチームを分ける。",
+              "explanation": "単一アカウントでは影響範囲や請求を分離できず、すぐにクォータに達します。"
+            },
+            {
+              "label": "AWS Organizations を使用してルートに SCP を 1 つアタッチし、ログ記録は後で設定する。",
+              "explanation": "SCP だけでは、ログ記録、監査アカウント、アカウントの払い出しは実現できません。"
+            }
+          ]
+        },
+        "drill-d2-delegated-admin-security-tooling-account": {
+          "topic": "組織全体のセキュリティサービスをどこで管理するか",
+          "prompt": "ソリューションアーキテクトが、90 個のアカウントにまたがる GuardDuty、Security Hub、Macie、Inspector のアカウント構成を設計しています。セキュリティチームがこれらを一元管理する必要があり、管理アカウントの使用は最小限にしなければなりません。どの設計が適切ですか？",
+          "takeaway": "組織全体のセキュリティサービス = **セキュリティツール用アカウントに委任管理者を置く** + **自動有効化**。管理アカウントはほぼ空にしておきます。",
+          "options": [
+            {
+              "label": "4 つのサービスすべてを管理アカウントから管理する。",
+              "explanation": "ガードレールで制限できない唯一のアカウントに、人とツールが集中します。"
+            },
+            {
+              "label": "専用のセキュリティツール用アカウントを各サービスの委任管理者として登録し、新しいアカウントの自動登録を有効にする。",
+              "explanation": "正解です。委任管理により、SCP の制限を受けない管理アカウントから日常の運用を切り離せます。自動有効化により、アカウントは作成された時点で対象になります。"
+            },
+            {
+              "label": "各アカウントでサービスを個別に有効にし、検出結果を共有メールボックスに送信する。",
+              "explanation": "一元的な設定がなく、新しいアカウントが対象になる保証もありません。"
+            },
+            {
+              "label": "ログアーカイブアカウントでサービスを実行する。",
+              "explanation": "ログアーカイブアカウントは、ごく少数のプリンシパルだけで変更不可のログを保持する場所であり、運用ツールを置く場所ではありません。"
+            }
+          ]
+        },
+        "drill-d2-organization-trail-central-log-archive": {
+          "topic": "すべてのアカウントに改ざん耐性のある監査ログを",
+          "prompt": "規制当局は、現在および将来のすべてのアカウントの API アクティビティを 7 年間保持し、アカウント管理者であっても変更できないようにすることを求めています。運用上のオーバーヘッドが最も少ない設計はどれですか？",
+          "takeaway": "全アカウント、変更不可、手間が少ない = **組織の証跡 → ログアーカイブアカウント → S3 オブジェクトロック（コンプライアンスモード）** + ログファイルの検証 + SCP。",
+          "options": [
+            {
+              "label": "各アカウントに証跡を作成し、バージョニングを有効にした同じアカウント内のバケットに配信する。",
+              "explanation": "アカウント管理者が証跡とバケットの両方を制御できます。"
+            },
+            {
+              "label": "各アカウントの CloudTrail イベント履歴。",
+              "explanation": "イベント履歴には管理イベントが 90 日分しか保持されません。"
+            },
+            {
+              "label": "組織の証跡を作成し、専用のログアーカイブアカウントにある S3 バケットに配信する。コンプライアンスモードのオブジェクトロックとログファイルの検証を有効にし、SCP で CloudTrail の変更を禁止する。",
+              "explanation": "正解です。1 つの証跡がすべてのアカウントを自動的に対象とし、メンバーアカウントからは変更できません。オブジェクトロックにより、保存されたログは保持期間中変更不可になります。"
+            },
+            {
+              "label": "アカウントごとに CloudWatch Logs のロググループを作成し、保持期間を 7 年に設定する。",
+              "explanation": "管理者がロググループを削除できるうえ、アカウントごとに設定が必要です。"
+            }
+          ]
+        },
+        "drill-d2-config-org-aggregator-vs-conformance-pack": {
+          "topic": "ルールをすべての場所にデプロイすることと、コンプライアンスをすべての場所で確認すること",
+          "prompt": "ある企業は 200 個のアカウントで 2 つのことを必要としています。同じ 40 個のコンプライアンスルールをすべてのアカウントにデプロイすることと、監査人向けにクエリ可能な単一のコンプライアンスビューを用意することです。正しい組み合わせはどれですか？",
+          "takeaway": "**コンフォーマンスパック（組織）** = ルールをひとまとめにしてデプロイ。**Config アグリゲータ（組織）** = コンプライアンスを一元的に表示。通常は両方が必要です。",
+          "options": [
+            {
+              "label": "組織のアグリゲータのみ。アグリゲータがメンバーアカウントにルールをデプロイする。",
+              "explanation": "アグリゲータはデータを収集するだけで、何もデプロイしません。"
+            },
+            {
+              "label": "ルールの存在を必須とする SCP。",
+              "explanation": "SCP は API コールを拒否するもので、Config ルールを作成することはできません。"
+            },
+            {
+              "label": "Security Hub のクロスリージョン集約のみ。",
+              "explanation": "Security Hub の検出結果を集約するものであり、カスタム Config ルールのデプロイや Config の高度なクエリは提供しません。"
+            },
+            {
+              "label": "委任管理者アカウントから組織のコンフォーマンスパックをデプロイし、同じアカウントに組織全体の AWS Config アグリゲータを作成する。",
+              "explanation": "正解です。コンフォーマンスパックは一連のルールと修復をデプロイする仕組みで、アグリゲータは読み取り専用の統合ビューです。両者は別の機能です。"
+            }
+          ]
+        },
+        "drill-d2-firewall-manager-central-waf-policy": {
+          "topic": "すべてのパブリックエンドポイントに同じ保護を",
+          "prompt": "60 個のアカウントのアプリケーションチームが、それぞれ Application Load Balancer と CloudFront ディストリビューションを作成しています。セキュリティチームは、今後作成されるものも含めてすべてにベースラインの AWS WAF ルールセットが適用されることを保証し、かつ各チームが独自のルールを追加できるようにする必要があります。どの設計が適切ですか？",
+          "takeaway": "アカウント間で一貫した WAF、Shield、セキュリティグループ、Network Firewall、DNS Firewall のポリシー = **AWS Firewall Manager**（Organizations と Config が必要）。",
+          "options": [
+            {
+              "label": "組織を対象範囲とする AWS Firewall Manager の WAF ポリシーを作成し、最初と最後のルールグループを一元的に設定して、自動修復を有効にする。",
+              "explanation": "正解です。Firewall Manager は対象範囲内のリソースが現れるたびにウェブ ACL を適用し、各チームは一元管理されたルールグループの間に独自のルールを追加できます。"
+            },
+            {
+              "label": "各チームが必ず含めるウェブ ACL 用の CloudFormation テンプレート。",
+              "explanation": "使用を強制する仕組みも、削除したチームを検出する仕組みもありません。"
+            },
+            {
+              "label": "ロードバランサーの作成を拒否する SCP。",
+              "explanation": "エンドポイントを保護するのではなく、ビジネスを止めてしまいます。"
+            },
+            {
+              "label": "ウェブ ACL のないリソースを報告する Config ルール。",
+              "explanation": "検出するだけで、ウェブ ACL の関連付けは毎回誰かが行う必要があります。"
+            }
+          ]
+        },
+        "drill-d2-service-catalog-vs-ram-sharing": {
+          "topic": "リソースの共有とブループリントの共有",
+          "prompt": "プラットフォームチームには 2 つの要件があります。(1) アプリケーションアカウントは、一元的に所有されているサブネットにワークロードを起動する必要がある。(2) アプリケーションチームは、構築に必要な IAM アクセス許可を持たずに、承認済みで事前に強化されたデータベーススタックを自分のアカウントに作成できる必要がある。正しい組み合わせはどれですか？",
+          "takeaway": "**AWS RAM** = 既存のリソースを共有（サブネット、TGW、Resolver ルール、Private CA）。**Service Catalog** = プロビジョニング用の承認済み製品を共有。",
+          "options": [
+            {
+              "label": "両方に Service Catalog を使用する。",
+              "explanation": "Service Catalog は新しいリソースをプロビジョニングするもので、既存のサブネットは共有できません。"
+            },
+            {
+              "label": "サブネットの共有には AWS RAM を使用し、データベーススタックには起動制約付きの AWS Service Catalog ポートフォリオを使用する。",
+              "explanation": "正解です。RAM は既存のリソースを他者が使えるように共有します。Service Catalog はテンプレートを共有し、起動ロールを使って利用者のアカウントに新しいリソースをプロビジョニングします。"
+            },
+            {
+              "label": "両方に AWS RAM を使用する。",
+              "explanation": "RAM が共有するのはリソースであり、プロビジョニングを制約した承認済みテンプレートではありません。"
+            },
+            {
+              "label": "サブネットには VPC ピアリング、データベースにはクロスアカウント IAM ロールを使用する。",
+              "explanation": "ピアリングでは、他の VPC のサブネットにリソースを配置できません。また、そのロールではデータベースが誤ったアカウントに作成されます。"
+            }
+          ]
+        },
+        "drill-d2-centralized-root-access-member-accounts": {
+          "topic": "数百のアカウントにわたるルート認証情報",
+          "prompt": "ある組織には 300 個のメンバーアカウントがあり、それぞれにルートパスワードと MFA デバイスがあって、誰かが管理しなければなりません。CISO はこのリスクをなくしつつ、ルートが必要なまれなタスクは実行できるようにしたいと考えています。どの設計が適切ですか？",
+          "takeaway": "大規模なルート管理 = **ルートアクセスの一元管理**：メンバーアカウントにルート認証情報を置かない + ルート専用の少数のタスクには**短時間のルートセッション**を使う。",
+          "options": [
+            {
+              "label": "300 個のルートパスワードをすべてパスワード保管庫に保存し、四半期ごとにローテーションする。",
+              "explanation": "300 組の長期認証情報と MFA デバイスを管理する必要があることに変わりありません。"
+            },
+            {
+              "label": "すべてのルートアクションを拒否する SCP をアタッチし、認証情報はそのままにする。",
+              "explanation": "多層防御としては有用ですが、認証情報は残り、ルート専用のタスクが実行できなくなります。"
+            },
+            {
+              "label": "AWS Organizations でルートアクセスの一元管理を有効にし、メンバーアカウントのルート認証情報を削除して、管理アカウントまたは委任管理者アカウントから短時間の特権ルートセッションを使用する。",
+              "explanation": "正解です。メンバーアカウントには盗まれたり紛失したりするルート認証情報が残らず、ルート専用のタスクは範囲と時間が限定されたセッションで実行されます。"
+            },
+            {
+              "label": "ルートタスクが必要なアカウントを閉鎖して作り直す。",
+              "explanation": "現実的な運用モデルではありません。"
+            }
+          ]
+        },
+        "drill-d2-declarative-policy-vs-scp-baseline": {
+          "topic": "サービス設定を組織全体で固定する",
+          "prompt": "ある企業は、EBS スナップショットと AMI が決してパブリックに共有されないようにしたいと考えています。また、同じ設定に影響する新しい API や機能を AWS が追加しても、このコントロールが機能し続ける必要があります。最も適切な仕組みはどれですか？",
+          "takeaway": "**宣言型ポリシー** = サービス設定の永続的なベースライン。**SCP** = プリンシパルのアクションを拒否。**RCP** = リソースへのアクセスの上限を設定。",
+          "options": [
+            {
+              "label": "現在の共有用 API アクションを拒否する SCP。",
+              "explanation": "現時点では機能しますが、アクション名に依存するため、API が変わるたびに更新が必要です。"
+            },
+            {
+              "label": "EC2 に対するリソースコントロールポリシー。",
+              "explanation": "RCP がサポートするサービスは限られており、対象はプリンシパルによるリソースへのアクセスであって、サービス設定のベースラインではありません。"
+            },
+            {
+              "label": "自動修復付きの Config ルール。",
+              "explanation": "検出コントロールです。修復が実行されるまで、リソースはパブリックのままです。"
+            },
+            {
+              "label": "組織のルートにアタッチした EC2 用の宣言型ポリシー。",
+              "explanation": "正解です。宣言型ポリシーは望ましいサービス設定を定義し、どの API が呼び出されてもサービス側がそれを適用します。"
+            }
+          ]
+        },
+        "drill-d2-external-id-third-party-saas": {
+          "topic": "混乱した代理問題を起こさないサードパーティアクセス",
+          "prompt": "SaaS のモニタリングベンダーが、ある企業のアカウント内のリソースへの読み取りアクセスを必要としています。このベンダーは 1 つの AWS アカウントから多数の顧客にサービスを提供しています。最も安全な設計はどれですか？",
+          "takeaway": "多数の顧客のために動作するサードパーティ = **クロスアカウントロール + sts:ExternalId 条件**（混乱した代理の防止）。",
+          "options": [
+            {
+              "label": "各アカウントにクロスアカウント IAM ロールを作成し、ベンダーのアカウントを信頼したうえで、ベンダーがこの顧客に割り当てた一意の外部 ID を必須にする。",
+              "explanation": "正解です。外部 ID の条件により、ベンダーの別の顧客がベンダーをだましてこの企業のロールを引き受けさせることを防げます。"
+            },
+            {
+              "label": "IAM ユーザーを作成し、アクセスキーをベンダーに渡す。",
+              "explanation": "長期認証情報をサードパーティが保持することになります。"
+            },
+            {
+              "label": "条件なしでベンダーのアカウントを信頼するロール。",
+              "explanation": "ロールの ARN を知ったベンダーの顧客なら誰でも、ベンダーに自分の代わりにそのロールを使わせることができます。"
+            },
+            {
+              "label": "ベンダーを組織のメンバーアカウントにする。",
+              "explanation": "メンバーになってもアクセス権は付与されず、ベンダーが企業の請求とポリシーの対象になってしまいます。"
+            }
+          ]
+        },
+        "drill-d2-session-tags-abac-identity-center": {
+          "topic": "多数のチームに 1 つのアクセス許可セット",
+          "prompt": "50 のプロジェクトチームが、外部 ID プロバイダーと連携した IAM Identity Center からサインインします。各チームは、自分のプロジェクトのタグが付いたリソースにだけアクセスできる必要があります。チームごとに新しいアクセス許可セットを必要としない設計でなければなりません。どの方法が適切ですか？",
+          "takeaway": "属性でアクセスをスケールする：1 つのポリシーで **IdP 属性 → セッションタグ → aws:PrincipalTag = aws:ResourceTag**。",
+          "options": [
+            {
+              "label": "50 個のアクセス許可セットを作成し、それぞれにそのチームのリソース ARN を列挙する。",
+              "explanation": "設問が除外している設計であり、リソースが変わるたびに編集が必要です。"
+            },
+            {
+              "label": "IAM Identity Center でアクセスコントロールの属性を有効にしてプロジェクト属性をセッションタグとして渡し、aws:PrincipalTag/Project と aws:ResourceTag/Project を比較するポリシーを持つ 1 つのアクセス許可セットを使用する。",
+              "explanation": "正解です。属性ベースのアクセスコントロールは、ポリシーではなくタグでスケールします。新しいチームに必要なのは属性とタグ付きリソースだけです。"
+            },
+            {
+              "label": "AdministratorAccess を付与した 1 つのアクセス許可セットと、タグに基づく自主ルール。",
+              "explanation": "強制力がありません。"
+            },
+            {
+              "label": "チームごとのアクセス許可の境界。",
+              "explanation": "境界はアクセス許可の上限を定めるものです。チームごとに 1 つ作れば同じように数が膨らみます。"
+            }
+          ]
+        },
+        "drill-d2-identity-center-external-idp-scim": {
+          "topic": "多数のアカウントに対するワークフォースのフェデレーション",
+          "prompt": "ある企業は社内の ID プロバイダーを使用しており、AWS アカウントが 80 個あります。従業員は一度サインインすれば、割り当てられたアカウントとロールだけが表示され、退職時には自動的にアクセスを失うようにする必要があります。運用上のオーバーヘッドが最も少ない設計はどれですか？",
+          "takeaway": "多数のアカウントへのワークフォースアクセス = **IAM Identity Center + 外部 IdP（SAML でサインイン、SCIM でプロビジョニング）+ グループへのアクセス許可セット**。",
+          "options": [
+            {
+              "label": "80 個のアカウントそれぞれに、SAML ID プロバイダーと対応する IAM ロールを個別に作成する。",
+              "explanation": "機能しますが、すべてのアカウントを手作業で設定し、同期を保つ必要があります。"
+            },
+            {
+              "label": "各アカウントに同じユーザー名の IAM ユーザーを作成する。",
+              "explanation": "長期認証情報であり、退職時の処理を一元化できません。"
+            },
+            {
+              "label": "IAM Identity Center を ID プロバイダーに接続し、サインインには SAML、プロビジョニングには SCIM を使用して、アカウントごとにグループへアクセス許可セットを割り当てる。",
+              "explanation": "正解です。ユーザーとグループは自動的に同期され、アクセスはアクセス許可セットで一元管理されます。ID プロバイダーでプロビジョニングを解除すれば、すべての場所でアクセスが削除されます。"
+            },
+            {
+              "label": "ID プロバイダーとフェデレーションした Amazon Cognito ユーザープール。",
+              "explanation": "Cognito はアプリケーションのユーザー向けであり、ワークフォースの AWS アカウントへのアクセス用ではありません。"
+            }
+          ]
+        },
+        "drill-d2-private-ca-shared-internal-mtls": {
+          "topic": "多数のアカウントの内部サービス向け証明書",
+          "prompt": "40 個のアカウントのマイクロサービスが、パブリックには名前解決できない内部ドメイン名の証明書を使って相互 TLS を使用する必要があります。証明書は自動的に更新される必要があります。どの設計が適切ですか？",
+          "takeaway": "大規模な内部名または mTLS = **AWS Private CA** を **RAM で共有**し、**ACM** 経由で発行してマネージド更新を利用。",
+          "options": [
+            {
+              "label": "DNS で検証した ACM のパブリック証明書。",
+              "explanation": "パブリック証明書には、所有していてパブリックに名前解決できるドメイン名が必要であり、このような形でクライアント認証に使うこともできません。"
+            },
+            {
+              "label": "各コンテナイメージに組み込んだ自己署名証明書。",
+              "explanation": "失効ができず、一元的な信頼もなく、更新は手作業です。"
+            },
+            {
+              "label": "アカウントごとに個別のプライベート CA。",
+              "explanation": "40 個の信頼階層を配布し、費用を負担することになります。"
+            },
+            {
+              "label": "共有サービスアカウントに AWS Private CA の下位発行 CA を置き、AWS RAM で組織に共有して、各アカウントの ACM 経由で証明書を発行する。",
+              "explanation": "正解です。ACM のパブリック証明書はプライベートな名前には発行できません。共有のプライベート CA により信頼階層が 1 つになり、ACM がマネージド更新を行います。"
+            }
+          ]
+        },
+        "drill-d2-kms-external-key-store-sovereignty": {
+          "topic": "AWS の外に置かなければならないキー",
+          "prompt": "規制当局は、AWS 上のワークロードの暗号化キーを AWS 外にある自社の HSM で生成して保持すること、および AWS による復号をいつでも遮断できることを求めています。S3 や EBS などの AWS サービスは、引き続きそれらのキーで暗号化する必要があります。どの選択肢が適切ですか？",
+          "takeaway": "キーの保管場所の段階：**AWS マネージド** → **カスタマーマネージド** → **インポートしたキーマテリアル**（自社のもので KMS に保存）→ **CloudHSM キーストア**（シングルテナント、AWS 内）→ **XKS**（AWS 外）。",
+          "options": [
+            {
+              "label": "自社の外部キーマネージャーを基盤とする AWS KMS 外部キーストア (XKS)。",
+              "explanation": "正解です。KMS は暗号化オペレーションを外部キーマネージャーに転送するため、キーマテリアルが AWS に入ることはなく、プロキシを切断すればキーの使用がすべて停止します。"
+            },
+            {
+              "label": "インポートしたキーマテリアルを持つ KMS キー。",
+              "explanation": "キーマテリアルは KMS にコピーされます。企業は削除できますが、使用中は AWS 内に存在します。"
+            },
+            {
+              "label": "AWS CloudHSM カスタムキーストア。",
+              "explanation": "HSM はシングルテナントですが、AWS のデータセンター内にあります。"
+            },
+            {
+              "label": "SSE-S3 とバケットポリシー。",
+              "explanation": "キーは AWS が所有し、すべて AWS が管理します。"
+            }
+          ]
+        },
+        "drill-d2-shield-advanced-ddos-architecture": {
+          "topic": "収益に直結するサイトを DDoS から保護する",
+          "prompt": "あるオンライン小売業者のサイトは、CloudFront と Application Load Balancer の背後で稼働しています。大規模な DDoS 攻撃とアプリケーションレイヤーの DDoS 攻撃に対する保護、攻撃中の AWS 対応チームへのアクセス、攻撃によるスケーリング料金からの保護が必要です。どの設計が適切ですか？",
+          "takeaway": "ビジネスクリティカルな DDoS 対策 = CloudFront/ALB/Route 53 に **Shield Advanced** + **WAF のレートベースのルール**。SRT へのアクセスとコスト保護が含まれます。",
+          "options": [
+            {
+              "label": "AWS Shield Standard に任せる。",
+              "explanation": "Standard は一般的なネットワークレイヤーとトランスポートレイヤーの攻撃には対応しますが、対応チーム、コスト保護、アプリケーションレイヤーの緩和はありません。"
+            },
+            {
+              "label": "AWS Shield Advanced をサブスクライブし、CloudFront ディストリビューション、ロードバランサー、Route 53 ホストゾーンを保護対象にして、レートベースのルールを持つ AWS WAF を関連付け、ヘルスベースの検出を設定する。",
+              "explanation": "正解です。Shield Advanced では、個別に調整された検出、WAF によるアプリケーションレイヤーの自動緩和、Shield Response Team へのアクセス、コスト保護が追加されます。"
+            },
+            {
+              "label": "Auto Scaling グループをスケールしてトラフィックを吸収する。",
+              "explanation": "攻撃の費用を負担することになり、エッジでは何も行われません。"
+            },
+            {
+              "label": "Application Load Balancer の前に Network Load Balancer を配置する。",
+              "explanation": "DDoS に対する機能は増えず、攻撃者が到達できる範囲も減りません。"
+            }
+          ]
+        },
+        "drill-d1-dns-firewall-egress-exfiltration": {
+          "topic": "DNS を使ったデータ流出をブロックする",
+          "prompt": "プライベートサブネットのワークロードにはインターネットへのルートがありません。しかしテストの結果、VPC リゾルバーが応答するため、攻撃者が管理するドメインへの DNS クエリを通じてデータを持ち出せることがわかりました。組織内のすべての VPC でこの経路を塞ぐ設計はどれですか？",
+          "takeaway": "DNS はそれ自体が外向きの経路です。**Route 53 Resolver DNS Firewall** でフィルタリングし（Resolver クエリログで記録し）、Firewall Manager で一元的にデプロイします。",
+          "options": [
+            {
+              "label": "UDP ポート 53 のアウトバウンドを拒否するネットワーク ACL。",
+              "explanation": "VPC リゾルバーへのクエリはネットワーク ACL を通過しません。また、DNS を完全にブロックするとワークロードが動作しなくなります。"
+            },
+            {
+              "label": "NAT ゲートウェイを削除する。",
+              "explanation": "もともとインターネットへのルートはありません。経路はリゾルバーです。"
+            },
+            {
+              "label": "承認済みドメインを許可し、それ以外をブロックする Route 53 Resolver DNS Firewall のルールグループを作成し、すべての VPC に関連付けて、AWS Firewall Manager で管理する。",
+              "explanation": "正解です。DNS Firewall は VPC リゾルバー経由のクエリをフィルタリングします。これらのクエリは、セキュリティグループ、ネットワーク ACL、ルートテーブルからは見えません。"
+            },
+            {
+              "label": "VPC フローログとアラーム。",
+              "explanation": "フローログはリゾルバーへのクエリを記録せず、できるのは検出だけです。"
+            }
+          ]
+        },
+        "drill-d2-verified-access-vs-client-vpn": {
+          "topic": "内部アプリケーションへのリモートアクセス",
+          "prompt": "管理されていないネットワークにいる契約業者が、3 つの内部ウェブアプリケーションにブラウザからアクセスする必要があります。アクセスは、ユーザーの ID とデバイスのセキュリティ状態を使ってリクエストごとに評価されなければならず、契約業者に VPC へのネットワークレベルのアクセスを与えてはなりません。どのサービスが適切ですか？",
+          "takeaway": "特定のアプリケーションに対する、リクエスト単位で ID とデバイスを考慮したアクセス = **Verified Access**。ユーザー向けのネットワークレベルのアクセス = **Client VPN**。",
+          "options": [
+            {
+              "label": "アプリケーションごとにセキュリティグループを設定した AWS Client VPN。",
+              "explanation": "VPN はクライアントをネットワークに参加させます。制御は IP レベルであり、デバイスの状態はリクエストごとには評価されません。"
+            },
+            {
+              "label": "パブリックサブネットの踏み台ホスト。",
+              "explanation": "強化と管理が必要なホストを経由した、ネットワークレベルのアクセスです。"
+            },
+            {
+              "label": "各契約業者のオフィスとの Site-to-Site VPN。",
+              "explanation": "接続するのはネットワークであって個々のユーザーではありません。また、契約業者は管理されていないネットワークにいます。"
+            },
+            {
+              "label": "ID 信頼プロバイダーとデバイス信頼プロバイダー、およびアプリケーションごとのアクセスポリシーを設定した AWS Verified Access。",
+              "explanation": "正解です。Verified Access は、VPN なしで、アプリケーションレベル、リクエスト単位、ポリシーベースのアクセスを提供するため、ユーザーがネットワークに参加することはありません。"
             }
           ]
         }
@@ -41669,6 +43141,374 @@
               "explanation": "O CloudTrail registra em log as chamadas de API da sua conta, e não os atestados de conformidade da infraestrutura da AWS auditados por terceiros."
             }
           ]
+        },
+        "drill-d2-control-tower-landing-zone-account-factory": {
+          "topic": "Zona de pouso do Control Tower versus organização montada à mão",
+          "prompt": "Uma empresa com 12 contas não gerenciadas espera chegar a 150 em um ano. Ela quer que cada conta nova já chegue com registro em log centralizado, barreiras de proteção de base e acesso por SSO, com o MENOR esforço contínuo de engenharia. Qual projeto atende?",
+          "takeaway": "Muitas contas, governadas desde o primeiro dia, com o menor esforço = **Control Tower** (zona de pouso + Account Factory + controles por UO).",
+          "options": [
+            {
+              "label": "Configurar uma zona de pouso do AWS Control Tower, inscrever as contas existentes e criar as novas pelo Account Factory, com controles habilitados por UO.",
+              "explanation": "Correto. O Control Tower cria as contas de arquivamento de logs e de auditoria, aplica controles preventivos, de detecção e proativos por UO e entrega contas em conformidade desde o primeiro minuto."
+            },
+            {
+              "label": "Escrever modelos do CloudFormation para uma linha de base e pedir que cada proprietário de conta os implante.",
+              "explanation": "Depende de cada proprietário fazer isso e não oferece visão central dos desvios."
+            },
+            {
+              "label": "Criar uma única conta grande e separar as equipes com políticas do IAM e tags.",
+              "explanation": "Uma única conta não isola o raio de impacto nem o faturamento e atinge as cotas rapidamente."
+            },
+            {
+              "label": "Usar o AWS Organizations com uma SCP na raiz e configurar o registro em log depois.",
+              "explanation": "SCPs sozinhas não criam o registro em log, as contas de auditoria nem o provisionamento de contas."
+            }
+          ]
+        },
+        "drill-d2-delegated-admin-security-tooling-account": {
+          "topic": "Onde os serviços de segurança de toda a organização são administrados",
+          "prompt": "Um arquiteto de soluções está projetando a estrutura de contas para GuardDuty, Security Hub, Macie e Inspector em 90 contas. A equipe de segurança deve gerenciá-los de forma centralizada, e o uso da conta de gerenciamento deve ser mínimo. Qual projeto atende?",
+          "takeaway": "Serviços de segurança em toda a organização = **administrador delegado em uma conta de ferramentas de segurança** + **habilitação automática**. Mantenha a conta de gerenciamento quase vazia.",
+          "options": [
+            {
+              "label": "Administrar os quatro serviços a partir da conta de gerenciamento.",
+              "explanation": "Concentra pessoas e ferramentas na única conta que as barreiras de proteção não conseguem limitar."
+            },
+            {
+              "label": "Registrar uma conta dedicada de ferramentas de segurança como administrador delegado de cada serviço e habilitar a inscrição automática das contas novas.",
+              "explanation": "Correto. A administração delegada tira a operação diária da conta de gerenciamento, que as SCPs não restringem, e a habilitação automática cobre as contas à medida que são criadas."
+            },
+            {
+              "label": "Habilitar cada serviço separadamente em cada conta e enviar as descobertas para uma caixa de correio compartilhada.",
+              "explanation": "Sem configuração central nem garantia de cobertura para contas novas."
+            },
+            {
+              "label": "Executar os serviços na conta de arquivamento de logs.",
+              "explanation": "A conta de arquivamento de logs deve guardar logs imutáveis com pouquíssimas entidades principais; não é lugar para ferramentas operacionais."
+            }
+          ]
+        },
+        "drill-d2-organization-trail-central-log-archive": {
+          "topic": "Logs de auditoria resistentes a adulteração para todas as contas",
+          "prompt": "Um órgão regulador exige que a atividade de API de todas as contas atuais e futuras seja retida por sete anos e não possa ser alterada, nem mesmo pelos administradores das contas. Qual projeto atende a isso com a MENOR sobrecarga operacional?",
+          "takeaway": "Todas as contas, imutável, pouco esforço = **trilha da organização → conta de arquivamento de logs → S3 Object Lock (conformidade)** + validação de arquivos de log + SCP.",
+          "options": [
+            {
+              "label": "Uma trilha em cada conta entregando em um bucket da própria conta com versionamento.",
+              "explanation": "Os administradores da conta controlam tanto a trilha quanto o bucket."
+            },
+            {
+              "label": "O histórico de eventos do CloudTrail em cada conta.",
+              "explanation": "O histórico de eventos guarda apenas 90 dias de eventos de gerenciamento."
+            },
+            {
+              "label": "Uma trilha da organização entregando em um bucket do S3 em uma conta dedicada de arquivamento de logs, com Object Lock no modo de conformidade, validação de arquivos de log e uma SCP que impede alterações no CloudTrail.",
+              "explanation": "Correto. Uma única trilha cobre todas as contas automaticamente, os membros não podem alterá-la e o Object Lock torna os logs armazenados imutáveis durante o período de retenção."
+            },
+            {
+              "label": "Um grupo de logs do CloudWatch Logs por conta com retenção de sete anos.",
+              "explanation": "Os administradores podem excluir grupos de logs, e é preciso configurar conta por conta."
+            }
+          ]
+        },
+        "drill-d2-config-org-aggregator-vs-conformance-pack": {
+          "topic": "Implantar regras em todo lugar versus ver a conformidade em todo lugar",
+          "prompt": "Uma empresa precisa de duas coisas em 200 contas: o mesmo conjunto de 40 regras de conformidade implantado em cada conta e uma visão única e consultável da conformidade para os auditores. Qual combinação está correta?",
+          "takeaway": "**Pacote de conformidade (organização)** = implantar regras como uma unidade. **Agregador do Config (organização)** = ver a conformidade de forma central. Em geral, você precisa dos dois.",
+          "options": [
+            {
+              "label": "Apenas um agregador da organização; ele implanta as regras nas contas-membro.",
+              "explanation": "Agregadores coletam dados. Não implantam nada."
+            },
+            {
+              "label": "Uma SCP que exija a existência das regras.",
+              "explanation": "SCPs negam chamadas de API; não conseguem criar regras do Config."
+            },
+            {
+              "label": "Apenas a agregação entre regiões do Security Hub.",
+              "explanation": "Isso consolida as descobertas do Security Hub; não implanta regras personalizadas do Config nem oferece as consultas avançadas do Config."
+            },
+            {
+              "label": "Implantar um pacote de conformidade da organização a partir da conta de administrador delegado e criar ali um agregador do AWS Config para toda a organização.",
+              "explanation": "Correto. O pacote de conformidade é o mecanismo de implantação de um conjunto de regras e correções; o agregador é a visão consolidada somente leitura. São recursos distintos."
+            }
+          ]
+        },
+        "drill-d2-firewall-manager-central-waf-policy": {
+          "topic": "As mesmas proteções em todo endpoint público",
+          "prompt": "Equipes de aplicações em 60 contas criam seus próprios Application Load Balancers e distribuições do CloudFront. A equipe de segurança precisa garantir que todos, inclusive os criados no futuro, tenham um conjunto de regras de base do AWS WAF, permitindo que as equipes adicionem suas próprias regras. Qual projeto atende?",
+          "takeaway": "Política consistente de WAF, Shield, grupos de segurança, Network Firewall ou DNS Firewall entre contas = **AWS Firewall Manager** (requer Organizations + Config).",
+          "options": [
+            {
+              "label": "Uma política de WAF do AWS Firewall Manager com escopo na organização, com os grupos de regras primeiro e último definidos de forma central e a correção automática habilitada.",
+              "explanation": "Correto. O Firewall Manager aplica a web ACL aos recursos no escopo à medida que surgem, e as equipes adicionam suas regras entre os grupos de regras centrais."
+            },
+            {
+              "label": "Um modelo do CloudFormation para a web ACL que cada equipe deve incluir.",
+              "explanation": "Nada obriga o uso nem detecta uma equipe que o remova."
+            },
+            {
+              "label": "Uma SCP que negue a criação de balanceadores de carga.",
+              "explanation": "Bloqueia o negócio em vez de proteger os endpoints."
+            },
+            {
+              "label": "Uma regra do Config que informe os recursos sem web ACL.",
+              "explanation": "Só detecta; alguém ainda precisa associar a web ACL a cada vez."
+            }
+          ]
+        },
+        "drill-d2-service-catalog-vs-ram-sharing": {
+          "topic": "Compartilhar um recurso versus compartilhar um modelo",
+          "prompt": "Uma equipe de plataforma tem dois requisitos. (1) As contas de aplicações devem iniciar cargas de trabalho em sub-redes de propriedade central. (2) As equipes de aplicações devem poder criar, em suas próprias contas, pilhas de banco de dados aprovadas e já reforçadas, sem ter as permissões do IAM para construí-las. Qual par está correto?",
+          "takeaway": "**AWS RAM** = compartilhar um recurso existente (sub-redes, TGW, regras do Resolver, Private CA). **Service Catalog** = compartilhar um produto aprovado para provisionar.",
+          "options": [
+            {
+              "label": "Service Catalog para os dois.",
+              "explanation": "O Service Catalog provisiona recursos novos; não consegue compartilhar uma sub-rede existente."
+            },
+            {
+              "label": "AWS RAM para compartilhar as sub-redes e portfólios do AWS Service Catalog com restrições de lançamento para as pilhas de banco de dados.",
+              "explanation": "Correto. O RAM compartilha um recurso existente para outros usarem. O Service Catalog compartilha um modelo que provisiona recursos novos na conta do consumidor com um perfil de lançamento."
+            },
+            {
+              "label": "AWS RAM para os dois.",
+              "explanation": "O RAM compartilha recursos, não modelos aprovados com provisionamento restrito."
+            },
+            {
+              "label": "Emparelhamento de VPC para as sub-redes e perfis do IAM entre contas para os bancos de dados.",
+              "explanation": "O emparelhamento não permite que contas coloquem recursos nas sub-redes de outra VPC, e os perfis criariam os bancos de dados na conta errada."
+            }
+          ]
+        },
+        "drill-d2-centralized-root-access-member-accounts": {
+          "topic": "Credenciais raiz em centenas de contas",
+          "prompt": "Uma organização tem 300 contas-membro, cada uma com uma senha raiz e um dispositivo de MFA que alguém precisa controlar. O CISO quer eliminar esse risco e manter a capacidade de executar as raras tarefas que exigem o usuário raiz. Qual projeto atende?",
+          "takeaway": "Usuário raiz em escala = **acesso raiz centralizado**: sem credenciais raiz nas contas-membro + **sessões raiz curtas** para as poucas tarefas exclusivas do usuário raiz.",
+          "options": [
+            {
+              "label": "Guardar as 300 senhas raiz em um cofre de senhas e alterná-las a cada trimestre.",
+              "explanation": "Continuam sendo 300 conjuntos de credenciais de longo prazo e dispositivos de MFA para gerenciar."
+            },
+            {
+              "label": "Anexar uma SCP que negue todas as ações do usuário raiz e deixar as credenciais onde estão.",
+              "explanation": "Útil como defesa em profundidade, mas as credenciais continuam existindo e as tarefas exclusivas do usuário raiz se tornam impossíveis."
+            },
+            {
+              "label": "Habilitar o acesso raiz centralizado no AWS Organizations, excluir as credenciais raiz das contas-membro e usar sessões raiz privilegiadas de curta duração a partir da conta de gerenciamento ou de administrador delegado.",
+              "explanation": "Correto. As contas-membro não mantêm credenciais raiz para roubar ou perder, e as tarefas exclusivas do usuário raiz são feitas com sessões de escopo e tempo limitados."
+            },
+            {
+              "label": "Encerrar e recriar as contas que precisarem de uma tarefa do usuário raiz.",
+              "explanation": "Não é um modelo operacional viável."
+            }
+          ]
+        },
+        "drill-d2-declarative-policy-vs-scp-baseline": {
+          "topic": "Manter uma configuração de serviço em toda a organização",
+          "prompt": "Uma empresa quer que snapshots do EBS e AMIs nunca sejam compartilhados publicamente, e o controle deve continuar funcionando quando a AWS adicionar novas APIs ou recursos que afetem a mesma configuração. Qual mecanismo atende MELHOR?",
+          "takeaway": "**Política declarativa** = linha de base durável de configuração de um serviço. **SCP** = negar ações às entidades principais. **RCP** = limitar o acesso aos recursos.",
+          "options": [
+            {
+              "label": "Uma SCP que negue as ações de API de compartilhamento atuais.",
+              "explanation": "Funciona hoje, mas depende dos nomes das ações e precisa ser atualizada quando as APIs mudam."
+            },
+            {
+              "label": "Uma política de controle de recursos no EC2.",
+              "explanation": "As RCPs oferecem suporte a um conjunto limitado de serviços e tratam do acesso das entidades principais aos recursos, não de linhas de base de configuração de serviços."
+            },
+            {
+              "label": "Uma regra do Config com correção automática.",
+              "explanation": "Um controle de detecção: os recursos ficam públicos até a correção ser executada."
+            },
+            {
+              "label": "Uma política declarativa para o EC2 anexada à raiz da organização.",
+              "explanation": "Correto. As políticas declarativas definem a configuração desejada do serviço, e o serviço a impõe seja qual for a API chamada."
+            }
+          ]
+        },
+        "drill-d2-external-id-third-party-saas": {
+          "topic": "Acesso de terceiros sem o problema do substituto confuso",
+          "prompt": "Um fornecedor de monitoramento SaaS precisa de acesso de leitura a recursos nas contas de uma empresa. O fornecedor atende muitos clientes a partir de uma única conta da AWS. Qual projeto é o MAIS seguro?",
+          "takeaway": "Terceiro que atua para muitos clientes = **perfil entre contas + condição sts:ExternalId** (proteção contra o substituto confuso).",
+          "options": [
+            {
+              "label": "Um perfil do IAM entre contas em cada conta que confie na conta do fornecedor e exija o ID externo exclusivo que o fornecedor atribuiu a este cliente.",
+              "explanation": "Correto. A condição de ID externo impede que outro cliente do fornecedor o engane para assumir o perfil desta empresa."
+            },
+            {
+              "label": "Um usuário do IAM com chaves de acesso entregues ao fornecedor.",
+              "explanation": "Credenciais de longo prazo nas mãos de um terceiro."
+            },
+            {
+              "label": "Um perfil que confie na conta do fornecedor sem condições.",
+              "explanation": "Qualquer cliente do fornecedor que descubra o ARN do perfil poderia fazer o fornecedor usá-lo em seu nome."
+            },
+            {
+              "label": "Tornar o fornecedor uma conta-membro da organização.",
+              "explanation": "Ser membro não concede acesso e colocaria o fornecedor sob o faturamento e as políticas da empresa."
+            }
+          ]
+        },
+        "drill-d2-session-tags-abac-identity-center": {
+          "topic": "Um conjunto de permissões para muitas equipes",
+          "prompt": "Cinquenta equipes de projeto fazem login pelo IAM Identity Center com um provedor de identidade externo. Cada uma deve alcançar apenas os recursos marcados com a tag do próprio projeto. O projeto não pode exigir um novo conjunto de permissões por equipe. Qual abordagem atende?",
+          "takeaway": "Escale o acesso por atributo: **atributo do IdP → tag de sessão → aws:PrincipalTag = aws:ResourceTag** em uma única política.",
+          "options": [
+            {
+              "label": "Cinquenta conjuntos de permissões, cada um listando os ARNs dos recursos daquela equipe.",
+              "explanation": "É o projeto que a pergunta exclui, e precisa de edição sempre que os recursos mudam."
+            },
+            {
+              "label": "Habilitar os atributos para controle de acesso no IAM Identity Center para que o atributo de projeto seja passado como tag de sessão, e usar um único conjunto de permissões cuja política compare aws:PrincipalTag/Project com aws:ResourceTag/Project.",
+              "explanation": "Correto. O controle de acesso baseado em atributos escala com tags em vez de políticas; uma equipe nova precisa de um atributo e de recursos marcados."
+            },
+            {
+              "label": "Um conjunto de permissões com AdministratorAccess e um sistema de confiança baseado em tags.",
+              "explanation": "Não há imposição."
+            },
+            {
+              "label": "Um limite de permissões por equipe.",
+              "explanation": "Limites restringem permissões; um por equipe é a mesma proliferação."
+            }
+          ]
+        },
+        "drill-d2-identity-center-external-idp-scim": {
+          "topic": "Federação da força de trabalho para muitas contas",
+          "prompt": "Uma empresa usa um provedor de identidade corporativo e tem 80 contas da AWS. Os funcionários devem fazer login uma vez, ver apenas as contas e os perfis atribuídos a eles e perder o acesso automaticamente ao sair da empresa. Qual projeto tem a MENOR sobrecarga operacional?",
+          "takeaway": "Acesso da força de trabalho a muitas contas = **IAM Identity Center + IdP externo (login com SAML, provisionamento com SCIM) + conjuntos de permissões em grupos**.",
+          "options": [
+            {
+              "label": "Um provedor de identidade SAML e perfis do IAM correspondentes criados separadamente em cada uma das 80 contas.",
+              "explanation": "Funciona, mas cada conta precisa ser configurada e mantida em sincronia manualmente."
+            },
+            {
+              "label": "Usuários do IAM em cada conta com os mesmos nomes de usuário.",
+              "explanation": "Credenciais de longo prazo e nenhum desligamento centralizado."
+            },
+            {
+              "label": "IAM Identity Center conectado ao provedor de identidade com SAML para o login e SCIM para o provisionamento, com conjuntos de permissões atribuídos a grupos por conta.",
+              "explanation": "Correto. Usuários e grupos são sincronizados automaticamente, o acesso é gerenciado uma vez nos conjuntos de permissões e o desprovisionamento no provedor de identidade remove o acesso em todo lugar."
+            },
+            {
+              "label": "Grupos de usuários do Amazon Cognito federados ao provedor de identidade.",
+              "explanation": "O Cognito é para usuários de aplicações, não para o acesso da força de trabalho a contas da AWS."
+            }
+          ]
+        },
+        "drill-d2-private-ca-shared-internal-mtls": {
+          "topic": "Certificados para serviços internos em muitas contas",
+          "prompt": "Microsserviços em 40 contas devem usar TLS mútuo com certificados para nomes de domínio internos que não são resolvidos publicamente. Os certificados devem ser renovados automaticamente. Qual projeto atende?",
+          "takeaway": "Nomes internos ou mTLS em escala = **AWS Private CA**, **compartilhada com o RAM**, com emissão pelo **ACM** para renovação gerenciada.",
+          "options": [
+            {
+              "label": "Certificados públicos do ACM validados por DNS.",
+              "explanation": "Certificados públicos exigem nomes de domínio próprios e resolvidos publicamente e não servem assim para autenticação de clientes."
+            },
+            {
+              "label": "Certificados autoassinados embutidos em cada imagem de contêiner.",
+              "explanation": "Sem revogação, sem confiança central, renovação manual."
+            },
+            {
+              "label": "Uma CA privada separada em cada conta.",
+              "explanation": "Quarenta hierarquias de confiança para distribuir e pagar."
+            },
+            {
+              "label": "AWS Private CA com uma CA subordinada emissora em uma conta de serviços compartilhados, compartilhada com a organização pelo AWS RAM, com certificados emitidos pelo ACM em cada conta.",
+              "explanation": "Correto. Não é possível emitir certificados públicos do ACM para nomes privados. Uma CA privada compartilhada dá uma única hierarquia de confiança, e o ACM cuida da renovação gerenciada."
+            }
+          ]
+        },
+        "drill-d2-kms-external-key-store-sovereignty": {
+          "topic": "Chaves que precisam ficar fora da AWS",
+          "prompt": "Um órgão regulador exige que as chaves de criptografia de uma carga de trabalho na AWS sejam geradas e mantidas no HSM da própria empresa, fora da AWS, e que a empresa possa cortar a qualquer momento a capacidade da AWS de descriptografar. Serviços da AWS como S3 e EBS ainda devem criptografar com essas chaves. Qual opção atende?",
+          "takeaway": "Escala de localização das chaves: **gerenciadas pela AWS** → **gerenciadas pelo cliente** → **material importado** (seu, armazenado no KMS) → **armazenamento de chaves do CloudHSM** (locatário único, na AWS) → **XKS** (fora da AWS).",
+          "options": [
+            {
+              "label": "Um armazenamento de chaves externo (XKS) do AWS KMS apoiado pelo gerenciador de chaves externo da empresa.",
+              "explanation": "Correto. O KMS encaminha as operações criptográficas ao gerenciador de chaves externo, de modo que o material de chave nunca entra na AWS e desconectar o proxy interrompe todo uso das chaves."
+            },
+            {
+              "label": "Uma chave do KMS com material de chave importado.",
+              "explanation": "O material é copiado para o KMS; a empresa pode excluí-lo, mas ele fica na AWS enquanto está em uso."
+            },
+            {
+              "label": "Um armazenamento de chaves personalizado do AWS CloudHSM.",
+              "explanation": "Os HSMs são de locatário único, mas ficam em datacenters da AWS."
+            },
+            {
+              "label": "SSE-S3 com uma política de bucket.",
+              "explanation": "As chaves pertencem à AWS e são totalmente gerenciadas por ela."
+            }
+          ]
+        },
+        "drill-d2-shield-advanced-ddos-architecture": {
+          "topic": "Proteger contra DDoS um site crítico para a receita",
+          "prompt": "O site de um varejista on-line funciona atrás do CloudFront e de um Application Load Balancer. Ele precisa de proteção contra ataques DDoS grandes e de camada de aplicação, acesso à equipe de resposta da AWS durante um ataque e proteção contra cobranças de escalabilidade causadas por um ataque. Qual projeto atende?",
+          "takeaway": "Proteção contra DDoS para sistemas críticos = **Shield Advanced** no CloudFront/ALB/Route 53 + **regras do WAF baseadas em taxa**; inclui acesso à SRT e proteção de custos.",
+          "options": [
+            {
+              "label": "Contar com o AWS Shield Standard.",
+              "explanation": "O Standard cobre ataques comuns das camadas de rede e transporte, mas não tem equipe de resposta, proteção de custos nem mitigação de camada de aplicação."
+            },
+            {
+              "label": "Assinar o AWS Shield Advanced, proteger a distribuição do CloudFront, o balanceador de carga e a zona hospedada do Route 53, associar o AWS WAF com regras baseadas em taxa e configurar a detecção baseada em integridade.",
+              "explanation": "Correto. O Shield Advanced adiciona detecção sob medida, mitigação automática de camada de aplicação com o WAF, acesso à Shield Response Team e proteção de custos."
+            },
+            {
+              "label": "Escalar o grupo do Auto Scaling para absorver o tráfego.",
+              "explanation": "Paga pelo ataque e não faz nada na borda."
+            },
+            {
+              "label": "Colocar um Network Load Balancer na frente do Application Load Balancer.",
+              "explanation": "Não acrescenta inteligência contra DDoS nem remove nada que um invasor possa alcançar."
+            }
+          ]
+        },
+        "drill-d1-dns-firewall-egress-exfiltration": {
+          "topic": "Bloquear a exfiltração de dados por DNS",
+          "prompt": "Cargas de trabalho em sub-redes privadas não têm rota para a Internet, mas um teste mostra que dados podem ser extraídos por consultas de DNS a um domínio controlado por um invasor, porque o resolvedor da VPC as responde. Qual projeto fecha esse caminho em todas as VPCs da organização?",
+          "takeaway": "O DNS é um caminho de saída próprio. Filtre-o com o **Route 53 Resolver DNS Firewall** (e registre com o log de consultas do Resolver); implante de forma central com o Firewall Manager.",
+          "options": [
+            {
+              "label": "Uma ACL de rede negando a saída pela porta UDP 53.",
+              "explanation": "As consultas ao resolvedor da VPC não passam pelas ACLs de rede, e bloquear o DNS por completo quebra as cargas de trabalho."
+            },
+            {
+              "label": "Remover o gateway NAT.",
+              "explanation": "Já não há rota para a Internet; o caminho é o resolvedor."
+            },
+            {
+              "label": "Grupos de regras do Route 53 Resolver DNS Firewall que permitam os domínios aprovados e bloqueiem o restante, associados a cada VPC e gerenciados com o AWS Firewall Manager.",
+              "explanation": "Correto. O DNS Firewall filtra as consultas feitas pelo resolvedor da VPC, que os grupos de segurança, as ACLs de rede e as tabelas de rotas não veem."
+            },
+            {
+              "label": "Logs de fluxo da VPC com um alarme.",
+              "explanation": "Os logs de fluxo não capturam consultas ao resolvedor e apenas detectariam."
+            }
+          ]
+        },
+        "drill-d2-verified-access-vs-client-vpn": {
+          "topic": "Acesso remoto a aplicações internas",
+          "prompt": "Prestadores de serviço em redes não gerenciadas precisam de acesso pelo navegador a três aplicações web internas. O acesso deve ser avaliado a cada solicitação com base na identidade do usuário e na postura de segurança do dispositivo, e os prestadores não devem obter acesso em nível de rede à VPC. Qual serviço atende?",
+          "takeaway": "Acesso por solicitação, com identidade e dispositivo, a aplicações específicas = **Verified Access**. Acesso em nível de rede para usuários = **Client VPN**.",
+          "options": [
+            {
+              "label": "AWS Client VPN com um grupo de segurança por aplicação.",
+              "explanation": "Uma VPN coloca o cliente na rede; o controle é em nível de IP, e a postura não é avaliada a cada solicitação."
+            },
+            {
+              "label": "Um bastion host em uma sub-rede pública.",
+              "explanation": "Acesso em nível de rede por um host que precisa ser reforçado e gerenciado."
+            },
+            {
+              "label": "Site-to-Site VPN com o escritório de cada prestador.",
+              "explanation": "Conecta redes, não usuários individuais, e os prestadores estão em redes não gerenciadas."
+            },
+            {
+              "label": "AWS Verified Access com um provedor de confiança de identidade e um provedor de confiança de dispositivo, e políticas de acesso por aplicação.",
+              "explanation": "Correto. O Verified Access dá acesso em nível de aplicação, por solicitação e baseado em políticas, sem VPN, de modo que os usuários nunca entram na rede."
+            }
+          ]
         }
       }
     },
@@ -48228,6 +50068,374 @@
               "explanation": "AppFlow는 SaaS 애플리케이션과 분석 대상을 통합하며, 메인프레임 COBOL 워크로드를 마이그레이션하거나 실행하지 않습니다."
             }
           ]
+        },
+        "drill-d2-control-tower-landing-zone-account-factory": {
+          "topic": "Control Tower 랜딩 존과 직접 구성한 조직",
+          "prompt": "관리되지 않는 계정 12개를 가진 회사가 1년 안에 150개까지 늘어날 것으로 예상합니다. 새 계정은 모두 중앙 집중식 로깅, 기본 가드레일, SSO 액세스를 갖춘 상태로 제공되어야 하며, 지속적인 엔지니어링 작업은 최소화하려고 합니다. 어떤 설계가 적합합니까?",
+          "takeaway": "계정이 많고, 첫날부터 거버넌스를 적용하며, 노력은 최소 = **Control Tower**(랜딩 존 + Account Factory + OU별 제어).",
+          "options": [
+            {
+              "label": "AWS Control Tower 랜딩 존을 설정하고, 기존 계정을 등록하고, 새 계정은 Account Factory로 생성하며 OU별로 제어를 활성화합니다.",
+              "explanation": "정답입니다. Control Tower는 로그 아카이브 계정과 감사 계정을 구성하고, 예방, 탐지, 사전 예방 제어를 OU 단위로 적용하며, 처음부터 규정을 준수하는 계정을 제공합니다."
+            },
+            {
+              "label": "기준 구성용 CloudFormation 템플릿을 작성하고 각 계정 소유자에게 배포를 요청합니다.",
+              "explanation": "모든 소유자가 수행해야만 하고, 드리프트를 중앙에서 확인할 수 없습니다."
+            },
+            {
+              "label": "큰 계정 하나를 만들고 IAM 정책과 태그로 팀을 구분합니다.",
+              "explanation": "단일 계정은 영향 범위나 결제를 격리하지 못하고 할당량에 빠르게 도달합니다."
+            },
+            {
+              "label": "AWS Organizations에서 루트에 SCP 하나를 연결하고 로깅은 나중에 구성합니다.",
+              "explanation": "SCP만으로는 로깅, 감사 계정, 계정 발급을 구현할 수 없습니다."
+            }
+          ]
+        },
+        "drill-d2-delegated-admin-security-tooling-account": {
+          "topic": "조직 전체의 보안 서비스를 어디에서 관리하는가",
+          "prompt": "솔루션스 아키텍트가 90개 계정에 걸친 GuardDuty, Security Hub, Macie, Inspector의 계정 구조를 설계하고 있습니다. 보안 팀이 이 서비스들을 중앙에서 관리해야 하고, 관리 계정의 사용은 최소화해야 합니다. 어떤 설계가 적합합니까?",
+          "takeaway": "조직 전체의 보안 서비스 = **보안 도구 계정의 위임된 관리자** + **자동 활성화**. 관리 계정은 거의 비워 둡니다.",
+          "options": [
+            {
+              "label": "네 가지 서비스를 모두 관리 계정에서 관리합니다.",
+              "explanation": "가드레일로 제한할 수 없는 유일한 계정에 사람과 도구가 집중됩니다."
+            },
+            {
+              "label": "전용 보안 도구 계정을 각 서비스의 위임된 관리자로 등록하고 새 계정의 자동 등록을 활성화합니다.",
+              "explanation": "정답입니다. 위임된 관리는 SCP가 제한하지 못하는 관리 계정에서 일상 운영을 분리하고, 자동 활성화는 계정이 생성되는 즉시 적용 대상에 포함합니다."
+            },
+            {
+              "label": "각 계정에서 서비스를 개별적으로 활성화하고 결과를 공유 사서함으로 보냅니다.",
+              "explanation": "중앙 구성이 없고 새 계정이 포함된다는 보장도 없습니다."
+            },
+            {
+              "label": "로그 아카이브 계정에서 서비스를 실행합니다.",
+              "explanation": "로그 아카이브 계정은 극소수의 보안 주체만 두고 변경 불가능한 로그를 보관하는 곳이며, 운영 도구를 둘 곳이 아닙니다."
+            }
+          ]
+        },
+        "drill-d2-organization-trail-central-log-archive": {
+          "topic": "모든 계정을 위한 변조 방지 감사 로그",
+          "prompt": "규제 기관은 현재와 미래의 모든 계정의 API 활동을 7년간 보관하고, 계정 관리자라도 변경할 수 없도록 요구합니다. 운영 오버헤드가 가장 적은 설계는 무엇입니까?",
+          "takeaway": "모든 계정, 변경 불가, 적은 노력 = **조직 추적 → 로그 아카이브 계정 → S3 객체 잠금(규정 준수 모드)** + 로그 파일 검증 + SCP.",
+          "options": [
+            {
+              "label": "각 계정에 추적을 만들고 버전 관리가 활성화된 같은 계정의 버킷으로 전송합니다.",
+              "explanation": "계정 관리자가 추적과 버킷을 모두 제어합니다."
+            },
+            {
+              "label": "각 계정의 CloudTrail 이벤트 기록.",
+              "explanation": "이벤트 기록은 관리 이벤트를 90일만 보관합니다."
+            },
+            {
+              "label": "조직 추적을 만들어 전용 로그 아카이브 계정의 S3 버킷으로 전송하고, 규정 준수 모드의 객체 잠금과 로그 파일 검증을 활성화하며, SCP로 CloudTrail 변경을 차단합니다.",
+              "explanation": "정답입니다. 추적 하나가 모든 계정을 자동으로 포함하고, 멤버 계정은 이를 변경할 수 없으며, 객체 잠금은 저장된 로그를 보존 기간 동안 변경할 수 없게 합니다."
+            },
+            {
+              "label": "계정마다 CloudWatch Logs 로그 그룹을 만들고 보존 기간을 7년으로 설정합니다.",
+              "explanation": "관리자가 로그 그룹을 삭제할 수 있고, 계정마다 설정해야 합니다."
+            }
+          ]
+        },
+        "drill-d2-config-org-aggregator-vs-conformance-pack": {
+          "topic": "모든 곳에 규칙 배포하기와 모든 곳의 규정 준수 확인하기",
+          "prompt": "한 회사가 200개 계정에서 두 가지를 필요로 합니다. 동일한 40개의 규정 준수 규칙을 모든 계정에 배포하는 것과, 감사자를 위해 쿼리할 수 있는 단일 규정 준수 보기를 제공하는 것입니다. 올바른 조합은 무엇입니까?",
+          "takeaway": "**적합성 팩(조직)** = 규칙을 한 단위로 배포. **Config 집계자(조직)** = 규정 준수를 중앙에서 확인. 보통 둘 다 필요합니다.",
+          "options": [
+            {
+              "label": "조직 집계자만 사용합니다. 집계자가 멤버 계정에 규칙을 배포합니다.",
+              "explanation": "집계자는 데이터를 수집할 뿐 아무것도 배포하지 않습니다."
+            },
+            {
+              "label": "규칙이 존재하도록 요구하는 SCP.",
+              "explanation": "SCP는 API 호출을 거부하는 것이며 Config 규칙을 생성할 수 없습니다."
+            },
+            {
+              "label": "Security Hub 교차 리전 집계만 사용합니다.",
+              "explanation": "Security Hub 결과를 통합할 뿐, 사용자 지정 Config 규칙을 배포하거나 Config 고급 쿼리를 제공하지 않습니다."
+            },
+            {
+              "label": "위임된 관리자 계정에서 조직 적합성 팩을 배포하고, 같은 계정에 조직 전체 AWS Config 집계자를 생성합니다.",
+              "explanation": "정답입니다. 적합성 팩은 규칙과 문제 해결 작업 집합을 배포하는 메커니즘이고, 집계자는 읽기 전용 통합 보기입니다. 서로 다른 기능입니다."
+            }
+          ]
+        },
+        "drill-d2-firewall-manager-central-waf-policy": {
+          "topic": "모든 퍼블릭 엔드포인트에 동일한 보호 적용",
+          "prompt": "60개 계정의 애플리케이션 팀이 각자 Application Load Balancer와 CloudFront 배포를 생성합니다. 보안 팀은 앞으로 생성될 것을 포함한 모든 리소스에 기본 AWS WAF 규칙 집합이 적용되도록 보장하면서, 팀이 자체 규칙을 추가할 수 있게 해야 합니다. 어떤 설계가 적합합니까?",
+          "takeaway": "계정 전반에 일관된 WAF, Shield, 보안 그룹, Network Firewall, DNS Firewall 정책 = **AWS Firewall Manager**(Organizations와 Config 필요).",
+          "options": [
+            {
+              "label": "조직을 범위로 하는 AWS Firewall Manager WAF 정책을 만들고, 첫 번째와 마지막 규칙 그룹을 중앙에서 설정하며, 자동 문제 해결을 활성화합니다.",
+              "explanation": "정답입니다. Firewall Manager는 범위 내 리소스가 생길 때마다 웹 ACL을 적용하고, 팀은 중앙 규칙 그룹 사이에 자체 규칙을 추가합니다."
+            },
+            {
+              "label": "각 팀이 반드시 포함해야 하는 웹 ACL용 CloudFormation 템플릿.",
+              "explanation": "사용을 강제하는 수단도, 이를 제거한 팀을 탐지하는 수단도 없습니다."
+            },
+            {
+              "label": "로드 밸런서 생성을 거부하는 SCP.",
+              "explanation": "엔드포인트를 보호하는 것이 아니라 비즈니스를 막습니다."
+            },
+            {
+              "label": "웹 ACL이 없는 리소스를 보고하는 Config 규칙.",
+              "explanation": "탐지만 합니다. 웹 ACL은 매번 누군가가 연결해야 합니다."
+            }
+          ]
+        },
+        "drill-d2-service-catalog-vs-ram-sharing": {
+          "topic": "리소스 공유와 블루프린트 공유",
+          "prompt": "플랫폼 팀에 두 가지 요구 사항이 있습니다. (1) 애플리케이션 계정은 중앙에서 소유한 서브넷에 워크로드를 시작해야 합니다. (2) 애플리케이션 팀은 구축에 필요한 IAM 권한 없이도, 승인되고 사전에 강화된 데이터베이스 스택을 자기 계정에 생성할 수 있어야 합니다. 올바른 조합은 무엇입니까?",
+          "takeaway": "**AWS RAM** = 기존 리소스 공유(서브넷, TGW, Resolver 규칙, Private CA). **Service Catalog** = 프로비저닝할 승인된 제품 공유.",
+          "options": [
+            {
+              "label": "둘 다 Service Catalog를 사용합니다.",
+              "explanation": "Service Catalog는 새 리소스를 프로비저닝하며, 기존 서브넷을 공유할 수 없습니다."
+            },
+            {
+              "label": "서브넷 공유에는 AWS RAM을, 데이터베이스 스택에는 시작 제약 조건이 있는 AWS Service Catalog 포트폴리오를 사용합니다.",
+              "explanation": "정답입니다. RAM은 다른 계정이 사용할 수 있도록 기존 리소스를 공유합니다. Service Catalog는 템플릿을 공유하고, 시작 역할을 통해 소비자 계정에 새 리소스를 프로비저닝합니다."
+            },
+            {
+              "label": "둘 다 AWS RAM을 사용합니다.",
+              "explanation": "RAM은 리소스를 공유하는 것이지, 프로비저닝이 제한된 승인 템플릿을 공유하지 않습니다."
+            },
+            {
+              "label": "서브넷에는 VPC 피어링을, 데이터베이스에는 교차 계정 IAM 역할을 사용합니다.",
+              "explanation": "피어링으로는 다른 VPC의 서브넷에 리소스를 배치할 수 없고, 그 역할은 데이터베이스를 잘못된 계정에 생성합니다."
+            }
+          ]
+        },
+        "drill-d2-centralized-root-access-member-accounts": {
+          "topic": "수백 개 계정의 루트 자격 증명",
+          "prompt": "한 조직에 300개의 멤버 계정이 있고, 계정마다 누군가 관리해야 하는 루트 암호와 MFA 디바이스가 있습니다. CISO는 이 위험을 없애면서도, 루트가 필요한 드문 작업은 수행할 수 있기를 원합니다. 어떤 설계가 적합합니까?",
+          "takeaway": "대규모 루트 관리 = **중앙 집중식 루트 액세스**: 멤버 계정에 루트 자격 증명 없음 + 루트 전용인 소수 작업에는 **짧은 루트 세션**.",
+          "options": [
+            {
+              "label": "300개의 루트 암호를 모두 암호 보관소에 저장하고 분기마다 교체합니다.",
+              "explanation": "여전히 300개의 장기 자격 증명과 MFA 디바이스를 관리해야 합니다."
+            },
+            {
+              "label": "모든 루트 작업을 거부하는 SCP를 연결하고 자격 증명은 그대로 둡니다.",
+              "explanation": "심층 방어로는 유용하지만, 자격 증명은 그대로 남고 루트 전용 작업은 불가능해집니다."
+            },
+            {
+              "label": "AWS Organizations에서 중앙 집중식 루트 액세스를 활성화하고, 멤버 계정의 루트 자격 증명을 삭제하며, 관리 계정 또는 위임된 관리자 계정에서 단기 권한 있는 루트 세션을 사용합니다.",
+              "explanation": "정답입니다. 멤버 계정에는 도난당하거나 분실할 루트 자격 증명이 남지 않고, 루트 전용 작업은 범위와 시간이 제한된 세션으로 수행합니다."
+            },
+            {
+              "label": "루트 작업이 필요한 계정을 닫고 다시 만듭니다.",
+              "explanation": "실행 가능한 운영 모델이 아닙니다."
+            }
+          ]
+        },
+        "drill-d2-declarative-policy-vs-scp-baseline": {
+          "topic": "조직 전체에서 서비스 설정을 고정하기",
+          "prompt": "한 회사가 EBS 스냅샷과 AMI가 절대 공개적으로 공유되지 않기를 원하며, AWS가 같은 설정에 영향을 주는 새 API나 기능을 추가하더라도 이 제어가 계속 작동해야 합니다. 가장 적합한 메커니즘은 무엇입니까?",
+          "takeaway": "**선언적 정책** = 지속되는 서비스 구성 기준. **SCP** = 보안 주체의 작업 거부. **RCP** = 리소스에 대한 액세스 상한 설정.",
+          "options": [
+            {
+              "label": "현재의 공유 API 작업을 거부하는 SCP.",
+              "explanation": "지금은 작동하지만 작업 이름에 의존하므로 API가 바뀔 때마다 업데이트해야 합니다."
+            },
+            {
+              "label": "EC2에 대한 리소스 제어 정책.",
+              "explanation": "RCP는 제한된 서비스만 지원하며, 서비스 구성 기준이 아니라 보안 주체의 리소스 액세스를 대상으로 합니다."
+            },
+            {
+              "label": "자동 문제 해결이 있는 Config 규칙.",
+              "explanation": "탐지 제어입니다. 문제 해결이 실행될 때까지 리소스는 공개 상태입니다."
+            },
+            {
+              "label": "조직 루트에 연결한 EC2용 선언적 정책.",
+              "explanation": "정답입니다. 선언적 정책은 원하는 서비스 구성을 명시하고, 어떤 API가 호출되든 서비스가 이를 강제합니다."
+            }
+          ]
+        },
+        "drill-d2-external-id-third-party-saas": {
+          "topic": "혼동된 대리자 문제 없는 서드 파티 액세스",
+          "prompt": "SaaS 모니터링 공급업체가 한 회사 계정의 리소스에 대한 읽기 액세스를 필요로 합니다. 이 공급업체는 AWS 계정 하나로 많은 고객에게 서비스를 제공합니다. 가장 안전한 설계는 무엇입니까?",
+          "takeaway": "여러 고객을 대신해 동작하는 서드 파티 = **교차 계정 역할 + sts:ExternalId 조건**(혼동된 대리자 방지).",
+          "options": [
+            {
+              "label": "각 계정에 교차 계정 IAM 역할을 만들어 공급업체 계정을 신뢰하고, 공급업체가 이 고객에게 할당한 고유한 외부 ID를 요구합니다.",
+              "explanation": "정답입니다. 외부 ID 조건은 공급업체의 다른 고객이 공급업체를 속여 이 회사의 역할을 수임하게 하는 것을 막습니다."
+            },
+            {
+              "label": "IAM 사용자를 만들고 액세스 키를 공급업체에 제공합니다.",
+              "explanation": "장기 자격 증명을 서드 파티가 보유하게 됩니다."
+            },
+            {
+              "label": "조건 없이 공급업체 계정을 신뢰하는 역할.",
+              "explanation": "역할 ARN을 알게 된 공급업체의 고객이라면 누구든 공급업체가 자신을 대신해 그 역할을 사용하게 할 수 있습니다."
+            },
+            {
+              "label": "공급업체를 조직의 멤버 계정으로 만듭니다.",
+              "explanation": "멤버가 된다고 액세스 권한이 부여되지 않으며, 공급업체가 회사의 결제와 정책 아래에 놓이게 됩니다."
+            }
+          ]
+        },
+        "drill-d2-session-tags-abac-identity-center": {
+          "topic": "여러 팀을 위한 권한 세트 하나",
+          "prompt": "50개의 프로젝트 팀이 외부 자격 증명 공급자와 연결된 IAM Identity Center를 통해 로그인합니다. 각 팀은 자기 프로젝트 태그가 지정된 리소스에만 접근해야 합니다. 팀마다 새 권한 세트가 필요한 설계여서는 안 됩니다. 어떤 접근 방식이 적합합니까?",
+          "takeaway": "속성으로 액세스 확장: 정책 하나에서 **IdP 속성 → 세션 태그 → aws:PrincipalTag = aws:ResourceTag**.",
+          "options": [
+            {
+              "label": "권한 세트 50개를 만들고 각각에 해당 팀의 리소스 ARN을 나열합니다.",
+              "explanation": "문제에서 제외한 설계이며, 리소스가 바뀔 때마다 수정해야 합니다."
+            },
+            {
+              "label": "IAM Identity Center에서 액세스 제어 속성을 활성화하여 프로젝트 속성을 세션 태그로 전달하고, aws:PrincipalTag/Project와 aws:ResourceTag/Project를 비교하는 정책을 가진 권한 세트 하나를 사용합니다.",
+              "explanation": "정답입니다. 속성 기반 액세스 제어는 정책이 아니라 태그로 확장됩니다. 새 팀에는 속성과 태그가 지정된 리소스만 있으면 됩니다."
+            },
+            {
+              "label": "AdministratorAccess가 있는 권한 세트 하나와 태그에 기반한 자율 준수.",
+              "explanation": "강제 수단이 없습니다."
+            },
+            {
+              "label": "팀별 권한 경계.",
+              "explanation": "경계는 권한의 상한을 정할 뿐이며, 팀마다 하나씩 만들면 똑같이 수가 늘어납니다."
+            }
+          ]
+        },
+        "drill-d2-identity-center-external-idp-scim": {
+          "topic": "여러 계정을 위한 인력 페더레이션",
+          "prompt": "한 회사가 사내 자격 증명 공급자를 사용하고 AWS 계정이 80개 있습니다. 직원은 한 번만 로그인하고, 자신에게 할당된 계정과 역할만 보며, 퇴사하면 자동으로 액세스를 잃어야 합니다. 운영 오버헤드가 가장 적은 설계는 무엇입니까?",
+          "takeaway": "여러 계정에 대한 인력 액세스 = **IAM Identity Center + 외부 IdP(SAML 로그인, SCIM 프로비저닝) + 그룹에 할당한 권한 세트**.",
+          "options": [
+            {
+              "label": "80개 계정 각각에 SAML 자격 증명 공급자와 대응하는 IAM 역할을 따로 만듭니다.",
+              "explanation": "작동하지만 모든 계정을 수작업으로 구성하고 동기화 상태를 유지해야 합니다."
+            },
+            {
+              "label": "각 계정에 같은 사용자 이름의 IAM 사용자를 만듭니다.",
+              "explanation": "장기 자격 증명이며 중앙에서 퇴사 처리를 할 수 없습니다."
+            },
+            {
+              "label": "IAM Identity Center를 자격 증명 공급자에 연결하여 로그인에는 SAML, 프로비저닝에는 SCIM을 사용하고, 계정별로 그룹에 권한 세트를 할당합니다.",
+              "explanation": "정답입니다. 사용자와 그룹이 자동으로 동기화되고, 액세스는 권한 세트에서 한 번에 관리되며, 자격 증명 공급자에서 프로비저닝을 해제하면 모든 곳에서 액세스가 제거됩니다."
+            },
+            {
+              "label": "자격 증명 공급자와 페더레이션한 Amazon Cognito 사용자 풀.",
+              "explanation": "Cognito는 애플리케이션 사용자를 위한 것이며, 인력의 AWS 계정 액세스용이 아닙니다."
+            }
+          ]
+        },
+        "drill-d2-private-ca-shared-internal-mtls": {
+          "topic": "여러 계정의 내부 서비스를 위한 인증서",
+          "prompt": "40개 계정의 마이크로서비스가 공개적으로 확인할 수 없는 내부 도메인 이름의 인증서로 상호 TLS를 사용해야 합니다. 인증서는 자동으로 갱신되어야 합니다. 어떤 설계가 적합합니까?",
+          "takeaway": "대규모 내부 이름 또는 mTLS = **AWS Private CA**를 **RAM으로 공유**하고 **ACM**을 통해 발급하여 관리형 갱신 사용.",
+          "options": [
+            {
+              "label": "DNS로 검증한 ACM 퍼블릭 인증서.",
+              "explanation": "퍼블릭 인증서에는 소유하고 있고 공개적으로 확인 가능한 도메인 이름이 필요하며, 이런 방식으로 클라이언트 인증에 사용할 수도 없습니다."
+            },
+            {
+              "label": "각 컨테이너 이미지에 포함한 자체 서명 인증서.",
+              "explanation": "해지할 수 없고, 중앙 신뢰가 없으며, 수동으로 갱신해야 합니다."
+            },
+            {
+              "label": "계정마다 별도의 프라이빗 CA.",
+              "explanation": "40개의 신뢰 계층을 배포하고 비용을 지불해야 합니다."
+            },
+            {
+              "label": "공유 서비스 계정에 AWS Private CA 하위 발급 CA를 두고 AWS RAM으로 조직에 공유하며, 각 계정에서 ACM을 통해 인증서를 발급합니다.",
+              "explanation": "정답입니다. ACM 퍼블릭 인증서는 프라이빗 이름에 발급할 수 없습니다. 공유 프라이빗 CA는 하나의 신뢰 계층을 제공하고 ACM이 관리형 갱신을 처리합니다."
+            }
+          ]
+        },
+        "drill-d2-kms-external-key-store-sovereignty": {
+          "topic": "AWS 외부에 있어야 하는 키",
+          "prompt": "규제 기관은 AWS의 워크로드에 사용하는 암호화 키를 AWS 외부에 있는 회사 자체 HSM에서 생성하고 보관하며, 회사가 언제든지 AWS의 복호화 능력을 차단할 수 있도록 요구합니다. S3와 EBS 같은 AWS 서비스는 여전히 그 키로 암호화해야 합니다. 어떤 옵션이 적합합니까?",
+          "takeaway": "키 위치 단계: **AWS 관리형** → **고객 관리형** → **가져온 키 구성 요소**(고객 소유, KMS에 저장) → **CloudHSM 키 스토어**(단일 테넌트, AWS 내부) → **XKS**(AWS 외부).",
+          "options": [
+            {
+              "label": "회사의 외부 키 관리자를 기반으로 하는 AWS KMS 외부 키 스토어(XKS).",
+              "explanation": "정답입니다. KMS가 암호화 작업을 외부 키 관리자로 전달하므로 키 구성 요소는 AWS에 들어오지 않으며, 프록시 연결을 끊으면 키 사용이 모두 중단됩니다."
+            },
+            {
+              "label": "가져온 키 구성 요소가 있는 KMS 키.",
+              "explanation": "키 구성 요소가 KMS로 복사됩니다. 회사가 삭제할 수는 있지만 사용하는 동안에는 AWS 안에 있습니다."
+            },
+            {
+              "label": "AWS CloudHSM 사용자 지정 키 스토어.",
+              "explanation": "HSM은 단일 테넌트이지만 AWS 데이터 센터 안에 있습니다."
+            },
+            {
+              "label": "SSE-S3와 버킷 정책.",
+              "explanation": "키를 AWS가 소유하고 전적으로 관리합니다."
+            }
+          ]
+        },
+        "drill-d2-shield-advanced-ddos-architecture": {
+          "topic": "수익에 직결되는 사이트를 DDoS로부터 보호",
+          "prompt": "한 온라인 소매업체의 사이트가 CloudFront와 Application Load Balancer 뒤에서 실행됩니다. 대규모 및 애플리케이션 계층 DDoS 공격에 대한 보호, 공격 중 AWS 대응 팀에 대한 액세스, 공격으로 인한 확장 요금으로부터의 보호가 필요합니다. 어떤 설계가 적합합니까?",
+          "takeaway": "비즈니스 핵심 DDoS 보호 = CloudFront/ALB/Route 53에 **Shield Advanced** + **WAF 속도 기반 규칙**. SRT 액세스와 비용 보호가 포함됩니다.",
+          "options": [
+            {
+              "label": "AWS Shield Standard에 의존합니다.",
+              "explanation": "Standard는 일반적인 네트워크 및 전송 계층 공격을 다루지만 대응 팀, 비용 보호, 애플리케이션 계층 완화가 없습니다."
+            },
+            {
+              "label": "AWS Shield Advanced를 구독하고, CloudFront 배포, 로드 밸런서, Route 53 호스팅 영역을 보호하며, 속도 기반 규칙이 있는 AWS WAF를 연결하고, 상태 기반 탐지를 구성합니다.",
+              "explanation": "정답입니다. Shield Advanced는 맞춤형 탐지, WAF를 통한 자동 애플리케이션 계층 완화, Shield Response Team 액세스, 비용 보호를 추가합니다."
+            },
+            {
+              "label": "Auto Scaling 그룹을 확장하여 트래픽을 흡수합니다.",
+              "explanation": "공격 비용을 지불하게 되고 엣지에서는 아무 조치도 없습니다."
+            },
+            {
+              "label": "Application Load Balancer 앞에 Network Load Balancer를 배치합니다.",
+              "explanation": "DDoS 대응 능력이 추가되지 않고, 공격자가 도달할 수 있는 범위도 줄지 않습니다."
+            }
+          ]
+        },
+        "drill-d1-dns-firewall-egress-exfiltration": {
+          "topic": "DNS 기반 데이터 유출 차단",
+          "prompt": "프라이빗 서브넷의 워크로드에는 인터넷 경로가 없습니다. 그런데 테스트 결과, VPC 해석기가 응답하기 때문에 공격자가 제어하는 도메인으로 보내는 DNS 쿼리를 통해 데이터를 빼낼 수 있는 것으로 나타났습니다. 조직의 모든 VPC에서 이 경로를 막는 설계는 무엇입니까?",
+          "takeaway": "DNS는 그 자체로 하나의 송신 경로입니다. **Route 53 Resolver DNS Firewall**로 필터링하고(Resolver 쿼리 로깅으로 기록하고), Firewall Manager로 중앙에서 배포합니다.",
+          "options": [
+            {
+              "label": "UDP 포트 53 아웃바운드를 거부하는 네트워크 ACL.",
+              "explanation": "VPC 해석기로 가는 쿼리는 네트워크 ACL을 통과하지 않으며, DNS를 완전히 차단하면 워크로드가 동작하지 않습니다."
+            },
+            {
+              "label": "NAT 게이트웨이를 제거합니다.",
+              "explanation": "이미 인터넷 경로가 없습니다. 경로는 해석기입니다."
+            },
+            {
+              "label": "승인된 도메인을 허용하고 나머지를 차단하는 Route 53 Resolver DNS Firewall 규칙 그룹을 만들어 모든 VPC에 연결하고 AWS Firewall Manager로 관리합니다.",
+              "explanation": "정답입니다. DNS Firewall은 VPC 해석기를 통한 쿼리를 필터링하며, 이 쿼리는 보안 그룹, 네트워크 ACL, 라우팅 테이블에는 보이지 않습니다."
+            },
+            {
+              "label": "경보가 있는 VPC 흐름 로그.",
+              "explanation": "흐름 로그는 해석기 쿼리를 기록하지 않으며, 탐지만 할 수 있습니다."
+            }
+          ]
+        },
+        "drill-d2-verified-access-vs-client-vpn": {
+          "topic": "내부 애플리케이션에 대한 원격 액세스",
+          "prompt": "관리되지 않는 네트워크에 있는 계약자들이 세 개의 내부 웹 애플리케이션에 브라우저로 접근해야 합니다. 액세스는 사용자의 자격 증명과 디바이스의 보안 상태를 사용해 요청마다 평가되어야 하고, 계약자가 VPC에 대한 네트워크 수준 액세스를 얻어서는 안 됩니다. 어떤 서비스가 적합합니까?",
+          "takeaway": "특정 애플리케이션에 대한, 요청 단위의 자격 증명 및 디바이스 인식 액세스 = **Verified Access**. 사용자를 위한 네트워크 수준 액세스 = **Client VPN**.",
+          "options": [
+            {
+              "label": "애플리케이션별 보안 그룹이 있는 AWS Client VPN.",
+              "explanation": "VPN은 클라이언트를 네트워크에 연결합니다. 제어는 IP 수준이고 디바이스 상태는 요청마다 평가되지 않습니다."
+            },
+            {
+              "label": "퍼블릭 서브넷의 배스천 호스트.",
+              "explanation": "강화하고 관리해야 하는 호스트를 통한 네트워크 수준 액세스입니다."
+            },
+            {
+              "label": "각 계약자 사무실과의 Site-to-Site VPN.",
+              "explanation": "개별 사용자가 아니라 네트워크를 연결하며, 계약자는 관리되지 않는 네트워크에 있습니다."
+            },
+            {
+              "label": "자격 증명 신뢰 공급자와 디바이스 신뢰 공급자, 그리고 애플리케이션별 액세스 정책이 있는 AWS Verified Access.",
+              "explanation": "정답입니다. Verified Access는 VPN 없이 애플리케이션 수준, 요청 단위, 정책 기반 액세스를 제공하므로 사용자가 네트워크에 연결되지 않습니다."
+            }
+          ]
         }
       }
     },
@@ -54785,6 +56993,374 @@
             {
               "label": "AWS CloudTrail लॉग को Amazon Athena में export करें और एक कस्टम SOC 2 रिपोर्ट बनाएँ।",
               "explanation": "CloudTrail आपके खाते के API कॉल लॉग करता है, थर्ड-पार्टी द्वारा ऑडिट किए गए AWS इन्फ़्रास्ट्रक्चर अनुपालन attestations नहीं।"
+            }
+          ]
+        },
+        "drill-d2-control-tower-landing-zone-account-factory": {
+          "topic": "Control Tower लैंडिंग ज़ोन बनाम हाथ से बनाया गया संगठन",
+          "prompt": "एक कंपनी के पास 12 अप्रबंधित खाते हैं और उसे एक साल में 150 तक पहुँचने की उम्मीद है। वह चाहती है कि हर नया खाता केंद्रीकृत लॉगिंग, बुनियादी गार्डरेल और SSO एक्सेस के साथ मिले, और लगातार लगने वाली इंजीनियरिंग मेहनत सबसे कम हो। कौन-सा डिज़ाइन सही बैठता है?",
+          "takeaway": "कई खाते, पहले दिन से शासन, सबसे कम मेहनत = **Control Tower** (लैंडिंग ज़ोन + Account Factory + OU के अनुसार नियंत्रण)।",
+          "options": [
+            {
+              "label": "AWS Control Tower लैंडिंग ज़ोन सेट करें, मौजूदा खातों को नामांकित करें और नए खाते Account Factory से बनाएँ, जिनमें OU के अनुसार नियंत्रण चालू हों।",
+              "explanation": "सही। Control Tower लॉग आर्काइव और ऑडिट खाते बनाता है, OU के अनुसार निवारक, खोजी और सक्रिय नियंत्रण लागू करता है और ऐसे खाते देता है जो पहले मिनट से अनुपालन में हों।"
+            },
+            {
+              "label": "बेसलाइन के लिए CloudFormation टेम्प्लेट लिखें और हर खाता मालिक से उन्हें डिप्लॉय करने को कहें।",
+              "explanation": "यह हर मालिक के ऐसा करने पर निर्भर है और ड्रिफ़्ट का कोई केंद्रीय दृश्य नहीं देता।"
+            },
+            {
+              "label": "एक बड़ा खाता बनाएँ और टीमों को IAM नीतियों और टैग से अलग करें।",
+              "explanation": "एक ही खाते में न असर का दायरा अलग होता है, न बिलिंग, और कोटा जल्दी भर जाते हैं।"
+            },
+            {
+              "label": "AWS Organizations का उपयोग करें, रूट पर एक SCP लगाएँ और लॉगिंग बाद में कॉन्फ़िगर करें।",
+              "explanation": "अकेले SCP से लॉगिंग, ऑडिट खाते या खाते बनाने की व्यवस्था नहीं बनती।"
+            }
+          ]
+        },
+        "drill-d2-delegated-admin-security-tooling-account": {
+          "topic": "पूरे संगठन की सुरक्षा सेवाओं का प्रबंधन कहाँ से हो",
+          "prompt": "एक सॉल्यूशन आर्किटेक्ट 90 खातों में GuardDuty, Security Hub, Macie और Inspector के लिए खाता संरचना डिज़ाइन कर रहा है। सुरक्षा टीम को इन्हें केंद्रीय रूप से प्रबंधित करना है और प्रबंधन खाते का उपयोग कम से कम होना चाहिए। कौन-सा डिज़ाइन सही बैठता है?",
+          "takeaway": "पूरे संगठन की सुरक्षा सेवाएँ = **सुरक्षा टूलिंग खाते में प्रत्यायोजित व्यवस्थापक** + **स्वतः-सक्षम**। प्रबंधन खाते को लगभग खाली रखें।",
+          "options": [
+            {
+              "label": "चारों सेवाओं का प्रबंधन प्रबंधन खाते से करें।",
+              "explanation": "यह लोगों और टूल को उसी एक खाते में इकट्ठा करता है जिसे गार्डरेल सीमित नहीं कर सकते।"
+            },
+            {
+              "label": "एक समर्पित सुरक्षा टूलिंग खाते को हर सेवा के लिए प्रत्यायोजित व्यवस्थापक के रूप में पंजीकृत करें और नए खातों का स्वतः नामांकन चालू करें।",
+              "explanation": "सही। प्रत्यायोजित व्यवस्थापन रोज़ का संचालन प्रबंधन खाते से बाहर ले जाता है, जिस पर SCP लागू नहीं होते, और स्वतः-सक्षम सुविधा खातों को बनते ही शामिल कर लेती है।"
+            },
+            {
+              "label": "हर खाते में हर सेवा अलग से चालू करें और निष्कर्ष एक साझा मेलबॉक्स में भेजें।",
+              "explanation": "न केंद्रीय कॉन्फ़िगरेशन है, न नए खातों के शामिल होने की गारंटी।"
+            },
+            {
+              "label": "सेवाओं को लॉग आर्काइव खाते में चलाएँ।",
+              "explanation": "लॉग आर्काइव खाते में बहुत कम प्रिंसिपल के साथ अपरिवर्तनीय लॉग रहने चाहिए; यह संचालन टूल की जगह नहीं है।"
+            }
+          ]
+        },
+        "drill-d2-organization-trail-central-log-archive": {
+          "topic": "हर खाते के लिए छेड़छाड़-रोधी ऑडिट लॉग",
+          "prompt": "एक नियामक की माँग है कि हर मौजूदा और भविष्य के खाते की API गतिविधि सात साल तक रखी जाए और उसे बदला न जा सके, खाते के व्यवस्थापकों द्वारा भी नहीं। कौन-सा डिज़ाइन इसे सबसे कम संचालन बोझ के साथ पूरा करता है?",
+          "takeaway": "सभी खाते, अपरिवर्तनीय, कम मेहनत = **संगठन ट्रेल → लॉग आर्काइव खाता → S3 Object Lock (अनुपालन मोड)** + लॉग फ़ाइल सत्यापन + SCP।",
+          "options": [
+            {
+              "label": "हर खाते में एक ट्रेल, जो उसी खाते के वर्ज़निंग वाले बकेट में लॉग भेजे।",
+              "explanation": "खाते के व्यवस्थापक ट्रेल और बकेट दोनों को नियंत्रित करते हैं।"
+            },
+            {
+              "label": "हर खाते में CloudTrail इवेंट इतिहास।",
+              "explanation": "इवेंट इतिहास केवल 90 दिन के प्रबंधन इवेंट रखता है।"
+            },
+            {
+              "label": "एक संगठन ट्रेल, जो समर्पित लॉग आर्काइव खाते के S3 बकेट में लॉग भेजे, अनुपालन मोड में Object Lock, लॉग फ़ाइल सत्यापन और CloudTrail में बदलाव रोकने वाले SCP के साथ।",
+              "explanation": "सही। एक ट्रेल अपने-आप सभी खातों को कवर करता है, सदस्य उसे बदल नहीं सकते, और Object Lock संग्रहीत लॉग को अवधारण अवधि तक अपरिवर्तनीय बना देता है।"
+            },
+            {
+              "label": "हर खाते में सात साल की अवधारण वाला एक CloudWatch Logs लॉग समूह।",
+              "explanation": "व्यवस्थापक लॉग समूह हटा सकते हैं, और इसे हर खाते में अलग से सेट करना पड़ता है।"
+            }
+          ]
+        },
+        "drill-d2-config-org-aggregator-vs-conformance-pack": {
+          "topic": "हर जगह नियम डिप्लॉय करना बनाम हर जगह अनुपालन देखना",
+          "prompt": "एक कंपनी को 200 खातों में दो चीज़ें चाहिए: हर खाते में वही 40 अनुपालन नियम डिप्लॉय हों, और ऑडिटरों के लिए अनुपालन का एक ऐसा दृश्य हो जिस पर क्वेरी चलाई जा सके। कौन-सा संयोजन सही है?",
+          "takeaway": "**कन्फ़ॉर्मेंस पैक (संगठन)** = नियमों को एक इकाई के रूप में डिप्लॉय करना। **Config एग्रीगेटर (संगठन)** = अनुपालन को केंद्रीय रूप से देखना। आम तौर पर दोनों चाहिए।",
+          "options": [
+            {
+              "label": "केवल एक संगठन एग्रीगेटर; वही सदस्य खातों में नियम डिप्लॉय करता है।",
+              "explanation": "एग्रीगेटर डेटा इकट्ठा करते हैं। वे कुछ डिप्लॉय नहीं करते।"
+            },
+            {
+              "label": "एक SCP जो नियमों का होना अनिवार्य करे।",
+              "explanation": "SCP API कॉल अस्वीकार करते हैं; वे Config नियम नहीं बना सकते।"
+            },
+            {
+              "label": "केवल Security Hub का क्रॉस-रीजन एग्रीगेशन।",
+              "explanation": "यह Security Hub के निष्कर्ष एक जगह लाता है; यह कस्टम Config नियम डिप्लॉय नहीं करता और Config की उन्नत क्वेरी नहीं देता।"
+            },
+            {
+              "label": "प्रत्यायोजित व्यवस्थापक खाते से एक संगठन कन्फ़ॉर्मेंस पैक डिप्लॉय करें और वहीं पूरे संगठन के लिए AWS Config एग्रीगेटर बनाएँ।",
+              "explanation": "सही। कन्फ़ॉर्मेंस पैक नियमों और सुधारों के समूह को डिप्लॉय करने का तरीका है; एग्रीगेटर केवल पढ़ने वाला एकीकृत दृश्य है। ये अलग-अलग सुविधाएँ हैं।"
+            }
+          ]
+        },
+        "drill-d2-firewall-manager-central-waf-policy": {
+          "topic": "हर सार्वजनिक एंडपॉइंट पर वही सुरक्षा",
+          "prompt": "60 खातों की एप्लिकेशन टीमें अपने Application Load Balancer और CloudFront डिस्ट्रिब्यूशन बनाती हैं। सुरक्षा टीम को यह पक्का करना है कि हर एक पर, आगे बनने वालों सहित, AWS WAF का एक बुनियादी नियम समूह लगा हो, और टीमें अपने नियम भी जोड़ सकें। कौन-सा डिज़ाइन सही बैठता है?",
+          "takeaway": "सभी खातों में एक जैसी WAF, Shield, सुरक्षा समूह, Network Firewall या DNS Firewall नीति = **AWS Firewall Manager** (Organizations + Config ज़रूरी)।",
+          "options": [
+            {
+              "label": "संगठन के दायरे वाली AWS Firewall Manager WAF नीति, जिसमें पहले और आख़िरी नियम समूह केंद्रीय रूप से तय हों और स्वचालित सुधार चालू हो।",
+              "explanation": "सही। Firewall Manager दायरे में आने वाले संसाधनों पर उनके बनते ही वेब ACL लागू करता है, और टीमें केंद्रीय नियम समूहों के बीच अपने नियम जोड़ती हैं।"
+            },
+            {
+              "label": "वेब ACL के लिए एक CloudFormation टेम्प्लेट, जिसे हर टीम को शामिल करना होगा।",
+              "explanation": "कुछ भी इसके उपयोग को लागू नहीं करता और न यह पकड़ता है कि किसी टीम ने इसे हटा दिया।"
+            },
+            {
+              "label": "लोड बैलेंसर बनाने को अस्वीकार करने वाला SCP।",
+              "explanation": "यह एंडपॉइंट की सुरक्षा करने के बजाय कारोबार को रोक देता है।"
+            },
+            {
+              "label": "एक Config नियम जो बिना वेब ACL वाले संसाधनों की रिपोर्ट करे।",
+              "explanation": "केवल पता लगाता है; हर बार किसी को वेब ACL जोड़ना ही पड़ेगा।"
+            }
+          ]
+        },
+        "drill-d2-service-catalog-vs-ram-sharing": {
+          "topic": "संसाधन साझा करना बनाम ब्लूप्रिंट साझा करना",
+          "prompt": "एक प्लेटफ़ॉर्म टीम की दो ज़रूरतें हैं। (1) एप्लिकेशन खातों को केंद्रीय स्वामित्व वाले सबनेट में वर्कलोड चलाने हैं। (2) एप्लिकेशन टीमें अपने खातों में स्वीकृत और पहले से सख़्त किए गए डेटाबेस स्टैक बना सकें, जबकि उनके पास इन्हें बनाने की IAM अनुमतियाँ न हों। कौन-सी जोड़ी सही है?",
+          "takeaway": "**AWS RAM** = मौजूदा संसाधन साझा करना (सबनेट, TGW, Resolver नियम, Private CA)। **Service Catalog** = प्रोविज़न करने के लिए स्वीकृत उत्पाद साझा करना।",
+          "options": [
+            {
+              "label": "दोनों के लिए Service Catalog।",
+              "explanation": "Service Catalog नए संसाधन प्रोविज़न करता है; वह मौजूदा सबनेट साझा नहीं कर सकता।"
+            },
+            {
+              "label": "सबनेट साझा करने के लिए AWS RAM, और डेटाबेस स्टैक के लिए लॉन्च कंस्ट्रेंट वाले AWS Service Catalog पोर्टफ़ोलियो।",
+              "explanation": "सही। RAM मौजूदा संसाधन को दूसरों के उपयोग के लिए साझा करता है। Service Catalog एक टेम्प्लेट साझा करता है, जो लॉन्च रोल के ज़रिए उपभोक्ता के खाते में नए संसाधन प्रोविज़न करता है।"
+            },
+            {
+              "label": "दोनों के लिए AWS RAM।",
+              "explanation": "RAM संसाधन साझा करता है, सीमित प्रोविज़निंग वाले स्वीकृत टेम्प्लेट नहीं।"
+            },
+            {
+              "label": "सबनेट के लिए VPC पीयरिंग और डेटाबेस के लिए क्रॉस-अकाउंट IAM रोल।",
+              "explanation": "पीयरिंग से खाते किसी दूसरे VPC के सबनेट में संसाधन नहीं रख सकते, और रोल डेटाबेस को ग़लत खाते में बनाएँगे।"
+            }
+          ]
+        },
+        "drill-d2-centralized-root-access-member-accounts": {
+          "topic": "सैकड़ों खातों में रूट क्रेडेंशियल",
+          "prompt": "एक संगठन में 300 सदस्य खाते हैं, और हर एक का रूट पासवर्ड और MFA डिवाइस है जिसका हिसाब किसी को रखना पड़ता है। CISO चाहते हैं कि यह जोखिम ख़त्म हो और रूट की ज़रूरत वाले गिने-चुने काम करने की क्षमता बनी रहे। कौन-सा डिज़ाइन सही बैठता है?",
+          "takeaway": "बड़े पैमाने पर रूट = **केंद्रीकृत रूट एक्सेस**: सदस्य खातों में रूट क्रेडेंशियल नहीं + केवल-रूट वाले कुछ कामों के लिए **छोटे रूट सत्र**।",
+          "options": [
+            {
+              "label": "सभी 300 रूट पासवर्ड एक पासवर्ड वॉल्ट में रखें और हर तिमाही बदलें।",
+              "explanation": "फिर भी लंबी अवधि के क्रेडेंशियल और MFA डिवाइस के 300 सेट सँभालने पड़ेंगे।"
+            },
+            {
+              "label": "रूट की सभी कार्रवाइयाँ अस्वीकार करने वाला SCP लगाएँ और क्रेडेंशियल वैसे ही रहने दें।",
+              "explanation": "गहराई में सुरक्षा के तौर पर उपयोगी है, पर क्रेडेंशियल बने रहते हैं और केवल-रूट वाले काम असंभव हो जाते हैं।"
+            },
+            {
+              "label": "AWS Organizations में केंद्रीकृत रूट एक्सेस चालू करें, सदस्य खातों के रूट क्रेडेंशियल हटाएँ और प्रबंधन या प्रत्यायोजित व्यवस्थापक खाते से कम अवधि के विशेषाधिकार वाले रूट सत्र इस्तेमाल करें।",
+              "explanation": "सही। सदस्य खातों में चोरी होने या खोने लायक रूट क्रेडेंशियल नहीं रहते, और केवल-रूट वाले काम सीमित दायरे और सीमित समय वाले सत्रों से होते हैं।"
+            },
+            {
+              "label": "जिन खातों को रूट का काम चाहिए उन्हें बंद करके दोबारा बनाएँ।",
+              "explanation": "यह चलने लायक संचालन मॉडल नहीं है।"
+            }
+          ]
+        },
+        "drill-d2-declarative-policy-vs-scp-baseline": {
+          "topic": "पूरे संगठन में किसी सेवा की सेटिंग को स्थिर रखना",
+          "prompt": "एक कंपनी चाहती है कि EBS स्नैपशॉट और AMI कभी सार्वजनिक रूप से साझा न हों, और जब AWS उसी सेटिंग को प्रभावित करने वाले नए API या सुविधाएँ जोड़े तब भी यह नियंत्रण काम करता रहे। कौन-सा तरीका सबसे अच्छा बैठता है?",
+          "takeaway": "**घोषणात्मक नीति** = सेवा कॉन्फ़िगरेशन की टिकाऊ बेसलाइन। **SCP** = प्रिंसिपल की कार्रवाइयाँ अस्वीकार करना। **RCP** = संसाधनों तक पहुँच की ऊपरी सीमा तय करना।",
+          "options": [
+            {
+              "label": "साझा करने की मौजूदा API कार्रवाइयों को अस्वीकार करने वाला SCP।",
+              "explanation": "आज काम करता है, पर कार्रवाइयों के नामों पर निर्भर है और API बदलने पर इसे अपडेट करना पड़ता है।"
+            },
+            {
+              "label": "EC2 पर एक संसाधन नियंत्रण नीति।",
+              "explanation": "RCP सीमित सेवाओं पर लागू होते हैं और प्रिंसिपल की संसाधनों तक पहुँच के लिए हैं, सेवा कॉन्फ़िगरेशन की बेसलाइन के लिए नहीं।"
+            },
+            {
+              "label": "स्वचालित सुधार वाला Config नियम।",
+              "explanation": "खोजी नियंत्रण: सुधार चलने तक संसाधन सार्वजनिक रहते हैं।"
+            },
+            {
+              "label": "संगठन के रूट पर लगाई गई EC2 की घोषणात्मक नीति।",
+              "explanation": "सही। घोषणात्मक नीतियाँ सेवा का वांछित कॉन्फ़िगरेशन बताती हैं और सेवा उसे लागू करती है, चाहे कोई भी API कॉल किया जाए।"
+            }
+          ]
+        },
+        "drill-d2-external-id-third-party-saas": {
+          "topic": "भ्रमित प्रतिनिधि की समस्या के बिना तृतीय-पक्ष एक्सेस",
+          "prompt": "एक SaaS मॉनिटरिंग विक्रेता को किसी कंपनी के खातों के संसाधनों का रीड एक्सेस चाहिए। विक्रेता एक ही AWS खाते से कई ग्राहकों को सेवा देता है। कौन-सा डिज़ाइन सबसे सुरक्षित है?",
+          "takeaway": "कई ग्राहकों की ओर से काम करने वाला तृतीय पक्ष = **क्रॉस-अकाउंट रोल + sts:ExternalId शर्त** (भ्रमित प्रतिनिधि से बचाव)।",
+          "options": [
+            {
+              "label": "हर खाते में एक क्रॉस-अकाउंट IAM रोल, जो विक्रेता के खाते पर भरोसा करे और वह अनूठा बाहरी ID माँगे जो विक्रेता ने इस ग्राहक को दिया है।",
+              "explanation": "सही। बाहरी ID की शर्त विक्रेता के किसी दूसरे ग्राहक को यह करने से रोकती है कि वह विक्रेता को धोखा देकर इस कंपनी का रोल ग्रहण करवा ले।"
+            },
+            {
+              "label": "एक IAM उपयोगकर्ता, जिसकी एक्सेस कुंजियाँ विक्रेता को दी जाएँ।",
+              "explanation": "लंबी अवधि के क्रेडेंशियल तृतीय पक्ष के पास।"
+            },
+            {
+              "label": "एक रोल जो बिना किसी शर्त के विक्रेता के खाते पर भरोसा करे।",
+              "explanation": "विक्रेता का जो भी ग्राहक रोल का ARN जान ले, वह विक्रेता से अपनी ओर से उसका उपयोग करवा सकता है।"
+            },
+            {
+              "label": "विक्रेता को संगठन का सदस्य खाता बनाएँ।",
+              "explanation": "सदस्यता से एक्सेस नहीं मिलता, और विक्रेता कंपनी की बिलिंग और नीतियों के अंतर्गत आ जाएगा।"
+            }
+          ]
+        },
+        "drill-d2-session-tags-abac-identity-center": {
+          "topic": "कई टीमों के लिए एक अनुमति सेट",
+          "prompt": "पचास प्रोजेक्ट टीमें बाहरी पहचान प्रदाता के साथ IAM Identity Center से साइन इन करती हैं। हर टीम को केवल अपने प्रोजेक्ट के टैग वाले संसाधनों तक पहुँचना चाहिए। डिज़ाइन में हर टीम के लिए नया अनुमति सेट नहीं लगना चाहिए। कौन-सा तरीका सही बैठता है?",
+          "takeaway": "एट्रिब्यूट से एक्सेस को बढ़ाएँ: एक नीति में **IdP एट्रिब्यूट → सत्र टैग → aws:PrincipalTag = aws:ResourceTag**।",
+          "options": [
+            {
+              "label": "पचास अनुमति सेट, हर एक में उस टीम के संसाधनों के ARN की सूची।",
+              "explanation": "यही वह डिज़ाइन है जिसे प्रश्न ख़ारिज करता है, और संसाधन बदलने पर इसे हर बार संपादित करना पड़ता है।"
+            },
+            {
+              "label": "IAM Identity Center में एक्सेस नियंत्रण के एट्रिब्यूट चालू करें ताकि प्रोजेक्ट एट्रिब्यूट सत्र टैग के रूप में जाए, और एक ही अनुमति सेट इस्तेमाल करें जिसकी नीति aws:PrincipalTag/Project की तुलना aws:ResourceTag/Project से करे।",
+              "explanation": "सही। एट्रिब्यूट-आधारित एक्सेस नियंत्रण नीतियों के बजाय टैग से बढ़ता है; नई टीम को बस एक एट्रिब्यूट और टैग किए गए संसाधन चाहिए।"
+            },
+            {
+              "label": "AdministratorAccess वाला एक अनुमति सेट और टैग पर आधारित भरोसे की व्यवस्था।",
+              "explanation": "कुछ भी लागू नहीं होता।"
+            },
+            {
+              "label": "हर टीम के लिए एक अनुमति सीमा।",
+              "explanation": "सीमाएँ अनुमतियों की ऊपरी हद तय करती हैं; हर टीम के लिए एक बनाना वही फैलाव है।"
+            }
+          ]
+        },
+        "drill-d2-identity-center-external-idp-scim": {
+          "topic": "कई खातों के लिए कार्यबल फ़ेडरेशन",
+          "prompt": "एक कंपनी कॉर्पोरेट पहचान प्रदाता इस्तेमाल करती है और उसके 80 AWS खाते हैं। कर्मचारी एक बार साइन इन करें, केवल वही खाते और रोल देखें जो उन्हें सौंपे गए हैं, और कंपनी छोड़ने पर एक्सेस अपने-आप ख़त्म हो जाए। किस डिज़ाइन में संचालन बोझ सबसे कम है?",
+          "takeaway": "कई खातों तक कार्यबल का एक्सेस = **IAM Identity Center + बाहरी IdP (SAML साइन-इन, SCIM प्रोविज़निंग) + समूहों पर अनुमति सेट**।",
+          "options": [
+            {
+              "label": "80 खातों में से हर एक में अलग से बनाया गया SAML पहचान प्रदाता और मिलते-जुलते IAM रोल।",
+              "explanation": "काम करता है, पर हर खाते को हाथ से कॉन्फ़िगर करना और तालमेल में रखना पड़ता है।"
+            },
+            {
+              "label": "हर खाते में एक जैसे उपयोगकर्ता नाम वाले IAM उपयोगकर्ता।",
+              "explanation": "लंबी अवधि के क्रेडेंशियल और केंद्रीय ऑफ़बोर्डिंग नहीं।"
+            },
+            {
+              "label": "IAM Identity Center को पहचान प्रदाता से जोड़ें, साइन-इन के लिए SAML और प्रोविज़निंग के लिए SCIM के साथ, और हर खाते में समूहों को अनुमति सेट सौंपें।",
+              "explanation": "सही। उपयोगकर्ता और समूह अपने-आप सिंक होते हैं, एक्सेस अनुमति सेट में एक ही जगह प्रबंधित होता है, और पहचान प्रदाता में डीप्रोविज़न करने पर हर जगह से एक्सेस हट जाता है।"
+            },
+            {
+              "label": "पहचान प्रदाता से फ़ेडरेट किए गए Amazon Cognito उपयोगकर्ता पूल।",
+              "explanation": "Cognito एप्लिकेशन के उपयोगकर्ताओं के लिए है, AWS खातों तक कार्यबल के एक्सेस के लिए नहीं।"
+            }
+          ]
+        },
+        "drill-d2-private-ca-shared-internal-mtls": {
+          "topic": "कई खातों की आंतरिक सेवाओं के लिए प्रमाणपत्र",
+          "prompt": "40 खातों की माइक्रोसर्विस को ऐसे आंतरिक डोमेन नामों के प्रमाणपत्रों के साथ म्यूचुअल TLS इस्तेमाल करना है जो सार्वजनिक रूप से रिज़ॉल्व नहीं होते। प्रमाणपत्र अपने-आप नवीनीकृत होने चाहिए। कौन-सा डिज़ाइन सही बैठता है?",
+          "takeaway": "बड़े पैमाने पर आंतरिक नाम या mTLS = **AWS Private CA**, **RAM से साझा**, और प्रबंधित नवीनीकरण के लिए **ACM** से जारी।",
+          "options": [
+            {
+              "label": "DNS से सत्यापित सार्वजनिक ACM प्रमाणपत्र।",
+              "explanation": "सार्वजनिक प्रमाणपत्रों के लिए अपने स्वामित्व वाले, सार्वजनिक रूप से रिज़ॉल्व होने वाले डोमेन नाम चाहिए, और इस तरह इन्हें क्लाइंट प्रमाणीकरण में इस्तेमाल नहीं किया जा सकता।"
+            },
+            {
+              "label": "हर कंटेनर इमेज में डाले गए स्व-हस्ताक्षरित प्रमाणपत्र।",
+              "explanation": "न निरस्तीकरण, न केंद्रीय भरोसा, और नवीनीकरण हाथ से।"
+            },
+            {
+              "label": "हर खाते में अलग निजी CA।",
+              "explanation": "चालीस भरोसा पदानुक्रम बाँटने और उनका ख़र्च उठाने होंगे।"
+            },
+            {
+              "label": "साझा सेवाओं वाले खाते में अधीनस्थ जारीकर्ता CA के साथ AWS Private CA, जो AWS RAM से संगठन के साथ साझा हो, और हर खाते में ACM से प्रमाणपत्र जारी हों।",
+              "explanation": "सही। निजी नामों के लिए सार्वजनिक ACM प्रमाणपत्र जारी नहीं हो सकते। साझा निजी CA एक ही भरोसा पदानुक्रम देता है और प्रबंधित नवीनीकरण ACM सँभालता है।"
+            }
+          ]
+        },
+        "drill-d2-kms-external-key-store-sovereignty": {
+          "topic": "वे कुंजियाँ जिन्हें AWS के बाहर रहना है",
+          "prompt": "एक नियामक की माँग है कि AWS पर चलने वाले वर्कलोड की एन्क्रिप्शन कुंजियाँ कंपनी के अपने HSM में, AWS के बाहर, बनें और रखी जाएँ, और कंपनी किसी भी समय AWS की डिक्रिप्ट करने की क्षमता बंद कर सके। S3 और EBS जैसी AWS सेवाओं को फिर भी उन्हीं कुंजियों से एन्क्रिप्ट करना है। कौन-सा विकल्प सही बैठता है?",
+          "takeaway": "कुंजी के स्थान की सीढ़ी: **AWS प्रबंधित** → **ग्राहक प्रबंधित** → **आयातित सामग्री** (आपकी, KMS में संग्रहीत) → **CloudHSM कुंजी स्टोर** (एकल-किरायेदार, AWS में) → **XKS** (AWS के बाहर)।",
+          "options": [
+            {
+              "label": "कंपनी के बाहरी कुंजी प्रबंधक पर आधारित AWS KMS बाहरी कुंजी स्टोर (XKS)।",
+              "explanation": "सही। KMS क्रिप्टोग्राफ़िक कार्रवाइयाँ बाहरी कुंजी प्रबंधक को भेजता है, इसलिए कुंजी सामग्री कभी AWS में नहीं आती और प्रॉक्सी का कनेक्शन काटते ही कुंजियों का सारा उपयोग रुक जाता है।"
+            },
+            {
+              "label": "आयातित कुंजी सामग्री वाली KMS कुंजी।",
+              "explanation": "सामग्री KMS में कॉपी हो जाती है; कंपनी उसे हटा सकती है, पर उपयोग के दौरान वह AWS में रहती है।"
+            },
+            {
+              "label": "AWS CloudHSM कस्टम कुंजी स्टोर।",
+              "explanation": "HSM एकल-किरायेदार हैं, पर AWS के डेटा सेंटर में हैं।"
+            },
+            {
+              "label": "बकेट नीति के साथ SSE-S3।",
+              "explanation": "कुंजियाँ पूरी तरह AWS के स्वामित्व और प्रबंधन में हैं।"
+            }
+          ]
+        },
+        "drill-d2-shield-advanced-ddos-architecture": {
+          "topic": "राजस्व के लिए अहम साइट को DDoS से बचाना",
+          "prompt": "एक ऑनलाइन रिटेलर की साइट CloudFront और एक Application Load Balancer के पीछे चलती है। उसे बड़े और एप्लिकेशन-स्तर के DDoS हमलों से सुरक्षा, हमले के दौरान AWS की प्रतिक्रिया टीम तक पहुँच, और हमले के कारण लगने वाले स्केलिंग शुल्क से बचाव चाहिए। कौन-सा डिज़ाइन सही बैठता है?",
+          "takeaway": "कारोबार के लिए अहम DDoS सुरक्षा = CloudFront/ALB/Route 53 पर **Shield Advanced** + **WAF के दर-आधारित नियम**; इसमें SRT तक पहुँच और लागत सुरक्षा शामिल है।",
+          "options": [
+            {
+              "label": "AWS Shield Standard पर निर्भर रहें।",
+              "explanation": "Standard आम नेटवर्क और ट्रांसपोर्ट स्तर के हमलों को सँभालता है, पर इसमें प्रतिक्रिया टीम, लागत सुरक्षा या एप्लिकेशन-स्तर का शमन नहीं है।"
+            },
+            {
+              "label": "AWS Shield Advanced की सदस्यता लें, CloudFront डिस्ट्रिब्यूशन, लोड बैलेंसर और Route 53 होस्टेड ज़ोन को सुरक्षित करें, दर-आधारित नियमों वाला AWS WAF जोड़ें और स्वास्थ्य-आधारित पहचान कॉन्फ़िगर करें।",
+              "explanation": "सही। Shield Advanced अनुकूलित पहचान, WAF के साथ एप्लिकेशन-स्तर का स्वचालित शमन, Shield Response Team तक पहुँच और लागत सुरक्षा जोड़ता है।"
+            },
+            {
+              "label": "ट्रैफ़िक सँभालने के लिए Auto Scaling समूह को बढ़ाएँ।",
+              "explanation": "हमले का ख़र्च आप उठाते हैं और एज पर कुछ नहीं होता।"
+            },
+            {
+              "label": "Application Load Balancer के आगे एक Network Load Balancer लगाएँ।",
+              "explanation": "इससे DDoS की कोई समझ नहीं जुड़ती और हमलावर की पहुँच में कुछ कम नहीं होता।"
+            }
+          ]
+        },
+        "drill-d1-dns-firewall-egress-exfiltration": {
+          "topic": "DNS के रास्ते डेटा की चोरी रोकना",
+          "prompt": "निजी सबनेट के वर्कलोड के पास इंटरनेट का कोई रूट नहीं है, फिर भी एक परीक्षण दिखाता है कि हमलावर के नियंत्रण वाले डोमेन पर DNS क्वेरी के ज़रिए डेटा बाहर भेजा जा सकता है, क्योंकि VPC रिज़ॉल्वर उनका जवाब देता है। कौन-सा डिज़ाइन संगठन के सभी VPC में यह रास्ता बंद करता है?",
+          "takeaway": "DNS अपने-आप में बाहर जाने का एक रास्ता है। इसे **Route 53 Resolver DNS Firewall** से फ़िल्टर करें (और Resolver क्वेरी लॉगिंग से दर्ज करें); Firewall Manager से केंद्रीय रूप से डिप्लॉय करें।",
+          "options": [
+            {
+              "label": "UDP पोर्ट 53 के आउटबाउंड को अस्वीकार करने वाला नेटवर्क ACL।",
+              "explanation": "VPC रिज़ॉल्वर को जाने वाली क्वेरी नेटवर्क ACL से नहीं गुज़रतीं, और DNS को पूरी तरह रोकने से वर्कलोड बंद हो जाते हैं।"
+            },
+            {
+              "label": "NAT गेटवे हटा दें।",
+              "explanation": "इंटरनेट का रूट पहले से नहीं है; रास्ता रिज़ॉल्वर है।"
+            },
+            {
+              "label": "Route 53 Resolver DNS Firewall के नियम समूह, जो स्वीकृत डोमेन की अनुमति दें और बाक़ी को रोकें, हर VPC से जुड़े हों और AWS Firewall Manager से प्रबंधित हों।",
+              "explanation": "सही। DNS Firewall, VPC रिज़ॉल्वर से होकर जाने वाली क्वेरी को फ़िल्टर करता है, जिन्हें सुरक्षा समूह, नेटवर्क ACL और रूट टेबल नहीं देखते।"
+            },
+            {
+              "label": "अलार्म के साथ VPC फ़्लो लॉग।",
+              "explanation": "फ़्लो लॉग रिज़ॉल्वर की क्वेरी दर्ज नहीं करते और केवल पता ही लगा पाते।"
+            }
+          ]
+        },
+        "drill-d2-verified-access-vs-client-vpn": {
+          "topic": "आंतरिक एप्लिकेशन तक दूरस्थ पहुँच",
+          "prompt": "अप्रबंधित नेटवर्क पर काम कर रहे ठेकेदारों को तीन आंतरिक वेब एप्लिकेशन तक ब्राउज़र से पहुँच चाहिए। हर अनुरोध पर उपयोगकर्ता की पहचान और डिवाइस की सुरक्षा स्थिति के आधार पर एक्सेस का मूल्यांकन होना चाहिए, और ठेकेदारों को VPC का नेटवर्क-स्तर का एक्सेस नहीं मिलना चाहिए। कौन-सी सेवा सही बैठती है?",
+          "takeaway": "ख़ास ऐप के लिए हर अनुरोध पर, पहचान और डिवाइस को देखकर एक्सेस = **Verified Access**। उपयोगकर्ताओं के लिए नेटवर्क-स्तर का एक्सेस = **Client VPN**।",
+          "options": [
+            {
+              "label": "हर एप्लिकेशन के लिए एक सुरक्षा समूह के साथ AWS Client VPN।",
+              "explanation": "VPN क्लाइंट को नेटवर्क पर ले आता है; नियंत्रण IP के स्तर पर होता है और डिवाइस की स्थिति का मूल्यांकन हर अनुरोध पर नहीं होता।"
+            },
+            {
+              "label": "सार्वजनिक सबनेट में एक बैस्टियन होस्ट।",
+              "explanation": "एक ऐसे होस्ट के ज़रिए नेटवर्क-स्तर का एक्सेस, जिसे सख़्त करना और सँभालना पड़ता है।"
+            },
+            {
+              "label": "हर ठेकेदार के दफ़्तर के साथ Site-to-Site VPN।",
+              "explanation": "यह नेटवर्क जोड़ता है, अलग-अलग उपयोगकर्ता नहीं, और ठेकेदार अप्रबंधित नेटवर्क पर हैं।"
+            },
+            {
+              "label": "पहचान ट्रस्ट प्रदाता और डिवाइस ट्रस्ट प्रदाता के साथ AWS Verified Access, और हर एप्लिकेशन के लिए एक्सेस नीतियाँ।",
+              "explanation": "सही। Verified Access बिना VPN के एप्लिकेशन-स्तर का, हर अनुरोध पर जाँचा जाने वाला, नीति-आधारित एक्सेस देता है, इसलिए उपयोगकर्ता कभी नेटवर्क से नहीं जुड़ते।"
             }
           ]
         }
