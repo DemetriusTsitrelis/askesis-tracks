@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.6.0",
+  "version": "1.7.0",
   "id": "scs-c03",
   "code": "SCS-C03",
   "title": "AWS SCS-C03 Workbench",
@@ -317,7 +317,7 @@
         {
           "id": "5.1.3",
           "title": "Design and configure inter-resource encryption in transit (for example, inter-node encryption configurations for Amazon EMR, Amazon EKS, SageMaker AI, Nitro encryption).",
-          "coverage": "drill"
+          "coverage": "lab"
         },
         {
           "id": "5.2.1",
@@ -347,12 +347,12 @@
         {
           "id": "5.3.2",
           "title": "Manage and use imported key material (for example, by managing and rotating imported key material, by managing and configuring external key stores).",
-          "coverage": "drill"
+          "coverage": "lab"
         },
         {
           "id": "5.3.3",
           "title": "Describe the differences between imported key material and AWS generated key material.",
-          "coverage": "drill"
+          "coverage": "lab"
         },
         {
           "id": "5.3.4",
@@ -1098,23 +1098,32 @@
       "id": "scs-lab-5.1-kms-grants-and-key-policy",
       "domainId": "scs-domain-5",
       "number": "5.1",
-      "title": "AWS KMS Key Policies, Envelope Encryption & Scoped Grants",
-      "summary": "Create a customer-managed KMS key with automatic rotation, run envelope encryption with `GenerateDataKey` + Encryption Context, and delegate temporary access via a KMS Grant with a retiring principal.",
-      "estimatedMinutes": 25,
-      "estimatedCost": "~$0.01 (KMS CMK $1/mo prorated; schedule deletion in teardown)",
+      "title": "AWS KMS: Key Policies, Grants, Imported Material, Multi-Region Keys & Signing",
+      "summary": "Create a customer-managed KMS key with automatic rotation, run envelope encryption with `GenerateDataKey` + Encryption Context, and delegate temporary access via a KMS Grant with a retiring principal. Then import your own key material and exercise its life cycle, replicate a multi-Region key, and sign and verify an artifact with an asymmetric key.",
+      "estimatedMinutes": 50,
+      "estimatedCost": "About $0.05 (five customer managed keys at $1 per month each, prorated, until deletion is scheduled in teardown)",
       "taskIds": [
         "5.2.1",
+        "5.2.2",
+        "5.3.2",
+        "5.3.3",
         "5.3.5"
       ],
       "skillIds": [
         "Skill 5.2.1",
+        "Skill 5.2.2",
+        "Skill 5.3.2",
+        "Skill 5.3.3",
         "Skill 5.3.5"
       ],
       "architectureDiagram": "\n┌─────────────────────────────────────────────────────────────┐\n│  AWS KMS CMK (alias/scs-c03-data-key, Rotation=Enabled)     │\n│   ├── Key Policy (Required — IAM policies alone don't work) │\n│   ├── Encryption Context: {\"tenant\":\"alpha\"} (AAD binding)  │\n│   └── KMS Grant: Scoped Decrypt + EncryptionContextEquals   │\n└─────────────────────────────────────────────────────────────┘",
       "objectives": [
         "Create a symmetric CMK, enable automatic annual key rotation, and bind an alias.",
         "Perform `encrypt` / `decrypt` with an Encryption Context and verify that a mismatched context fails decryption.",
-        "Create and retire a KMS Grant scoped to `EncryptionContextEquals`."
+        "Create and retire a KMS Grant scoped to `EncryptionContextEquals`.",
+        "Import key material into an EXTERNAL-origin key, and show how expiry, deletion and re-import differ from AWS-generated material.",
+        "Create a multi-Region key and decrypt in a replica Region.",
+        "Use an asymmetric KMS key to sign data and detect modification."
       ],
       "steps": [
         {
@@ -1150,12 +1159,73 @@
             "expectContains": "KMS_GRANT_OK"
           },
           "hint": "Use KMS Grants when AWS services (EBS, Auto Scaling, EMR) or short-lived microservices need scoped, revocable key access without modifying the Key Policy."
+        },
+        {
+          "id": "scs-5.1-step-3",
+          "title": "Import Your Own Key Material, Delete It, and Bring It Back",
+          "explanation": "A KMS key created with origin EXTERNAL is an empty container: you generate the key material yourself and import it. To import, you ask KMS for a public wrapping key and an import token (both valid for 24 hours), encrypt your material with the wrapping key, and upload it. Imported material behaves differently from material KMS generates. You can give it an expiry date; you can delete it at once, with no 7 to 30 day waiting period, which makes every ciphertext under the key unusable; and you can import the same material again to restore the key. KMS keeps no recoverable copy, so durability is your responsibility, and KMS will not rotate it automatically. This step walks through that whole life cycle.",
+          "consoleUrl": "https://console.aws.amazon.com/kms/home#/kms/keys",
+          "consoleLabel": "Open KMS Customer Managed Keys",
+          "commands": [
+            {
+              "label": "Create an EXTERNAL-origin key, import wrapped key material, delete it, and re-import it",
+              "command": "KEY=$(aws kms describe-key --key-id alias/scs-c03-imported --query KeyMetadata.KeyId --output text 2>/dev/null || true)\nif [ -z \"$KEY\" ] || [ \"$KEY\" = \"None\" ]; then\n  KEY=$(aws kms create-key --origin EXTERNAL --description \"SCS-C03 lab: imported key material\" --query KeyMetadata.KeyId --output text)\n  aws kms create-alias --alias-name alias/scs-c03-imported --target-key-id \"$KEY\"\nfi\nimport_material() {\n  aws kms get-parameters-for-import --key-id \"$KEY\" --wrapping-algorithm RSAES_OAEP_SHA_256 --wrapping-key-spec RSA_4096 --output json > /tmp/scs-import-params.json\n  jq -r .PublicKey /tmp/scs-import-params.json | base64 -d > /tmp/scs-wrap-pub.der\n  jq -r .ImportToken /tmp/scs-import-params.json | base64 -d > /tmp/scs-import-token.bin\n  openssl pkeyutl -encrypt -in /tmp/scs-key-material.bin -out /tmp/scs-wrapped.bin -inkey /tmp/scs-wrap-pub.der -keyform DER -pubin \\\n    -pkeyopt rsa_padding_mode:oaep -pkeyopt rsa_oaep_md:sha256 -pkeyopt rsa_mgf1_md:sha256\n  EXPIRES=$(date -u -d '+7 days' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u -v+7d +%Y-%m-%dT%H:%M:%SZ)\n  aws kms import-key-material --key-id \"$KEY\" --encrypted-key-material fileb:///tmp/scs-wrapped.bin --import-token fileb:///tmp/scs-import-token.bin \\\n    --expiration-model KEY_MATERIAL_EXPIRES --valid-to \"$EXPIRES\" >/dev/null\n}\nstate() { aws kms describe-key --key-id \"$KEY\" --query KeyMetadata.KeyState --output text; }\necho \"1. A key created with origin EXTERNAL has no material yet: $(state)\"\n\n# Your own 256-bit key. In production this is generated and kept in your HSM; here it is a file readable only by you.\n( umask 077; [ -f /tmp/scs-key-material.bin ] || openssl rand -out /tmp/scs-key-material.bin 32 )\n[ \"$(state)\" = \"Enabled\" ] || import_material\necho \"2. After importing wrapped material with a 7-day expiry: $(state)\"\n\nprintf 'imported-key-test' > /tmp/scs-import-plain.txt\naws kms encrypt --key-id \"$KEY\" --plaintext fileb:///tmp/scs-import-plain.txt --query CiphertextBlob --output text | base64 -d > /tmp/scs-import-cipher.bin\n\naws kms delete-imported-key-material --key-id \"$KEY\" >/dev/null\necho \"3. After deleting the material (no waiting period): $(state)\"\necho \"   Decrypt now: $(aws kms decrypt --key-id \"$KEY\" --ciphertext-blob fileb:///tmp/scs-import-cipher.bin --query Plaintext --output text 2>&1 | grep -o 'KMSInvalidStateException' | head -n1)\"\n\nimport_material\necho \"4. After importing the same material again: $(state)\"\necho \"   Decrypt now: $(aws kms decrypt --key-id \"$KEY\" --ciphertext-blob fileb:///tmp/scs-import-cipher.bin --query Plaintext --output text | base64 -d)\"\necho \"5. Automatic rotation on this key: $(aws kms enable-key-rotation --key-id \"$KEY\" 2>&1 | grep -o 'UnsupportedOperationException' | head -n1)\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm the key has external origin, is enabled with expiring material, and decrypts the earlier ciphertext after re-import",
+            "command": "KEY=$(aws kms describe-key --key-id alias/scs-c03-imported --query KeyMetadata.KeyId --output text)\nMETA=$(aws kms describe-key --key-id \"$KEY\" --query 'KeyMetadata.[Origin,KeyState,ExpirationModel]' --output text | tr '\\t' ' ')\necho \"Key=[$META] Decrypt=$(aws kms decrypt --key-id \"$KEY\" --ciphertext-blob fileb:///tmp/scs-import-cipher.bin --query Plaintext --output text | base64 -d)\"",
+            "expectContains": "Key=[EXTERNAL Enabled KEY_MATERIAL_EXPIRES] Decrypt=imported-key-test"
+          },
+          "hint": "The key material file stays in /tmp until teardown so the step can be repeated; treat that as a lab shortcut. If the step reports the key is enabled but the file is missing, run the teardown and start again, because only the original material can be re-imported into the same key. Watch expiry with the CloudWatch metric SecondsUntilKeyMaterialExpiration. An external key store (XKS) goes one step further: the material never enters AWS, and every operation calls your key manager through a proxy."
+        },
+        {
+          "id": "scs-5.1-step-4",
+          "title": "Replicate a Multi-Region Key and Decrypt in a Second Region",
+          "explanation": "KMS keys are regional: ciphertext made in one Region normally can be decrypted only there. A multi-Region key is a primary key plus replicas in other Regions that share the same key ID and key material, so data encrypted in one Region can be decrypted in another with no cross-Region call. That suits disaster recovery, global tables and client-side encryption of data that moves between Regions. Each replica is still its own resource, with its own key policy, grants, aliases and CloudTrail events, so access must be reviewed in every Region. This step creates a primary, replicates it, encrypts in the primary Region and decrypts in the replica Region.",
+          "consoleUrl": "https://console.aws.amazon.com/kms/home#/kms/keys",
+          "consoleLabel": "Open KMS Customer Managed Keys",
+          "commands": [
+            {
+              "label": "Create a multi-Region primary key, replicate it, and decrypt in the replica Region",
+              "command": "REGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region)}}\"; REGION=\"${REGION:-us-east-1}\"\nREPLICA=us-west-2; [ \"$REGION\" = \"us-west-2\" ] && REPLICA=us-east-1\nKEY=$(aws kms describe-key --key-id alias/scs-c03-mrk --query KeyMetadata.KeyId --output text 2>/dev/null || true)\nif [ -z \"$KEY\" ] || [ \"$KEY\" = \"None\" ]; then\n  KEY=$(aws kms create-key --multi-region --description \"SCS-C03 lab: multi-Region primary\" --query KeyMetadata.KeyId --output text)\n  aws kms create-alias --alias-name alias/scs-c03-mrk --target-key-id \"$KEY\"\nfi\necho \"Primary key in $REGION: $KEY\"\nif ! aws kms describe-key --region \"$REPLICA\" --key-id \"$KEY\" >/dev/null 2>&1; then\n  aws kms replicate-key --key-id \"$KEY\" --replica-region \"$REPLICA\" --description \"SCS-C03 lab: multi-Region replica\" --query ReplicaKeyMetadata.Arn --output text\nfi\nfor i in 1 2 3 4 5 6 7 8 9 10 11 12; do\n  [ \"$(aws kms describe-key --region \"$REPLICA\" --key-id \"$KEY\" --query KeyMetadata.KeyState --output text 2>/dev/null)\" = \"Enabled\" ] && break\n  sleep 5\ndone\naws kms describe-key --key-id \"$KEY\" --query 'KeyMetadata.MultiRegionConfiguration' --output json\n\nprintf 'written-in-primary' > /tmp/scs-mrk-plain.txt\naws kms encrypt --key-id \"$KEY\" --plaintext fileb:///tmp/scs-mrk-plain.txt --query CiphertextBlob --output text | base64 -d > /tmp/scs-mrk-cipher.bin\necho \"Encrypted in $REGION. Decrypted in $REPLICA with no call back to $REGION: $(aws kms decrypt --region \"$REPLICA\" --key-id \"$KEY\" --ciphertext-blob fileb:///tmp/scs-mrk-cipher.bin --query Plaintext --output text | base64 -d)\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm the key in the second Region is a replica and decrypts data encrypted in the primary Region",
+            "command": "REGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region)}}\"; REGION=\"${REGION:-us-east-1}\"\nREPLICA=us-west-2; [ \"$REGION\" = \"us-west-2\" ] && REPLICA=us-east-1\nKEY=$(aws kms describe-key --key-id alias/scs-c03-mrk --query KeyMetadata.KeyId --output text 2>/dev/null || true)\nTYPE=$(aws kms describe-key --region \"$REPLICA\" --key-id \"$KEY\" --query KeyMetadata.MultiRegionConfiguration.MultiRegionKeyType --output text)\necho \"ReplicaType=$TYPE Decrypt=$(aws kms decrypt --region \"$REPLICA\" --key-id \"$KEY\" --ciphertext-blob fileb:///tmp/scs-mrk-cipher.bin --query Plaintext --output text | base64 -d)\"",
+            "expectContains": "ReplicaType=REPLICA Decrypt=written-in-primary"
+          },
+          "hint": "The replica is created in us-west-2 (or us-east-1 if you are working in us-west-2), the two Regions the Lab 0.1 guardrail SCP allows. A key cannot be converted between single-Region and multi-Region, and multi-Region keys are a deliberate choice: use them only where data really must be decrypted in more than one Region, because they widen where the key material exists."
+        },
+        {
+          "id": "scs-5.1-step-5",
+          "title": "Sign an Artifact with an Asymmetric KMS Key and Detect Tampering",
+          "explanation": "Encryption keeps data secret; a digital signature proves it has not changed and who produced it. An asymmetric KMS key with usage SIGN_VERIFY keeps the private key inside KMS, where only principals allowed kms:Sign can use it, while the public key can be downloaded and given to anyone. This is the mechanism under code signing: a pipeline signs a build artifact, and the deployment step refuses anything whose signature does not verify. This step signs a file, verifies it, changes one copy to show verification fail, and verifies offline with OpenSSL using only the public key.",
+          "consoleUrl": "https://console.aws.amazon.com/kms/home#/kms/keys",
+          "consoleLabel": "Open KMS Customer Managed Keys",
+          "commands": [
+            {
+              "label": "Create a signing key, sign a file, and verify the original and a modified copy",
+              "command": "if ! aws kms describe-key --key-id alias/scs-c03-signing >/dev/null 2>&1; then\n  KEY=$(aws kms create-key --key-spec ECC_NIST_P256 --key-usage SIGN_VERIFY --description \"SCS-C03 lab: artifact signing\" --query KeyMetadata.KeyId --output text)\n  aws kms create-alias --alias-name alias/scs-c03-signing --target-key-id \"$KEY\"\nfi\ncheck() { aws kms verify --key-id alias/scs-c03-signing --message \"fileb://$1\" --message-type RAW --signing-algorithm ECDSA_SHA_256 --signature fileb:///tmp/scs-artifact.sig --query SignatureValid --output text 2>/dev/null || echo False; }\nprintf 'release 1.4.2 build artifact\\n' > /tmp/scs-artifact.txt\naws kms sign --key-id alias/scs-c03-signing --message fileb:///tmp/scs-artifact.txt --message-type RAW --signing-algorithm ECDSA_SHA_256 --query Signature --output text | base64 -d > /tmp/scs-artifact.sig\nprintf 'release 1.4.2 build artifact (modified)\\n' > /tmp/scs-artifact-tampered.txt\necho \"KMS verifies the original file: $(check /tmp/scs-artifact.txt)\"\necho \"KMS verifies the modified file: $(check /tmp/scs-artifact-tampered.txt)\"\n\n# Anyone holding only the public key can verify, without AWS credentials.\naws kms get-public-key --key-id alias/scs-c03-signing --query PublicKey --output text | base64 -d > /tmp/scs-signing-pub.der\necho \"OpenSSL, offline, original file: $(openssl dgst -sha256 -verify /tmp/scs-signing-pub.der -keyform DER -signature /tmp/scs-artifact.sig /tmp/scs-artifact.txt 2>&1)\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm the signature is valid for the original file and invalid for the modified copy",
+            "command": "check() { aws kms verify --key-id alias/scs-c03-signing --message \"fileb://$1\" --message-type RAW --signing-algorithm ECDSA_SHA_256 --signature fileb:///tmp/scs-artifact.sig --query SignatureValid --output text 2>/dev/null || echo False; }\necho \"Original=$(check /tmp/scs-artifact.txt) Tampered=$(check /tmp/scs-artifact-tampered.txt)\"",
+            "expectContains": "Original=True Tampered=False"
+          },
+          "hint": "KMS returns an error (KMSInvalidSignatureException) for a bad signature rather than SignatureValid=false, which is why the helper treats a failed call as False. For Lambda packages and container images, AWS Signer manages signing profiles and jobs on top of this idea, and a Lambda code signing configuration set to Enforce blocks unsigned deployments."
         }
       ],
       "teardownCommands": [
         {
           "label": "Tear down SCS-C03 Lab 5.1 resources",
           "command": "KEY_ID=$(aws kms describe-key --key-id alias/scs-c03-data-key --query 'KeyMetadata.KeyId' --output text 2>/dev/null || true)\nif [ -n \"$KEY_ID\" ] && [ \"$KEY_ID\" != \"None\" ]; then\n  for g in $(aws kms list-grants --key-id \"$KEY_ID\" --query 'Grants[].GrantId' --output text); do\n    aws kms revoke-grant --key-id \"$KEY_ID\" --grant-id \"$g\" || true\n  done\n  aws kms delete-alias --alias-name alias/scs-c03-data-key || true\n  aws kms schedule-key-deletion --key-id \"$KEY_ID\" --pending-window-in-days 7 || true\nfi"
+        },
+        {
+          "label": "Schedule deletion of the imported, multi-Region and signing keys and remove temp files",
+          "command": "REGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region)}}\"; REGION=\"${REGION:-us-east-1}\"\nREPLICA=us-west-2; [ \"$REGION\" = \"us-west-2\" ] && REPLICA=us-east-1\nfor A in alias/scs-c03-imported alias/scs-c03-signing; do\n  KEY=$(aws kms describe-key --key-id \"$A\" --query KeyMetadata.KeyId --output text 2>/dev/null || true)\n  if [ -n \"$KEY\" ] && [ \"$KEY\" != \"None\" ]; then\n    aws kms delete-alias --alias-name \"$A\" || true\n    aws kms schedule-key-deletion --key-id \"$KEY\" --pending-window-in-days 7 --query KeyState --output text || true\n  fi\ndone\nKEY=$(aws kms describe-key --key-id alias/scs-c03-mrk --query KeyMetadata.KeyId --output text 2>/dev/null || true)\nif [ -n \"$KEY\" ] && [ \"$KEY\" != \"None\" ]; then\n  # The replica goes first; a primary key cannot be deleted while replicas exist.\n  aws kms schedule-key-deletion --region \"$REPLICA\" --key-id \"$KEY\" --pending-window-in-days 7 --query KeyState --output text 2>/dev/null || true\n  aws kms delete-alias --alias-name alias/scs-c03-mrk || true\n  aws kms schedule-key-deletion --key-id \"$KEY\" --pending-window-in-days 7 --query KeyState --output text || true\nfi\nrm -f /tmp/scs-key-material.bin /tmp/scs-import-params.json /tmp/scs-wrap-pub.der /tmp/scs-import-token.bin /tmp/scs-wrapped.bin /tmp/scs-import-plain.txt /tmp/scs-import-cipher.bin \\\n  /tmp/scs-mrk-plain.txt /tmp/scs-mrk-cipher.bin /tmp/scs-artifact.txt /tmp/scs-artifact-tampered.txt /tmp/scs-artifact.sig /tmp/scs-signing-pub.der"
         }
       ]
     },
@@ -1163,10 +1233,10 @@
       "id": "scs-lab-6.1-config-governance-compliance",
       "domainId": "scs-domain-6",
       "number": "6.1",
-      "title": "Immutable Audit Retention (S3 Object Lock) & Secrets Manager Storage",
-      "summary": "Create an S3 bucket with Object Lock (WORM Governance retention) and store/retrieve an encrypted Secrets Manager secret. Conformance packs are practiced in lab 6.2. Secrets Manager Lambda rotation stays an exam-drill topic.",
-      "estimatedMinutes": 20,
-      "estimatedCost": "~$0.01 (Secrets Manager $0.40/mo prorated; force-delete in teardown)",
+      "title": "Immutable Audit Retention (S3 Object Lock) & Secrets Manager Versions, Policies and Replication",
+      "summary": "Create an S3 bucket with Object Lock (WORM Governance retention) and store/retrieve an encrypted Secrets Manager secret. Conformance packs are practiced in lab 6.2. Secrets Manager Lambda rotation stays an exam-drill topic. Then move staging labels the way a rotation does, restrict who can read the secret with a resource policy, and replicate it to a second Region.",
+      "estimatedMinutes": 30,
+      "estimatedCost": "About $0.02 (one secret and one replica at $0.40 per month each, prorated; force-deleted in teardown)",
       "taskIds": [
         "5.2.2",
         "5.3.1"
@@ -1179,7 +1249,8 @@
       "objectives": [
         "Provision an S3 bucket with Object Lock enabled (`--object-lock-enabled-for-bucket`) and a default retention policy.",
         "Understand the difference between Object Lock `GOVERNANCE` mode (overridable with `s3:BypassGovernanceRetention`) vs `COMPLIANCE` mode (un-deletable even by root).",
-        "Store and retrieve a governed secret in AWS Secrets Manager with automatic auditability in CloudTrail."
+        "Store and retrieve a governed secret in AWS Secrets Manager with automatic auditability in CloudTrail.",
+        "Explain secret versions and staging labels, attach a resource policy to a secret, and replicate it across Regions."
       ],
       "steps": [
         {
@@ -1215,9 +1286,32 @@
             "expectContains": "SECRET_VERIFIED_OK"
           },
           "hint": "Secrets Manager supports built-in Lambda rotation and cross-Region replication; Parameter Store Standard is free for static config without built-in rotation."
+        },
+        {
+          "id": "scs-6.1-step-3",
+          "title": "Rotate Secret Versions by Hand, Restrict Readers, and Replicate to a Second Region",
+          "explanation": "A secret is a set of versions, and staging labels say which is which: AWSCURRENT is what applications receive, AWSPREVIOUS is the one before, and AWSPENDING exists only while a rotation is in progress. A rotation function works in four stages (create the new version, set it in the database, test it, then move AWSCURRENT to it), and writing a new value by hand moves the labels the same way. Two further controls matter in designs: a resource policy on the secret, which is how cross-account access is granted or, as here, ruled out; and replication, which keeps a read-only copy in another Region that follows the primary through each rotation and can be promoted in a disaster. This step does all three on the secret from step 2.",
+          "consoleUrl": "https://console.aws.amazon.com/secretsmanager/listsecrets",
+          "consoleLabel": "Open Secrets Manager",
+          "commands": [
+            {
+              "label": "Write two new versions, attach a resource policy, and replicate the secret",
+              "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region)}}\"; REGION=\"${REGION:-us-east-1}\"\nREPLICA=us-west-2; [ \"$REGION\" = \"us-west-2\" ] && REPLICA=us-east-1\nSECRET=scs-c03/app/db-credentials\n# 1. Write a new value twice. Secrets Manager moves the staging labels, which is exactly what a rotation does.\nfor n in 1 2; do\n  aws secretsmanager put-secret-value --secret-id \"$SECRET\" --secret-string '{\"username\":\"appuser\",\"engine\":\"postgres\",\"password\":\"'\"$(openssl rand -hex 16)\"'\"}' --query VersionStages --output text >/dev/null\ndone\necho \"Versions and their staging labels:\"\naws secretsmanager describe-secret --secret-id \"$SECRET\" --query VersionIdsToStages --output json\n\n# 2. A resource policy: no principal outside this account may read the value, whatever its own IAM policy says.\ncat > /tmp/scs-secret-policy.json <<EOF\n{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"OnlyThisAccount\",\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"secretsmanager:GetSecretValue\",\"Resource\":\"*\",\"Condition\":{\"StringNotEquals\":{\"aws:PrincipalAccount\":\"${ACCOUNT_ID}\"}}}]}\nEOF\naws secretsmanager put-resource-policy --secret-id \"$SECRET\" --resource-policy file:///tmp/scs-secret-policy.json --block-public-policy --query Name --output text\n\n# 3. Replicate the secret to a second Region for applications that run there.\nif [ \"$(aws secretsmanager describe-secret --secret-id \"$SECRET\" --query \"length(ReplicationStatus[?Region=='$REPLICA'] || \\`[]\\`)\" --output text)\" = \"0\" ]; then\n  aws secretsmanager replicate-secret-to-regions --secret-id \"$SECRET\" --add-replica-regions Region=\"$REPLICA\" --query 'ReplicationStatus[].[Region,Status]' --output text\nfi\nfor i in 1 2 3 4 5 6; do\n  [ \"$(aws secretsmanager describe-secret --secret-id \"$SECRET\" --query \"ReplicationStatus[?Region=='$REPLICA'].Status | [0]\" --output text)\" = \"InSync\" ] && break\n  sleep 5\ndone\necho \"Same current version in both Regions:\"\necho \"  $REGION:  $(aws secretsmanager get-secret-value --secret-id \"$SECRET\" --query VersionId --output text)\"\necho \"  $REPLICA: $(aws secretsmanager get-secret-value --region \"$REPLICA\" --secret-id \"$SECRET\" --query VersionId --output text)\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm a previous version exists, the resource policy is attached and the replica is in sync",
+            "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region)}}\"; REGION=\"${REGION:-us-east-1}\"\nREPLICA=us-west-2; [ \"$REGION\" = \"us-west-2\" ] && REPLICA=us-east-1\nSECRET=scs-c03/app/db-credentials\nPREV=$(aws secretsmanager describe-secret --secret-id \"$SECRET\" --query VersionIdsToStages --output json | grep -c AWSPREVIOUS)\nPOL=$(aws secretsmanager get-resource-policy --secret-id \"$SECRET\" --query ResourcePolicy --output text | grep -c aws:PrincipalAccount)\nREPL=$(aws secretsmanager describe-secret --secret-id \"$SECRET\" --query \"ReplicationStatus[?Region=='$REPLICA'].Status | [0]\" --output text)\necho \"PreviousVersion=$PREV ResourcePolicy=$POL Replica=$REPL\"",
+            "expectContains": "PreviousVersion=1 ResourcePolicy=1 Replica=InSync"
+          },
+          "hint": "Run step 2 first; it creates the secret. The replica goes to us-west-2 (or us-east-1 if you are working in us-west-2), which the Lab 0.1 guardrail SCP allows. It is billed as a second secret ($0.40 a month, prorated) until teardown removes it. Real rotation needs a Lambda function that can reach both the database and the Secrets Manager endpoint; for Amazon RDS and Aurora, letting the service manage the master user password avoids writing one. A secret encrypted with the AWS managed key aws/secretsmanager cannot be read from another account; cross-account sharing needs a customer managed key whose policy allows the other account."
         }
       ],
       "teardownCommands": [
+        {
+          "label": "Remove the secret's replica Region and resource policy",
+          "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region)}}\"; REGION=\"${REGION:-us-east-1}\"\nREPLICA=us-west-2; [ \"$REGION\" = \"us-west-2\" ] && REPLICA=us-east-1\nSECRET=scs-c03/app/db-credentials\naws secretsmanager remove-regions-from-replication --secret-id \"$SECRET\" --remove-replica-regions \"$REPLICA\" >/dev/null 2>&1 || true\naws secretsmanager delete-resource-policy --secret-id \"$SECRET\" >/dev/null 2>&1 || true\nrm -f /tmp/scs-secret-policy.json"
+        },
         {
           "label": "Tear down SCS-C03 Lab 6.1 resources",
           "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\naws secretsmanager delete-secret --secret-id scs-c03/app/db-credentials --force-delete-without-recovery || true\naws s3 rb \"s3://scs-c03-worm-$ACCOUNT_ID-$REGION\" --force || true"
@@ -2175,25 +2269,28 @@
       "id": "scs-lab-4.4-authentication-cognito-external-id-oidc",
       "domainId": "scs-domain-4",
       "number": "4.4",
-      "title": "Authentication: Cognito User Pool, External ID and OIDC Federation for Pipelines",
-      "summary": "Build one authentication pattern for each kind of caller: a Cognito user pool with MFA and short-lived tokens for application users, a role that a third party can assume only with an external ID, and a role a CI/CD pipeline assumes with an OIDC token instead of stored access keys.",
-      "estimatedMinutes": 35,
+      "title": "Authentication: Cognito, External ID, OIDC Federation & IAM Identity Center Permission Sets",
+      "summary": "Build one authentication pattern for each kind of caller: a Cognito user pool with MFA and short-lived tokens for application users, a role that a third party can assume only with an external ID, and a role a CI/CD pipeline assumes with an OIDC token instead of stored access keys. Then grant workforce access with an IAM Identity Center permission set assigned to a group.",
+      "estimatedMinutes": 45,
       "estimatedCost": "$0.00 (one Cognito user is inside the free monthly allowance; IAM roles, OIDC providers and STS calls are free)",
       "taskIds": [
         "4.1.1",
         "4.1.2",
-        "4.1.3"
+        "4.1.3",
+        "4.2.1"
       ],
       "skillIds": [
         "Skill 4.1.1",
         "Skill 4.1.2",
-        "Skill 4.1.3"
+        "Skill 4.1.3",
+        "Skill 4.2.1"
       ],
       "architectureDiagram": "Application user ──► Cognito user pool (password policy, TOTP MFA) ──► ID/access tokens (15 min)\n\nThird party ──────► sts:AssumeRole + ExternalId ─────────────► scs-c03-vendor-access\n                    (no ExternalId, or a wrong one ──► denied)\n\nCI/CD pipeline ───► OIDC token (aud + sub checked) ──────────► scs-c03-pipeline-deploy\n                    sts:AssumeRoleWithWebIdentity, no stored keys",
       "objectives": [
         "Configure a Cognito user pool with a password policy, optional TOTP MFA and short token lifetimes, then sign in and read the token claims.",
         "Require an external ID in a role trust policy and show that the role cannot be assumed without it.",
-        "Create an OIDC identity provider and a role trust policy that accepts tokens only from one repository and branch."
+        "Create an OIDC identity provider and a role trust policy that accepts tokens only from one repository and branch.",
+        "Create an IAM Identity Center permission set, assign it to a group for one account, and explain the role it provisions."
       ],
       "examSignals": [
         "A third party assumes a role in your account -> require sts:ExternalId in the trust policy to prevent the confused deputy problem.",
@@ -2257,12 +2354,35 @@
             "expectContains": "Action=sts:AssumeRoleWithWebIdentity Aud=sts.amazonaws.com Sub=repo:example-org/example-repo:ref:refs/heads/main"
           },
           "hint": "The role cannot actually be assumed from this lab, because only the pipeline platform can mint a matching token; the step is about writing the trust policy correctly. A wildcard such as repo:example-org/* in the sub condition is the common mistake: it lets every repository in the organization, including a fork-triggered workflow, deploy with this role. The same pattern serves Amazon EKS service accounts and other OIDC issuers."
+        },
+        {
+          "id": "scs-4.4-step-4",
+          "title": "Give a Group Access to an Account with an IAM Identity Center Permission Set",
+          "explanation": "Lab 0.1 enabled IAM Identity Center in your organization. Workforce access through it has three parts. A permission set says what: managed policies, an inline policy, an optional permissions boundary and a session duration. A user or, better, a group from the identity source says who. An account assignment joins the two for one account, and that is the moment IAM Identity Center creates a role named AWSReservedSSO_... in the account, which it alone manages. One permission set assigned to forty accounts gives forty identical roles and one place to change them. This step creates a one-hour, read-only S3 audit permission set with an inline Deny on reading object contents, a group, and an assignment to your sandbox account.",
+          "consoleUrl": "https://console.aws.amazon.com/singlesignon/home#/permissionsets",
+          "consoleLabel": "Open IAM Identity Center Permission Sets",
+          "commands": [
+            {
+              "label": "Create a permission set and a group, and assign them to the sandbox account (management account profile)",
+              "command": "INSTANCE=$(aws sso-admin list-instances --query 'Instances[0].InstanceArn' --output text 2>/dev/null)\nSTORE=$(aws sso-admin list-instances --query 'Instances[0].IdentityStoreId' --output text 2>/dev/null)\nif [ -z \"$INSTANCE\" ] || [ \"$INSTANCE\" = \"None\" ]; then echo \"No IAM Identity Center instance is visible. Select your management account profile (scs-mgmt) in the top bar and run this again.\"; fi\nPS=\"\"\nfor A in $(aws sso-admin list-permission-sets --instance-arn \"$INSTANCE\" --query 'PermissionSets' --output text 2>/dev/null); do\n  if [ \"$(aws sso-admin describe-permission-set --instance-arn \"$INSTANCE\" --permission-set-arn \"$A\" --query PermissionSet.Name --output text)\" = \"scs-c03-s3-auditor\" ]; then PS=\"$A\"; fi\ndone\nGROUP=$(aws identitystore list-groups --identity-store-id \"$STORE\" --query \"Groups[?DisplayName=='scs-c03-auditors'].GroupId | [0]\" --output text 2>/dev/null)\nTARGET=$(aws organizations list-accounts --query \"Accounts[?Name=='scs-c03-sandbox' && Status=='ACTIVE'].Id | [0]\" --output text 2>/dev/null)\nif [ -z \"$TARGET\" ] || [ \"$TARGET\" = \"None\" ]; then TARGET=$(aws sts get-caller-identity --query Account --output text); fi\nif [ -z \"$PS\" ]; then\n  PS=$(aws sso-admin create-permission-set --instance-arn \"$INSTANCE\" --name scs-c03-s3-auditor --description \"SCS-C03 lab: read-only S3 audit access\" --session-duration PT1H --query PermissionSet.PermissionSetArn --output text)\nfi\n# What the permission set grants: an AWS managed policy, narrowed by an inline Deny.\naws sso-admin attach-managed-policy-to-permission-set --instance-arn \"$INSTANCE\" --permission-set-arn \"$PS\" --managed-policy-arn arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess 2>/dev/null || true\naws sso-admin put-inline-policy-to-permission-set --instance-arn \"$INSTANCE\" --permission-set-arn \"$PS\" \\\n  --inline-policy '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"MetadataOnly\",\"Effect\":\"Deny\",\"Action\":\"s3:GetObject\",\"Resource\":\"*\"}]}'\n\n# Who gets it: a group, never individual users.\nif [ -z \"$GROUP\" ] || [ \"$GROUP\" = \"None\" ]; then\n  GROUP=$(aws identitystore create-group --identity-store-id \"$STORE\" --display-name scs-c03-auditors --description \"SCS-C03 lab group\" --query GroupId --output text)\nfi\n\n# Where: one account. The assignment is what creates an IAM role in that account.\naws sso-admin create-account-assignment --instance-arn \"$INSTANCE\" --target-id \"$TARGET\" --target-type AWS_ACCOUNT --permission-set-arn \"$PS\" --principal-type GROUP --principal-id \"$GROUP\" --query AccountAssignmentCreationStatus.Status --output text\nfor i in 1 2 3 4 5 6 7 8; do\n  N=$(aws sso-admin list-account-assignments --instance-arn \"$INSTANCE\" --account-id \"$TARGET\" --permission-set-arn \"$PS\" --query 'length(AccountAssignments)' --output text)\n  [ \"$N\" = \"1\" ] && break; sleep 5\ndone\necho \"Permission set:\"\naws sso-admin describe-permission-set --instance-arn \"$INSTANCE\" --permission-set-arn \"$PS\" --query 'PermissionSet.{Name:Name,SessionDuration:SessionDuration}' --output json\necho \"Assignments of it in account $TARGET:\"\naws sso-admin list-account-assignments --instance-arn \"$INSTANCE\" --account-id \"$TARGET\" --permission-set-arn \"$PS\" --query 'AccountAssignments[].[PrincipalType,PrincipalId]' --output text\necho \"In account $TARGET this appears as an IAM role named AWSReservedSSO_scs-c03-s3-auditor_<suffix>, which only IAM Identity Center can change.\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm the permission set has a one-hour session and the managed policy, and is assigned to the group in the target account",
+            "command": "INSTANCE=$(aws sso-admin list-instances --query 'Instances[0].InstanceArn' --output text 2>/dev/null)\nSTORE=$(aws sso-admin list-instances --query 'Instances[0].IdentityStoreId' --output text 2>/dev/null)\nif [ -z \"$INSTANCE\" ] || [ \"$INSTANCE\" = \"None\" ]; then echo \"No IAM Identity Center instance is visible. Select your management account profile (scs-mgmt) in the top bar and run this again.\"; fi\nPS=\"\"\nfor A in $(aws sso-admin list-permission-sets --instance-arn \"$INSTANCE\" --query 'PermissionSets' --output text 2>/dev/null); do\n  if [ \"$(aws sso-admin describe-permission-set --instance-arn \"$INSTANCE\" --permission-set-arn \"$A\" --query PermissionSet.Name --output text)\" = \"scs-c03-s3-auditor\" ]; then PS=\"$A\"; fi\ndone\nGROUP=$(aws identitystore list-groups --identity-store-id \"$STORE\" --query \"Groups[?DisplayName=='scs-c03-auditors'].GroupId | [0]\" --output text 2>/dev/null)\nTARGET=$(aws organizations list-accounts --query \"Accounts[?Name=='scs-c03-sandbox' && Status=='ACTIVE'].Id | [0]\" --output text 2>/dev/null)\nif [ -z \"$TARGET\" ] || [ \"$TARGET\" = \"None\" ]; then TARGET=$(aws sts get-caller-identity --query Account --output text); fi\nDUR=$(aws sso-admin describe-permission-set --instance-arn \"$INSTANCE\" --permission-set-arn \"$PS\" --query PermissionSet.SessionDuration --output text)\nMP=$(aws sso-admin list-managed-policies-in-permission-set --instance-arn \"$INSTANCE\" --permission-set-arn \"$PS\" --query 'AttachedManagedPolicies[0].Name' --output text)\nN=$(aws sso-admin list-account-assignments --instance-arn \"$INSTANCE\" --account-id \"$TARGET\" --permission-set-arn \"$PS\" --query \"length(AccountAssignments[?PrincipalType=='GROUP'])\" --output text)\necho \"Session=$DUR Managed=$MP GroupAssignments=$N\"",
+            "expectContains": "Session=PT1H Managed=AmazonS3ReadOnlyAccess GroupAssignments=1"
+          },
+          "hint": "Select the management account profile (scs-mgmt) in the top bar for this step and for its teardown; the IAM Identity Center instance lives there unless you delegated administration. Creating the group here works when the identity source is the Identity Center directory, as set up in Lab 0.1; with an external identity provider, groups arrive through SCIM instead. After changing a permission set's policies, it must be provisioned again to update the roles in assigned accounts (the console does this for you). Switch back to the sandbox profile afterwards."
         }
       ],
       "teardownCommands": [
         {
           "label": "Delete the user pool, both roles and the OIDC provider if the lab created it",
           "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nPOOL=$(aws cognito-idp list-user-pools --max-results 60 --query \"UserPools[?Name=='scs-c03-customers'].Id | [0]\" --output text)\nif [ -n \"$POOL\" ] && [ \"$POOL\" != \"None\" ]; then\n  aws cognito-idp delete-user-pool --user-pool-id \"$POOL\"\nfi\nfor ROLE in scs-c03-vendor-access scs-c03-pipeline-deploy; do\n  aws iam delete-role --role-name \"$ROLE\" 2>/dev/null || true\ndone\n# Delete the OIDC provider only if this lab created it.\nOIDC_ARN=\"arn:aws:iam::${ACCOUNT_ID}:oidc-provider/token.actions.githubusercontent.com\"\nOWNER=$(aws iam list-open-id-connect-provider-tags --open-id-connect-provider-arn \"$OIDC_ARN\" --query \"Tags[?Key=='CreatedBy'].Value | [0]\" --output text 2>/dev/null)\nif [ \"$OWNER\" = \"scs-c03-lab\" ]; then\n  aws iam delete-open-id-connect-provider --open-id-connect-provider-arn \"$OIDC_ARN\"\nfi\nrm -f /tmp/scs-vendor-trust.json /tmp/scs-oidc-trust.json"
+        },
+        {
+          "label": "Remove the Identity Center assignment, permission set and group (management account profile)",
+          "command": "INSTANCE=$(aws sso-admin list-instances --query 'Instances[0].InstanceArn' --output text 2>/dev/null)\nSTORE=$(aws sso-admin list-instances --query 'Instances[0].IdentityStoreId' --output text 2>/dev/null)\nif [ -z \"$INSTANCE\" ] || [ \"$INSTANCE\" = \"None\" ]; then echo \"No IAM Identity Center instance is visible. Select your management account profile (scs-mgmt) in the top bar and run this again.\"; fi\nPS=\"\"\nfor A in $(aws sso-admin list-permission-sets --instance-arn \"$INSTANCE\" --query 'PermissionSets' --output text 2>/dev/null); do\n  if [ \"$(aws sso-admin describe-permission-set --instance-arn \"$INSTANCE\" --permission-set-arn \"$A\" --query PermissionSet.Name --output text)\" = \"scs-c03-s3-auditor\" ]; then PS=\"$A\"; fi\ndone\nGROUP=$(aws identitystore list-groups --identity-store-id \"$STORE\" --query \"Groups[?DisplayName=='scs-c03-auditors'].GroupId | [0]\" --output text 2>/dev/null)\nTARGET=$(aws organizations list-accounts --query \"Accounts[?Name=='scs-c03-sandbox' && Status=='ACTIVE'].Id | [0]\" --output text 2>/dev/null)\nif [ -z \"$TARGET\" ] || [ \"$TARGET\" = \"None\" ]; then TARGET=$(aws sts get-caller-identity --query Account --output text); fi\nif [ -n \"$PS\" ]; then\n  if [ -n \"$GROUP\" ] && [ \"$GROUP\" != \"None\" ]; then\n    aws sso-admin delete-account-assignment --instance-arn \"$INSTANCE\" --target-id \"$TARGET\" --target-type AWS_ACCOUNT --permission-set-arn \"$PS\" --principal-type GROUP --principal-id \"$GROUP\" >/dev/null 2>&1 || true\n    for i in 1 2 3 4 5 6 7 8; do\n      [ \"$(aws sso-admin list-account-assignments --instance-arn \"$INSTANCE\" --account-id \"$TARGET\" --permission-set-arn \"$PS\" --query 'length(AccountAssignments)' --output text)\" = \"0\" ] && break; sleep 5\n    done\n  fi\n  aws sso-admin delete-permission-set --instance-arn \"$INSTANCE\" --permission-set-arn \"$PS\" || true\nfi\nif [ -n \"$GROUP\" ] && [ \"$GROUP\" != \"None\" ]; then aws identitystore delete-group --identity-store-id \"$STORE\" --group-id \"$GROUP\" || true; fi"
         }
       ]
     },
@@ -2270,13 +2390,14 @@
       "id": "scs-lab-5.2-transit-tls-masking-lifecycle",
       "domainId": "scs-domain-5",
       "number": "5.2",
-      "title": "TLS-Only In-Transit Policy, CloudWatch PII Masking & S3 Lifecycle/Backup",
-      "summary": "Enforce aws:SecureTransport TLS-only access on S3, configure automated S3 Lifecycle retention, attach a CloudWatch Logs Data Protection policy to mask PII, and create an AWS Backup vault.",
-      "estimatedMinutes": 20,
-      "estimatedCost": "$0.00 (Free Tier)",
+      "title": "Data in Transit, Private Access, Masking & Locked Backups",
+      "summary": "Enforce aws:SecureTransport TLS-only access on S3, configure automated S3 Lifecycle retention, attach a CloudWatch Logs Data Protection policy to mask PII, and create an AWS Backup vault. Then reach S3 through a gateway endpoint with a scoped policy, require TLS 1.2, define EMR in-transit encryption, block card numbers in SNS messages, and lock the backup vault.",
+      "estimatedMinutes": 50,
+      "estimatedCost": "Under $0.01 (gateway endpoint, EMR security configuration, backup plan and vault lock are free; a few SNS publishes)",
       "taskIds": [
         "5.1.1",
         "5.1.2",
+        "5.1.3",
         "5.2.3",
         "5.2.4",
         "5.3.4"
@@ -2284,6 +2405,7 @@
       "skillIds": [
         "Skill 5.1.1",
         "Skill 5.1.2",
+        "Skill 5.1.3",
         "Skill 5.2.3",
         "Skill 5.2.4",
         "Skill 5.3.4"
@@ -2292,7 +2414,12 @@
       "objectives": [
         "Enforce TLS-only transport (aws:SecureTransport=false Explicit Deny) and automated S3 Lifecycle expiration.",
         "Configure a CloudWatch Logs Data Protection policy that masks EmailAddress and CreditCardNumber patterns.",
-        "Create an AWS Backup Vault protected by KMS encryption for resilient recovery."
+        "Create an AWS Backup Vault protected by KMS encryption for resilient recovery.",
+        "Create an S3 gateway endpoint and scope its endpoint policy to one bucket.",
+        "Enforce a minimum TLS version with a bucket policy and read what a load balancer security policy accepts.",
+        "Create an EMR security configuration for encryption between nodes.",
+        "Block sensitive data in transit through Amazon SNS with a message data protection policy.",
+        "Apply AWS Backup Vault Lock and a retention plan."
       ],
       "steps": [
         {
@@ -2326,9 +2453,108 @@
             "command": "aws logs get-data-protection-policy --log-group-identifier /scs-c03/pii-masked-app --query name --output text",
             "expectContains": "scs-c03-pii-masking"
           }
+        },
+        {
+          "id": "scs-5.2-step-3",
+          "title": "Reach S3 Privately Through a Gateway Endpoint with a Scoped Endpoint Policy",
+          "explanation": "Encrypting a connection protects the data on the wire; keeping the connection off the internet removes the path altogether. A gateway VPC endpoint for S3 adds a route for the S3 prefix list to the route tables you choose, so instances reach S3 without an internet gateway or NAT. The endpoint has its own policy, and the default allows everything, which means a compromised instance could use it to write to any bucket in any account. Scoping the endpoint policy to your own buckets closes that exfiltration path. The matching control on the bucket side is a Deny unless aws:SourceVpce equals the endpoint ID. This step creates an empty VPC, the endpoint and a policy scoped to the lab bucket; no instances are launched.",
+          "consoleUrl": "https://console.aws.amazon.com/vpcconsole/home#Endpoints:",
+          "consoleLabel": "Open VPC Endpoints",
+          "commands": [
+            {
+              "label": "Create a VPC and an S3 gateway endpoint whose policy allows only the lab bucket",
+              "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region)}}\"; REGION=\"${REGION:-us-east-1}\"\nBUCKET=\"scs-c03-dataprot-${ACCOUNT_ID}\"\nVPC=$(aws ec2 describe-vpcs --filters Name=tag:Name,Values=scs-c03-private-access --query 'Vpcs[0].VpcId' --output text)\nif [ -z \"$VPC\" ] || [ \"$VPC\" = \"None\" ]; then\n  VPC=$(aws ec2 create-vpc --cidr-block 10.52.0.0/24 --tag-specifications 'ResourceType=vpc,Tags=[{Key=Name,Value=scs-c03-private-access}]' --query Vpc.VpcId --output text)\nfi\nRT=$(aws ec2 describe-route-tables --filters Name=vpc-id,Values=\"$VPC\" Name=association.main,Values=true --query 'RouteTables[0].RouteTableId' --output text)\n\n# The endpoint policy allows only this one bucket, so the endpoint cannot be used to copy data to any other bucket.\ncat > /tmp/scs-vpce-policy.json <<EOF\n{\"Version\":\"2012-10-17\",\"Statement\":[{\"Sid\":\"OnlyTheLabBucket\",\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":[\"s3:GetObject\",\"s3:PutObject\",\"s3:ListBucket\"],\"Resource\":[\"arn:aws:s3:::${BUCKET}\",\"arn:aws:s3:::${BUCKET}/*\"]}]}\nEOF\nVPCE=$(aws ec2 describe-vpc-endpoints --filters Name=vpc-id,Values=\"$VPC\" Name=service-name,Values=\"com.amazonaws.${REGION}.s3\" --query 'VpcEndpoints[0].VpcEndpointId' --output text)\nif [ -z \"$VPCE\" ] || [ \"$VPCE\" = \"None\" ]; then\n  VPCE=$(aws ec2 create-vpc-endpoint --vpc-id \"$VPC\" --service-name \"com.amazonaws.${REGION}.s3\" --vpc-endpoint-type Gateway --route-table-ids \"$RT\" --policy-document file:///tmp/scs-vpce-policy.json --query VpcEndpoint.VpcEndpointId --output text)\nfi\necho \"Endpoint: $VPCE\"\necho \"Routes in the main route table (the pl- prefix list is every S3 address in this Region):\"\naws ec2 describe-route-tables --route-table-ids \"$RT\" --query 'RouteTables[0].Routes[].[DestinationCidrBlock,DestinationPrefixListId,GatewayId]' --output text\n\necho \"Bucket policy statement that would accept requests only through this endpoint (printed, not applied, because it would also lock out this terminal):\"\necho '{\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::'\"$BUCKET\"'\",\"arn:aws:s3:::'\"$BUCKET\"'/*\"],\"Condition\":{\"StringNotEquals\":{\"aws:SourceVpce\":\"'\"$VPCE\"'\"}}}' | jq ."
+            }
+          ],
+          "verification": {
+            "description": "Confirm the endpoint is available, has a route, and its policy names only the lab bucket",
+            "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region)}}\"; REGION=\"${REGION:-us-east-1}\"\nBUCKET=\"scs-c03-dataprot-${ACCOUNT_ID}\"\nVPC=$(aws ec2 describe-vpcs --filters Name=tag:Name,Values=scs-c03-private-access --query 'Vpcs[0].VpcId' --output text)\nSTATE=$(aws ec2 describe-vpc-endpoints --filters Name=vpc-id,Values=\"$VPC\" Name=service-name,Values=\"com.amazonaws.${REGION}.s3\" --query 'VpcEndpoints[0].State' --output text)\nVPCE=$(aws ec2 describe-vpc-endpoints --filters Name=vpc-id,Values=\"$VPC\" Name=service-name,Values=\"com.amazonaws.${REGION}.s3\" --query 'VpcEndpoints[0].VpcEndpointId' --output text)\nROUTED=$(aws ec2 describe-route-tables --filters Name=vpc-id,Values=\"$VPC\" --query \"length(RouteTables[].Routes[?GatewayId=='$VPCE'][])\" --output text)\nSCOPED=$(aws ec2 describe-vpc-endpoints --vpc-endpoint-ids \"$VPCE\" --query 'VpcEndpoints[0].PolicyDocument' --output text | grep -c \"arn:aws:s3:::${BUCKET}/\\*\")\necho \"Endpoint=$STATE Routes=$ROUTED PolicyScoped=$SCOPED\"",
+            "expectContains": "Endpoint=available Routes=1 PolicyScoped=1"
+          },
+          "hint": "Run step 1 first; it creates the bucket. Gateway endpoints (S3 and DynamoDB only) are free and work through route tables. Interface endpoints (PrivateLink) place a network interface in your subnets, cost per hour and per GB, are protected by security groups, and are reachable from on premises over VPN or Direct Connect, which gateway endpoints are not."
+        },
+        {
+          "id": "scs-5.2-step-4",
+          "title": "Require TLS 1.2 on a Bucket and Compare Load Balancer Security Policies",
+          "explanation": "Requiring encryption has two parts: refuse plain connections, and refuse old protocol versions. On S3 both are bucket policy conditions: aws:SecureTransport for HTTP versus HTTPS, and s3:TlsVersion for the minimum version. On a load balancer the equivalent is the listener's security policy, a named set of protocols and ciphers. The long-standing default ELBSecurityPolicy-2016-08 still accepts TLS 1.0 and 1.1; ELBSecurityPolicy-TLS13-1-2-2021-06 accepts only TLS 1.2 and 1.3. This step adds the version condition, proves that a correctly signed request over plain HTTP is refused, and lists what each load balancer policy accepts. No load balancer is created.",
+          "consoleUrl": "https://console.aws.amazon.com/s3/buckets",
+          "consoleLabel": "Open S3 Buckets",
+          "commands": [
+            {
+              "label": "Add a minimum TLS version to the bucket policy, test HTTP against HTTPS, and list two load balancer security policies",
+              "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region)}}\"; REGION=\"${REGION:-us-east-1}\"\nBUCKET=\"scs-c03-dataprot-${ACCOUNT_ID}\"\nprobe() { if aws s3api list-objects-v2 --bucket \"$BUCKET\" --max-items 1 --endpoint-url \"$1://s3.${REGION}.amazonaws.com\" >/dev/null 2>&1; then echo allowed; else echo denied; fi; }\ncat > /tmp/scs-tls-policy-v2.json <<EOF\n{\"Version\":\"2012-10-17\",\"Statement\":[\n {\"Sid\":\"DenyInsecureTransport\",\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::${BUCKET}\",\"arn:aws:s3:::${BUCKET}/*\"],\"Condition\":{\"Bool\":{\"aws:SecureTransport\":\"false\"}}},\n {\"Sid\":\"DenyOldTls\",\"Effect\":\"Deny\",\"Principal\":\"*\",\"Action\":\"s3:*\",\"Resource\":[\"arn:aws:s3:::${BUCKET}\",\"arn:aws:s3:::${BUCKET}/*\"],\"Condition\":{\"NumericLessThan\":{\"s3:TlsVersion\":\"1.2\"}}}\n]}\nEOF\naws s3api put-bucket-policy --bucket \"$BUCKET\" --policy file:///tmp/scs-tls-policy-v2.json\nsleep 5\necho \"Signed request over plain HTTP: $(probe http)\"\necho \"Same request over HTTPS:        $(probe https)\"\n\necho \"What two load balancer security policies accept (name, then protocols):\"\naws elbv2 describe-ssl-policies --names ELBSecurityPolicy-2016-08 ELBSecurityPolicy-TLS13-1-2-2021-06 --query \"SslPolicies[].[Name,join(',',SslProtocols)]\" --output text"
+            }
+          ],
+          "verification": {
+            "description": "Confirm HTTP is denied, HTTPS is allowed, the minimum is TLS 1.2 and the modern load balancer policy has no legacy protocols",
+            "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region)}}\"; REGION=\"${REGION:-us-east-1}\"\nBUCKET=\"scs-c03-dataprot-${ACCOUNT_ID}\"\nprobe() { if aws s3api list-objects-v2 --bucket \"$BUCKET\" --max-items 1 --endpoint-url \"$1://s3.${REGION}.amazonaws.com\" >/dev/null 2>&1; then echo allowed; else echo denied; fi; }\nMIN=$(aws s3api get-bucket-policy --bucket \"$BUCKET\" --query Policy --output text | jq -r '.Statement[] | select(.Sid==\"DenyOldTls\") | .Condition.NumericLessThan.\"s3:TlsVersion\"')\nOLD=$(aws elbv2 describe-ssl-policies --names ELBSecurityPolicy-TLS13-1-2-2021-06 --query \"length(SslPolicies[0].SslProtocols[?@=='TLSv1' || @=='TLSv1.1'])\" --output text)\necho \"Http=$(probe http) Https=$(probe https) MinTls=$MIN LegacyProtocolsInModernPolicy=$OLD\"",
+            "expectContains": "Http=denied Https=allowed MinTls=1.2 LegacyProtocolsInModernPolicy=0"
+          },
+          "hint": "Run step 1 first. The HTTP request carries valid credentials and an IAM allow; the explicit Deny in the bucket policy still wins. To find listeners that accept old protocols across accounts, use the AWS Config managed rules for load balancer listeners and HTTP to HTTPS redirection, or the matching Security Hub controls."
+        },
+        {
+          "id": "scs-5.2-step-5",
+          "title": "Define In-Transit Encryption Between Amazon EMR Nodes",
+          "explanation": "TLS at the front door does not cover traffic between the machines behind it. In Amazon EMR, node-to-node traffic (shuffle data, RPC, web interfaces) is unencrypted unless the cluster is launched with a security configuration that turns on in-transit encryption and says where the node certificates come from: a zip of PEM files in S3, or a custom provider class. A security configuration is a reusable named document, separate from any cluster, so a security team can publish it once and require clusters to use it. This step creates one; no cluster is launched, so nothing is billed.",
+          "consoleUrl": "https://console.aws.amazon.com/emr/home#/securityConfigs",
+          "consoleLabel": "Open EMR Security Configurations",
+          "commands": [
+            {
+              "label": "Create an EMR security configuration that turns on in-transit encryption with PEM certificates",
+              "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region)}}\"; REGION=\"${REGION:-us-east-1}\"\nBUCKET=\"scs-c03-dataprot-${ACCOUNT_ID}\"\nif ! aws emr describe-security-configuration --name scs-c03-emr-transit >/dev/null 2>&1; then\n  aws emr create-security-configuration --name scs-c03-emr-transit --security-configuration '{\n    \"EncryptionConfiguration\": {\n      \"EnableInTransitEncryption\": true,\n      \"EnableAtRestEncryption\": false,\n      \"InTransitEncryptionConfiguration\": {\n        \"TLSCertificateConfiguration\": {\n          \"CertificateProviderType\": \"PEM\",\n          \"S3Object\": \"s3://'\"$BUCKET\"'/emr/node-certs.zip\"\n        }\n      }\n    }\n  }' --query Name --output text\nfi\naws emr describe-security-configuration --name scs-c03-emr-transit --query SecurityConfiguration --output text | jq ."
+            }
+          ],
+          "verification": {
+            "description": "Confirm the stored configuration has in-transit encryption enabled with a PEM certificate provider",
+            "command": "aws emr describe-security-configuration --name scs-c03-emr-transit --query SecurityConfiguration --output text | jq -r '.EncryptionConfiguration | \"InTransit=\\(.EnableInTransitEncryption) Provider=\\(.InTransitEncryptionConfiguration.TLSCertificateConfiguration.CertificateProviderType)\"'",
+            "expectContains": "InTransit=true Provider=PEM"
+          },
+          "hint": "The certificate zip named in the configuration is not uploaded here; EMR reads it only when a cluster starts, and a cluster launched with this configuration would fail until it exists. Other services have their own switch for the same problem: inter-node encryption flags on SageMaker training jobs, a service mesh or application TLS for pods on Amazon EKS, and automatic encryption between supported Nitro instance types."
+        },
+        {
+          "id": "scs-5.2-step-6",
+          "title": "Block Card Numbers in Amazon SNS with a Message Data Protection Policy",
+          "explanation": "Masking in CloudWatch Logs (step 2) hides sensitive data after it has been written. Amazon SNS message data protection acts on messages as they move. A data protection policy on a standard topic names data identifiers (managed ones such as CreditCardNumber, or your own patterns) and an operation: Audit records findings and delivers the message unchanged, Deidentify masks or redacts the match, and Deny refuses the message. Statements apply inbound (at Publish) or outbound (at delivery to subscribers). This step denies inbound messages that contain a card number, then publishes one clean message and one with a well-known test card number.",
+          "consoleUrl": "https://console.aws.amazon.com/sns/v3/home#/topics",
+          "consoleLabel": "Open SNS Topics",
+          "commands": [
+            {
+              "label": "Create a topic, attach a Deny policy for card numbers, and publish two test messages",
+              "command": "TOPIC=$(aws sns create-topic --name scs-c03-orders --query TopicArn --output text)\nsend() { if aws sns publish --topic-arn \"$TOPIC\" --message \"$1\" >/dev/null 2>&1; then echo accepted; else echo blocked; fi; }\ncat > /tmp/scs-sns-dp.json <<'EOF'\n{\"Name\":\"scs-c03-block-card-numbers\",\"Description\":\"Reject messages that contain a payment card number\",\"Version\":\"2021-06-01\",\n \"Statement\":[{\"Sid\":\"DenyInboundCardNumbers\",\"DataDirection\":\"Inbound\",\"Principal\":[\"*\"],\n   \"DataIdentifier\":[\"arn:aws:dataprotection::aws:data-identifier/CreditCardNumber\"],\n   \"Operation\":{\"Deny\":{}}}]}\nEOF\naws sns put-data-protection-policy --resource-arn \"$TOPIC\" --data-protection-policy file:///tmp/scs-sns-dp.json\necho \"Waiting 20 seconds for the policy to take effect...\"; sleep 20\necho \"Order message without card data:   $(send 'Order 1042 shipped to the customer')\"\necho \"Order message with a card number:  $(send 'Order 1042 paid with credit card number 4111111111111111')\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm the policy operation is Deny, a clean message is accepted and a message with a card number is blocked",
+            "command": "TOPIC=$(aws sns create-topic --name scs-c03-orders --query TopicArn --output text)\nsend() { if aws sns publish --topic-arn \"$TOPIC\" --message \"$1\" >/dev/null 2>&1; then echo accepted; else echo blocked; fi; }\nOP=$(aws sns get-data-protection-policy --resource-arn \"$TOPIC\" --query DataProtectionPolicy --output text | jq -r '.Statement[0].Operation | keys[0]')\necho \"Operation=$OP Clean=$(send 'Order 1042 shipped to the customer') Card=$(send 'Order 1042 paid with credit card number 4111111111111111')\"",
+            "expectContains": "Operation=Deny Clean=accepted Card=blocked"
+          },
+          "hint": "If the second message is accepted, wait a minute and run the verification again; a new policy can take a short time to apply. Message data protection works on standard topics only, not FIFO. Use Audit first to measure how often sensitive data appears before choosing Deny, which makes publishers fail."
+        },
+        {
+          "id": "scs-5.2-step-7",
+          "title": "Lock the Backup Vault and Define a Retention Plan",
+          "explanation": "Ransomware actors delete backups first. AWS Backup Vault Lock makes a vault write-once: recovery points cannot be deleted before their retention ends, and retention cannot be shortened below the vault's minimum or lengthened beyond its maximum. In governance mode a principal with the right IAM permission can remove the lock. In compliance mode, set by giving a cooling-off period with --changeable-for-days, the lock becomes permanent when that period ends and nobody, including the root user and AWS, can remove it. This step applies a governance lock of 7 to 365 days and creates a daily plan that keeps backups for 35 days. No resources are assigned, so no backups run.",
+          "consoleUrl": "https://console.aws.amazon.com/backup/home#/backupvaults",
+          "consoleLabel": "Open AWS Backup Vaults",
+          "commands": [
+            {
+              "label": "Apply a governance-mode Vault Lock, create a daily backup plan, and try a plan below the minimum retention",
+              "command": "aws backup create-backup-vault --backup-vault-name scs-c03-backup-vault >/dev/null 2>&1 || true\n# No --changeable-for-days: the lock is in governance mode and can still be removed by an authorised user (teardown relies on this).\naws backup put-backup-vault-lock-configuration --backup-vault-name scs-c03-backup-vault --min-retention-days 7 --max-retention-days 365\n\nPLAN=$(aws backup list-backup-plans --query \"BackupPlansList[?BackupPlanName=='scs-c03-daily'].BackupPlanId | [0]\" --output text)\nif [ -z \"$PLAN\" ] || [ \"$PLAN\" = \"None\" ]; then\n  cat > /tmp/scs-backup-plan.json <<'EOF'\n{\"BackupPlanName\":\"scs-c03-daily\",\"Rules\":[{\"RuleName\":\"daily-35-days\",\"TargetBackupVaultName\":\"scs-c03-backup-vault\",\n  \"ScheduleExpression\":\"cron(0 5 * * ? *)\",\"StartWindowMinutes\":60,\"CompletionWindowMinutes\":180,\"Lifecycle\":{\"DeleteAfterDays\":35}}]}\nEOF\n  PLAN=$(aws backup create-backup-plan --backup-plan file:///tmp/scs-backup-plan.json --query BackupPlanId --output text)\nfi\naws backup describe-backup-vault --backup-vault-name scs-c03-backup-vault --query '{Locked:Locked,MinDays:MinRetentionDays,MaxDays:MaxRetentionDays,LockDate:LockDate}' --output json\naws backup get-backup-plan --backup-plan-id \"$PLAN\" --query 'BackupPlan.Rules[].{Rule:RuleName,Schedule:ScheduleExpression,DeleteAfterDays:Lifecycle.DeleteAfterDays}' --output table\n\necho \"A rule that keeps backups for 3 days is below the vault's 7-day minimum. Trying to add it:\"\ncat > /tmp/scs-backup-plan-short.json <<'EOF'\n{\"BackupPlanName\":\"scs-c03-too-short\",\"Rules\":[{\"RuleName\":\"daily-3-days\",\"TargetBackupVaultName\":\"scs-c03-backup-vault\",\"ScheduleExpression\":\"cron(0 5 * * ? *)\",\"Lifecycle\":{\"DeleteAfterDays\":3}}]}\nEOF\nSHORT=$(aws backup create-backup-plan --backup-plan file:///tmp/scs-backup-plan-short.json --query BackupPlanId --output text 2>/dev/null || true)\nif [ -n \"$SHORT\" ] && [ \"$SHORT\" != \"None\" ]; then\n  echo \"The plan was accepted: the lock is enforced when a backup job runs, and that job would fail. Removing the plan.\"\n  aws backup delete-backup-plan --backup-plan-id \"$SHORT\" >/dev/null\nelse\n  echo \"Rejected.\"\nfi"
+            }
+          ],
+          "verification": {
+            "description": "Confirm the vault is locked with a 7 to 365 day window and the plan deletes backups after 35 days",
+            "command": "LOCK=$(aws backup describe-backup-vault --backup-vault-name scs-c03-backup-vault --query '[Locked,MinRetentionDays,MaxRetentionDays]' --output text | tr '\\t' ' ')\nDAYS=$(aws backup list-backup-plans --query \"BackupPlansList[?BackupPlanName=='scs-c03-daily'].BackupPlanId | [0]\" --output text | xargs -I{} aws backup get-backup-plan --backup-plan-id {} --query 'BackupPlan.Rules[0].Lifecycle.DeleteAfterDays' --output text)\necho \"Lock=[$LOCK] PlanDeleteAfterDays=$DAYS\"",
+            "expectContains": "Lock=[True 7 365] PlanDeleteAfterDays=35"
+          },
+          "hint": "Do not add --changeable-for-days in a lab: after the cooling-off period the vault cannot be deleted until every recovery point in it has expired. For ransomware resilience, combine a compliance-mode lock with a copy to a vault in a separate account, or a logically air-gapped vault, and test restores."
         }
       ],
       "teardownCommands": [
+        {
+          "label": "Delete the backup plan and vault lock, SNS topic, EMR security configuration, and endpoint VPC",
+          "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region)}}\"; REGION=\"${REGION:-us-east-1}\"\nfor PLAN in $(aws backup list-backup-plans --query \"BackupPlansList[?BackupPlanName=='scs-c03-daily' || BackupPlanName=='scs-c03-too-short'].BackupPlanId\" --output text); do\n  aws backup delete-backup-plan --backup-plan-id \"$PLAN\" >/dev/null 2>&1 || true\ndone\naws backup delete-backup-vault-lock-configuration --backup-vault-name scs-c03-backup-vault 2>/dev/null || true\nTOPIC=\"arn:aws:sns:${REGION}:${ACCOUNT_ID}:scs-c03-orders\"\naws sns delete-topic --topic-arn \"$TOPIC\" 2>/dev/null || true\naws emr delete-security-configuration --name scs-c03-emr-transit 2>/dev/null || true\nVPC=$(aws ec2 describe-vpcs --filters Name=tag:Name,Values=scs-c03-private-access --query 'Vpcs[0].VpcId' --output text)\nif [ -n \"$VPC\" ] && [ \"$VPC\" != \"None\" ]; then\n  for E in $(aws ec2 describe-vpc-endpoints --filters Name=vpc-id,Values=\"$VPC\" --query 'VpcEndpoints[].VpcEndpointId' --output text); do\n    aws ec2 delete-vpc-endpoints --vpc-endpoint-ids \"$E\" >/dev/null 2>&1 || true\n  done\n  for i in 1 2 3 4 5 6; do aws ec2 delete-vpc --vpc-id \"$VPC\" 2>/dev/null && break; sleep 5; done\nfi\nrm -f /tmp/scs-vpce-policy.json /tmp/scs-tls-policy-v2.json /tmp/scs-sns-dp.json /tmp/scs-backup-plan.json /tmp/scs-backup-plan-short.json"
+        },
         {
           "label": "Delete S3 bucket, Backup vault, CloudWatch log group, and temp files",
           "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\naws s3 rb \"s3://scs-c03-dataprot-${ACCOUNT_ID}\" --force >/dev/null 2>&1 || true\naws backup delete-backup-vault --backup-vault-name scs-c03-backup-vault >/dev/null 2>&1 || true\naws logs delete-log-group --log-group-name /scs-c03/pii-masked-app >/dev/null 2>&1 || true\nrm -f /tmp/scs-tls-policy.json /tmp/scs-lifecycle.json /tmp/scs-cw-dp.json"
@@ -6508,6 +6734,1002 @@
       ],
       "correctIndex": 0,
       "takeaway": "KMS imported key material gives immediate delete/expiration control but disables automatic rotation and shifts key backup durability to the customer."
+    },
+    {
+      "id": "scs-drill-5.1.1-alb-security-policy",
+      "domainId": "scs-domain-5",
+      "labId": "scs-lab-5.2-transit-tls-masking-lifecycle",
+      "labNumber": "5.2",
+      "topic": "Skill 5.1.1 — A Scanner Reports TLS 1.0 on a Load Balancer",
+      "isDiagnosticTrap": true,
+      "prompt": "A compliance scan reports that an internet-facing Application Load Balancer accepts TLS 1.0 and 1.1. The certificate is valid and the listener is HTTPS. All clients support TLS 1.2 or later. What should the security engineer change?",
+      "options": [
+        {
+          "label": "The listener's security policy, to one that allows only TLS 1.2 and 1.3.",
+          "explanation": "Correct. The security policy on an HTTPS or TLS listener decides which protocol versions and ciphers the load balancer will negotiate. Older default policies still accept TLS 1.0 and 1.1."
+        },
+        {
+          "label": "The certificate, to one with a 4096-bit key.",
+          "explanation": "Key size does not control which protocol versions are negotiated."
+        },
+        {
+          "label": "The target group protocol, from HTTP to HTTPS.",
+          "explanation": "That encrypts the hop from load balancer to targets; it does not change what clients may negotiate."
+        },
+        {
+          "label": "The security group, to allow only port 443.",
+          "explanation": "Port 443 is already where the weak protocols are being offered."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Protocol versions and ciphers on ALB/NLB = the listener **security policy**. Certificates, target protocol and ports are separate settings."
+    },
+    {
+      "id": "scs-drill-5.1.1-nlb-passthrough",
+      "domainId": "scs-domain-5",
+      "topic": "Skill 5.1.1 — The Application Must Terminate TLS Itself",
+      "isDiagnosticTrap": true,
+      "prompt": "A payment service must terminate TLS on its own instances so that it can inspect the client certificate, and policy forbids decrypting traffic anywhere in between. It needs a static IP address per Availability Zone. Which front end fits?",
+      "options": [
+        {
+          "label": "A Network Load Balancer with a TLS listener.",
+          "explanation": "A TLS listener terminates the session on the load balancer, which is the decryption in between that the policy forbids."
+        },
+        {
+          "label": "A Network Load Balancer with a TCP listener on port 443.",
+          "explanation": "Correct. A TCP listener passes the encrypted stream through untouched, so the handshake, including the client certificate, happens on the instances. NLBs also provide a static address per zone."
+        },
+        {
+          "label": "An Application Load Balancer with an HTTPS listener and an HTTPS target group.",
+          "explanation": "The ALB decrypts and re-encrypts, and it does not offer static addresses."
+        },
+        {
+          "label": "CloudFront with an origin protocol policy of HTTPS only.",
+          "explanation": "CloudFront terminates the viewer's TLS session at the edge."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "End-to-end TLS with the application terminating → **NLB TCP listener** (passthrough). TLS/HTTPS listeners **terminate** on the load balancer."
+    },
+    {
+      "id": "scs-drill-5.1.1-cloudfront-origin-protocol",
+      "domainId": "scs-domain-5",
+      "topic": "Skill 5.1.1 — Encrypted to the Edge, Plain to the Origin",
+      "isDiagnosticTrap": true,
+      "prompt": "A site behind CloudFront redirects viewers from HTTP to HTTPS. A network capture on the Application Load Balancer origin shows requests from CloudFront arriving on port 80 in plain text. Which change encrypts the second hop?",
+      "options": [
+        {
+          "label": "Change the viewer protocol policy to HTTPS only.",
+          "explanation": "That affects only the connection between viewers and CloudFront."
+        },
+        {
+          "label": "Enable field-level encryption.",
+          "explanation": "Field-level encryption protects chosen form fields; the rest of the request would still travel in plain text."
+        },
+        {
+          "label": "Set the origin protocol policy to HTTPS only, with a certificate on the load balancer that matches the origin domain name.",
+          "explanation": "Correct. Viewer protocol policy and origin protocol policy are separate. CloudFront will use HTTPS to the origin only when told to, and the origin must present a certificate CloudFront trusts for that name."
+        },
+        {
+          "label": "Attach AWS WAF to the distribution.",
+          "explanation": "WAF filters requests; it does not encrypt the origin connection."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "CloudFront has **two** hops: viewer protocol policy (viewer → edge) and origin protocol policy (edge → origin). Set both."
+    },
+    {
+      "id": "scs-drill-5.1.1-rds-force-ssl",
+      "domainId": "scs-domain-5",
+      "topic": "Skill 5.1.1 — Database Clients Connecting Without TLS",
+      "isDiagnosticTrap": true,
+      "prompt": "An audit finds that some applications connect to an Amazon RDS for PostgreSQL instance without TLS. The security group cannot tell encrypted from unencrypted sessions because both use port 5432. How is encryption made mandatory?",
+      "options": [
+        {
+          "label": "Enable storage encryption with a KMS key.",
+          "explanation": "Encryption at rest does not affect connections."
+        },
+        {
+          "label": "Add a network ACL rule that denies port 5432.",
+          "explanation": "That blocks all database traffic, encrypted or not."
+        },
+        {
+          "label": "Turn on IAM database authentication.",
+          "explanation": "IAM authentication changes how users prove identity; on its own it is not the engine-wide switch that rejects plain connections from password users."
+        },
+        {
+          "label": "Set rds.force_ssl to 1 in the instance's DB parameter group.",
+          "explanation": "Correct. The engine itself must refuse unencrypted sessions. For PostgreSQL and SQL Server the parameter is rds.force_ssl; MySQL and MariaDB use require_secure_transport."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "TLS and plain database sessions share a port, so enforce in the **engine**: `rds.force_ssl` (PostgreSQL, SQL Server) or `require_secure_transport` (MySQL, MariaDB)."
+    },
+    {
+      "id": "scs-drill-5.1.1-alb-mutual-tls",
+      "domainId": "scs-domain-5",
+      "topic": "Skill 5.1.1 — Only Devices with a Company Certificate",
+      "isDiagnosticTrap": true,
+      "prompt": "A business-to-business API on an Application Load Balancer must accept connections only from partner systems that present a client certificate issued by the company's private certificate authority. The team does not want to write certificate-checking code. What should they configure?",
+      "options": [
+        {
+          "label": "Mutual TLS on the HTTPS listener in verify mode, with a trust store holding the private CA's certificate bundle.",
+          "explanation": "Correct. In verify mode the load balancer validates the client certificate chain against the trust store, and can check revocation lists, before any request reaches the targets."
+        },
+        {
+          "label": "An AWS WAF rule that matches the User-Agent header.",
+          "explanation": "Headers are set by the client and prove nothing."
+        },
+        {
+          "label": "A public certificate from AWS Certificate Manager on the listener.",
+          "explanation": "That authenticates the server to the client, not the client to the server."
+        },
+        {
+          "label": "A security group that allows the partners' IP ranges.",
+          "explanation": "An address allow list is not certificate-based authentication and breaks when partners change networks."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Client certificates at the load balancer → **ALB mutual TLS** with a **trust store** (verify mode). Passthrough mode forwards the certificate for the application to check."
+    },
+    {
+      "id": "scs-drill-5.1.2-verified-access-vs-vpn",
+      "domainId": "scs-domain-5",
+      "topic": "Skill 5.1.2 — Per-Application Access Without a VPN",
+      "isDiagnosticTrap": true,
+      "prompt": "A company wants staff to reach three internal web applications from unmanaged networks. Access must depend on the user's identity and on the device's security posture for each request, and users should not be placed on the corporate network. Which service fits?",
+      "options": [
+        {
+          "label": "AWS Client VPN with mutual certificate authentication.",
+          "explanation": "A VPN places the device on the network; authorization is by network range, not by application request and device posture."
+        },
+        {
+          "label": "AWS Verified Access, with an identity trust provider and a device trust provider.",
+          "explanation": "Correct. Verified Access evaluates each application request against policies that use identity and device claims, and exposes only the applications, not the network."
+        },
+        {
+          "label": "A bastion host with Session Manager.",
+          "explanation": "That is administrative access to instances, not user access to web applications."
+        },
+        {
+          "label": "AWS Site-to-Site VPN from each user's home router.",
+          "explanation": "Not practical, and it is network-level access again."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Zero-trust access to **applications**, per request, on identity and device posture → **Verified Access**. Network-level remote access → **Client VPN**."
+    },
+    {
+      "id": "scs-drill-5.1.2-interface-endpoint-private-dns",
+      "domainId": "scs-domain-5",
+      "topic": "Skill 5.1.2 — An Interface Endpoint That Is Not Being Used",
+      "isDiagnosticTrap": true,
+      "prompt": "A team creates an interface VPC endpoint for AWS Secrets Manager in a private subnet. Flow logs show the application still sending Secrets Manager traffic to the NAT gateway. The application uses the default regional service hostname. What is the most likely cause?",
+      "options": [
+        {
+          "label": "The endpoint needs a route table entry.",
+          "explanation": "Gateway endpoints use route tables. Interface endpoints are network interfaces reached through DNS."
+        },
+        {
+          "label": "The endpoint policy denies the application's role.",
+          "explanation": "A denying policy would produce access errors at the endpoint, not traffic through the NAT gateway."
+        },
+        {
+          "label": "Private DNS is not enabled on the endpoint, or the VPC's DNS hostnames and DNS resolution attributes are off.",
+          "explanation": "Correct. With private DNS on, the default service hostname resolves to the endpoint's private addresses. Without it, the name still resolves to public addresses and traffic follows the default route."
+        },
+        {
+          "label": "Interface endpoints work only in public subnets.",
+          "explanation": "They are designed for private subnets."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Interface endpoint ignored → check **private DNS** (and the VPC DNS attributes). Gateway endpoints → check **route tables**."
+    },
+    {
+      "id": "scs-drill-5.1.2-privatelink-overlapping-cidr",
+      "domainId": "scs-domain-5",
+      "topic": "Skill 5.1.2 — Exposing One Service to a Partner with Overlapping Addresses",
+      "isDiagnosticTrap": true,
+      "prompt": "A provider must give a partner's VPC private access to one internal API. Both VPCs use 10.0.0.0/16, the partner must not be able to reach anything else in the provider's VPC, and the provider wants to approve each connection. Which design fits?",
+      "options": [
+        {
+          "label": "VPC peering with security groups limiting the partner to the API.",
+          "explanation": "Peering cannot be created between VPCs with overlapping CIDR blocks."
+        },
+        {
+          "label": "A transit gateway shared through AWS RAM.",
+          "explanation": "Routing between overlapping ranges does not work without address translation, and it connects networks, not one service."
+        },
+        {
+          "label": "An internet-facing load balancer restricted to the partner's NAT addresses.",
+          "explanation": "This is public exposure with an address allow list, not private access."
+        },
+        {
+          "label": "Put the API behind a Network Load Balancer, publish it as a VPC endpoint service with acceptance required, and allow the partner's account as a principal.",
+          "explanation": "Correct. PrivateLink connects consumers to a single service through an endpoint in their own VPC, so address ranges may overlap, nothing else is reachable, and the provider accepts or rejects each endpoint connection."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "One service, private, overlapping CIDRs, provider-controlled → **PrivateLink endpoint service** (NLB + acceptance + allowed principals)."
+    },
+    {
+      "id": "scs-drill-5.1.2-endpoint-policy-exfiltration",
+      "domainId": "scs-domain-5",
+      "labId": "scs-lab-5.2-transit-tls-masking-lifecycle",
+      "labNumber": "5.2",
+      "topic": "Skill 5.1.2 — A Private Subnet That Can Still Leak Data",
+      "isDiagnosticTrap": true,
+      "prompt": "Instances in private subnets have no internet route and reach Amazon S3 through a gateway endpoint with the default policy. A reviewer points out that malware on an instance could copy data to a bucket in an attacker's account using the attacker's access keys. Which control closes this?",
+      "options": [
+        {
+          "label": "An endpoint policy that allows only resources in the organization, for example with aws:ResourceOrgID, and only principals in the organization with aws:PrincipalOrgID.",
+          "explanation": "Correct. The endpoint policy applies to every request through the endpoint whatever credentials are used, so it can stop both foreign buckets and foreign identities."
+        },
+        {
+          "label": "An SCP that denies s3:PutObject to buckets outside the organization.",
+          "explanation": "SCPs apply to principals in your organization; they do not constrain the attacker's own credentials."
+        },
+        {
+          "label": "A bucket policy on the company's buckets requiring aws:SourceVpce.",
+          "explanation": "That protects the company's buckets from access elsewhere; it does nothing about writes to someone else's bucket."
+        },
+        {
+          "label": "Encrypting all objects with a customer managed KMS key.",
+          "explanation": "The malware reads data it is authorised to read and re-uploads it; encryption at rest does not stop that."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Endpoint policies are a **data perimeter** control: restrict the endpoint to **your organization's resources and identities**, because SCPs do not bind foreign credentials."
+    },
+    {
+      "id": "scs-drill-5.1.2-client-vpn-authorization",
+      "domainId": "scs-domain-5",
+      "topic": "Skill 5.1.2 — Remote Staff Reaching Only Their Own Subnets",
+      "isDiagnosticTrap": true,
+      "prompt": "A company deploys AWS Client VPN. Staff must sign in with the corporate identity provider and MFA, devices must hold a company certificate, and each department should reach only its own subnets. Which configuration meets all three?",
+      "options": [
+        {
+          "label": "Mutual certificate authentication alone, with one authorization rule for 0.0.0.0/0.",
+          "explanation": "Certificates identify devices, not users or groups, and the rule gives everyone everything."
+        },
+        {
+          "label": "Mutual certificate authentication together with SAML federated authentication, and authorization rules per identity provider group.",
+          "explanation": "Correct. Client VPN can require both a client certificate and a federated sign-in, which is where MFA is enforced, and authorization rules grant each group access to specific network ranges."
+        },
+        {
+          "label": "Active Directory authentication with split tunnelling enabled.",
+          "explanation": "Split tunnelling decides which traffic uses the tunnel; it is not an access control between departments."
+        },
+        {
+          "label": "SAML authentication alone, with security groups referencing user names.",
+          "explanation": "Security groups cannot reference users, and the device certificate requirement is unmet."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Client VPN: **authentication** (certificates, directory, SAML, or certificate + user) and **authorization rules** per group and CIDR are separate layers."
+    },
+    {
+      "id": "scs-drill-5.1.3-direct-connect-encryption",
+      "domainId": "scs-domain-5",
+      "topic": "Skill 5.1.3 — A Private Line Is Not an Encrypted Line",
+      "isDiagnosticTrap": true,
+      "prompt": "A company moves regulated data to AWS over a dedicated 10 Gbps AWS Direct Connect connection. An auditor notes that Direct Connect does not encrypt traffic. The company needs encryption for all traffic on the link at close to line rate. Which option fits best?",
+      "options": [
+        {
+          "label": "Create a private virtual interface.",
+          "explanation": "A private virtual interface is routing; it adds no encryption."
+        },
+        {
+          "label": "Run one Site-to-Site VPN tunnel over the connection.",
+          "explanation": "This does encrypt, but a single tunnel is limited to roughly 1.25 Gbps, far below the line rate required."
+        },
+        {
+          "label": "Enable MACsec on the dedicated connection, on a location and port that support it.",
+          "explanation": "Correct. MACsec encrypts at layer 2 on supported dedicated connections of 10 Gbps and above, with little throughput cost."
+        },
+        {
+          "label": "Enable encryption at rest on all destination services.",
+          "explanation": "That does not protect data on the link."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Direct Connect is private, **not encrypted**. High throughput → **MACsec**. Otherwise **IPsec VPN over Direct Connect**, or TLS in the application."
+    },
+    {
+      "id": "scs-drill-5.1.3-eks-pod-encryption",
+      "domainId": "scs-domain-5",
+      "topic": "Skill 5.1.3 — Encrypting Pod-to-Pod Traffic",
+      "isDiagnosticTrap": true,
+      "prompt": "A security review of an Amazon EKS cluster requires that traffic between pods of different services is encrypted and that each service proves its identity to the other. The team has already written Kubernetes network policies. What is still missing?",
+      "options": [
+        {
+          "label": "Nothing; network policies encrypt the traffic they allow.",
+          "explanation": "Network policies only allow or drop traffic."
+        },
+        {
+          "label": "Envelope encryption of Kubernetes secrets with a KMS key.",
+          "explanation": "That protects secrets at rest in etcd."
+        },
+        {
+          "label": "Private access for the cluster API endpoint.",
+          "explanation": "That protects access to the control plane, not pod-to-pod traffic."
+        },
+        {
+          "label": "Mutual TLS between services, for example from a service mesh or from the applications themselves.",
+          "explanation": "Correct. Network policies decide which pods may talk; they do not encrypt or authenticate. Mutual TLS gives both encryption and service identity."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "Kubernetes **network policy = who may talk**. **mTLS = encrypted and authenticated**. They solve different problems."
+    },
+    {
+      "id": "scs-drill-5.2.1-cloudhsm-vs-kms",
+      "domainId": "scs-domain-5",
+      "topic": "Skill 5.2.1 — Single-Tenant Hardware Under the Company's Control",
+      "isDiagnosticTrap": true,
+      "prompt": "A regulator requires that a bank's signing keys live in single-tenant hardware security modules under the bank's exclusive control, that AWS staff have no access to key use, and that the application uses the PKCS #11 interface. Which service fits?",
+      "options": [
+        {
+          "label": "AWS CloudHSM.",
+          "explanation": "Correct. A CloudHSM cluster is dedicated to one customer, the customer manages users and keys, and it supports standard interfaces such as PKCS #11, JCE and OpenSSL."
+        },
+        {
+          "label": "AWS KMS customer managed keys.",
+          "explanation": "KMS uses multi-tenant HSMs managed by AWS and exposes its own API, not PKCS #11."
+        },
+        {
+          "label": "AWS KMS with imported key material.",
+          "explanation": "The material's origin is yours, but it still runs in shared, AWS-managed HSMs."
+        },
+        {
+          "label": "AWS Secrets Manager.",
+          "explanation": "Secrets Manager stores secrets; it is not an HSM."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Single-tenant, customer-controlled HSM or PKCS #11 → **CloudHSM**. Integrated encryption for AWS services → **KMS**. Both together → a KMS **custom key store** backed by CloudHSM."
+    },
+    {
+      "id": "scs-drill-5.2.1-s3-bucket-keys",
+      "domainId": "scs-domain-5",
+      "topic": "Skill 5.2.1 — KMS Throttling on a Busy Bucket",
+      "isDiagnosticTrap": true,
+      "prompt": "After switching a high-traffic bucket from SSE-S3 to SSE-KMS, an analytics job starts failing with KMS throttling errors and the KMS bill rises sharply. The encryption requirement must stay. What is the simplest fix?",
+      "options": [
+        {
+          "label": "Switch to SSE-C.",
+          "explanation": "That moves key handling to every client and removes KMS auditing and access control."
+        },
+        {
+          "label": "Enable S3 Bucket Keys for the bucket.",
+          "explanation": "Correct. With a bucket key, S3 uses a short-lived bucket-level key derived from the KMS key instead of calling KMS for every object, which cuts request volume and cost."
+        },
+        {
+          "label": "Create one KMS key per prefix.",
+          "explanation": "The number of KMS calls stays the same; quotas are per account and Region, not per key."
+        },
+        {
+          "label": "Turn on automatic key rotation.",
+          "explanation": "Rotation does not change request volume."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "SSE-KMS at high request rates → **S3 Bucket Keys**. Note the encryption context becomes the bucket ARN, so CloudTrail shows the bucket, not each object."
+    },
+    {
+      "id": "scs-drill-5.2.1-enforce-kms-key",
+      "domainId": "scs-domain-5",
+      "topic": "Skill 5.2.1 — Every Object Must Use One Specific Key",
+      "isDiagnosticTrap": true,
+      "prompt": "A bucket has default encryption set to a customer managed KMS key. A developer uploads an object and specifies SSE-S3 in the request, and the upload succeeds. The security engineer must make sure every object is encrypted with the designated key. What is needed?",
+      "options": [
+        {
+          "label": "Nothing more; default encryption overrides the request.",
+          "explanation": "A request's own encryption headers take precedence over the bucket default."
+        },
+        {
+          "label": "S3 Block Public Access.",
+          "explanation": "That concerns public access, not encryption."
+        },
+        {
+          "label": "A bucket policy that denies s3:PutObject unless the request's encryption key ID matches the designated key.",
+          "explanation": "Correct. Default encryption applies only when a request does not specify encryption. A Deny on the s3:x-amz-server-side-encryption-aws-kms-key-id condition key rejects requests that ask for something else."
+        },
+        {
+          "label": "An S3 Lifecycle rule that re-encrypts objects.",
+          "explanation": "Lifecycle rules do not re-encrypt objects."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Default encryption is a **default**, not an enforcement. To enforce a key, **deny** PutObject requests that name a different encryption type or key."
+    },
+    {
+      "id": "scs-drill-5.2.1-ebs-encrypt-existing",
+      "domainId": "scs-domain-5",
+      "topic": "Skill 5.2.1 — Encrypting a Volume That Already Exists",
+      "isDiagnosticTrap": true,
+      "prompt": "A production database runs on an unencrypted Amazon EBS volume. Policy now requires encryption with a customer managed key. Which procedure works?",
+      "options": [
+        {
+          "label": "Modify the volume and tick the encryption option.",
+          "explanation": "Elastic Volumes can change size, type and performance, not encryption state."
+        },
+        {
+          "label": "Enable EBS encryption by default in the account.",
+          "explanation": "That affects new volumes only."
+        },
+        {
+          "label": "Attach the KMS key to the instance profile.",
+          "explanation": "Permissions do not encrypt existing data."
+        },
+        {
+          "label": "Snapshot the volume, copy the snapshot with encryption and the chosen key, create a volume from the copy, and swap it in.",
+          "explanation": "Correct. Encryption cannot be switched on for an existing volume. A snapshot copy can be encrypted, and a volume restored from it is encrypted."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "Existing unencrypted EBS or RDS storage → **snapshot, encrypted copy, restore**. Encryption by default covers only **new** volumes."
+    },
+    {
+      "id": "scs-drill-5.2.1-client-side-encryption",
+      "domainId": "scs-domain-5",
+      "topic": "Skill 5.2.1 — Data Encrypted Before It Leaves the Application",
+      "isDiagnosticTrap": true,
+      "prompt": "A health application must encrypt certain record fields before they are sent to any AWS service, so that no storage service and no administrator of those services ever sees plaintext. Keys should still be controlled and audited centrally. Which approach fits?",
+      "options": [
+        {
+          "label": "Client-side encryption in the application with the AWS Encryption SDK, using a KMS key to protect the data keys.",
+          "explanation": "Correct. The application encrypts locally with a data key and stores only ciphertext; KMS wraps the data keys, so key use is controlled by key policy and logged in CloudTrail."
+        },
+        {
+          "label": "SSE-KMS on every bucket and table.",
+          "explanation": "Server-side encryption means the service receives plaintext and encrypts it."
+        },
+        {
+          "label": "TLS 1.3 on every connection.",
+          "explanation": "Transport encryption ends at the service endpoint."
+        },
+        {
+          "label": "SSE-C with keys held by the application.",
+          "explanation": "The service still receives the plaintext, and the key, with each request."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Service must **never see plaintext** → **client-side encryption** (Encryption SDK + KMS). Server-side options always decrypt inside the service."
+    },
+    {
+      "id": "scs-drill-5.2.2-object-lock-modes",
+      "domainId": "scs-domain-5",
+      "labId": "scs-lab-6.1-config-governance-compliance",
+      "labNumber": "6.1",
+      "topic": "Skill 5.2.2 — Records Nobody May Delete for Seven Years",
+      "isDiagnosticTrap": true,
+      "prompt": "A broker must keep trade records for seven years in a form that no user, including administrators and the account's root user, can delete or shorten. A separate legal matter requires some records to be kept until further notice. Which S3 configuration fits?",
+      "options": [
+        {
+          "label": "Object Lock in governance mode with a seven-year retention period.",
+          "explanation": "Principals with s3:BypassGovernanceRetention can override governance mode."
+        },
+        {
+          "label": "Object Lock in compliance mode with a seven-year retention period, plus legal holds on the records in the legal matter.",
+          "explanation": "Correct. In compliance mode nobody can delete a protected version or shorten its retention. A legal hold has no end date and stays until removed by someone with permission."
+        },
+        {
+          "label": "Versioning with MFA delete.",
+          "explanation": "The root user with the MFA device can still delete versions."
+        },
+        {
+          "label": "A bucket policy that denies s3:DeleteObject.",
+          "explanation": "A bucket policy can be changed by an administrator."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "**Compliance** = nobody, not even root. **Governance** = bypass with a special permission. **Legal hold** = indefinite, independent of retention."
+    },
+    {
+      "id": "scs-drill-5.2.2-glacier-vault-lock",
+      "domainId": "scs-domain-5",
+      "topic": "Skill 5.2.2 — Testing a Vault Lock Before It Becomes Permanent",
+      "isDiagnosticTrap": true,
+      "prompt": "A team starts an S3 Glacier Vault Lock with a policy that denies deletion of archives younger than ten years. An hour later they find a mistake in the policy. What can they do?",
+      "options": [
+        {
+          "label": "Nothing; the policy became immutable when the lock was initiated.",
+          "explanation": "Immutability starts when the lock is completed, not when it is initiated."
+        },
+        {
+          "label": "Edit the policy in place at any time.",
+          "explanation": "Once completed, a vault lock policy can never be changed."
+        },
+        {
+          "label": "Abort the lock, correct the policy and start again, because the lock is still in progress for 24 hours.",
+          "explanation": "Correct. Initiating a vault lock returns a lock ID and leaves the policy in an in-progress state for 24 hours so it can be tested. Only completing the lock makes it permanent."
+        },
+        {
+          "label": "Ask AWS Support to remove the policy.",
+          "explanation": "AWS cannot remove a completed vault lock policy either."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Glacier Vault Lock is two steps: **initiate** (24-hour test window, can abort) then **complete** (permanent)."
+    },
+    {
+      "id": "scs-drill-5.2.2-lambda-code-signing",
+      "domainId": "scs-domain-5",
+      "labId": "scs-lab-5.1-kms-grants-and-key-policy",
+      "labNumber": "5.1",
+      "topic": "Skill 5.2.2 — Only Approved Code May Be Deployed",
+      "isDiagnosticTrap": true,
+      "prompt": "After an incident in which a developer deployed an unreviewed package straight to a production Lambda function, the security team wants the platform itself to refuse any deployment package not signed by the release pipeline. What should they set up?",
+      "options": [
+        {
+          "label": "A checksum of the package stored in a tag.",
+          "explanation": "Nothing verifies a tag at deployment time."
+        },
+        {
+          "label": "S3 Object Lock on the artifact bucket.",
+          "explanation": "That stops stored artifacts being changed; it does not stop a deployment from somewhere else."
+        },
+        {
+          "label": "An IAM policy requiring MFA for lambda:UpdateFunctionCode.",
+          "explanation": "This strengthens who may deploy, not what may be deployed."
+        },
+        {
+          "label": "An AWS Signer signing profile used by the pipeline, and a Lambda code signing configuration on the functions with the untrusted-artifact policy set to Enforce.",
+          "explanation": "Correct. Lambda checks the signature on each deployment against the allowed signing profiles and, in Enforce mode, blocks packages that are unsigned, tampered with or signed by another profile."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "Integrity of **what is deployed** → **AWS Signer + Lambda code signing configuration (Enforce)**. Warn mode only logs."
+    },
+    {
+      "id": "scs-drill-5.2.3-noncurrent-versions",
+      "domainId": "scs-domain-5",
+      "labId": "scs-lab-5.2-transit-tls-masking-lifecycle",
+      "labNumber": "5.2",
+      "topic": "Skill 5.2.3 — A Versioned Bucket Whose Cost Keeps Growing",
+      "isDiagnosticTrap": true,
+      "prompt": "A versioned bucket holds daily exports that are overwritten under the same keys. Storage cost rises every month although the number of keys is constant. Policy says old copies are needed for 30 days only. What should be configured?",
+      "options": [
+        {
+          "label": "A lifecycle rule that expires noncurrent versions after 30 days and aborts incomplete multipart uploads.",
+          "explanation": "Correct. Each overwrite leaves the old data as a noncurrent version that is billed until removed. Noncurrent version expiration removes them on schedule; abandoned multipart parts are another hidden cost."
+        },
+        {
+          "label": "A lifecycle rule that expires current versions after 30 days.",
+          "explanation": "That would add delete markers to live data and still leave old versions in place."
+        },
+        {
+          "label": "Suspending versioning.",
+          "explanation": "Existing versions remain, and the protection against overwrites is lost."
+        },
+        {
+          "label": "Moving the bucket to S3 Intelligent-Tiering.",
+          "explanation": "Old versions would still be stored and billed."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "In versioned buckets, lifecycle has **two halves**: current versions and **noncurrent versions**. Unbounded noncurrent versions are the usual cost surprise."
+    },
+    {
+      "id": "scs-drill-5.2.4-backup-ransomware",
+      "domainId": "scs-domain-5",
+      "labId": "scs-lab-5.2-transit-tls-masking-lifecycle",
+      "labNumber": "5.2",
+      "topic": "Skill 5.2.4 — Backups an Attacker with Admin Rights Cannot Destroy",
+      "isDiagnosticTrap": true,
+      "prompt": "A company's threat model assumes an attacker gains administrator access to the production account. Backups must survive that, and it must be impossible to shorten their retention. Which design fits?",
+      "options": [
+        {
+          "label": "Keep backups in the production account and deny backup:DeleteRecoveryPoint with an IAM policy.",
+          "explanation": "An administrator of that account can change the IAM policy."
+        },
+        {
+          "label": "Copy backups to a vault in a separate, tightly restricted account and apply AWS Backup Vault Lock in compliance mode there.",
+          "explanation": "Correct. A cross-account copy puts backups beyond the compromised account's administrators, and a compliance-mode lock means nobody can delete recovery points or reduce retention."
+        },
+        {
+          "label": "Enable versioning on the buckets that hold exports.",
+          "explanation": "Versions can be deleted by an administrator, and this covers only S3."
+        },
+        {
+          "label": "Use a governance-mode vault lock in the production account.",
+          "explanation": "Governance mode can be removed by a principal with sufficient permissions."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Ransomware-resilient backups = **separate account** (or logically air-gapped vault) + **compliance-mode Vault Lock** + tested restores."
+    },
+    {
+      "id": "scs-drill-5.2.4-cross-account-encrypted-copy",
+      "domainId": "scs-domain-5",
+      "topic": "Skill 5.2.4 — A Cross-Account Backup Copy That Fails",
+      "isDiagnosticTrap": true,
+      "prompt": "A backup plan copies Amazon RDS snapshots to a vault in a central backup account. Copies fail for databases encrypted with the AWS managed key aws/rds, and succeed for one database that uses a customer managed key. Why?",
+      "options": [
+        {
+          "label": "Cross-account copy is not supported for Amazon RDS.",
+          "explanation": "It is supported."
+        },
+        {
+          "label": "The destination vault needs versioning enabled.",
+          "explanation": "Backup vaults have no versioning setting."
+        },
+        {
+          "label": "AWS managed keys cannot be shared with other accounts; the databases must use a customer managed key whose policy allows the copy.",
+          "explanation": "Correct. The key policy of an AWS managed key cannot be edited, so another account can never use it. Cross-account copies of encrypted resources need a customer managed key."
+        },
+        {
+          "label": "The snapshots are too large to copy.",
+          "explanation": "Size is not the cause; the pattern follows the key type."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Anything encrypted with an **AWS managed key** (aws/rds, aws/ebs, aws/secretsmanager) **cannot cross accounts**. Plan for customer managed keys from the start."
+    },
+    {
+      "id": "scs-drill-5.2.4-s3-replication-kms",
+      "domainId": "scs-domain-5",
+      "topic": "Skill 5.2.4 — Replication That Skips Encrypted Objects",
+      "isDiagnosticTrap": true,
+      "prompt": "S3 Cross-Region Replication is configured on a versioned bucket. Objects encrypted with SSE-S3 replicate; objects encrypted with SSE-KMS do not, and no error reaches the uploader. What must be added?",
+      "options": [
+        {
+          "label": "Enable versioning on the destination bucket.",
+          "explanation": "Versioning on both buckets is a precondition already met, since other objects replicate."
+        },
+        {
+          "label": "Enable S3 Transfer Acceleration.",
+          "explanation": "That speeds up client uploads; it is unrelated."
+        },
+        {
+          "label": "Switch the source objects to SSE-C.",
+          "explanation": "Objects encrypted with customer-provided keys bring their own restrictions and remove KMS control."
+        },
+        {
+          "label": "Select replication of KMS-encrypted objects in the rule, name the destination key, and give the replication role kms:Decrypt on the source key and kms:Encrypt on the destination key.",
+          "explanation": "Correct. Replication of SSE-KMS objects is opt-in, and the replication role needs to use both keys. KMS keys are regional, so a destination key must be chosen."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "S3 replication + SSE-KMS needs three things: the **opt-in** for KMS objects, a **destination key**, and **role permissions on both keys**."
+    },
+    {
+      "id": "scs-drill-5.3.1-alternating-users",
+      "domainId": "scs-domain-5",
+      "labId": "scs-lab-6.1-config-governance-compliance",
+      "labNumber": "6.1",
+      "topic": "Skill 5.3.1 — Brief Login Failures at Every Rotation",
+      "isDiagnosticTrap": true,
+      "prompt": "An application holds a pool of database connections and fetches its password from Secrets Manager. Each time the secret rotates, some requests fail for a few seconds until the pool refreshes. The team wants rotation with no such gap. Which strategy fits?",
+      "options": [
+        {
+          "label": "The alternating users rotation strategy, which keeps two database users and switches between them.",
+          "explanation": "Correct. The function updates the user that is not in use and then moves AWSCURRENT to it, so the credentials the application already holds stay valid until the next rotation."
+        },
+        {
+          "label": "Rotating less often.",
+          "explanation": "The failure still happens at each rotation."
+        },
+        {
+          "label": "The single user strategy with a shorter rotation window.",
+          "explanation": "Single user rotation changes the password of the user in use, which is the cause of the gap."
+        },
+        {
+          "label": "Storing the password in Parameter Store instead.",
+          "explanation": "Parameter Store has no built-in rotation."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "**Single user** rotation: simple, brief risk of failed logins. **Alternating users**: two users, a superuser secret, no gap."
+    },
+    {
+      "id": "scs-drill-5.3.1-rotation-lambda-network",
+      "domainId": "scs-domain-5",
+      "topic": "Skill 5.3.1 — A Rotation That Times Out",
+      "isDiagnosticTrap": true,
+      "prompt": "Rotation is enabled for a secret holding credentials for a database in private subnets. The rotation Lambda function runs in the same VPC and reaches the database, but every rotation fails with a timeout. The subnets have no NAT gateway. What is missing?",
+      "options": [
+        {
+          "label": "A longer rotation schedule.",
+          "explanation": "The schedule does not affect connectivity."
+        },
+        {
+          "label": "A network path from the function to Secrets Manager, such as an interface VPC endpoint for Secrets Manager.",
+          "explanation": "Correct. The function must call Secrets Manager to read and write versions as well as connect to the database. In subnets with no internet path, that needs an endpoint (or a NAT gateway)."
+        },
+        {
+          "label": "The AWSPENDING label must be created by hand first.",
+          "explanation": "The function creates that label during rotation."
+        },
+        {
+          "label": "The database must be publicly accessible.",
+          "explanation": "The function already reaches the database."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "A rotation function needs **two** paths: to the **database** and to the **Secrets Manager endpoint**. Timeouts usually mean one is missing."
+    },
+    {
+      "id": "scs-drill-5.3.1-cross-account-secret",
+      "domainId": "scs-domain-5",
+      "labId": "scs-lab-6.1-config-governance-compliance",
+      "labNumber": "6.1",
+      "topic": "Skill 5.3.1 — A Secret Another Account Cannot Read",
+      "isDiagnosticTrap": true,
+      "prompt": "Account A stores a secret that a role in account B must read. The secret's resource policy allows the role, and the role's IAM policy allows secretsmanager:GetSecretValue on the secret's ARN. The call fails with an access denied error mentioning KMS. What is the cause?",
+      "options": [
+        {
+          "label": "Secrets Manager does not support cross-account access.",
+          "explanation": "It does, through resource policies."
+        },
+        {
+          "label": "The role must be assumed with an external ID.",
+          "explanation": "External IDs relate to assuming roles, not to reading secrets."
+        },
+        {
+          "label": "The secret is encrypted with the AWS managed key aws/secretsmanager, which cannot be used from another account.",
+          "explanation": "Correct. Reading a secret also needs kms:Decrypt on its key. The secret must be encrypted with a customer managed key whose policy allows account B, and the role needs permission for that key."
+        },
+        {
+          "label": "The secret needs to be replicated to account B.",
+          "explanation": "Replication is between Regions, not accounts."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Cross-account secret = **three** allows: the secret's resource policy, the caller's IAM policy, and a **customer managed KMS key** policy."
+    },
+    {
+      "id": "scs-drill-5.3.1-rds-managed-password",
+      "domainId": "scs-domain-5",
+      "topic": "Skill 5.3.1 — Least Effort for a Rotating Master Password",
+      "isDiagnosticTrap": true,
+      "prompt": "A team launching new Amazon Aurora clusters wants the master user password never to be seen by a person, stored in Secrets Manager and rotated automatically, with as little to build as possible. Which option fits?",
+      "options": [
+        {
+          "label": "Write a custom rotation Lambda function for each cluster.",
+          "explanation": "This works but is the most to build and maintain."
+        },
+        {
+          "label": "Store the password as a SecureString parameter and rotate it with a scheduled script.",
+          "explanation": "More to build, and Parameter Store has no native rotation."
+        },
+        {
+          "label": "Use IAM database authentication for the master user.",
+          "explanation": "IAM authentication suits application users; the master user still has a password."
+        },
+        {
+          "label": "Have Amazon RDS manage the master user password in Secrets Manager.",
+          "explanation": "Correct. With this option RDS generates the password, creates and owns the secret, and rotates it on a schedule, with no rotation function to write."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "For RDS and Aurora master credentials, **RDS-managed secrets** are the least-effort answer. Custom rotation functions are for everything else."
+    },
+    {
+      "id": "scs-drill-5.3.2-imported-expiry",
+      "domainId": "scs-domain-5",
+      "labId": "scs-lab-5.1-kms-grants-and-key-policy",
+      "labNumber": "5.1",
+      "topic": "Skill 5.3.2 — Decryption Stops Working One Morning",
+      "isDiagnosticTrap": true,
+      "prompt": "Applications fail with KMSInvalidStateException on a key that has worked for a year. The key's origin is EXTERNAL and its state is now PendingImport. Nobody changed the key. What happened and what restores service?",
+      "options": [
+        {
+          "label": "The imported key material reached its expiry date and was deleted; re-import the same key material.",
+          "explanation": "Correct. Imported material can carry an expiry; when it passes, KMS deletes the material and the key is unusable until the identical material is imported again. An alarm on SecondsUntilKeyMaterialExpiration would have warned in advance."
+        },
+        {
+          "label": "Automatic rotation replaced the material; enable the previous version.",
+          "explanation": "KMS does not automatically rotate imported key material."
+        },
+        {
+          "label": "The key was scheduled for deletion; cancel the deletion.",
+          "explanation": "A key pending deletion shows the state PendingDeletion."
+        },
+        {
+          "label": "The key policy expired; attach a new policy.",
+          "explanation": "Key policies do not expire."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "EXTERNAL key in **PendingImport** = material expired or deleted. Fix: **re-import the same material**. Prevent: alarm on **SecondsUntilKeyMaterialExpiration**."
+    },
+    {
+      "id": "scs-drill-5.3.2-imported-rotation-alias",
+      "domainId": "scs-domain-5",
+      "topic": "Skill 5.3.2 — Rotating a Key That KMS Will Not Rotate for You",
+      "isDiagnosticTrap": true,
+      "prompt": "A compliance rule requires yearly rotation of a key with imported material. Enabling automatic rotation fails. Many applications use the key, and data already encrypted must stay readable. Which approach causes the least change to applications?",
+      "options": [
+        {
+          "label": "Delete the old material and import new material into the same key.",
+          "explanation": "A key accepts only the material originally associated with it this way, and replacing it would orphan existing ciphertext."
+        },
+        {
+          "label": "Have applications refer to an alias; create a new key, import new material, point the alias at it, and keep the old key enabled for decryption.",
+          "explanation": "Correct. Encrypt calls follow the alias to the new key. Symmetric ciphertext records which key made it, so decrypt calls still find the old key as long as it exists and is allowed."
+        },
+        {
+          "label": "Disable the old key as soon as the new one exists.",
+          "explanation": "Existing data could no longer be decrypted."
+        },
+        {
+          "label": "Hard-code the new key ID in every application.",
+          "explanation": "This works but is the most change, repeated every year."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Manual rotation = **new key + move the alias**, old key kept for decrypt. Imported material is never rotated automatically by KMS."
+    },
+    {
+      "id": "scs-drill-5.3.3-ciphertext-portability",
+      "domainId": "scs-domain-5",
+      "topic": "Skill 5.3.3 — Decrypting Outside AWS with Your Own Copy of the Key",
+      "isDiagnosticTrap": true,
+      "prompt": "A team imports its own 256-bit key into KMS and encrypts files with the KMS Encrypt API. Later it wants to decrypt those files on premises using its own copy of the same key material, without calling AWS. Will this work?",
+      "options": [
+        {
+          "label": "Yes. Any AES-256-GCM implementation can decrypt it with the same key.",
+          "explanation": "KMS ciphertext includes KMS metadata and a derivation that standard tools do not reproduce."
+        },
+        {
+          "label": "Yes, if the same encryption context is supplied.",
+          "explanation": "Encryption context is checked by KMS; it does not make the format portable."
+        },
+        {
+          "label": "No. Ciphertext produced by a symmetric KMS key is in a KMS-specific format and can be decrypted only by KMS, even though the team holds the key material.",
+          "explanation": "Correct. Importing material controls the key's origin and lets you remove it; it does not make KMS ciphertext portable. For portability, encrypt with a library you control and use KMS only to wrap data keys, or use an asymmetric key's public key."
+        },
+        {
+          "label": "Only for files smaller than 4 KB.",
+          "explanation": "The 4 KB limit is on what Encrypt accepts, not on portability."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Imported material gives **control of origin, expiry and deletion**. It does **not** give portable ciphertext or automatic rotation, and durability becomes your job."
+    },
+    {
+      "id": "scs-drill-5.3.4-logs-unmask",
+      "domainId": "scs-domain-5",
+      "labId": "scs-lab-5.2-transit-tls-masking-lifecycle",
+      "labNumber": "5.2",
+      "topic": "Skill 5.3.4 — Who Can Still See the Masked Values",
+      "isDiagnosticTrap": true,
+      "prompt": "A CloudWatch Logs data protection policy masks email addresses in a log group. A fraud analyst needs the real values for an investigation, and the team also notices that events from last month are not masked. Which statement is correct?",
+      "options": [
+        {
+          "label": "The original values are destroyed, so nobody can see them.",
+          "explanation": "Masking is applied when data is read; authorised principals can unmask."
+        },
+        {
+          "label": "Any user with logs:GetLogEvents sees the real values.",
+          "explanation": "Without logs:Unmask the values stay masked."
+        },
+        {
+          "label": "Re-attaching the policy masks older events.",
+          "explanation": "Earlier events are not reprocessed."
+        },
+        {
+          "label": "Grant the analyst logs:Unmask; and masking applies only to events ingested after the policy was attached.",
+          "explanation": "Correct. Masked data is shown in clear only to principals with the logs:Unmask permission who ask for it. The policy does not go back over events already stored."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "CloudWatch Logs masking: **logs:Unmask** to see through it; applies **from attachment onward**; findings appear as a metric and can go to an audit destination."
+    },
+    {
+      "id": "scs-drill-5.3.4-sns-operations",
+      "domainId": "scs-domain-5",
+      "labId": "scs-lab-5.2-transit-tls-masking-lifecycle",
+      "labNumber": "5.2",
+      "topic": "Skill 5.3.4 — Subscribers That Should Not Receive Personal Data",
+      "isDiagnosticTrap": true,
+      "prompt": "A topic carries order events that include customer email addresses. Internal subscribers need the full message. One external analytics subscriber must receive the events with the addresses hidden. Publishers must not be affected. What should be configured?",
+      "options": [
+        {
+          "label": "A message data protection policy with an outbound Deidentify statement that applies to the analytics subscriber's principal.",
+          "explanation": "Correct. Outbound statements act at delivery and can name principals, so one subscriber receives masked or redacted content while others get the original."
+        },
+        {
+          "label": "An inbound Deny statement for email addresses.",
+          "explanation": "That rejects the publishers' messages for everyone."
+        },
+        {
+          "label": "An Audit statement.",
+          "explanation": "Audit records findings and delivers the message unchanged."
+        },
+        {
+          "label": "A subscription filter policy on the email attribute.",
+          "explanation": "Filter policies choose which messages are delivered; they do not alter message content."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "SNS data protection: **Audit** (report), **Deidentify** (mask or redact), **Deny** (block), each **inbound or outbound** and per principal."
+    },
+    {
+      "id": "scs-drill-5.3.5-multi-region-key",
+      "domainId": "scs-domain-5",
+      "labId": "scs-lab-5.1-kms-grants-and-key-policy",
+      "labNumber": "5.1",
+      "topic": "Skill 5.3.5 — Client-Side Encrypted Items in a Global Table",
+      "isDiagnosticTrap": true,
+      "prompt": "An application encrypts fields on the client before writing to a DynamoDB global table in two Regions. During a regional outage the surviving Region could read the items but could not decrypt them. Which key design avoids this?",
+      "options": [
+        {
+          "label": "Two independent single-Region keys with the same alias name.",
+          "explanation": "An alias name does not make key material the same; ciphertext from one key cannot be decrypted by the other."
+        },
+        {
+          "label": "A multi-Region KMS key with a replica in the second Region.",
+          "explanation": "Correct. Replicas share key material and key ID with the primary, so data encrypted under the key in one Region can be decrypted locally in the other with no dependency on the failed Region."
+        },
+        {
+          "label": "One single-Region key called across Regions.",
+          "explanation": "That is exactly the dependency that failed."
+        },
+        {
+          "label": "An AWS managed key.",
+          "explanation": "AWS managed keys are regional and cannot be replicated."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Data that must be decrypted **in more than one Region** → **multi-Region keys**. Each replica still has its **own policy and grants** to manage."
+    },
+    {
+      "id": "scs-drill-5.3.5-acm-region",
+      "domainId": "scs-domain-5",
+      "topic": "Skill 5.3.5 — A Certificate CloudFront Cannot See",
+      "isDiagnosticTrap": true,
+      "prompt": "A team requests a public certificate in AWS Certificate Manager in eu-west-1, where its load balancer runs, and attaches it there. When configuring a CloudFront distribution for the same domain, the certificate does not appear in the list. Why?",
+      "options": [
+        {
+          "label": "CloudFront accepts only imported certificates.",
+          "explanation": "It accepts ACM-issued public certificates."
+        },
+        {
+          "label": "The certificate must first be exported to a file.",
+          "explanation": "Public ACM certificates used with integrated services do not need exporting."
+        },
+        {
+          "label": "ACM certificates are regional, and CloudFront uses only certificates held in us-east-1.",
+          "explanation": "Correct. Request or import a certificate for the domain in us-east-1 for CloudFront, and keep the eu-west-1 certificate for the regional load balancer."
+        },
+        {
+          "label": "DNS validation has not finished.",
+          "explanation": "The certificate is already issued and in use on the load balancer."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "ACM is **regional**. CloudFront → certificate in **us-east-1**. Regional services → certificate in **their own Region**."
+    },
+    {
+      "id": "scs-drill-5.3.5-private-ca-sharing",
+      "domainId": "scs-domain-5",
+      "topic": "Skill 5.3.5 — Internal Certificates for Many Accounts",
+      "isDiagnosticTrap": true,
+      "prompt": "Fifty accounts in an organization need TLS certificates for internal service names that are not publicly resolvable, issued from one company-controlled hierarchy, with automatic renewal where services support it. Which design fits?",
+      "options": [
+        {
+          "label": "Public ACM certificates with DNS validation.",
+          "explanation": "Public certificate authorities validate public domains; internal names cannot be validated."
+        },
+        {
+          "label": "A self-signed certificate copied to every service.",
+          "explanation": "No central control, no revocation, no managed renewal."
+        },
+        {
+          "label": "One private CA per account.",
+          "explanation": "Fifty unrelated hierarchies, fifty trust anchors to distribute, and high cost."
+        },
+        {
+          "label": "An AWS Private CA subordinate CA in a security account, shared through AWS RAM, with accounts requesting private certificates through ACM; the root CA kept separate and used rarely.",
+          "explanation": "Correct. Public ACM certificates cannot be issued for private names. A shared subordinate CA lets each account's ACM issue and renew private certificates, while the root stays protected."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "Internal names → **AWS Private CA**. Many accounts → **share the subordinate CA with RAM**. Protect the **root**, issue from **subordinates**."
     },
     {
       "id": "scs-drill-6.1.2-control-tower-controls",
