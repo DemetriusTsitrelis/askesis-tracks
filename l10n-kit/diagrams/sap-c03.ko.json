@@ -1,0 +1,510 @@
+{
+  "lab-0-2-aws-org-foundation": {
+    "diagram": "┌──────────────────────────────────────────────────────────┐\n│                 AWS Organization (Root)                  │\n│   Management Account (Billing, IAM Identity Center,      │\n│   AWS Budgets $15-$50 Cap, CloudTrail Org Trail)         │\n└───────────────────────────┬──────────────────────────────┘\n                            │\n                            v\n                  ┌───────────────────┐\n                  │   OU: Sandbox     │ <-- SCP: Allow only us-east-1, us-west-2\n                  └─────────┬─────────┘          & Deny Root User actions\n                            │\n                            v\n                  ┌───────────────────┐\n                  │  sap-c03-sandbox  │ <-- Short-lived SSO credentials\n                  │  (Lab Account)    │     (aws sso login --profile sap-lab)\n                  └───────────────────┘",
+    "labels": [
+      "AWS Organization (루트)",
+      "관리 계정 (결제, IAM Identity Center,",
+      "AWS Budgets $15-$50 한도, CloudTrail 조직 추적)",
+      "OU: Sandbox",
+      "SCP: us-east-1, us-west-2만 허용",
+      "& 루트 사용자 작업 거부",
+      "sap-c03-sandbox",
+      "단기 SSO 자격 증명",
+      "(랩 계정)",
+      "(aws sso login --profile sap-lab)"
+    ]
+  },
+  "lab-1-1-event-driven-fifo": {
+    "diagram": "┌───────────────┐   PutEvents    ┌─────────────────────┐   Rule: OrderPlaced\n│ Order Service │ ─────────────> │ EventBridge Bus     │ ───────────────────────┐\n└───────────────┘                │ (sap-c03-orders)    │                        │\n                                 └─────────────────────┘                        v\n                                                                ┌──────────────────────────────┐\n                                                                │ SQS FIFO Queue (.fifo)       │\n                                                                │ MessageGroupId + Dedupe      │\n                                                                └──────────────┬───────────────┘\n                                                                               │ maxReceiveCount=3\n                                                                               v\n                                                                ┌──────────────────────────────┐\n                                                                │ SQS FIFO Dead-Letter Queue   │\n                                                                └──────────────────────────────┘",
+    "labels": [
+      "PutEvents",
+      "규칙: OrderPlaced",
+      "주문 서비스",
+      "EventBridge 버스",
+      "(sap-c03-orders)",
+      "SQS FIFO 대기열 (.fifo)",
+      "MessageGroupId + 중복 제거",
+      "maxReceiveCount=3",
+      "SQS FIFO DLQ"
+    ]
+  },
+  "lab-1-2-vpc-segmentation-endpoints": {
+    "diagram": "┌─────────────────────── VPC (10.30.0.0/16) ───────────────────────┐\n│  ┌───────────────────────┐       ┌─────────────────────────────┐ │\n│  │ Public Subnet         │       │ Private App Subnet          │ │\n│  │ 10.30.1.0/24          │       │ 10.30.10.0/24               │ │\n│  │ Route: 0.0.0.0/0->IGW │       │ Route: pl-s3 -> S3 Gateway  │ │\n│  └───────────────────────┘       └──────────────┬──────────────┘ │\n└─────────────────────────────────────────────────┼────────────────┘\n                                                  v (Free private path!)\n                                           [ Amazon S3 ]",
+    "labels": [
+      "VPC (10.30.0.0/16)",
+      "퍼블릭 서브넷",
+      "프라이빗 앱 서브넷",
+      "10.30.1.0/24",
+      "10.30.10.0/24",
+      "경로: 0.0.0.0/0->IGW",
+      "경로: pl-s3 -> S3 게이트웨이",
+      "(무료 프라이빗 경로!)",
+      "[ Amazon S3 ]"
+    ]
+  },
+  "lab-1-3-bedrock-guardrails": {
+    "diagram": "┌────────────┐   Converse API   ┌───────────────────────┐   Filtered    ┌───────────────────┐\n│ Client App │ ───────────────> │ Amazon Bedrock        │ ────────────> │ Foundation Model  │\n└────────────┘                  │ + Guardrail (PII/Topic│ <──────────── │ (Claude / Nova)   │\n                                │   filtering & audit)  │               └───────────────────┘\n                                └───────────────────────┘",
+    "labels": [
+      "Converse API",
+      "필터링됨",
+      "클라이언트 앱",
+      "Amazon Bedrock",
+      "파운데이션 모델",
+      "Guardrail (PII/주제",
+      "(Claude / Nova)",
+      "필터링 & 감사)"
+    ]
+  },
+  "lab-1.4-serverless-api-step-functions": {
+    "diagram": "┌────────────────┐     ┌────────────────┐     ┌──────────────────────┐     ┌─────────────┐\n│  API Gateway   │────>│   AWS Lambda   │────>│  AWS Step Functions  │────>│  Amazon SNS │\n│  (HTTP / REST) │     │ (Order Intake) │     │ (Validate -> Notify) │     │  (Fan-out)  │\n└────────────────┘     └────────────────┘     └──────────────────────┘     └─────────────┘",
+    "labels": [
+      "API Gateway",
+      "AWS Lambda",
+      "AWS Step Functions",
+      "Amazon SNS",
+      "(HTTP / REST)",
+      "(주문 접수)",
+      "(검증 -> 알림)",
+      "(팬아웃)"
+    ]
+  },
+  "lab-1.5-containers-ecs-fargate-alb": {
+    "diagram": "┌─────────────┐     ┌─────────────────────────┐     ┌───────────────────────────────┐\n│  Amazon ECR │────>│  ECS Fargate Cluster    │<───>│  Application Auto Scaling     │\n│ (Scan+Immut)│     │  (awsvpc Task Defs)     │     │  (Target Tracking CPU / ALB)  │\n└─────────────┘     └─────────────────────────┘     └───────────────────────────────┘",
+    "labels": [
+      "Amazon ECR",
+      "ECS Fargate 클러스터",
+      "Application Auto Scaling",
+      "(스캔+불변)",
+      "(awsvpc 태스크 정의)",
+      "(대상 추적 CPU / ALB)"
+    ]
+  },
+  "lab-1.6-genai-rag-bedrock-sagemaker": {
+    "diagram": "┌──────────────────┐     ┌───────────────────────────┐     ┌──────────────────────────┐\n│  S3 Doc Corpus   │────>│  Bedrock Knowledge Base   │────>│  Foundation Model /      │\n│  (Versioned+KMS) │     │  (Embeddings + Vector DB) │     │  SageMaker AI Endpoint   │\n└──────────────────┘     └───────────────────────────┘     └──────────────────────────┘",
+    "labels": [
+      "S3 문서 코퍼스",
+      "Bedrock Knowledge Base",
+      "파운데이션 모델 /",
+      "(버전 관리+KMS)",
+      "(임베딩 + 벡터 DB)",
+      "SageMaker AI 엔드포인트"
+    ]
+  },
+  "lab-1.7-hybrid-connectivity-tgw-datasync": {
+    "diagram": "┌────────────────────┐      ┌────────────────────────┐      ┌────────────────────────┐\n│  On-Premises DC    │      │  AWS Transit Gateway   │      │  Spoke VPCs (Prod/Dev) │\n│ (DX + VPN Failover)│─────>│ (Isolated Route Tables)│─────>│  & AWS Cloud WAN       │\n└────────────────────┘      └────────────────────────┘      └────────────────────────┘",
+    "labels": [
+      "온프레미스 DC",
+      "AWS Transit Gateway",
+      "스포크 VPC (Prod/Dev)",
+      "(DX + VPN 장애 조치)",
+      "(격리된 라우팅 테이블)",
+      "& AWS Cloud WAN"
+    ]
+  },
+  "lab-1.8-advanced-networking-privatelink-lattice-cloudfront": {
+    "diagram": "┌──────────────────┐     ┌─────────────────────────┐     ┌─────────────────────────┐\n│  Global Users    │────>│ CloudFront (OAC) /      │────>│ Private S3 Origin /     │\n│                  │     │ AWS Global Accelerator  │     │ VPC Lattice Service Net │\n└──────────────────┘     └─────────────────────────┘     └─────────────────────────┘",
+    "labels": [
+      "글로벌 사용자",
+      "CloudFront (OAC) /",
+      "프라이빗 S3 오리진 /",
+      "AWS Global Accelerator",
+      "VPC Lattice 서비스 네트워크"
+    ]
+  },
+  "lab-1.9-data-analytics-kinesis-glue-athena": {
+    "diagram": "┌────────────────────┐     ┌──────────────────┐     ┌────────────────────┐     ┌───────────────┐\n│  Kinesis Data      │────>│  S3 Data Lake    │<───>│  AWS Glue Catalog  │<───>│ Amazon Athena │\n│  Streams (OnDemand)│     │ (JSON / Parquet) │     │  & Lake Formation  │     │ (Serverless)  │\n└────────────────────┘     └──────────────────┘     └────────────────────┘     └───────────────┘",
+    "labels": [
+      "Kinesis Data",
+      "S3 데이터 레이크",
+      "AWS Glue Catalog",
+      "Amazon Athena",
+      "Streams (온디맨드)",
+      "(JSON / Parquet)",
+      "& Lake Formation",
+      "(서버리스)"
+    ]
+  },
+  "lab-1.10-domain1-capstone-order-platform": {
+    "diagram": "┌───────────────┐   ┌──────────────┐   ┌────────────────────┐   ┌───────────────────────────┐\n│ Global Users  │──>│ Global Accel │──>│ API GW + WebSocket │──>│ Step Functions + SQS FIFO │\n│ (2 Regions)   │   │ + CloudFront │   │ + DynamoDB Global  │   │ -> EventBridge Fan-Out    │\n└───────────────┘   └──────────────┘   └─────────┬──────────┘   └─────────────┬─────────────┘\n                                                 │ DAX Cache                  │ Bedrock RAG\n┌───────────────┐   ┌──────────────┐   ┌─────────v──────────┐   ┌─────────────v─────────────┐\n│ On-Prem WMS   │<─>│ DX + VPN +   │<─>│ Transit Gateway +  │<─>│ S3 + Iceberg + Glue +     │\n│ (R53 Resolver)│   │ API Facade   │   │ Network Firewall   │   │ Athena / Lake Formation   │\n└───────────────┘   └──────────────┘   └────────────────────┘   └───────────────────────────┘",
+    "labels": [
+      "글로벌 사용자",
+      "Global Accel",
+      "API GW + WebSocket",
+      "Step Functions + SQS FIFO",
+      "(2개 리전)",
+      "CloudFront",
+      "DynamoDB 글로벌",
+      "EventBridge 팬아웃",
+      "DAX 캐시",
+      "Bedrock RAG",
+      "온프레미스 WMS",
+      "DX + VPN",
+      "Transit Gateway",
+      "S3 + Iceberg + Glue",
+      "(R53 Resolver)",
+      "API 파사드",
+      "Network Firewall",
+      "Athena / Lake Formation"
+    ]
+  },
+  "lab-2-1-iam-boundaries-abac": {
+    "diagram": "┌────────────────────┐    Permissions Boundary (Max: S3 + CloudWatch)\n│ Delegated Role     │ ─── Effective Permissions = Identity Policy & Boundary\n│ (sap-c03-dev-role) │ ─── ABAC Condition: ResourceTag/Env == PrincipalTag/Env\n└────────────────────┘",
+    "labels": [
+      "권한 경계 (최대: S3 + CloudWatch)",
+      "위임된 역할",
+      "유효 권한 = ID 정책 & 경계",
+      "(sap-c03-dev-role)",
+      "ABAC 조건: ResourceTag/Env == PrincipalTag/Env"
+    ]
+  },
+  "lab-2-2-kms-cmk-rotation": {
+    "diagram": "┌─────────────┐  GenerateDataKey   ┌─────────────────────────────┐\n│ Application │ ─────────────────> │ KMS CMK (alias/sap-c03-cmk) │\n│             │ <- Plaintext DEK   │ Auto-Rotation: Enabled      │\n│ Encrypts    │    + Encrypted DEK └─────────────────────────────┘\n│ Data Local  │ ──> Store Ciphertext + Encrypted DEK in S3/DDB\n└─────────────┘",
+    "labels": [
+      "GenerateDataKey",
+      "애플리케이션",
+      "KMS CMK (alias/sap-c03-cmk)",
+      "일반 텍스트 DEK",
+      "자동 교체: 활성화",
+      "데이터를",
+      "암호화된 DEK",
+      "로컬 암호화",
+      "암호문 + 암호화된 DEK를 S3/DDB에 저장"
+    ]
+  },
+  "lab-2.3-cognito-verified-permissions": {
+    "diagram": "┌──────────────────┐     ┌─────────────────────────┐     ┌──────────────────────────┐\n│  App / Browser   │────>│  Amazon Cognito User    │────>│  Amazon Verified         │\n│  (OIDC / SAML)   │     │  Pool (JWT ID/Access)   │     │  Permissions (Cedar)     │\n└──────────────────┘     └─────────────────────────┘     └──────────────────────────┘",
+    "labels": [
+      "앱 / 브라우저",
+      "Amazon Cognito 사용자",
+      "Amazon Verified",
+      "(OIDC / SAML)",
+      "풀 (JWT ID/액세스)",
+      "Permissions (Cedar)"
+    ]
+  },
+  "lab-2.4-kms-mrk-acm-secrets": {
+    "diagram": "┌────────────────────────┐     ┌─────────────────────────┐     ┌─────────────────────────┐\n│  KMS Multi-Region Key  │────>│ Replica Key (us-west-2) │     │  AWS Certificate Mgr    │\n│  (mrk-* in us-east-1)  │     │ (Same Key ID & Material)│     │  (Auto-Renewed TLS)     │\n└────────────────────────┘     └─────────────────────────┘     └─────────────────────────┘",
+    "labels": [
+      "KMS 다중 리전 키",
+      "복제본 키 (us-west-2)",
+      "AWS Certificate Mgr",
+      "(us-east-1의 mrk-*)",
+      "(동일 키 ID & 구성 요소)",
+      "(자동 갱신 TLS)"
+    ]
+  },
+  "lab-2.5-governance-ram-config-quotas": {
+    "diagram": "┌────────────────────────┐     ┌─────────────────────────┐     ┌─────────────────────────┐\n│  Control Tower & SCPs  │────>│  AWS RAM Resource Share │────>│  AWS Config & Service   │\n│  (Preventive Guardrail)│     │  (Subnets/TGW/R53 Rules)│     │  Quotas (Detective)     │\n└────────────────────────┘     └─────────────────────────┘     └─────────────────────────┘",
+    "labels": [
+      "Control Tower & SCP",
+      "AWS RAM 리소스 공유",
+      "AWS Config & Service",
+      "(예방 가드레일)",
+      "(서브넷/TGW/R53 규칙)",
+      "Quotas (탐지)"
+    ]
+  },
+  "lab-2.6-security-waf-guardduty-cloudtrail": {
+    "diagram": "┌────────────────────┐     ┌─────────────────────────┐     ┌─────────────────────────┐\n│  AWS WAF + Shield  │────>│  CloudTrail & GuardDuty │────>│  Security Hub &         │\n│  (L7 + DDoS Edge)  │     │  + Amazon Inspector     │     │  Amazon Security Lake   │\n└────────────────────┘     └─────────────────────────┘     └─────────────────────────┘",
+    "labels": [
+      "AWS WAF + Shield",
+      "CloudTrail & GuardDuty",
+      "Security Hub &",
+      "(L7 + DDoS 엣지)",
+      "Amazon Inspector",
+      "Amazon Security Lake"
+    ]
+  },
+  "lab-2.7-responsible-ai-bedrock-security": {
+    "diagram": "┌──────────────────┐     ┌───────────────────────────────┐     ┌───────────────────────────┐\n│  User Prompt     │────>│  Bedrock Guardrail            │────>│  Model Invocation Logs    │\n│  (Prompt Inject) │     │ (Prompt Attack + Denied Topic)│     │  (S3 SSE-KMS + CloudWatch)│\n└──────────────────┘     └───────────────────────────────┘     └───────────────────────────┘",
+    "labels": [
+      "사용자 프롬프트",
+      "Bedrock Guardrail",
+      "모델 호출 로그",
+      "(프롬프트 인젝션)",
+      "(프롬프트 공격 + 거부된 주제)",
+      "(S3 SSE-KMS + CloudWatch)"
+    ]
+  },
+  "lab-2.8-domain2-capstone-healthcare-security": {
+    "diagram": "┌────────────────────┐   ┌───────────────────────┐   ┌─────────────────────────────────┐\n│ Workforce / Users  │──>│ IAM Identity Center   │   │ Shared Services Account         │\n│ + On-Prem (Roles   │   │ + Cognito User/Id Pool│   │ CloudTrail Org + Security Lake  │\n│   Anywhere X.509)  │   └───────────┬───────────┘   └────────────────┬────────────────┘\n└────────────────────┘               │                                │\n                         ┌───────────v───────────┐   ┌────────────────v────────────────┐\n                         │ Workload Account      │──>│ Data Account (Patient Records)  │\n                         │ Bedrock Guardrails +  │   │ KMS CMK (Auto-Rotate) + ACM TLS │\n                         │ AgentCore + Step Fn   │   │ SCP Region Lock + RCP Perimeter │\n                         └───────────────────────┘   └─────────────────────────────────┘",
+    "labels": [
+      "직원 / 사용자",
+      "IAM Identity Center",
+      "공유 서비스 계정",
+      "온프레미스 (Roles",
+      "Cognito 사용자/자격 증명 풀",
+      "CloudTrail 조직 + Security Lake",
+      "Anywhere X.509)",
+      "워크로드 계정",
+      "데이터 계정 (환자 기록)",
+      "Bedrock Guardrails",
+      "KMS CMK (자동 교체) + ACM TLS",
+      "AgentCore + Step Fn",
+      "SCP 리전 잠금 + RCP 경계"
+    ]
+  },
+  "lab-3-1-s3-lifecycle-dynamodb-cost": {
+    "diagram": "┌────────────────────────┐   Day 30   ┌──────────────────────┐   Day 90   ┌──────────────┐\n│ S3 Standard / Int-Tier │ ─────────> │ Glacier Instant Ret. │ ─────────> │ Deep Archive │\n│ + Abort MPU @ 7 days   │            └──────────────────────┘            └──────────────┘\n└────────────────────────┘\n┌────────────────────────┐\n│ DynamoDB (PAY_PER_REQ) │ ─── Auto-expire stale items at $0 write cost via DynamoDB TTL\n└────────────────────────┘",
+    "labels": [
+      "30일 후",
+      "90일 후",
+      "S3 Standard / Int-Tier",
+      "Glacier Instant Ret.",
+      "Deep Archive",
+      "7일 후 MPU 중단",
+      "DynamoDB (PAY_PER_REQ)",
+      "DynamoDB TTL로 오래된 항목 자동 만료(쓰기 비용 $0)"
+    ]
+  },
+  "lab-3.3-compute-pricing-graviton-optimizer": {
+    "diagram": "┌────────────────────┐     ┌─────────────────────────┐     ┌─────────────────────────┐\n│  Baseline Load     │────>│  Compute Savings Plans  │     │  AWS Compute Optimizer  │\n│  + Bursty / Batch  │────>│  + EC2 Spot (Graviton)  │<───>│  (Rightsizing Insights) │\n└────────────────────┘     └─────────────────────────┘     └─────────────────────────┘",
+    "labels": [
+      "기준 부하",
+      "Compute Savings Plans",
+      "AWS Compute Optimizer",
+      "급증 / 배치",
+      "EC2 스팟 (Graviton)",
+      "(적정 크기 조정 분석)"
+    ]
+  },
+  "lab-3.4-network-data-transfer-cost-opt": {
+    "diagram": "┌────────────────────┐     ┌──────────────────────────┐     ┌─────────────────────────┐\n│  Private Subnet    │────>│ S3/DDB Gateway Endpoint  │────>│  S3 / DynamoDB ($0/GB)  │\n│  (No NAT $0.045/GB)│     │ & CloudFront Cache Policy│     │  + Edge Offload (1TB)   │\n└────────────────────┘     └──────────────────────────┘     └─────────────────────────┘",
+    "labels": [
+      "프라이빗 서브넷",
+      "S3/DDB GW 엔드포인트",
+      "S3 / DynamoDB ($0/GB)",
+      "(NAT $0.045/GB 없음)",
+      "& CloudFront 캐시 정책",
+      "엣지 오프로드 (1TB)"
+    ]
+  },
+  "lab-3.5-finops-cost-explorer-categories-tags": {
+    "diagram": "┌────────────────────┐     ┌─────────────────────────┐     ┌─────────────────────────┐\n│  Tag Policies &    │────>│  Cost Categories &      │────>│  Cost Explorer &        │\n│  Cost Alloc Tags   │     │  AWS Budgets Alerts     │     │  CUR -> S3 -> Athena    │\n└────────────────────┘     └─────────────────────────┘     └─────────────────────────┘",
+    "labels": [
+      "태그 정책 &",
+      "비용 범주 &",
+      "Cost Explorer &",
+      "비용 할당 태그",
+      "AWS Budgets 알림",
+      "CUR -> S3 -> Athena"
+    ]
+  },
+  "lab-3.6-storage-ebs-gp3-dlm-efs": {
+    "diagram": "┌────────────────────┐     ┌─────────────────────────┐     ┌─────────────────────────┐\n│  EBS gp2 -> gp3    │────>│  Amazon DLM Policy      │     │  EFS Lifecycle (IA) &   │\n│ (-20% + 3000 IOPS) │     │ (Auto Snapshot + Prune) │     │  Aurora Serverless v2   │\n└────────────────────┘     └─────────────────────────┘     └─────────────────────────┘",
+    "labels": [
+      "EBS gp2 -> gp3",
+      "Amazon DLM 정책",
+      "EFS 수명 주기 (IA) &",
+      "(-20% + 3000 IOPS)",
+      "(자동 스냅샷 + 정리)",
+      "Aurora Serverless v2"
+    ]
+  },
+  "lab-3.7-domain3-capstone-cost-optimization": {
+    "diagram": "┌────────────────────┐   ┌─────────────────────────┐   ┌─────────────────────────────────┐\n│ Compute (Task 3.1) │   │ Data Transfer (Task 3.2)│   │ Visibility & Storage (3.3-3.4)  │\n│ Compute SP + Spot  │──>│ CloudFront Origin Shield│──>│ Tier Tags + Cost Anomaly Detect │\n│ Bedrock Batch Mode │   │ S3 Gateway VPCE + AZ-Opt│   │ S3 Int-Tier + Aurora IO + Logs  │\n└────────────────────┘   └─────────────────────────┘   └─────────────────────────────────┘",
+    "labels": [
+      "컴퓨팅 (태스크 3.1)",
+      "데이터 전송 (태스크 3.2)",
+      "가시성 & 스토리지 (3.3-3.4)",
+      "Compute SP + 스팟",
+      "CloudFront Origin Shield",
+      "티어 태그 + Cost Anomaly Detect",
+      "Bedrock 배치 모드",
+      "S3 GW VPCE + AZ 최적화",
+      "S3 Int-Tier + Aurora IO + 로그"
+    ]
+  },
+  "lab-4-1-s3-object-lock-ransomware": {
+    "diagram": "┌────────────────────────┐   PutObject    ┌──────────────────────────────────┐\n│ Backup Job / Workload  │ ─────────────> │ S3 Bucket (Object Lock Enabled)  │\n└────────────────────────┘                │ - Versioning: Required           │\n                                          │ - Governance Mode (7-day retain) │\n┌────────────────────────┐   Delete Obj   │ - Legal Hold: Blocks ALL deletes │\n│ Compromised Admin      │ ──── X ──────> └──────────────────────────────────┘\n└────────────────────────┘",
+    "labels": [
+      "PutObject",
+      "백업 작업 / 워크로드",
+      "S3 버킷 (객체 잠금 활성화)",
+      "버전 관리: 필수",
+      "거버넌스 모드 (7일 보존)",
+      "객체 삭제",
+      "법적 보존: 모든 삭제 차단",
+      "침해된 관리자",
+      "X"
+    ]
+  },
+  "lab-4-2-route53-failover-dr": {
+    "diagram": "                    ┌──────────────────────────────┐\n                    │  Route 53 Failover Record    │\n                    │  app.sapc03-dr.example.com   │\n                    └──────┬────────────────┬──────┘\n             PRIMARY (HC)  │                │  SECONDARY\n                           v                v\n               ┌───────────────────┐  ┌───────────────────┐\n               │ us-east-1 (Active)│  │ us-west-2 (DR)    │\n               └───────────────────┘  └───────────────────┘",
+    "labels": [
+      "Route 53 장애 조치 레코드",
+      "app.sapc03-dr.example.com",
+      "PRIMARY (HC)",
+      "SECONDARY",
+      "us-east-1 (액티브)",
+      "us-west-2 (DR)"
+    ]
+  },
+  "lab-4.3-migration-7rs-dms-datasync": {
+    "diagram": "┌────────────────────┐     ┌─────────────────────────┐     ┌─────────────────────────┐\n│  On-Premises Apps  │────>│  Transform MGN (Rehost) │────>│  Target VPC / S3 /      │\n│  & Legacy DBs      │────>│  AWS DMS + SCT (CDC)    │────>│  Aurora / DynamoDB      │\n└────────────────────┘     └─────────────────────────┘     └─────────────────────────┘",
+    "labels": [
+      "온프레미스 앱",
+      "Transform MGN (리호스팅)",
+      "대상 VPC / S3 /",
+      "& 레거시 DB",
+      "AWS DMS + SCT (CDC)",
+      "Aurora / DynamoDB"
+    ]
+  },
+  "lab-4.4-multi-region-dr-crr-global-tables": {
+    "diagram": "┌────────────────────────┐     ┌─────────────────────────┐     ┌─────────────────────────┐\n│  Primary (us-east-1)   │────>│  S3 CRR / DynamoDB      │────>│  DR Region (us-west-2)  │\n│  Versioned S3 / Global │     │  Global Tables / Aurora │     │  Low-RPO Replica        │\n└────────────────────────┘     └─────────────────────────┘     └─────────────────────────┘",
+    "labels": [
+      "기본 (us-east-1)",
+      "S3 CRR / DynamoDB",
+      "DR 리전 (us-west-2)",
+      "버전 관리 S3 / 글로벌",
+      "글로벌 테이블 / Aurora",
+      "낮은 RPO 복제본"
+    ]
+  },
+  "lab-4.5-aws-backup-vault-lock": {
+    "diagram": "┌────────────────────┐     ┌─────────────────────────┐     ┌─────────────────────────┐\n│  Tag-Based Backup  │────>│  AWS Backup Vault       │────>│  Cross-Region / Air-    │\n│  Plan (Backup=Yes) │     │  (WORM Vault Lock)      │     │  Gapped Copy Vault      │\n└────────────────────┘     └─────────────────────────┘     └─────────────────────────┘",
+    "labels": [
+      "태그 기반 백업",
+      "AWS Backup 볼트",
+      "교차 리전 / 에어",
+      "계획 (Backup=Yes)",
+      "(WORM Vault Lock)",
+      "갭 복사 볼트"
+    ]
+  },
+  "lab-4.6-chaos-engineering-fis-resilience-hub": {
+    "diagram": "┌────────────────────┐     ┌─────────────────────────┐     ┌─────────────────────────┐\n│  AWS FIS Experiment│────>│  Fault Action (AZ/API/  │────>│  CloudWatch Alarm Stop  │\n│  Template (Chaos)  │     │  EC2/RDS Failover)      │     │  Condition + Resilience │\n└────────────────────┘     └─────────────────────────┘     └─────────────────────────┘",
+    "labels": [
+      "AWS FIS 실험",
+      "장애 작업 (AZ/API/",
+      "CloudWatch 경보 중지",
+      "템플릿 (카오스)",
+      "EC2/RDS 장애 조치)",
+      "조건 + Resilience"
+    ]
+  },
+  "lab-4.7-domain4-capstone-migration-dr": {
+    "diagram": "┌────────────────────┐   ┌─────────────────────────┐   ┌─────────────────────────────────┐\n│ Migration (4.1)    │   │ DR: 30m RTO / 5m RPO    │   │ Continuity & Validation (4.3)   │\n│ MGN (Java VMs)     │──>│ Warm Standby + Aurora   │──>│ AWS Backup Vault Lock (Comply)  │\n│ SCT+DMS + Mainframe│   │ Global DB + ARC Routing │   │ FIS AZ Experiment + Stop Alarm  │\n└────────────────────┘   └─────────────────────────┘   └─────────────────────────────────┘",
+    "labels": [
+      "마이그레이션 (4.1)",
+      "DR: RTO 30분 / RPO 5분",
+      "연속성 & 검증 (4.3)",
+      "MGN (Java VM)",
+      "웜 스탠바이 + Aurora",
+      "AWS Backup Vault Lock (규정 준수)",
+      "SCT+DMS + 메인프레임",
+      "Global DB + ARC 라우팅",
+      "FIS AZ 실험 + 중지 경보"
+    ]
+  },
+  "lab-5-1-cfn-secrets-drift": {
+    "diagram": "┌───────────────────────────┐   Deploy    ┌──────────────────────────┐\n│ CloudFormation Template   │ ──────────> │ Managed Resources        │\n│ + Secrets Manager Ref     │             │ - SQS Queue              │\n└───────────────────────────┘             │ - SSM Parameter          │\n                                          └───────────┬──────────────┘\n                                                      │ Out-of-band edit\n                                                      v\n                                          [ Drift Detection: DRIFTED ]",
+    "labels": [
+      "배포",
+      "CloudFormation 템플릿",
+      "관리형 리소스",
+      "Secrets Manager 참조",
+      "SQS 대기열",
+      "SSM 파라미터",
+      "대역 외 편집",
+      "[ 드리프트 감지: DRIFTED ]"
+    ]
+  },
+  "lab-5-2-cloudwatch-observability-alarms": {
+    "diagram": "┌────────────────────┐   Metric Filter   ┌──────────────────────┐   Threshold >= 1   ┌───────────┐\n│ CloudWatch Logs    │ ────────────────> │ Custom Metric        │ ─────────────────> │ CW Alarm  │\n│ /sap-c03/app (7d)  │   pattern=\"ERROR\" │ SAPC03/ErrorCount    │                    └─────┬─────┘\n└────────────────────┘                   └──────────────────────┘                          │\n                                                                                           v\n                                                                                   [ SNS Ops Topic ]",
+    "labels": [
+      "지표 필터",
+      "임계값 >= 1",
+      "CloudWatch Logs",
+      "사용자 지정 지표",
+      "CW 경보",
+      "/sap-c03/app (7일)",
+      "pattern=\"ERROR\"",
+      "SAPC03/ErrorCount",
+      "[ SNS 운영 주제 ]"
+    ]
+  },
+  "lab-5.3-iac-changesets-stacksets-cdk": {
+    "diagram": "┌────────────────────┐     ┌─────────────────────────┐     ┌─────────────────────────┐\n│  AWS CDK / CFN     │────>│  CloudFormation Change  │────>│  StackSets (Multi-Acct  │\n│  Template (Git)    │     │  Set (Preview & Approve)│     │  + Multi-Region Rollout)│\n└────────────────────┘     └─────────────────────────┘     └─────────────────────────┘",
+    "labels": [
+      "AWS CDK / CFN",
+      "CloudFormation 변경",
+      "StackSets (다중 계정",
+      "템플릿 (Git)",
+      "세트 (미리 보기 & 승인)",
+      "다중 리전 롤아웃)"
+    ]
+  },
+  "lab-5.4-cicd-devsecops-codebuild-codedeploy": {
+    "diagram": "┌────────────────────┐     ┌─────────────────────────┐     ┌─────────────────────────┐\n│  Source (Git /     │────>│  AWS CodeBuild          │────>│  AWS CodeDeploy         │\n│  CodePipeline)     │     │ (Test + SAST + Build)   │     │ (Canary / Blue-Green)   │\n└────────────────────┘     └─────────────────────────┘     └─────────────────────────┘",
+    "labels": [
+      "소스 (Git /",
+      "AWS CodeBuild",
+      "AWS CodeDeploy",
+      "CodePipeline)",
+      "(테스트 + SAST + 빌드)",
+      "(카나리 / 블루-그린)"
+    ]
+  },
+  "lab-5.5-observability-xray-ssm-automation": {
+    "diagram": "┌────────────────────┐     ┌─────────────────────────┐     ┌─────────────────────────┐\n│  AWS X-Ray & ADOT  │────>│  CloudWatch Alarms &    │────>│  EventBridge -> SSM     │\n│ (Distributed Trace)│     │  Cross-Acct SLO Monitor │     │  Automation Remediation │\n└────────────────────┘     └─────────────────────────┘     └─────────────────────────┘",
+    "labels": [
+      "AWS X-Ray & ADOT",
+      "CloudWatch 경보 &",
+      "EventBridge -> SSM",
+      "(분산 추적)",
+      "교차 계정 SLO 모니터",
+      "Automation 문제 해결"
+    ]
+  },
+  "lab-5.6-domain5-capstone-ops-automation": {
+    "diagram": "┌────────────────────┐   ┌─────────────────────────┐   ┌─────────────────────────────────┐\n│ IaC & Policy (5.1) │   │ DevSecOps CI/CD (5.2)   │   │ Observe & Self-Heal (5.3-5.4)   │\n│ CDK + CFN Hooks +  │──>│ CodeBuild + Inspector   │──>│ App Signals SLO + OAM Logs      │\n│ Secrets Manager    │   │ CodeDeploy Canary+Alarm │   │ Predictive+Target Scale + SSM   │\n└────────────────────┘   └─────────────────────────┘   └─────────────────────────────────┘",
+    "labels": [
+      "IaC & 정책 (5.1)",
+      "DevSecOps CI/CD (5.2)",
+      "관찰 & 자가 복구 (5.3-5.4)",
+      "CDK + CFN Hooks",
+      "CodeBuild + Inspector",
+      "App Signals SLO + OAM 로그",
+      "Secrets Manager",
+      "CodeDeploy 카나리+경보",
+      "예측+대상 추적 조정 + SSM"
+    ]
+  },
+  "lab-1.11-ipv6-ipam-hybrid-dns": {
+    "diagram": "┌──────────────────────────────────────────────────────────────┐\n│          sap-c03-ipv6-vpc (10.60.0.0/16 + /56 IPv6)          │\n│  ┌──────────────────────┐      ┌──────────────────────────┐  │\n│  │ Private Subnet A/B   │─────▶│ Egress-Only IGW (::/0)   │  │\n│  │ (IPv4 + /64 IPv6)    │      │ Outbound IPv6, No Inbound│  │\n│  └──────────┬───────────┘      └──────────────────────────┘  │\n│             │                                                │\n│             ▼                                                │\n│  ┌────────────────────────────────────────────────────────┐  │\n│  │ Route 53 Resolver Outbound Endpoint (2 AZ ENIs)        │  │\n│  │ Forwarding Rule: corp.internal ──▶ 192.168.100.53      │  │\n│  └────────────────────────────────────────────────────────┘  │\n└──────────────────────────────────────────────────────────────┘",
+    "labels": [
+      "sap-c03-ipv6-vpc (10.60.0.0/16 + /56 IPv6)",
+      "프라이빗 서브넷 A/B",
+      "송신 전용 IGW (::/0)",
+      "(IPv4 + /64 IPv6)",
+      "IPv6 아웃바운드만 허용",
+      "Route 53 Resolver 아웃바운드 엔드포인트 (2 AZ ENI)",
+      "전달 규칙: corp.internal",
+      "192.168.100.53"
+    ]
+  },
+  "lab-1.12-lakeformation-tbac-dax": {
+    "diagram": "┌──────────────────────────────────────────────────────────────┐\n│           Glue Data Catalog: sap_c03_lake_db                 │\n│   Table: orders_curated  <── LF-Tag: classification=public   │\n└───────────────────────────┬──────────────────────────────────┘\n                            │  LF-TBAC Grant\n                            ▼\n┌──────────────────────────────────────────────────────────────┐\n│ IAM Role: sap-c03-lf-analyst                                 │\n│ Permitted: SELECT on LF-Tag classification=public ONLY       │\n│ Denied:    classification=confidential (zero explicit grant) │\n└──────────────────────────────────────────────────────────────┘",
+    "labels": [
+      "Glue Data Catalog: sap_c03_lake_db",
+      "테이블: orders_curated",
+      "LF-Tag: classification=public",
+      "LF-TBAC 권한 부여",
+      "IAM 역할: sap-c03-lf-analyst",
+      "허용:      LF-Tag classification=public의 SELECT만",
+      "거부:",
+      "classification=confidential (명시적 부여 없음)"
+    ]
+  },
+  "lab-2.9-organizations-rcp-compliance": {
+    "diagram": "┌──────────────────────────────────────────────────────────────┐\n│  Data Perimeter Guardrail (RCP + S3 Bucket Policy)           │\n│  • Deny non-TLS (aws:SecureTransport == false)               │\n│  • Deny external principals (aws:PrincipalOrgID != o-xxxx)   │\n│  • Validated by IAM Access Analyzer (0 ERROR findings)       │\n└──────────────────────────────────────────────────────────────┘",
+    "labels": [
+      "데이터 경계 가드레일 (RCP + S3 버킷 정책)",
+      "• TLS가 아닌 요청 거부 (aws:SecureTransport == false)",
+      "• 외부 보안 주체 거부 (aws:PrincipalOrgID != o-xxxx)",
+      "• IAM Access Analyzer로 검증 (ERROR 결과 0개)"
+    ]
+  }
+}

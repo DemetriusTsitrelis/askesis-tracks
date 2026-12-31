@@ -1,0 +1,64 @@
+{
+  "az104-lab-1-rg-storage": {
+    "diagram": "Azure Subscription\n    └── Resource Group: rg-az104-lab   (tags: track=az104)\n        └── Storage Account: staz104<suffix>   (Standard_LRS)\n            └── Blob Container: lab-data\n                └── Object: hello.txt",
+    "labels": [
+      "Suscripción de Azure",
+      "Grupo de recursos: rg-az104-lab",
+      "(etiquetas: track=az104)",
+      "Cuenta de almacenamiento: staz104<suffix>",
+      "(Standard_LRS)",
+      "Contenedor de blobs: lab-data",
+      "Objeto: hello.txt"
+    ]
+  },
+  "az104-lab-2-vnet-vm": {
+    "diagram": "Resource Group: rg-az104-net   (tags: track=az104)\n    ├── Virtual Network: vnet-az104  10.104.0.0/16\n    │   └── Subnet: snet-az104  10.104.1.0/24\n    │       └── VM: vm-az104  (Standard_B1s, Ubuntu 22.04)\n    └── NSG: nsg-az104\n        └── Rule 100: allow TCP/22 inbound",
+    "labels": [
+      "Grupo de recursos: rg-az104-net",
+      "(etiquetas: track=az104)",
+      "Red virtual: vnet-az104",
+      "10.104.0.0/16",
+      "Subred: snet-az104",
+      "10.104.1.0/24",
+      "VM: vm-az104",
+      "(Standard_B1s, Ubuntu 22.04)",
+      "NSG: nsg-az104",
+      "Regla 100: permitir TCP/22 de entrada"
+    ]
+  },
+  "az104-lab-3-identity-rbac": {
+    "diagram": "Microsoft Entra ID (tenant)\n    └─ Group: az104-storage-readers\n        └─ User: az104user<suffix>\n                └─ Role: Storage Blob Data Reader @ rg-az104-lab",
+    "labels": [
+      "Microsoft Entra ID (inquilino)",
+      "Grupo: az104-storage-readers",
+      "Usuario: az104user<suffix>",
+      "Rol: Storage Blob Data Reader @ rg-az104-lab"
+    ]
+  },
+  "az104-lab-4-appservice-aci": {
+    "diagram": "Resource Group: rg-az104-lab\n    ├─ App Service Plan: plan-az104-<suffix> (F1 free)\n    │   └─ Web App: webapp-az104-<suffix>\n    └─ Container Instance: aci-az104 (aci-helloworld)",
+    "labels": [
+      "Grupo de recursos: rg-az104-lab",
+      "Plan de App Service: plan-az104-<suffix> (F1 gratis)",
+      "Aplicación web: webapp-az104-<suffix>",
+      "Instancia de contenedor: aci-az104 (aci-helloworld)"
+    ]
+  },
+  "az104-lab-5-monitor": {
+    "diagram": "Storage Account (lab 1)\n    └─ Metric: Transactions\n        └─ Alert Rule: alert-az104-tx\n            └─ Action Group: ag-az104 (email)",
+    "labels": [
+      "Cuenta de almacenamiento (lab. 1)",
+      "Métrica: Transactions",
+      "Regla de alerta: alert-az104-tx",
+      "Grupo de acciones: ag-az104 (correo)"
+    ]
+  },
+  "az104-lab-6-backup-vault": {
+    "diagram": "Recovery Services Vault: rsv-az104\n    ├─ Backup policy: DefaultPolicy / EnhancedPolicy\n    └─ (optional) Protected item: the lab 2 VM",
+    "labels": [
+      "Almacén de Recovery Services: rsv-az104",
+      "Directiva de copia de seguridad: DefaultPolicy / EnhancedPolicy",
+      "(opcional) Elemento protegido: la VM del lab. 2"
+    ]
+  }
+}

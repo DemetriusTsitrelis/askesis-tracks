@@ -424,9 +424,12 @@ function validateTrack(dirName, track, trackDir) {
     assert(!('examTakeaway' in q) && !('trapNote' in q), `${dirName}: ${loc} (${q.id}) must use takeaway instead of examTakeaway/trapNote`);
   };
 
-  for (const lab of track.labs || []) {
-    if (typeof lab.architectureDiagram === 'string' && lab.architectureDiagram.length > 0) {
-      const lines = lab.architectureDiagram.split('\n');
+  // Borders are compared by terminal cell: CJK and full-width characters take two.
+  const WIDE_CHAR = /[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6]/gu;
+  const checkDiagram = (diagram, what) => {
+    if (typeof diagram !== 'string' || diagram.length === 0) return;
+    {
+      const lines = diagram.replace(WIDE_CHAR, '$&\u0000').split('\n');
       for (let i = 0; i < lines.length; i++) {
         for (const [re, botStart, botEnd, midChars] of [
           [/┌[─┬]+┐/g, '└', '┘', ['│', '├', '┤']],
@@ -440,14 +443,14 @@ function validateTrack(dirName, track, trackDir) {
               if (lj[start] === botStart) {
                 assert(
                   lj[end] === botEnd,
-                  `${dirName}: lab ${lab.id} architectureDiagram line ${j + 1} misaligned bottom border (expected ${botEnd} at col ${end})`
+                  `${dirName}: ${what} architectureDiagram line ${j + 1} misaligned bottom border (expected ${botEnd} at col ${end})`
                 );
                 break;
               }
               if (midChars.includes(lj[start])) {
                 assert(
                   midChars.includes(lj[end]),
-                  `${dirName}: lab ${lab.id} architectureDiagram line ${j + 1} misaligned right border (expected border at col ${end}): ${lj}`
+                  `${dirName}: ${what} architectureDiagram line ${j + 1} misaligned right border (expected border at col ${end}): ${lj}`
                 );
               } else {
                 break;
@@ -457,6 +460,21 @@ function validateTrack(dirName, track, trackDir) {
         }
       }
     }
+  };
+  for (const [locale, overlay] of Object.entries(track.localizations || {})) {
+    for (const [labId, labOverlay] of Object.entries(overlay.labs || {})) {
+      if (labOverlay.architectureDiagram !== undefined) {
+        assert(
+          typeof labOverlay.architectureDiagram === 'string' && labOverlay.architectureDiagram.trim().length > 0,
+          `${dirName}: localizations.${locale} lab ${labId} architectureDiagram must be a non-empty string`
+        );
+        checkDiagram(labOverlay.architectureDiagram, `localizations.${locale} lab ${labId}`);
+      }
+    }
+  }
+
+  for (const lab of track.labs || []) {
+    checkDiagram(lab.architectureDiagram, `lab ${lab.id}`);
     for (const step of lab.steps || []) {
       if (step.verification) {
         assert(

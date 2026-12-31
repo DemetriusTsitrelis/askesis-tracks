@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.13",
+  "version": "1.1.14",
   "id": "az-104",
   "code": "AZ-104",
   "title": "Microsoft Azure Administrator (AZ-104) Workbench",
@@ -1273,7 +1273,8 @@
             {
               "label": "Eliminar el archivo temporal del blob"
             }
-          ]
+          ],
+          "architectureDiagram": "Suscripción de Azure\n    └── Grupo de recursos: rg-az104-lab (etiquetas: track=az104)\n        └── Cuenta de almacenamiento: staz104<suffix> (Standard_LRS)\n            └── Contenedor de blobs: lab-data\n                └── Objeto: hello.txt"
         },
         "az104-lab-2-vnet-vm": {
           "title": "Red virtual, regla NSG y una máquina virtual B1s",
@@ -1344,7 +1345,8 @@
             {
               "label": "Limpiar cualquier otro grupo con la etiqueta az104"
             }
-          ]
+          ],
+          "architectureDiagram": "Grupo de recursos: rg-az104-net (etiquetas: track=az104)\n    ├── Red virtual: vnet-az104       10.104.0.0/16\n    │   └── Subred: snet-az104   10.104.1.0/24\n    │       └── VM: vm-az104  (Standard_B1s, Ubuntu 22.04)\n    └── NSG: nsg-az104\n        └── Regla 100: permitir TCP/22 de entrada"
         },
         "az104-lab-3-identity-rbac": {
           "title": "Usuarios, grupos y RBAC de Microsoft Entra ID",
@@ -1398,7 +1400,8 @@
             {
               "label": "Eliminar el usuario del laboratorio"
             }
-          ]
+          ],
+          "architectureDiagram": "Microsoft Entra ID (inquilino)\n    └─ Grupo: az104-storage-readers\n        └─ Usuario: az104user<suffix>\n                └─ Rol: Storage Blob Data Reader @ rg-az104-lab"
         },
         "az104-lab-4-appservice-aci": {
           "title": "Web App de App Service y Azure Container Instances",
@@ -1449,7 +1452,8 @@
             {
               "label": "Eliminar la aplicación web y el plan"
             }
-          ]
+          ],
+          "architectureDiagram": "Grupo de recursos: rg-az104-lab\n    ├─ Plan de App Service: plan-az104-<suffix> (F1 gratis)\n    │   └─ Aplicación web: webapp-az104-<suffix>\n    └─ Instancia de contenedor: aci-az104 (aci-helloworld)"
         },
         "az104-lab-5-monitor": {
           "title": "Azure Monitor: grupos de acciones y alertas de métricas",
@@ -1500,7 +1504,8 @@
             {
               "label": "Eliminar el grupo de acciones"
             }
-          ]
+          ],
+          "architectureDiagram": "Cuenta de almacenamiento (lab. 1)\n    └─ Métrica: Transactions\n        └─ Regla de alerta: alert-az104-tx\n            └─ Grupo de acciones: ag-az104 (correo)"
         },
         "az104-lab-6-backup-vault": {
           "title": "Almacén de Recovery Services y copia de seguridad de VM",
@@ -1551,7 +1556,8 @@
             {
               "label": "Eliminar el almacén (falla si quedan elementos protegidos, ¡por diseño!)"
             }
-          ]
+          ],
+          "architectureDiagram": "Almacén de Recovery Services: rsv-az104\n    ├─ Directiva de copia de seguridad: DefaultPolicy / EnhancedPolicy\n    └─ (opcional) Elemento protegido: la VM del lab. 2"
         }
       },
       "decisionPractice": {
@@ -2017,7 +2023,8 @@
             {
               "label": "删除临时 Blob 文件"
             }
-          ]
+          ],
+          "architectureDiagram": "Azure 订阅\n    └── 资源组: rg-az104-lab           (标记: track=az104)\n        └── 存储帐户: staz104<suffix>          (Standard_LRS)\n            └── Blob 容器: lab-data\n                └── 对象: hello.txt"
         },
         "az104-lab-2-vnet-vm": {
           "title": "虚拟网络、NSG 规则和 B1s 虚拟机",
@@ -2089,7 +2096,8 @@
             {
               "label": "清理其他带 az104 标记的资源组"
             }
-          ]
+          ],
+          "architectureDiagram": "资源组: rg-az104-net           (标记: track=az104)\n    ├── 虚拟网络: vnet-az104         10.104.0.0/16\n    │   └── 子网: snet-az104    10.104.1.0/24\n    │       └── VM: vm-az104  (Standard_B1s, Ubuntu 22.04)\n    └── NSG: nsg-az104\n        └── 规则 100: 允许 TCP/22 入站"
         },
         "az104-lab-3-identity-rbac": {
           "title": "Microsoft Entra ID 用户、组和 RBAC",
@@ -2143,7 +2151,8 @@
             {
               "label": "删除实验用户"
             }
-          ]
+          ],
+          "architectureDiagram": "Microsoft Entra ID (租户)\n    └─ 组: az104-storage-readers\n        └─ 用户: az104user<suffix>\n                └─ 角色: Storage Blob Data Reader @ rg-az104-lab"
         },
         "az104-lab-4-appservice-aci": {
           "title": "App Service Web 应用与 Azure 容器实例",
@@ -2194,7 +2203,8 @@
             {
               "label": "删除 Web 应用和计划"
             }
-          ]
+          ],
+          "architectureDiagram": "资源组: rg-az104-lab\n    ├─ 应用服务计划: plan-az104-<suffix> (F1 免费)\n    │   └─ Web 应用: webapp-az104-<suffix>\n    └─ 容器实例: aci-az104 (aci-helloworld)"
         },
         "az104-lab-5-monitor": {
           "title": "Azure Monitor：操作组与指标警报",
@@ -2245,7 +2255,8 @@
             {
               "label": "删除操作组"
             }
-          ]
+          ],
+          "architectureDiagram": "存储帐户 (实验 1)\n    └─ 指标: Transactions\n        └─ 警报规则: alert-az104-tx\n            └─ 操作组: ag-az104 (电子邮件)"
         },
         "az104-lab-6-backup-vault": {
           "title": "恢复服务保管库与 VM 备份",
@@ -2296,7 +2307,8 @@
             {
               "label": "删除保管库（若仍有受保护项则会失败 — 这是有意设计！）"
             }
-          ]
+          ],
+          "architectureDiagram": "恢复服务保管库: rsv-az104\n    ├─ 备份策略: DefaultPolicy / EnhancedPolicy\n    └─ (可选) 受保护的项: 实验 2 的 VM"
         }
       },
       "decisionPractice": {
@@ -2762,7 +2774,8 @@
             {
               "label": "Αφαίρεση του προσωρινού αρχείου blob"
             }
-          ]
+          ],
+          "architectureDiagram": "Συνδρομή Azure\n    └── Ομάδα πόρων: rg-az104-lab      (ετικέτες: track=az104)\n        └── Λογαριασμός αποθήκευσης: staz104<suffix> (Standard_LRS)\n            └── Blob container: lab-data\n                └── Αντικείμενο: hello.txt"
         },
         "az104-lab-2-vnet-vm": {
           "title": "Εικονικό δίκτυο, κανόνας NSG και εικονική μηχανή B1s",
@@ -2834,7 +2847,8 @@
             {
               "label": "Εκκαθάριση τυχόν άλλων ομάδων με ετικέτα az104"
             }
-          ]
+          ],
+          "architectureDiagram": "Ομάδα πόρων: rg-az104-net      (ετικέτες: track=az104)\n    ├── Εικονικό δίκτυο: vnet-az104    10.104.0.0/16\n    │   └── Υποδίκτυο: snet-az104 10.104.1.0/24\n    │       └── VM: vm-az104  (Standard_B1s, Ubuntu 22.04)\n    └── NSG: nsg-az104\n        └── Κανόνας 100: αποδοχή εισερχόμενου TCP/22"
         },
         "az104-lab-3-identity-rbac": {
           "title": "Χρήστες, ομάδες και RBAC του Microsoft Entra ID",
@@ -2888,7 +2902,8 @@
             {
               "label": "Διαγραφή του χρήστη του εργαστηρίου"
             }
-          ]
+          ],
+          "architectureDiagram": "Microsoft Entra ID (tenant)\n    └─ Ομάδα: az104-storage-readers\n        └─ Χρήστης: az104user<suffix>\n                └─ Ρόλος: Storage Blob Data Reader @ rg-az104-lab"
         },
         "az104-lab-4-appservice-aci": {
           "title": "Web App App Service και Azure Container Instances",
@@ -2939,7 +2954,8 @@
             {
               "label": "Διαγραφή της εφαρμογής web και του πλάνου"
             }
-          ]
+          ],
+          "architectureDiagram": "Ομάδα πόρων: rg-az104-lab\n    ├─ Πλάνο App Service: plan-az104-<suffix> (F1 δωρεάν)\n    │   └─ Web App: webapp-az104-<suffix>\n    └─ Παρουσία κοντέινερ: aci-az104 (aci-helloworld)"
         },
         "az104-lab-5-monitor": {
           "title": "Azure Monitor: ομάδες ενεργειών και ειδοποιήσεις μετρικών",
@@ -2990,7 +3006,8 @@
             {
               "label": "Διαγραφή της ομάδας ενεργειών"
             }
-          ]
+          ],
+          "architectureDiagram": "Λογαριασμός αποθήκευσης (lab 1)\n    └─ Μετρική: Transactions\n        └─ Κανόνας ειδοποίησης: alert-az104-tx\n            └─ Ομάδα ενεργειών: ag-az104 (email)"
         },
         "az104-lab-6-backup-vault": {
           "title": "Recovery Services Vault και δημιουργία αντιγράφων ασφαλείας VM",
@@ -3041,7 +3058,8 @@
             {
               "label": "Διαγραφή του vault (αποτυγχάνει αν παραμένουν προστατευμένα στοιχεία — εκ σχεδιασμού!)"
             }
-          ]
+          ],
+          "architectureDiagram": "Recovery Services vault: rsv-az104\n    ├─ Πολιτική backup: DefaultPolicy / EnhancedPolicy\n    └─ (προαιρετικά) Προστατευμένο στοιχείο: το VM του lab 2"
         }
       },
       "decisionPractice": {
@@ -3507,7 +3525,8 @@
             {
               "label": "一時的な BLOB ファイルを削除する"
             }
-          ]
+          ],
+          "architectureDiagram": "Azure サブスクリプション\n    └── リソースグループ: rg-az104-lab (タグ: track=az104)\n        └── ストレージアカウント: staz104<suffix> (Standard_LRS)\n            └── BLOB コンテナー: lab-data\n                └── オブジェクト: hello.txt"
         },
         "az104-lab-2-vnet-vm": {
           "title": "仮想ネットワーク、NSG 規則、B1s 仮想マシン",
@@ -3578,7 +3597,8 @@
             {
               "label": "az104 タグの付いた他のグループを一掃する"
             }
-          ]
+          ],
+          "architectureDiagram": "リソースグループ: rg-az104-net (タグ: track=az104)\n    ├── 仮想ネットワーク: vnet-az104    10.104.0.0/16\n    │   └── サブネット: snet-az104 10.104.1.0/24\n    │       └── VM: vm-az104  (Standard_B1s, Ubuntu 22.04)\n    └── NSG: nsg-az104\n        └── 規則 100: TCP/22 の受信を許可"
         },
         "az104-lab-3-identity-rbac": {
           "title": "Microsoft Entra ID のユーザー、グループ、RBAC",
@@ -3632,7 +3652,8 @@
             {
               "label": "ラボのユーザーを削除する"
             }
-          ]
+          ],
+          "architectureDiagram": "Microsoft Entra ID (テナント)\n    └─ グループ: az104-storage-readers\n        └─ ユーザー: az104user<suffix>\n                └─ ロール: Storage Blob Data Reader @ rg-az104-lab"
         },
         "az104-lab-4-appservice-aci": {
           "title": "App Service の Web アプリと Azure Container Instances",
@@ -3683,7 +3704,8 @@
             {
               "label": "Web アプリとプランを削除する"
             }
-          ]
+          ],
+          "architectureDiagram": "リソースグループ: rg-az104-lab\n    ├─ App Service プラン: plan-az104-<suffix> (F1 無料)\n    │   └─ Web アプリ: webapp-az104-<suffix>\n    └─ コンテナーインスタンス: aci-az104 (aci-helloworld)"
         },
         "az104-lab-5-monitor": {
           "title": "Azure Monitor: アクショングループとメトリックアラート",
@@ -3734,7 +3756,8 @@
             {
               "label": "アクショングループを削除する"
             }
-          ]
+          ],
+          "architectureDiagram": "ストレージアカウント (ラボ 1)\n    └─ メトリック: Transactions\n        └─ アラートルール: alert-az104-tx\n            └─ アクショングループ: ag-az104 (メール)"
         },
         "az104-lab-6-backup-vault": {
           "title": "Recovery Services コンテナーと VM のバックアップ",
@@ -3785,7 +3808,8 @@
             {
               "label": "コンテナーを削除する（保護された項目が残っていると失敗します — 仕様どおりです！）"
             }
-          ]
+          ],
+          "architectureDiagram": "Recovery Services コンテナー: rsv-az104\n    ├─ バックアップポリシー: DefaultPolicy / EnhancedPolicy\n    └─ (任意) 保護された項目: ラボ 2 の VM"
         }
       },
       "decisionPractice": {
@@ -4251,7 +4275,8 @@
             {
               "label": "Remover o arquivo de blob temporário"
             }
-          ]
+          ],
+          "architectureDiagram": "Assinatura do Azure\n    └── Grupo de recursos: rg-az104-lab (marcas: track=az104)\n        └── Conta de armazenamento: staz104<suffix> (Standard_LRS)\n            └── Contêiner de blobs: lab-data\n                └── Objeto: hello.txt"
         },
         "az104-lab-2-vnet-vm": {
           "title": "Rede virtual, regra de NSG e uma máquina virtual B1s",
@@ -4322,7 +4347,8 @@
             {
               "label": "Remover quaisquer outros grupos com a marca az104"
             }
-          ]
+          ],
+          "architectureDiagram": "Grupo de recursos: rg-az104-net (marcas: track=az104)\n    ├── Rede virtual: vnet-az104      10.104.0.0/16\n    │   └── Sub-rede: snet-az104 10.104.1.0/24\n    │       └── VM: vm-az104  (Standard_B1s, Ubuntu 22.04)\n    └── NSG: nsg-az104\n        └── Regra 100: permitir entrada TCP/22"
         },
         "az104-lab-3-identity-rbac": {
           "title": "Usuários, grupos e RBAC do Microsoft Entra ID",
@@ -4376,7 +4402,8 @@
             {
               "label": "Excluir o usuário do laboratório"
             }
-          ]
+          ],
+          "architectureDiagram": "Microsoft Entra ID (locatário)\n    └─ Grupo: az104-storage-readers\n        └─ Usuário: az104user<suffix>\n                └─ Função: Storage Blob Data Reader @ rg-az104-lab"
         },
         "az104-lab-4-appservice-aci": {
           "title": "Aplicativo Web do App Service e Instâncias de Contêiner do Azure",
@@ -4427,7 +4454,8 @@
             {
               "label": "Excluir o aplicativo Web e o plano"
             }
-          ]
+          ],
+          "architectureDiagram": "Grupo de recursos: rg-az104-lab\n    ├─ Plano do App Service: plan-az104-<suffix> (F1 gratuito)\n    │   └─ Aplicativo Web: webapp-az104-<suffix>\n    └─ Instância de contêiner: aci-az104 (aci-helloworld)"
         },
         "az104-lab-5-monitor": {
           "title": "Azure Monitor: grupos de ações e alertas de métrica",
@@ -4478,7 +4506,8 @@
             {
               "label": "Excluir o grupo de ações"
             }
-          ]
+          ],
+          "architectureDiagram": "Conta de armazenamento (laboratório 1)\n    └─ Métrica: Transactions\n        └─ Regra de alerta: alert-az104-tx\n            └─ Grupo de ações: ag-az104 (email)"
         },
         "az104-lab-6-backup-vault": {
           "title": "Cofre dos Serviços de Recuperação e backup de VM",
@@ -4529,7 +4558,8 @@
             {
               "label": "Excluir o cofre (falha se ainda houver itens protegidos — é de propósito!)"
             }
-          ]
+          ],
+          "architectureDiagram": "Cofre dos Serviços de Recuperação: rsv-az104\n    ├─ Política de backup: DefaultPolicy / EnhancedPolicy\n    └─ (opcional) Item protegido: a VM do laboratório 2"
         }
       },
       "decisionPractice": {
@@ -4995,7 +5025,8 @@
             {
               "label": "임시 Blob 파일 제거"
             }
-          ]
+          ],
+          "architectureDiagram": "Azure 구독\n    └── 리소스 그룹: rg-az104-lab      (태그: track=az104)\n        └── 스토리지 계정: staz104<suffix>     (Standard_LRS)\n            └── Blob 컨테이너: lab-data\n                └── 개체: hello.txt"
         },
         "az104-lab-2-vnet-vm": {
           "title": "가상 네트워크, NSG 규칙, B1s 가상 머신",
@@ -5066,7 +5097,8 @@
             {
               "label": "az104 태그가 있는 다른 그룹 제거"
             }
-          ]
+          ],
+          "architectureDiagram": "리소스 그룹: rg-az104-net      (태그: track=az104)\n    ├── 가상 네트워크: vnet-az104    10.104.0.0/16\n    │   └── 서브넷: snet-az104  10.104.1.0/24\n    │       └── VM: vm-az104  (Standard_B1s, Ubuntu 22.04)\n    └── NSG: nsg-az104\n        └── 규칙 100: 인바운드 TCP/22 허용"
         },
         "az104-lab-3-identity-rbac": {
           "title": "Microsoft Entra ID 사용자, 그룹, RBAC",
@@ -5120,7 +5152,8 @@
             {
               "label": "랩 사용자 삭제"
             }
-          ]
+          ],
+          "architectureDiagram": "Microsoft Entra ID (테넌트)\n    └─ 그룹: az104-storage-readers\n        └─ 사용자: az104user<suffix>\n                └─ 역할: Storage Blob Data Reader @ rg-az104-lab"
         },
         "az104-lab-4-appservice-aci": {
           "title": "App Service 웹앱과 Azure Container Instances",
@@ -5171,7 +5204,8 @@
             {
               "label": "웹앱과 계획 삭제"
             }
-          ]
+          ],
+          "architectureDiagram": "리소스 그룹: rg-az104-lab\n    ├─ App Service 계획: plan-az104-<suffix> (F1 무료)\n    │   └─ 웹앱: webapp-az104-<suffix>\n    └─ 컨테이너 인스턴스: aci-az104 (aci-helloworld)"
         },
         "az104-lab-5-monitor": {
           "title": "Azure Monitor: 작업 그룹과 메트릭 경고",
@@ -5222,7 +5256,8 @@
             {
               "label": "작업 그룹 삭제"
             }
-          ]
+          ],
+          "architectureDiagram": "스토리지 계정 (랩 1)\n    └─ 메트릭: Transactions\n        └─ 경고 규칙: alert-az104-tx\n            └─ 작업 그룹: ag-az104 (이메일)"
         },
         "az104-lab-6-backup-vault": {
           "title": "Recovery Services 자격 증명 모음과 VM 백업",
@@ -5273,7 +5308,8 @@
             {
               "label": "자격 증명 모음 삭제(보호된 항목이 남아 있으면 실패 — 의도된 동작입니다!)"
             }
-          ]
+          ],
+          "architectureDiagram": "Recovery Services 자격 증명 모음: rsv-az104\n    ├─ 백업 정책: DefaultPolicy / EnhancedPolicy\n    └─ (선택) 보호된 항목: 랩 2 VM"
         }
       },
       "decisionPractice": {

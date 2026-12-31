@@ -1,0 +1,510 @@
+{
+  "lab-0-2-aws-org-foundation": {
+    "diagram": "┌──────────────────────────────────────────────────────────┐\n│                 AWS Organization (Root)                  │\n│   Management Account (Billing, IAM Identity Center,      │\n│   AWS Budgets $15-$50 Cap, CloudTrail Org Trail)         │\n└───────────────────────────┬──────────────────────────────┘\n                            │\n                            v\n                  ┌───────────────────┐\n                  │   OU: Sandbox     │ <-- SCP: Allow only us-east-1, us-west-2\n                  └─────────┬─────────┘          & Deny Root User actions\n                            │\n                            v\n                  ┌───────────────────┐\n                  │  sap-c03-sandbox  │ <-- Short-lived SSO credentials\n                  │  (Lab Account)    │     (aws sso login --profile sap-lab)\n                  └───────────────────┘",
+    "labels": [
+      "Οργανισμός AWS (Root)",
+      "Management Account (Χρέωση, IAM Identity Center,",
+      "όριο AWS Budgets $15-$50, CloudTrail Org Trail)",
+      "OU: Sandbox",
+      "SCP: Μόνο us-east-1, us-west-2",
+      "και άρνηση ενεργειών Root User",
+      "sap-c03-sandbox",
+      "Βραχύβια διαπιστευτήρια SSO",
+      "(Λογαριασμός lab)",
+      "(aws sso login --profile sap-lab)"
+    ]
+  },
+  "lab-1-1-event-driven-fifo": {
+    "diagram": "┌───────────────┐   PutEvents    ┌─────────────────────┐   Rule: OrderPlaced\n│ Order Service │ ─────────────> │ EventBridge Bus     │ ───────────────────────┐\n└───────────────┘                │ (sap-c03-orders)    │                        │\n                                 └─────────────────────┘                        v\n                                                                ┌──────────────────────────────┐\n                                                                │ SQS FIFO Queue (.fifo)       │\n                                                                │ MessageGroupId + Dedupe      │\n                                                                └──────────────┬───────────────┘\n                                                                               │ maxReceiveCount=3\n                                                                               v\n                                                                ┌──────────────────────────────┐\n                                                                │ SQS FIFO Dead-Letter Queue   │\n                                                                └──────────────────────────────┘",
+    "labels": [
+      "PutEvents",
+      "Κανόνας: OrderPlaced",
+      "Υπηρεσία παραγγελιών",
+      "Δίαυλος EventBridge",
+      "(sap-c03-orders)",
+      "Ουρά SQS FIFO (.fifo)",
+      "MessageGroupId + αποδιπλασιασμός",
+      "maxReceiveCount=3",
+      "Ουρά dead-letter SQS FIFO"
+    ]
+  },
+  "lab-1-2-vpc-segmentation-endpoints": {
+    "diagram": "┌─────────────────────── VPC (10.30.0.0/16) ───────────────────────┐\n│  ┌───────────────────────┐       ┌─────────────────────────────┐ │\n│  │ Public Subnet         │       │ Private App Subnet          │ │\n│  │ 10.30.1.0/24          │       │ 10.30.10.0/24               │ │\n│  │ Route: 0.0.0.0/0->IGW │       │ Route: pl-s3 -> S3 Gateway  │ │\n│  └───────────────────────┘       └──────────────┬──────────────┘ │\n└─────────────────────────────────────────────────┼────────────────┘\n                                                  v (Free private path!)\n                                           [ Amazon S3 ]",
+    "labels": [
+      "VPC (10.30.0.0/16)",
+      "Δημόσιο υποδίκτυο",
+      "Ιδιωτικό υποδίκτυο app",
+      "10.30.1.0/24",
+      "10.30.10.0/24",
+      "Διαδρομή: 0.0.0.0/0->IGW",
+      "Διαδρομή: pl-s3 -> S3 Gateway",
+      "(Δωρεάν ιδιωτική διαδρομή!)",
+      "[ Amazon S3 ]"
+    ]
+  },
+  "lab-1-3-bedrock-guardrails": {
+    "diagram": "┌────────────┐   Converse API   ┌───────────────────────┐   Filtered    ┌───────────────────┐\n│ Client App │ ───────────────> │ Amazon Bedrock        │ ────────────> │ Foundation Model  │\n└────────────┘                  │ + Guardrail (PII/Topic│ <──────────── │ (Claude / Nova)   │\n                                │   filtering & audit)  │               └───────────────────┘\n                                └───────────────────────┘",
+    "labels": [
+      "Converse API",
+      "Με φίλτρο",
+      "Εφαρμογή",
+      "Amazon Bedrock",
+      "Θεμελιώδες μοντέλο",
+      "Guardrail (φίλτρα PII",
+      "(Claude / Nova)",
+      "και θεμάτων, έλεγχος)"
+    ]
+  },
+  "lab-1.4-serverless-api-step-functions": {
+    "diagram": "┌────────────────┐     ┌────────────────┐     ┌──────────────────────┐     ┌─────────────┐\n│  API Gateway   │────>│   AWS Lambda   │────>│  AWS Step Functions  │────>│  Amazon SNS │\n│  (HTTP / REST) │     │ (Order Intake) │     │ (Validate -> Notify) │     │  (Fan-out)  │\n└────────────────┘     └────────────────┘     └──────────────────────┘     └─────────────┘",
+    "labels": [
+      "API Gateway",
+      "AWS Lambda",
+      "AWS Step Functions",
+      "Amazon SNS",
+      "(HTTP / REST)",
+      "(Παραγγελίες)",
+      "(Επικύρωση -> Ειδοποίηση)",
+      "(Διακλάδωση)"
+    ]
+  },
+  "lab-1.5-containers-ecs-fargate-alb": {
+    "diagram": "┌─────────────┐     ┌─────────────────────────┐     ┌───────────────────────────────┐\n│  Amazon ECR │────>│  ECS Fargate Cluster    │<───>│  Application Auto Scaling     │\n│ (Scan+Immut)│     │  (awsvpc Task Defs)     │     │  (Target Tracking CPU / ALB)  │\n└─────────────┘     └─────────────────────────┘     └───────────────────────────────┘",
+    "labels": [
+      "Amazon ECR",
+      "Cluster ECS Fargate",
+      "Application Auto Scaling",
+      "(Σάρωση+Immut)",
+      "(awsvpc Task Defs)",
+      "(Target Tracking CPU / ALB)"
+    ]
+  },
+  "lab-1.6-genai-rag-bedrock-sagemaker": {
+    "diagram": "┌──────────────────┐     ┌───────────────────────────┐     ┌──────────────────────────┐\n│  S3 Doc Corpus   │────>│  Bedrock Knowledge Base   │────>│  Foundation Model /      │\n│  (Versioned+KMS) │     │  (Embeddings + Vector DB) │     │  SageMaker AI Endpoint   │\n└──────────────────┘     └───────────────────────────┘     └──────────────────────────┘",
+    "labels": [
+      "Έγγραφα στο S3",
+      "Βάση γνώσης Bedrock",
+      "Θεμελιώδες μοντέλο /",
+      "(Versioning+KMS)",
+      "(Embeddings + διανυσματική ΒΔ)",
+      "Endpoint SageMaker AI"
+    ]
+  },
+  "lab-1.7-hybrid-connectivity-tgw-datasync": {
+    "diagram": "┌────────────────────┐      ┌────────────────────────┐      ┌────────────────────────┐\n│  On-Premises DC    │      │  AWS Transit Gateway   │      │  Spoke VPCs (Prod/Dev) │\n│ (DX + VPN Failover)│─────>│ (Isolated Route Tables)│─────>│  & AWS Cloud WAN       │\n└────────────────────┘      └────────────────────────┘      └────────────────────────┘",
+    "labels": [
+      "On-premises DC",
+      "AWS Transit Gateway",
+      "Spoke VPC (Prod/Dev)",
+      "(DX + VPN failover)",
+      "(Απομονωμένα route tables)",
+      "και AWS Cloud WAN"
+    ]
+  },
+  "lab-1.8-advanced-networking-privatelink-lattice-cloudfront": {
+    "diagram": "┌──────────────────┐     ┌─────────────────────────┐     ┌─────────────────────────┐\n│  Global Users    │────>│ CloudFront (OAC) /      │────>│ Private S3 Origin /     │\n│                  │     │ AWS Global Accelerator  │     │ VPC Lattice Service Net │\n└──────────────────┘     └─────────────────────────┘     └─────────────────────────┘",
+    "labels": [
+      "Χρήστες παγκοσμίως",
+      "CloudFront (OAC) /",
+      "Ιδιωτικό S3 origin /",
+      "AWS Global Accelerator",
+      "Δίκτυο υπηρεσιών VPC Lattice"
+    ]
+  },
+  "lab-1.9-data-analytics-kinesis-glue-athena": {
+    "diagram": "┌────────────────────┐     ┌──────────────────┐     ┌────────────────────┐     ┌───────────────┐\n│  Kinesis Data      │────>│  S3 Data Lake    │<───>│  AWS Glue Catalog  │<───>│ Amazon Athena │\n│  Streams (OnDemand)│     │ (JSON / Parquet) │     │  & Lake Formation  │     │ (Serverless)  │\n└────────────────────┘     └──────────────────┘     └────────────────────┘     └───────────────┘",
+    "labels": [
+      "Kinesis Data",
+      "Λίμνη δεδομένων S3",
+      "Κατάλογος AWS Glue",
+      "Amazon Athena",
+      "Streams (OnDemand)",
+      "(JSON / Parquet)",
+      "και Lake Formation",
+      "(Χωρίς servers)"
+    ]
+  },
+  "lab-1.10-domain1-capstone-order-platform": {
+    "diagram": "┌───────────────┐   ┌──────────────┐   ┌────────────────────┐   ┌───────────────────────────┐\n│ Global Users  │──>│ Global Accel │──>│ API GW + WebSocket │──>│ Step Functions + SQS FIFO │\n│ (2 Regions)   │   │ + CloudFront │   │ + DynamoDB Global  │   │ -> EventBridge Fan-Out    │\n└───────────────┘   └──────────────┘   └─────────┬──────────┘   └─────────────┬─────────────┘\n                                                 │ DAX Cache                  │ Bedrock RAG\n┌───────────────┐   ┌──────────────┐   ┌─────────v──────────┐   ┌─────────────v─────────────┐\n│ On-Prem WMS   │<─>│ DX + VPN +   │<─>│ Transit Gateway +  │<─>│ S3 + Iceberg + Glue +     │\n│ (R53 Resolver)│   │ API Facade   │   │ Network Firewall   │   │ Athena / Lake Formation   │\n└───────────────┘   └──────────────┘   └────────────────────┘   └───────────────────────────┘",
+    "labels": [
+      "Χρήστες",
+      "Global Accel",
+      "API GW + WebSocket",
+      "Step Functions + SQS FIFO",
+      "(2 Region)",
+      "CloudFront",
+      "DynamoDB Global",
+      "Διακλάδωση EventBridge",
+      "Cache DAX",
+      "Bedrock RAG",
+      "On-prem WMS",
+      "DX + VPN",
+      "Transit Gateway",
+      "S3 + Iceberg + Glue",
+      "(R53 Resolver)",
+      "Πρόσοψη API",
+      "Network Firewall",
+      "Athena / Lake Formation"
+    ]
+  },
+  "lab-2-1-iam-boundaries-abac": {
+    "diagram": "┌────────────────────┐    Permissions Boundary (Max: S3 + CloudWatch)\n│ Delegated Role     │ ─── Effective Permissions = Identity Policy & Boundary\n│ (sap-c03-dev-role) │ ─── ABAC Condition: ResourceTag/Env == PrincipalTag/Env\n└────────────────────┘",
+    "labels": [
+      "Permissions Boundary (μέγ.: S3 + CloudWatch)",
+      "Ρόλος με ανάθεση",
+      "Ενεργά δικαιώματα = Identity Policy και Boundary",
+      "(sap-c03-dev-role)",
+      "Συνθήκη ABAC: ResourceTag/Env == PrincipalTag/Env"
+    ]
+  },
+  "lab-2-2-kms-cmk-rotation": {
+    "diagram": "┌─────────────┐  GenerateDataKey   ┌─────────────────────────────┐\n│ Application │ ─────────────────> │ KMS CMK (alias/sap-c03-cmk) │\n│             │ <- Plaintext DEK   │ Auto-Rotation: Enabled      │\n│ Encrypts    │    + Encrypted DEK └─────────────────────────────┘\n│ Data Local  │ ──> Store Ciphertext + Encrypted DEK in S3/DDB\n└─────────────┘",
+    "labels": [
+      "GenerateDataKey",
+      "Εφαρμογή",
+      "KMS CMK (alias/sap-c03-cmk)",
+      "DEK απλού κειμένου",
+      "Αυτόμ. εναλλαγή: Enabled",
+      "Κρυπτογραφεί",
+      "Κρυπτογρ. DEK",
+      "τοπικά",
+      "Αποθήκευση ciphertext + κρυπτογρ. DEK σε S3/DDB"
+    ]
+  },
+  "lab-2.3-cognito-verified-permissions": {
+    "diagram": "┌──────────────────┐     ┌─────────────────────────┐     ┌──────────────────────────┐\n│  App / Browser   │────>│  Amazon Cognito User    │────>│  Amazon Verified         │\n│  (OIDC / SAML)   │     │  Pool (JWT ID/Access)   │     │  Permissions (Cedar)     │\n└──────────────────┘     └─────────────────────────┘     └──────────────────────────┘",
+    "labels": [
+      "Εφαρμογή / Browser",
+      "Amazon Cognito User",
+      "Amazon Verified",
+      "(OIDC / SAML)",
+      "Pool (JWT ID/Access)",
+      "Permissions (Cedar)"
+    ]
+  },
+  "lab-2.4-kms-mrk-acm-secrets": {
+    "diagram": "┌────────────────────────┐     ┌─────────────────────────┐     ┌─────────────────────────┐\n│  KMS Multi-Region Key  │────>│ Replica Key (us-west-2) │     │  AWS Certificate Mgr    │\n│  (mrk-* in us-east-1)  │     │ (Same Key ID & Material)│     │  (Auto-Renewed TLS)     │\n└────────────────────────┘     └─────────────────────────┘     └─────────────────────────┘",
+    "labels": [
+      "KMS Multi-Region Key",
+      "Κλειδί-αντίγραφο (us-west-2)",
+      "AWS Certificate Mgr",
+      "(mrk-* στο us-east-1)",
+      "(Ίδιο Key ID και υλικό)",
+      "(Αυτόμ. ανανέωση TLS)"
+    ]
+  },
+  "lab-2.5-governance-ram-config-quotas": {
+    "diagram": "┌────────────────────────┐     ┌─────────────────────────┐     ┌─────────────────────────┐\n│  Control Tower & SCPs  │────>│  AWS RAM Resource Share │────>│  AWS Config & Service   │\n│  (Preventive Guardrail)│     │  (Subnets/TGW/R53 Rules)│     │  Quotas (Detective)     │\n└────────────────────────┘     └─────────────────────────┘     └─────────────────────────┘",
+    "labels": [
+      "Control Tower και SCPs",
+      "AWS RAM Resource Share",
+      "AWS Config και Service",
+      "(Προληπτικό guardrail)",
+      "(Subnets/TGW/Κανόνες R53)",
+      "Quotas (Ανιχνευτικό)"
+    ]
+  },
+  "lab-2.6-security-waf-guardduty-cloudtrail": {
+    "diagram": "┌────────────────────┐     ┌─────────────────────────┐     ┌─────────────────────────┐\n│  AWS WAF + Shield  │────>│  CloudTrail & GuardDuty │────>│  Security Hub &         │\n│  (L7 + DDoS Edge)  │     │  + Amazon Inspector     │     │  Amazon Security Lake   │\n└────────────────────┘     └─────────────────────────┘     └─────────────────────────┘",
+    "labels": [
+      "AWS WAF + Shield",
+      "CloudTrail και GuardDuty",
+      "Security Hub και",
+      "(L7 + DDoS στο edge)",
+      "Amazon Inspector",
+      "Amazon Security Lake"
+    ]
+  },
+  "lab-2.7-responsible-ai-bedrock-security": {
+    "diagram": "┌──────────────────┐     ┌───────────────────────────────┐     ┌───────────────────────────┐\n│  User Prompt     │────>│  Bedrock Guardrail            │────>│  Model Invocation Logs    │\n│  (Prompt Inject) │     │ (Prompt Attack + Denied Topic)│     │  (S3 SSE-KMS + CloudWatch)│\n└──────────────────┘     └───────────────────────────────┘     └───────────────────────────┘",
+    "labels": [
+      "Prompt χρήστη",
+      "Bedrock Guardrail",
+      "Logs κλήσεων μοντέλου",
+      "(Έγχυση prompt)",
+      "(Prompt Attack + Denied Topic)",
+      "(S3 SSE-KMS + CloudWatch)"
+    ]
+  },
+  "lab-2.8-domain2-capstone-healthcare-security": {
+    "diagram": "┌────────────────────┐   ┌───────────────────────┐   ┌─────────────────────────────────┐\n│ Workforce / Users  │──>│ IAM Identity Center   │   │ Shared Services Account         │\n│ + On-Prem (Roles   │   │ + Cognito User/Id Pool│   │ CloudTrail Org + Security Lake  │\n│   Anywhere X.509)  │   └───────────┬───────────┘   └────────────────┬────────────────┘\n└────────────────────┘               │                                │\n                         ┌───────────v───────────┐   ┌────────────────v────────────────┐\n                         │ Workload Account      │──>│ Data Account (Patient Records)  │\n                         │ Bedrock Guardrails +  │   │ KMS CMK (Auto-Rotate) + ACM TLS │\n                         │ AgentCore + Step Fn   │   │ SCP Region Lock + RCP Perimeter │\n                         └───────────────────────┘   └─────────────────────────────────┘",
+    "labels": [
+      "Προσωπικό / Χρήστες",
+      "IAM Identity Center",
+      "Λογαριασμός Shared Services",
+      "On-prem (Roles",
+      "Cognito User/Id Pool",
+      "CloudTrail Org + Security Lake",
+      "Anywhere X.509)",
+      "Λογαριασμός Workload",
+      "Λογαριασμός Data (αρχεία ασθενών)",
+      "Bedrock Guardrails",
+      "KMS CMK (αυτόμ. εναλλαγή) + ACM TLS",
+      "AgentCore + Step Fn",
+      "SCP Region Lock + περίμετρος RCP"
+    ]
+  },
+  "lab-3-1-s3-lifecycle-dynamodb-cost": {
+    "diagram": "┌────────────────────────┐   Day 30   ┌──────────────────────┐   Day 90   ┌──────────────┐\n│ S3 Standard / Int-Tier │ ─────────> │ Glacier Instant Ret. │ ─────────> │ Deep Archive │\n│ + Abort MPU @ 7 days   │            └──────────────────────┘            └──────────────┘\n└────────────────────────┘\n┌────────────────────────┐\n│ DynamoDB (PAY_PER_REQ) │ ─── Auto-expire stale items at $0 write cost via DynamoDB TTL\n└────────────────────────┘",
+    "labels": [
+      "Ημέρα 30",
+      "Ημέρα 90",
+      "S3 Standard / Int-Tier",
+      "Glacier Instant Ret.",
+      "Deep Archive",
+      "Abort MPU @ 7 ημέρες",
+      "DynamoDB (PAY_PER_REQ)",
+      "Αυτόματη λήξη παλιών στοιχείων με DynamoDB TTL, κόστος εγγραφής $0"
+    ]
+  },
+  "lab-3.3-compute-pricing-graviton-optimizer": {
+    "diagram": "┌────────────────────┐     ┌─────────────────────────┐     ┌─────────────────────────┐\n│  Baseline Load     │────>│  Compute Savings Plans  │     │  AWS Compute Optimizer  │\n│  + Bursty / Batch  │────>│  + EC2 Spot (Graviton)  │<───>│  (Rightsizing Insights) │\n└────────────────────┘     └─────────────────────────┘     └─────────────────────────┘",
+    "labels": [
+      "Φορτίο βάσης",
+      "Compute Savings Plans",
+      "AWS Compute Optimizer",
+      "Αιχμές / Batch",
+      "EC2 Spot (Graviton)",
+      "(Συστάσεις rightsizing)"
+    ]
+  },
+  "lab-3.4-network-data-transfer-cost-opt": {
+    "diagram": "┌────────────────────┐     ┌──────────────────────────┐     ┌─────────────────────────┐\n│  Private Subnet    │────>│ S3/DDB Gateway Endpoint  │────>│  S3 / DynamoDB ($0/GB)  │\n│  (No NAT $0.045/GB)│     │ & CloudFront Cache Policy│     │  + Edge Offload (1TB)   │\n└────────────────────┘     └──────────────────────────┘     └─────────────────────────┘",
+    "labels": [
+      "Ιδιωτικό υποδίκτυο",
+      "S3/DDB Gateway Endpoint",
+      "S3 / DynamoDB ($0/GB)",
+      "(Χωρίς NAT $0.045/GB)",
+      "και CloudFront Cache Policy",
+      "Εκφόρτωση στο edge (1TB)"
+    ]
+  },
+  "lab-3.5-finops-cost-explorer-categories-tags": {
+    "diagram": "┌────────────────────┐     ┌─────────────────────────┐     ┌─────────────────────────┐\n│  Tag Policies &    │────>│  Cost Categories &      │────>│  Cost Explorer &        │\n│  Cost Alloc Tags   │     │  AWS Budgets Alerts     │     │  CUR -> S3 -> Athena    │\n└────────────────────┘     └─────────────────────────┘     └─────────────────────────┘",
+    "labels": [
+      "Tag Policies και",
+      "Cost Categories και",
+      "Cost Explorer και",
+      "Cost Alloc Tags",
+      "Ειδοποιήσεις AWS Budgets",
+      "CUR -> S3 -> Athena"
+    ]
+  },
+  "lab-3.6-storage-ebs-gp3-dlm-efs": {
+    "diagram": "┌────────────────────┐     ┌─────────────────────────┐     ┌─────────────────────────┐\n│  EBS gp2 -> gp3    │────>│  Amazon DLM Policy      │     │  EFS Lifecycle (IA) &   │\n│ (-20% + 3000 IOPS) │     │ (Auto Snapshot + Prune) │     │  Aurora Serverless v2   │\n└────────────────────┘     └─────────────────────────┘     └─────────────────────────┘",
+    "labels": [
+      "EBS gp2 -> gp3",
+      "Πολιτική Amazon DLM",
+      "EFS Lifecycle (IA) και",
+      "(-20% + 3000 IOPS)",
+      "(Αυτόμ. snapshot + λήξη)",
+      "Aurora Serverless v2"
+    ]
+  },
+  "lab-3.7-domain3-capstone-cost-optimization": {
+    "diagram": "┌────────────────────┐   ┌─────────────────────────┐   ┌─────────────────────────────────┐\n│ Compute (Task 3.1) │   │ Data Transfer (Task 3.2)│   │ Visibility & Storage (3.3-3.4)  │\n│ Compute SP + Spot  │──>│ CloudFront Origin Shield│──>│ Tier Tags + Cost Anomaly Detect │\n│ Bedrock Batch Mode │   │ S3 Gateway VPCE + AZ-Opt│   │ S3 Int-Tier + Aurora IO + Logs  │\n└────────────────────┘   └─────────────────────────┘   └─────────────────────────────────┘",
+    "labels": [
+      "Compute (Εργ. 3.1)",
+      "Μεταφορά δεδ. (Εργ. 3.2)",
+      "Ορατότητα και αποθήκευση (3.3-3.4)",
+      "Compute SP + Spot",
+      "CloudFront Origin Shield",
+      "Tags βαθμίδας + Cost Anomaly Detect",
+      "Bedrock Batch Mode",
+      "S3 Gateway VPCE + AZ-Opt",
+      "S3 Int-Tier + Aurora IO + Logs"
+    ]
+  },
+  "lab-4-1-s3-object-lock-ransomware": {
+    "diagram": "┌────────────────────────┐   PutObject    ┌──────────────────────────────────┐\n│ Backup Job / Workload  │ ─────────────> │ S3 Bucket (Object Lock Enabled)  │\n└────────────────────────┘                │ - Versioning: Required           │\n                                          │ - Governance Mode (7-day retain) │\n┌────────────────────────┐   Delete Obj   │ - Legal Hold: Blocks ALL deletes │\n│ Compromised Admin      │ ──── X ──────> └──────────────────────────────────┘\n└────────────────────────┘",
+    "labels": [
+      "PutObject",
+      "Εργασία backup / Workload",
+      "S3 bucket (Object Lock ενεργό)",
+      "Versioning: απαιτείται",
+      "Governance Mode (διατήρηση 7 ημ.)",
+      "Διαγραφή",
+      "Legal Hold: αποκλείει ΚΑΘΕ διαγραφή",
+      "Παραβιασμένος admin",
+      "X"
+    ]
+  },
+  "lab-4-2-route53-failover-dr": {
+    "diagram": "                    ┌──────────────────────────────┐\n                    │  Route 53 Failover Record    │\n                    │  app.sapc03-dr.example.com   │\n                    └──────┬────────────────┬──────┘\n             PRIMARY (HC)  │                │  SECONDARY\n                           v                v\n               ┌───────────────────┐  ┌───────────────────┐\n               │ us-east-1 (Active)│  │ us-west-2 (DR)    │\n               └───────────────────┘  └───────────────────┘",
+    "labels": [
+      "Εγγραφή failover Route 53",
+      "app.sapc03-dr.example.com",
+      "PRIMARY (HC)",
+      "SECONDARY",
+      "us-east-1 (Ενεργό)",
+      "us-west-2 (DR)"
+    ]
+  },
+  "lab-4.3-migration-7rs-dms-datasync": {
+    "diagram": "┌────────────────────┐     ┌─────────────────────────┐     ┌─────────────────────────┐\n│  On-Premises Apps  │────>│  Transform MGN (Rehost) │────>│  Target VPC / S3 /      │\n│  & Legacy DBs      │────>│  AWS DMS + SCT (CDC)    │────>│  Aurora / DynamoDB      │\n└────────────────────┘     └─────────────────────────┘     └─────────────────────────┘",
+    "labels": [
+      "On-premises εφαρμογές",
+      "Transform MGN (Rehost)",
+      "VPC προορισμού / S3 /",
+      "και παλαιές ΒΔ",
+      "AWS DMS + SCT (CDC)",
+      "Aurora / DynamoDB"
+    ]
+  },
+  "lab-4.4-multi-region-dr-crr-global-tables": {
+    "diagram": "┌────────────────────────┐     ┌─────────────────────────┐     ┌─────────────────────────┐\n│  Primary (us-east-1)   │────>│  S3 CRR / DynamoDB      │────>│  DR Region (us-west-2)  │\n│  Versioned S3 / Global │     │  Global Tables / Aurora │     │  Low-RPO Replica        │\n└────────────────────────┘     └─────────────────────────┘     └─────────────────────────┘",
+    "labels": [
+      "Κύριο (us-east-1)",
+      "S3 CRR / DynamoDB",
+      "Region DR (us-west-2)",
+      "S3 με versioning / Global",
+      "Global Tables / Aurora",
+      "Replica χαμηλού RPO"
+    ]
+  },
+  "lab-4.5-aws-backup-vault-lock": {
+    "diagram": "┌────────────────────┐     ┌─────────────────────────┐     ┌─────────────────────────┐\n│  Tag-Based Backup  │────>│  AWS Backup Vault       │────>│  Cross-Region / Air-    │\n│  Plan (Backup=Yes) │     │  (WORM Vault Lock)      │     │  Gapped Copy Vault      │\n└────────────────────┘     └─────────────────────────┘     └─────────────────────────┘",
+    "labels": [
+      "Backup Plan βάσει",
+      "AWS Backup Vault",
+      "Vault αντιγράφου σε άλλο",
+      "tag (Backup=Yes)",
+      "(WORM Vault Lock)",
+      "Region / air-gapped"
+    ]
+  },
+  "lab-4.6-chaos-engineering-fis-resilience-hub": {
+    "diagram": "┌────────────────────┐     ┌─────────────────────────┐     ┌─────────────────────────┐\n│  AWS FIS Experiment│────>│  Fault Action (AZ/API/  │────>│  CloudWatch Alarm Stop  │\n│  Template (Chaos)  │     │  EC2/RDS Failover)      │     │  Condition + Resilience │\n└────────────────────┘     └─────────────────────────┘     └─────────────────────────┘",
+    "labels": [
+      "Πρότυπο πειράματος",
+      "Ενέργεια σφάλματος (AZ/API/",
+      "Stop condition με CloudWatch",
+      "AWS FIS (chaos)",
+      "EC2/RDS failover)",
+      "Alarm + Resilience Hub"
+    ]
+  },
+  "lab-4.7-domain4-capstone-migration-dr": {
+    "diagram": "┌────────────────────┐   ┌─────────────────────────┐   ┌─────────────────────────────────┐\n│ Migration (4.1)    │   │ DR: 30m RTO / 5m RPO    │   │ Continuity & Validation (4.3)   │\n│ MGN (Java VMs)     │──>│ Warm Standby + Aurora   │──>│ AWS Backup Vault Lock (Comply)  │\n│ SCT+DMS + Mainframe│   │ Global DB + ARC Routing │   │ FIS AZ Experiment + Stop Alarm  │\n└────────────────────┘   └─────────────────────────┘   └─────────────────────────────────┘",
+    "labels": [
+      "Μετεγκατάσταση (4.1)",
+      "DR: RTO 30λ / RPO 5λ",
+      "Συνέχεια και επικύρωση (4.3)",
+      "MGN (Java VM)",
+      "Warm Standby + Aurora",
+      "AWS Backup Vault Lock (Compliance)",
+      "SCT+DMS + Mainframe",
+      "Global DB + ARC Routing",
+      "Πείραμα AZ με FIS + Stop Alarm"
+    ]
+  },
+  "lab-5-1-cfn-secrets-drift": {
+    "diagram": "┌───────────────────────────┐   Deploy    ┌──────────────────────────┐\n│ CloudFormation Template   │ ──────────> │ Managed Resources        │\n│ + Secrets Manager Ref     │             │ - SQS Queue              │\n└───────────────────────────┘             │ - SSM Parameter          │\n                                          └───────────┬──────────────┘\n                                                      │ Out-of-band edit\n                                                      v\n                                          [ Drift Detection: DRIFTED ]",
+    "labels": [
+      "Ανάπτυξη",
+      "Πρότυπο CloudFormation",
+      "Διαχειριζόμενοι πόροι",
+      "Αναφορά Secrets Manager",
+      "Ουρά SQS",
+      "Παράμετρος SSM",
+      "Αλλαγή εκτός IaC",
+      "[ Drift Detection: DRIFTED ]"
+    ]
+  },
+  "lab-5-2-cloudwatch-observability-alarms": {
+    "diagram": "┌────────────────────┐   Metric Filter   ┌──────────────────────┐   Threshold >= 1   ┌───────────┐\n│ CloudWatch Logs    │ ────────────────> │ Custom Metric        │ ─────────────────> │ CW Alarm  │\n│ /sap-c03/app (7d)  │   pattern=\"ERROR\" │ SAPC03/ErrorCount    │                    └─────┬─────┘\n└────────────────────┘                   └──────────────────────┘                          │\n                                                                                           v\n                                                                                   [ SNS Ops Topic ]",
+    "labels": [
+      "Φίλτρο μετρικής",
+      "Όριο >= 1",
+      "CloudWatch Logs",
+      "Προσαρμοσμένη μετρική",
+      "Alarm CW",
+      "/sap-c03/app (7d)",
+      "pattern=\"ERROR\"",
+      "SAPC03/ErrorCount",
+      "[ SNS topic λειτουργιών ]"
+    ]
+  },
+  "lab-5.3-iac-changesets-stacksets-cdk": {
+    "diagram": "┌────────────────────┐     ┌─────────────────────────┐     ┌─────────────────────────┐\n│  AWS CDK / CFN     │────>│  CloudFormation Change  │────>│  StackSets (Multi-Acct  │\n│  Template (Git)    │     │  Set (Preview & Approve)│     │  + Multi-Region Rollout)│\n└────────────────────┘     └─────────────────────────┘     └─────────────────────────┘",
+    "labels": [
+      "AWS CDK / CFN",
+      "CloudFormation Change",
+      "StackSets (πολλοί λογ.",
+      "Πρότυπο (Git)",
+      "Set (προεπισκόπηση και έγκριση)",
+      "πολλά Region)"
+    ]
+  },
+  "lab-5.4-cicd-devsecops-codebuild-codedeploy": {
+    "diagram": "┌────────────────────┐     ┌─────────────────────────┐     ┌─────────────────────────┐\n│  Source (Git /     │────>│  AWS CodeBuild          │────>│  AWS CodeDeploy         │\n│  CodePipeline)     │     │ (Test + SAST + Build)   │     │ (Canary / Blue-Green)   │\n└────────────────────┘     └─────────────────────────┘     └─────────────────────────┘",
+    "labels": [
+      "Πηγή (Git /",
+      "AWS CodeBuild",
+      "AWS CodeDeploy",
+      "CodePipeline)",
+      "(Δοκιμές + SAST + Build)",
+      "(Canary / Blue-Green)"
+    ]
+  },
+  "lab-5.5-observability-xray-ssm-automation": {
+    "diagram": "┌────────────────────┐     ┌─────────────────────────┐     ┌─────────────────────────┐\n│  AWS X-Ray & ADOT  │────>│  CloudWatch Alarms &    │────>│  EventBridge -> SSM     │\n│ (Distributed Trace)│     │  Cross-Acct SLO Monitor │     │  Automation Remediation │\n└────────────────────┘     └─────────────────────────┘     └─────────────────────────┘",
+    "labels": [
+      "AWS X-Ray και ADOT",
+      "CloudWatch Alarms και",
+      "EventBridge -> SSM",
+      "(Κατανεμημένο trace)",
+      "SLO Monitor πολλών λογ.",
+      "Automation (αποκατάσταση)"
+    ]
+  },
+  "lab-5.6-domain5-capstone-ops-automation": {
+    "diagram": "┌────────────────────┐   ┌─────────────────────────┐   ┌─────────────────────────────────┐\n│ IaC & Policy (5.1) │   │ DevSecOps CI/CD (5.2)   │   │ Observe & Self-Heal (5.3-5.4)   │\n│ CDK + CFN Hooks +  │──>│ CodeBuild + Inspector   │──>│ App Signals SLO + OAM Logs      │\n│ Secrets Manager    │   │ CodeDeploy Canary+Alarm │   │ Predictive+Target Scale + SSM   │\n└────────────────────┘   └─────────────────────────┘   └─────────────────────────────────┘",
+    "labels": [
+      "IaC και πολιτικές (5.1)",
+      "DevSecOps CI/CD (5.2)",
+      "Παρατήρηση και αυτοΐαση (5.3-5.4)",
+      "CDK + CFN Hooks",
+      "CodeBuild + Inspector",
+      "App Signals SLO + OAM Logs",
+      "Secrets Manager",
+      "CodeDeploy Canary+Alarm",
+      "Predictive+Target Scale + SSM"
+    ]
+  },
+  "lab-1.11-ipv6-ipam-hybrid-dns": {
+    "diagram": "┌──────────────────────────────────────────────────────────────┐\n│          sap-c03-ipv6-vpc (10.60.0.0/16 + /56 IPv6)          │\n│  ┌──────────────────────┐      ┌──────────────────────────┐  │\n│  │ Private Subnet A/B   │─────▶│ Egress-Only IGW (::/0)   │  │\n│  │ (IPv4 + /64 IPv6)    │      │ Outbound IPv6, No Inbound│  │\n│  └──────────┬───────────┘      └──────────────────────────┘  │\n│             │                                                │\n│             ▼                                                │\n│  ┌────────────────────────────────────────────────────────┐  │\n│  │ Route 53 Resolver Outbound Endpoint (2 AZ ENIs)        │  │\n│  │ Forwarding Rule: corp.internal ──▶ 192.168.100.53      │  │\n│  └────────────────────────────────────────────────────────┘  │\n└──────────────────────────────────────────────────────────────┘",
+    "labels": [
+      "sap-c03-ipv6-vpc (10.60.0.0/16 + /56 IPv6)",
+      "Ιδιωτικό υποδίκτυο A/B",
+      "Egress-Only IGW (::/0)",
+      "(IPv4 + /64 IPv6)",
+      "IPv6 μόνο εξερχόμενο",
+      "Route 53 Resolver Outbound Endpoint (2 AZ ENI)",
+      "Κανόνας προώθησης: corp.internal",
+      "192.168.100.53"
+    ]
+  },
+  "lab-1.12-lakeformation-tbac-dax": {
+    "diagram": "┌──────────────────────────────────────────────────────────────┐\n│           Glue Data Catalog: sap_c03_lake_db                 │\n│   Table: orders_curated  <── LF-Tag: classification=public   │\n└───────────────────────────┬──────────────────────────────────┘\n                            │  LF-TBAC Grant\n                            ▼\n┌──────────────────────────────────────────────────────────────┐\n│ IAM Role: sap-c03-lf-analyst                                 │\n│ Permitted: SELECT on LF-Tag classification=public ONLY       │\n│ Denied:    classification=confidential (zero explicit grant) │\n└──────────────────────────────────────────────────────────────┘",
+    "labels": [
+      "Glue Data Catalog: sap_c03_lake_db",
+      "Πίνακας: orders_curated",
+      "LF-Tag: classification=public",
+      "Παραχώρηση LF-TBAC",
+      "Ρόλος IAM: sap-c03-lf-analyst",
+      "Επιτρέπεται: SELECT ΜΟΝΟ σε LF-Tag classification=public",
+      "Απορρίπτεται:",
+      "classification=confidential (καμία ρητή παραχώρηση)"
+    ]
+  },
+  "lab-2.9-organizations-rcp-compliance": {
+    "diagram": "┌──────────────────────────────────────────────────────────────┐\n│  Data Perimeter Guardrail (RCP + S3 Bucket Policy)           │\n│  • Deny non-TLS (aws:SecureTransport == false)               │\n│  • Deny external principals (aws:PrincipalOrgID != o-xxxx)   │\n│  • Validated by IAM Access Analyzer (0 ERROR findings)       │\n└──────────────────────────────────────────────────────────────┘",
+    "labels": [
+      "Guardrail περιμέτρου δεδομένων (RCP + S3 Bucket Policy)",
+      "• Άρνηση χωρίς TLS (aws:SecureTransport == false)",
+      "• Άρνηση εξωτερικών principals (aws:PrincipalOrgID != o-xxxx)",
+      "• Επικύρωση με IAM Access Analyzer (0 ευρήματα ERROR)"
+    ]
+  }
+}
