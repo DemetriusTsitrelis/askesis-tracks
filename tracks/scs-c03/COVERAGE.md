@@ -3,9 +3,9 @@
 
 - **Track:** AWS SCS-C03 Workbench (`scs-c03`)
 - **Exam:** AWS Certified Security – Specialty
-- **Version:** `1.3.0` (2026-Q4 (v1.2.0), reviewed 2026-12-31)
+- **Version:** `1.4.0` (2026-Q4 (v1.2.0), reviewed 2026-12-31)
 - **Alignment:** `official-aligned` (AWS · SCS-C03)
-- **Totals:** **71 skills** (**58 hands-on `lab`**, **13 `drill`**) across **19 labs**
+- **Totals:** **71 skills** (**59 hands-on `lab`**, **12 `drill`**) across **19 labs**
 
 ## Domain Summary
 
@@ -13,7 +13,7 @@
 | --- | ---: | ---: | ---: | ---: | ---: |
 | Sandbox Foundation & Cost Guardrails | Setup | 1 | 1 | 0 | 1 |
 | Detection | 16% | 13 | 13 | 0 | 4 |
-| Incident Response | 14% | 9 | 7 | 2 | 2 |
+| Incident Response | 14% | 9 | 8 | 1 | 2 |
 | Infrastructure Security | 18% | 16 | 12 | 4 | 3 |
 | Identity and Access Management | 20% | 8 | 8 | 0 | 3 |
 | Data Protection | 18% | 12 | 9 | 3 | 2 |
@@ -49,19 +49,19 @@ _16% weight · 13 skills (13 `lab`, 0 `drill`)_
 
 ## Incident Response
 
-_14% weight · 9 skills (7 `lab`, 2 `drill`)_
+_14% weight · 9 skills (8 `lab`, 1 `drill`)_
 
 | Skill | Objective | Type | Covered In |
 | --- | --- | --- | --- |
-| `2.1.1` | Design and implement response plans and runbooks to respond to security incidents (for example, Systems Manager OpsCenter, Amazon SageMaker AI notebooks). | `lab` | **Lab 2.2**: Automated IR Containment Runbook & CloudTrail Event Correlation |
-| `2.1.2` | Use AWS service features and capabilities to configure services to be prepared for incidents (for example, by provisioning access, deploying security tools, minimizing the blast radius, configuring AWS Shield Advanced protections). | `lab` | **Lab 2.1**: Incident Response: Isolation, Session Revocation & Forensic Snapshot |
-| `2.1.3` | Recommend procedures to test and validate the effectiveness of an incident response plan (for example, AWS Fault Injection Service, AWS Resilience Hub). | `drill` | Drill: `scs-drill-2.1.3-ir-testing-fis` |
-| `2.1.4` | Use AWS services to automatically remediate incidents (for example, Systems Manager, Automated Forensics Orchestrator for Amazon EC2, AWS Step Functions, Amazon Application Recovery Controller, Lambda functions). | `lab` | **Lab 2.2**: Automated IR Containment Runbook & CloudTrail Event Correlation |
-| `2.2.1` | Capture and store relevant system and application logs as forensic artifacts. | `lab` | **Lab 2.1**: Incident Response: Isolation, Session Revocation & Forensic Snapshot |
-| `2.2.2` | Search and correlate logs for security events across applications and AWS services. | `lab` | **Lab 2.2**: Automated IR Containment Runbook & CloudTrail Event Correlation |
-| `2.2.3` | Validate findings from AWS security services to assess the scope and impact of an event. | `lab` | **Lab 2.2**: Automated IR Containment Runbook & CloudTrail Event Correlation |
-| `2.2.4` | Respond to affected resources by containing and eradicating threats, and recover resources (for example, by implementing network containment controls, restoring backups). | `lab` | **Lab 2.1**: Incident Response: Isolation, Session Revocation & Forensic Snapshot |
-| `2.2.5` | Describe methods to conduct root cause analysis (for example, Amazon Detective). | `drill` | Drill: `scs-drill-2.2.5-amazon-detective-rca` |
+| `2.1.1` | Design and implement response plans and runbooks to respond to security incidents (for example, Systems Manager OpsCenter, Amazon SageMaker AI notebooks). | `lab` | **Lab 2.1**: Incident Response: Isolation, Session Revocation, Forensic Snapshot, Runbook & Game Day; **Lab 2.2**: Automated IR Runbook, Locked Evidence, Log Correlation & Credential Containment; Drill: `scs-drill-2.1.1-incident-manager-escalation`; Drill: `scs-drill-2.1.1-securityhub-opscenter` |
+| `2.1.2` | Use AWS service features and capabilities to configure services to be prepared for incidents (for example, by provisioning access, deploying security tools, minimizing the blast radius, configuring AWS Shield Advanced protections). | `lab` | **Lab 2.1**: Incident Response: Isolation, Session Revocation, Forensic Snapshot, Runbook & Game Day; Drill: `scs-drill-2.1.2-jit-responder-access`; Drill: `scs-drill-2.1.2-blast-radius`; Drill: `scs-drill-2.1.2-shield-proactive` |
+| `2.1.3` | Recommend procedures to test and validate the effectiveness of an incident response plan (for example, AWS Fault Injection Service, AWS Resilience Hub). | `lab` | **Lab 2.1**: Incident Response: Isolation, Session Revocation, Forensic Snapshot, Runbook & Game Day; Drill: `scs-drill-2.1.3-ir-testing-fis` |
+| `2.1.4` | Use AWS services to automatically remediate incidents (for example, Systems Manager, Automated Forensics Orchestrator for Amazon EC2, AWS Step Functions, Amazon Application Recovery Controller, Lambda functions). | `lab` | **Lab 2.1**: Incident Response: Isolation, Session Revocation, Forensic Snapshot, Runbook & Game Day; **Lab 2.2**: Automated IR Runbook, Locked Evidence, Log Correlation & Credential Containment; Drill: `scs-drill-2.1.4-contain-asg-instance`; Drill: `scs-drill-2.1.4-forensic-order`; Drill: `scs-drill-2.1.4-cloudtrail-stopped`; Drill: `scs-drill-2.1.4-human-approval`; Drill: `scs-drill-2.1.4-arc-zonal-shift` |
+| `2.2.1` | Capture and store relevant system and application logs as forensic artifacts. | `lab` | **Lab 2.1**: Incident Response: Isolation, Session Revocation, Forensic Snapshot, Runbook & Game Day; **Lab 2.2**: Automated IR Runbook, Locked Evidence, Log Correlation & Credential Containment; Drill: `scs-drill-2.2.1-object-lock-mode`; Drill: `scs-drill-2.2.1-kms-log-group-forensics` |
+| `2.2.2` | Search and correlate logs for security events across applications and AWS services. | `lab` | **Lab 2.2**: Automated IR Runbook, Locked Evidence, Log Correlation & Credential Containment; Drill: `scs-drill-2.2.2-cloudtrail-lake` |
+| `2.2.3` | Validate findings from AWS security services to assess the scope and impact of an event. | `lab` | **Lab 2.2**: Automated IR Runbook, Locked Evidence, Log Correlation & Credential Containment; Drill: `scs-drill-2.2.3-exfiltration-evidence`; Drill: `scs-drill-2.2.3-config-blast-radius` |
+| `2.2.4` | Respond to affected resources by containing and eradicating threats, and recover resources (for example, by implementing network containment controls, restoring backups). | `lab` | **Lab 2.1**: Incident Response: Isolation, Session Revocation, Forensic Snapshot, Runbook & Game Day; **Lab 2.2**: Automated IR Runbook, Locked Evidence, Log Correlation & Credential Containment; Drill: `scs-drill-2.2.4-sg-tracked-connections`; Drill: `scs-drill-2.2.4-clean-recovery`; Drill: `scs-drill-2.2.4-endpoint-policy-containment` |
+| `2.2.5` | Describe methods to conduct root cause analysis (for example, Amazon Detective). | `drill` | Drill: `scs-drill-2.2.5-amazon-detective-rca`; Drill: `scs-drill-2.2.5-config-timeline`; Drill: `scs-drill-2.2.5-detective-finding-groups` |
 
 ## Infrastructure Security
 

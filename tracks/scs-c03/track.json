@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.3.0",
+  "version": "1.4.0",
   "id": "scs-c03",
   "code": "SCS-C03",
   "title": "AWS SCS-C03 Workbench",
@@ -122,7 +122,7 @@
         {
           "id": "2.1.3",
           "title": "Recommend procedures to test and validate the effectiveness of an incident response plan (for example, AWS Fault Injection Service, AWS Resilience Hub).",
-          "coverage": "drill"
+          "coverage": "lab"
         },
         {
           "id": "2.1.4",
@@ -738,17 +738,23 @@
       "id": "scs-lab-2.1-ir-containment-playbook",
       "domainId": "scs-domain-2",
       "number": "2.1",
-      "title": "Incident Response: Isolation, Session Revocation & Forensic Snapshot",
-      "summary": "Build a zero-egress quarantine Security Group, revoke active IAM role sessions with `aws:TokenIssueTime`, and take a private 1 GiB forensic snapshot tagged with the incident id.",
-      "estimatedMinutes": 30,
+      "title": "Incident Response: Isolation, Session Revocation, Forensic Snapshot, Runbook & Game Day",
+      "summary": "Build a zero-egress quarantine Security Group, revoke active IAM role sessions with `aws:TokenIssueTime`, and take a private 1 GiB forensic snapshot tagged with the incident id. Then codify the response as a branching Systems Manager Automation runbook, track it as a Security OpsItem, and define a guarded Fault Injection Service experiment to rehearse it.",
+      "estimatedMinutes": 50,
       "estimatedCost": "<$0.01 if the 1 GiB volume and snapshot are deleted the same day",
       "taskIds": [
+        "2.1.1",
         "2.1.2",
+        "2.1.3",
+        "2.1.4",
         "2.2.1",
         "2.2.4"
       ],
       "skillIds": [
+        "Skill 2.1.1",
         "Skill 2.1.2",
+        "Skill 2.1.3",
+        "Skill 2.1.4",
         "Skill 2.2.1",
         "Skill 2.2.4"
       ],
@@ -756,7 +762,10 @@
       "objectives": [
         "Create a quarantine Security Group with zero inbound and zero outbound rules (remembering AWS adds default allow-all egress that MUST be revoked).",
         "Create a lab IAM role and attach a `RevokeOldSessions` inline Deny policy conditioned on `aws:TokenIssueTime`.",
-        "Create a 1 GiB gp3 volume, snapshot it, and prove `createVolumePermission` is empty so the snapshot stays private."
+        "Create a 1 GiB gp3 volume, snapshot it, and prove `createVolumePermission` is empty so the snapshot stays private.",
+        "Write and run a Systems Manager Automation runbook that branches on incident severity.",
+        "Record the incident as a Security OpsItem with searchable operational data.",
+        "Define an AWS FIS experiment template with tag-scoped targets and a CloudWatch alarm stop condition."
       ],
       "steps": [
         {
@@ -809,9 +818,64 @@
             "expectContains": "FORENSIC_SNAPSHOT_PRIVATE"
           },
           "hint": "Stop or terminate only after the snapshot exists. A public snapshot is `createVolumePermission` with `Group=all`. Sharing with one forensics account is an explicit account id, never all."
+        },
+        {
+          "id": "scs-2.1-step-4",
+          "title": "Run a Branching Systems Manager Automation Runbook",
+          "explanation": "A runbook turns the containment steps you just did by hand into something repeatable and auditable. Systems Manager Automation documents support branching, so one runbook can contain a high-severity incident and merely record a low one. Every execution keeps its inputs, the step taken and the outcome, which is the audit trail a post-incident review needs.",
+          "commands": [
+            {
+              "label": "Create the runbook and execute it for a severity 8 incident",
+              "command": "REGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nSG_ID=$(aws ec2 describe-security-groups --region \"$REGION\" --filters Name=group-name,Values=scs-c03-quarantine-sg --query 'SecurityGroups[0].GroupId' --output text)\ncat > /tmp/scs-ir-runbook.yaml <<'EOF'\nschemaVersion: '0.3'\ndescription: SCS-C03 lab runbook. Marks a quarantine security group as contained when severity is 7 or higher; otherwise records the event only.\nparameters:\n  Severity:\n    type: Integer\n    description: Finding severity from 1 to 10.\n  GroupId:\n    type: String\n    description: Quarantine security group to mark.\n  IncidentId:\n    type: String\n    default: scs-c03-inc-001\nmainSteps:\n  - name: ChooseAction\n    action: aws:branch\n    inputs:\n      Choices:\n        - NextStep: MarkContained\n          Variable: '{{ Severity }}'\n          NumericGreaterOrEquals: 7\n      Default: RecordOnly\n  - name: MarkContained\n    action: aws:executeAwsApi\n    isEnd: true\n    inputs:\n      Service: ec2\n      Api: CreateTags\n      Resources:\n        - '{{ GroupId }}'\n      Tags:\n        - Key: IncidentState\n          Value: contained\n        - Key: IncidentId\n          Value: '{{ IncidentId }}'\n  - name: RecordOnly\n    action: aws:sleep\n    isEnd: true\n    inputs:\n      Duration: PT1S\nEOF\naws ssm create-document --region \"$REGION\" --name scs-c03-ir-triage --document-type Automation --document-format YAML --content file:///tmp/scs-ir-runbook.yaml --query DocumentDescription.Status --output text\nsleep 5\nEXEC=$(aws ssm start-automation-execution --region \"$REGION\" --document-name scs-c03-ir-triage --parameters \"Severity=8,GroupId=$SG_ID\" --query AutomationExecutionId --output text)\nfor i in $(seq 1 12); do\n  ST=$(aws ssm get-automation-execution --region \"$REGION\" --automation-execution-id \"$EXEC\" --query AutomationExecution.AutomationExecutionStatus --output text)\n  [ \"$ST\" = \"Success\" ] || [ \"$ST\" = \"Failed\" ] && break; sleep 5\ndone\naws ssm get-automation-execution --region \"$REGION\" --automation-execution-id \"$EXEC\" --query \"AutomationExecution.StepExecutions[].{Step:StepName,Status:StepStatus}\" --output table"
+            }
+          ],
+          "verification": {
+            "description": "Confirm the runbook tagged the quarantine security group",
+            "command": "REGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\naws ec2 describe-security-groups --region \"$REGION\" --filters Name=group-name,Values=scs-c03-quarantine-sg --query \"SecurityGroups[0].Tags[?Key=='IncidentState'].Value | [0]\" --output text",
+            "expectContains": "contained"
+          },
+          "hint": "Without an AutomationAssumeRole parameter the runbook acts with the permissions of whoever started it. In production, give it a dedicated role so responders can start the runbook without holding its permissions themselves. Run it again with Severity=3 to see the other branch."
+        },
+        {
+          "id": "scs-2.1-step-5",
+          "title": "Track the Incident as a Security OpsItem",
+          "explanation": "Containment is one part of a response; someone also has to own the incident, see its evidence in one place and close it. OpsCenter OpsItems hold that record: severity, category, the affected resource and the runbook to use. Security Hub can open OpsItems automatically from findings, and the same record is what an incident-management tool escalates on.",
+          "commands": [
+            {
+              "label": "Open an OpsItem for the incident and link the runbook",
+              "command": "REGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nSG_ID=$(aws ec2 describe-security-groups --region \"$REGION\" --filters Name=group-name,Values=scs-c03-quarantine-sg --query 'SecurityGroups[0].GroupId' --output text)\ncat > /tmp/scs-opsdata.json <<EOF\n{\"incidentId\":{\"Type\":\"SearchableString\",\"Value\":\"scs-c03-inc-001\"},\"quarantineGroup\":{\"Type\":\"SearchableString\",\"Value\":\"$SG_ID\"},\"runbook\":{\"Type\":\"String\",\"Value\":\"scs-c03-ir-triage\"}}\nEOF\naws ssm create-ops-item --region \"$REGION\" --title \"scs-c03-inc-001 suspected instance compromise\" --description \"Lab incident: instance isolated with the quarantine security group, sessions revoked, forensic snapshot taken.\" --source scs-c03-lab --category Security --severity 2 --priority 1 --operational-data file:///tmp/scs-opsdata.json --tags Key=IncidentId,Value=scs-c03-inc-001 --query OpsItemId --output text"
+            }
+          ],
+          "verification": {
+            "description": "Confirm an open Security OpsItem exists for the incident",
+            "command": "REGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\naws ssm describe-ops-items --region \"$REGION\" --ops-item-filters Key=OperationalDataValue,Values=scs-c03-inc-001,Operator=Equals Key=Status,Values=Open,Operator=Equals --query \"OpsItemSummaries[0].Category\" --output text",
+            "expectContains": "Security"
+          },
+          "hint": "If create-ops-item is rejected, open Systems Manager > OpsCenter in this Region once to complete its setup, then run the command again. OpsItems are billed per item at a fraction of a cent."
+        },
+        {
+          "id": "scs-2.1-step-6",
+          "title": "Define a Guarded Fault Injection Experiment for a Game Day",
+          "explanation": "A response plan that has never been exercised is a guess. AWS Fault Injection Service runs controlled faults so the team can rehearse detection and response. Two guards make that safe: targets are selected by tag, so the experiment can only touch resources someone deliberately labelled, and a stop condition tied to a CloudWatch alarm halts the experiment the moment a customer-facing signal degrades. This step defines the template; it does not run it.",
+          "commands": [
+            {
+              "label": "Create the stop-condition alarm, the FIS role and the experiment template",
+              "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\naws cloudwatch put-metric-alarm --region \"$REGION\" --alarm-name scs-c03-fis-stop --namespace Askesis/SCS --metric-name CustomerErrors --statistic Sum --period 60 --evaluation-periods 1 --threshold 1 --comparison-operator GreaterThanOrEqualToThreshold --treat-missing-data notBreaching\naws iam create-role --role-name scs-c03-fis-role --assume-role-policy-document '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"fis.amazonaws.com\"},\"Action\":\"sts:AssumeRole\"}]}' >/dev/null 2>&1 || true\ncat > /tmp/scs-fis-policy.json <<EOF\n{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"ec2:StopInstances\",\"ec2:StartInstances\"],\"Resource\":\"arn:aws:ec2:*:$ACCOUNT_ID:instance/*\",\"Condition\":{\"StringEquals\":{\"aws:ResourceTag/scs-c03-fis\":\"target\"}}},{\"Effect\":\"Allow\",\"Action\":[\"ec2:DescribeInstances\",\"cloudwatch:DescribeAlarms\"],\"Resource\":\"*\"}]}\nEOF\naws iam put-role-policy --role-name scs-c03-fis-role --policy-name TaggedInstancesOnly --policy-document file:///tmp/scs-fis-policy.json\nsleep 10\ncat > /tmp/scs-fis-template.json <<EOF\n{\n  \"description\": \"scs-c03 game day: stop tagged instances for 2 minutes and rehearse the response\",\n  \"targets\": {\"tagged\": {\"resourceType\": \"aws:ec2:instance\", \"resourceTags\": {\"scs-c03-fis\": \"target\"}, \"selectionMode\": \"ALL\"}},\n  \"actions\": {\"stop\": {\"actionId\": \"aws:ec2:stop-instances\", \"parameters\": {\"startInstancesAfterDuration\": \"PT2M\"}, \"targets\": {\"Instances\": \"tagged\"}}},\n  \"stopConditions\": [{\"source\": \"aws:cloudwatch:alarm\", \"value\": \"arn:aws:cloudwatch:$REGION:$ACCOUNT_ID:alarm:scs-c03-fis-stop\"}],\n  \"roleArn\": \"arn:aws:iam::$ACCOUNT_ID:role/scs-c03-fis-role\",\n  \"tags\": {\"Name\": \"scs-c03-ir-gameday\"}\n}\nEOF\naws fis create-experiment-template --region \"$REGION\" --cli-input-json file:///tmp/scs-fis-template.json --query \"experimentTemplate.id\" --output text"
+            }
+          ],
+          "verification": {
+            "description": "Confirm the template exists with an alarm stop condition",
+            "command": "REGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nTID=$(aws fis list-experiment-templates --region \"$REGION\" --query \"experimentTemplates[?tags.Name=='scs-c03-ir-gameday'].id | [0]\" --output text)\naws fis get-experiment-template --region \"$REGION\" --id \"$TID\" --query \"experimentTemplate.stopConditions[0].source\" --output text",
+            "expectContains": "aws:cloudwatch:alarm"
+          },
+          "hint": "Nothing is tagged scs-c03-fis=target, so starting this experiment would find no targets and fail. Templates are free; FIS charges per action-minute only while an experiment runs."
         }
       ],
       "teardownCommands": [
+        {
+          "label": "Delete the runbook, OpsItem, and FIS template, role and alarm (run first)",
+          "command": "REGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\naws ssm delete-document --region \"$REGION\" --name scs-c03-ir-triage 2>/dev/null || true\nfor ID in $(aws ssm describe-ops-items --region \"$REGION\" --ops-item-filters Key=OperationalDataValue,Values=scs-c03-inc-001,Operator=Equals --query \"OpsItemSummaries[].OpsItemId\" --output text 2>/dev/null); do\n  aws ssm update-ops-item --region \"$REGION\" --ops-item-id \"$ID\" --status Resolved || true\ndone\nfor TID in $(aws fis list-experiment-templates --region \"$REGION\" --query \"experimentTemplates[?tags.Name=='scs-c03-ir-gameday'].id\" --output text 2>/dev/null); do\n  aws fis delete-experiment-template --region \"$REGION\" --id \"$TID\" >/dev/null || true\ndone\naws iam delete-role-policy --role-name scs-c03-fis-role --policy-name TaggedInstancesOnly 2>/dev/null || true\naws iam delete-role --role-name scs-c03-fis-role 2>/dev/null || true\naws cloudwatch delete-alarms --region \"$REGION\" --alarm-names scs-c03-fis-stop || true\nrm -f /tmp/scs-ir-runbook.yaml /tmp/scs-opsdata.json /tmp/scs-fis-policy.json /tmp/scs-fis-template.json"
+        },
         {
           "label": "Tear down SCS-C03 Lab 2.1 resources",
           "command": "aws iam delete-role-policy --role-name scs-c03-ir-target-role --policy-name AWSRevokeOlderSessions || true\naws iam delete-role --role-name scs-c03-ir-target-role || true\nSG_ID=$(aws ec2 describe-security-groups --filters Name=group-name,Values=scs-c03-quarantine-sg --query 'SecurityGroups[0].GroupId' --output text)\n[ -n \"$SG_ID\" ] && [ \"$SG_ID\" != \"None\" ] && aws ec2 delete-security-group --group-id \"$SG_ID\" || true\nVPC_ID=$(aws ec2 describe-vpcs --filters Name=tag:Name,Values=scs-c03-ir-vpc --query 'Vpcs[0].VpcId' --output text)\n[ -n \"$VPC_ID\" ] && [ \"$VPC_ID\" != \"None\" ] && aws ec2 delete-vpc --vpc-id \"$VPC_ID\" || true\nfor SNAP in $(aws ec2 describe-snapshots --owner-ids self --filters Name=tag:Name,Values=scs-c03-forensic --query 'Snapshots[].SnapshotId' --output text); do\n  [ \"$SNAP\" = \"None\" ] && continue\n  aws ec2 delete-snapshot --snapshot-id \"$SNAP\" || true\ndone\nfor VOL in $(aws ec2 describe-volumes --filters Name=tag:Name,Values=scs-c03-forensic --query 'Volumes[].VolumeId' --output text); do\n  [ \"$VOL\" = \"None\" ] && continue\n  aws ec2 delete-volume --volume-id \"$VOL\" || true\ndone"
@@ -1579,27 +1643,34 @@
       "id": "scs-lab-2.2-automated-ir-runbook-correlation",
       "domainId": "scs-domain-2",
       "number": "2.2",
-      "title": "Automated IR Containment Runbook & CloudTrail Event Correlation",
-      "summary": "Build an automated incident response workflow in AWS Step Functions with validation and containment branches, and correlate suspicious API events via CloudTrail LookupEvents.",
-      "estimatedMinutes": 15,
-      "estimatedCost": "$0.00 (Free Tier)",
+      "title": "Automated IR Runbook, Locked Evidence, Log Correlation & Credential Containment",
+      "summary": "Build an automated incident response workflow in AWS Step Functions with validation and containment branches, and correlate suspicious API events via CloudTrail LookupEvents. Then preserve evidence under S3 Object Lock, correlate sign-in events with a saved Logs Insights query, and contain and recover a compromised role with a deny-all permissions boundary.",
+      "estimatedMinutes": 40,
+      "estimatedCost": "$0.00–$0.01 (Free Tier; Logs Insights is billed per GB scanned, negligible here)",
       "taskIds": [
         "2.1.1",
         "2.1.4",
+        "2.2.1",
         "2.2.2",
-        "2.2.3"
+        "2.2.3",
+        "2.2.4"
       ],
       "skillIds": [
         "Skill 2.1.1",
         "Skill 2.1.4",
+        "Skill 2.2.1",
         "Skill 2.2.2",
-        "Skill 2.2.3"
+        "Skill 2.2.3",
+        "Skill 2.2.4"
       ],
       "architectureDiagram": "Finding ──► [Step Functions IR Runbook]\n              ├─ ValidateSeverity (Choice)\n              ├─ High/Critical ──► Quarantine + Forensics\n              └─ Low ────────────► Archive & Notify",
       "objectives": [
         "Author and deploy an automated Step Functions IR runbook that validates finding severity before executing containment.",
         "Execute the runbook with a simulated HIGH severity security finding and verify the containment path completes.",
-        "Correlate recent IAM/security API events using CloudTrail LookupEvents to assess blast radius."
+        "Correlate recent IAM/security API events using CloudTrail LookupEvents to assess blast radius.",
+        "Store forensic evidence in a versioned bucket under S3 Object Lock and observe that a locked version cannot be deleted.",
+        "Extract fields with parse and aggregate them in a saved CloudWatch Logs Insights query.",
+        "Contain a compromised role with the AWSDenyAll permissions boundary and restore it afterwards."
       ],
       "steps": [
         {
@@ -1633,9 +1704,64 @@
             "command": "aws cloudtrail lookup-events --max-results 3 --query \"length(Events)\" --output text",
             "expectContains": "3"
           }
+        },
+        {
+          "id": "scs-2.2-step-3",
+          "title": "Store Evidence in a Write-Once Bucket with S3 Object Lock",
+          "explanation": "Evidence is only useful if you can show nobody changed it. S3 Object Lock makes object versions undeletable until a retention date passes. Governance mode lets a few principals with a special permission override the lock; compliance mode lets nobody, including the root user, shorten or remove it. The lab uses governance mode with a one-day retention so the teardown can clean up; a regulated evidence store would use compliance mode.",
+          "commands": [
+            {
+              "label": "Create the locked evidence bucket, store a manifest, and try to delete it",
+              "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nEVB=\"scs-c03-evidence-$ACCOUNT_ID-$REGION\"\naws s3api create-bucket --bucket \"$EVB\" --region \"$REGION\" --object-lock-enabled-for-bucket $([ \"$REGION\" = \"us-east-1\" ] || echo \"--create-bucket-configuration LocationConstraint=$REGION\") >/dev/null\naws s3api put-public-access-block --bucket \"$EVB\" --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true\naws s3api put-object-lock-configuration --bucket \"$EVB\" --object-lock-configuration '{\"ObjectLockEnabled\":\"Enabled\",\"Rule\":{\"DefaultRetention\":{\"Mode\":\"GOVERNANCE\",\"Days\":1}}}'\nprintf '{\"incidentId\":\"scs-c03-inc-001\",\"collectedAt\":\"%s\",\"collector\":\"%s\",\"items\":[\"cloudtrail-lookup.json\",\"sfn-execution.json\"]}\\n' \"$(date -u +%Y-%m-%dT%H:%M:%SZ)\" \"$(aws sts get-caller-identity --query Arn --output text)\" > ./scs-c03-evidence-manifest.json\nVER=$(aws s3api put-object --bucket \"$EVB\" --key inc-001/manifest.json --body ./scs-c03-evidence-manifest.json --checksum-algorithm SHA256 --query VersionId --output text)\necho \"Stored version $VER. Attempting to delete that version without the bypass permission header:\"\naws s3api delete-object --bucket \"$EVB\" --key inc-001/manifest.json --version-id \"$VER\" 2>&1 | tail -1 || true"
+            }
+          ],
+          "verification": {
+            "description": "Confirm the stored version is under governance retention",
+            "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\naws s3api get-object-retention --bucket \"scs-c03-evidence-$ACCOUNT_ID-$REGION\" --key inc-001/manifest.json --query Retention.Mode --output text",
+            "expectContains": "GOVERNANCE"
+          },
+          "hint": "The delete fails with AccessDenied because the version is locked. A delete without a version ID would appear to succeed, but it only adds a delete marker; the locked version is still there. Object Lock requires versioning, which enabling it at bucket creation turns on."
+        },
+        {
+          "id": "scs-2.2-step-4",
+          "title": "Correlate Events with a Saved CloudWatch Logs Insights Query",
+          "explanation": "During an incident you ask the same questions repeatedly: which addresses, which principals, how many failures. Logs Insights answers them across one or many log groups, and a saved query definition means the next responder runs the same query instead of writing a new one under pressure. The parse command pulls fields out of unstructured lines so they can be counted.",
+          "commands": [
+            {
+              "label": "Write sample sign-in events, save a query, run it and read the result",
+              "command": "REGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nLG=/scs-c03/ir-app\naws logs create-log-group --region \"$REGION\" --log-group-name \"$LG\" 2>/dev/null || true\naws logs put-retention-policy --region \"$REGION\" --log-group-name \"$LG\" --retention-in-days 7\naws logs create-log-stream --region \"$REGION\" --log-group-name \"$LG\" --log-stream-name auth 2>/dev/null || true\nNOW=$(($(date +%s)*1000))\njq -n --argjson t \"$NOW\" '[\n {timestamp:$t,     message:\"auth result=FAIL user=alice src=198.51.100.23 reason=bad_password\"},\n {timestamp:($t+1), message:\"auth result=FAIL user=bob src=198.51.100.23 reason=bad_password\"},\n {timestamp:($t+2), message:\"auth result=FAIL user=carol src=198.51.100.23 reason=bad_password\"},\n {timestamp:($t+3), message:\"auth result=OK user=carol src=198.51.100.23\"},\n {timestamp:($t+4), message:\"auth result=FAIL user=dave src=203.0.113.9 reason=bad_password\"}\n]' > ./scs-c03-ir-events.json\naws logs put-log-events --region \"$REGION\" --log-group-name \"$LG\" --log-stream-name auth --log-events file://./scs-c03-ir-events.json >/dev/null\nQUERY='fields @timestamp, @message | parse @message \"result=* user=* src=* \" as result, user, src | filter result = \"FAIL\" | stats count(*) as failures, count_distinct(user) as users by src | sort failures desc'\naws logs put-query-definition --region \"$REGION\" --name \"scs-c03/ir/failed-auth-by-source\" --log-group-names \"$LG\" --query-string \"$QUERY\" --query queryDefinitionId --output text\necho \"Waiting 30 seconds for the events to become searchable...\"; sleep 30\nQID=$(aws logs start-query --region \"$REGION\" --log-group-name \"$LG\" --start-time $(($(date +%s)-900)) --end-time $(($(date +%s)+60)) --query-string \"$QUERY\" --query queryId --output text)\nfor i in 1 2 3 4 5 6; do\n  ST=$(aws logs get-query-results --region \"$REGION\" --query-id \"$QID\" --query status --output text)\n  [ \"$ST\" = \"Complete\" ] && break; sleep 5\ndone\naws logs get-query-results --region \"$REGION\" --query-id \"$QID\" --query \"results[].[[?field=='src'].value | [0], [?field=='failures'].value | [0], [?field=='users'].value | [0]]\" --output text"
+            }
+          ],
+          "verification": {
+            "description": "Confirm the saved query definition exists",
+            "command": "REGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\naws logs describe-query-definitions --region \"$REGION\" --query-definition-name-prefix scs-c03/ir --query \"queryDefinitions[0].name\" --output text",
+            "expectContains": "scs-c03/ir/failed-auth-by-source"
+          },
+          "hint": "Expect 198.51.100.23 with 3 failures across 3 users, followed by a success for one of them: the shape of password spraying that worked. If the result is empty, wait a little and re-run from the QID line; new events can take a minute to index."
+        },
+        {
+          "id": "scs-2.2-step-5",
+          "title": "Contain a Compromised Role with a Deny-All Boundary, Then Recover It",
+          "explanation": "When a role's credentials are suspected stolen you need to stop it immediately without destroying it, because deleting the role breaks the workload and erases what you want to examine. Attaching the AWS managed AWSDenyAll policy as a permissions boundary does that in one call: every request is denied whatever the role's own policies allow, and nothing about the role is lost. Removing the boundary after the investigation restores it exactly.",
+          "commands": [
+            {
+              "label": "Create a suspect role, contain it, prove the denial, then recover",
+              "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nROLE=scs-c03-ir-suspect-role\naws iam create-role --role-name \"$ROLE\" --assume-role-policy-document '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"lambda.amazonaws.com\"},\"Action\":\"sts:AssumeRole\"}]}' >/dev/null 2>&1 || true\naws iam put-role-policy --role-name \"$ROLE\" --policy-name ReadBuckets --policy-document '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:ListAllMyBuckets\",\"Resource\":\"*\"}]}'\nsleep 8\nsim() { aws iam simulate-principal-policy --policy-source-arn \"arn:aws:iam::$ACCOUNT_ID:role/$ROLE\" --action-names s3:ListAllMyBuckets --query \"EvaluationResults[0].EvalDecision\" --output text; }\necho \"Before containment: $(sim)\"\naws iam put-role-permissions-boundary --role-name \"$ROLE\" --permissions-boundary arn:aws:iam::aws:policy/AWSDenyAll\nsleep 8\necho \"Contained:          $(sim)\"\naws iam tag-role --role-name \"$ROLE\" --tags Key=IncidentId,Value=scs-c03-inc-001 Key=IncidentState,Value=contained\necho \"Investigation would happen here. Recovering...\"\naws iam delete-role-permissions-boundary --role-name \"$ROLE\"\naws iam tag-role --role-name \"$ROLE\" --tags Key=IncidentState,Value=recovered\nsleep 8\necho \"After recovery:     $(sim)\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm the role is recovered: no boundary, tagged recovered, and allowed again",
+            "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nB=$(aws iam get-role --role-name scs-c03-ir-suspect-role --query \"Role.PermissionsBoundary.PermissionsBoundaryArn\" --output text)\nS=$(aws iam list-role-tags --role-name scs-c03-ir-suspect-role --query \"Tags[?Key=='IncidentState'].Value | [0]\" --output text)\nD=$(aws iam simulate-principal-policy --policy-source-arn \"arn:aws:iam::$ACCOUNT_ID:role/scs-c03-ir-suspect-role\" --action-names s3:ListAllMyBuckets --query \"EvaluationResults[0].EvalDecision\" --output text)\necho \"Boundary=$B State=$S Decision=$D\"",
+            "expectContains": "Boundary=None State=recovered Decision=allowed"
+          },
+          "hint": "A boundary stops new requests at once, including those made with temporary credentials already issued, because the boundary is evaluated on every call. Combine it with the session revocation from Lab 2.1 when you also want old sessions to fail after the boundary is removed."
         }
       ],
       "teardownCommands": [
+        {
+          "label": "Empty and delete the evidence bucket, then delete the log group, saved query and suspect role (run first)",
+          "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nEVB=\"scs-c03-evidence-$ACCOUNT_ID-$REGION\"\naws s3api list-object-versions --bucket \"$EVB\" --query \"[Versions[].[Key,VersionId], DeleteMarkers[].[Key,VersionId]][][]\" --output text 2>/dev/null | while read -r KEY VID; do\n  [ -n \"$KEY\" ] && [ \"$KEY\" != \"None\" ] && aws s3api delete-object --bucket \"$EVB\" --key \"$KEY\" --version-id \"$VID\" --bypass-governance-retention >/dev/null\ndone\naws s3api delete-bucket --bucket \"$EVB\" 2>/dev/null || true\nfor QD in $(aws logs describe-query-definitions --region \"$REGION\" --query-definition-name-prefix scs-c03/ir --query \"queryDefinitions[].queryDefinitionId\" --output text 2>/dev/null); do\n  aws logs delete-query-definition --region \"$REGION\" --query-definition-id \"$QD\" >/dev/null || true\ndone\naws logs delete-log-group --region \"$REGION\" --log-group-name /scs-c03/ir-app 2>/dev/null || true\naws iam delete-role-permissions-boundary --role-name scs-c03-ir-suspect-role 2>/dev/null || true\naws iam delete-role-policy --role-name scs-c03-ir-suspect-role --policy-name ReadBuckets 2>/dev/null || true\naws iam delete-role --role-name scs-c03-ir-suspect-role 2>/dev/null || true\nrm -f ./scs-c03-evidence-manifest.json ./scs-c03-ir-events.json"
+        },
         {
           "label": "Delete IR Step Functions state machine, IAM role, and temp files",
           "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=$(aws configure get region || echo us-east-1)\naws stepfunctions delete-state-machine --state-machine-arn \"arn:aws:states:${REGION}:${ACCOUNT_ID}:stateMachine:scs-c03-ir-runbook\" >/dev/null 2>&1 || true\naws iam delete-role --role-name scs-c03-ir-sfn-role >/dev/null 2>&1 || true\nrm -f /tmp/scs-sfn-trust.json /tmp/scs-ir-asl.json"
@@ -3679,6 +3805,554 @@
       ],
       "correctIndex": 1,
       "takeaway": "Use Amazon Detective behavior graphs to pivot from a GuardDuty finding to root cause across IAM roles, EC2 instances, IPs, and EKS pods."
+    },
+    {
+      "id": "scs-drill-2.1.1-incident-manager-escalation",
+      "domainId": "scs-domain-2",
+      "topic": "Skill 2.1.1 — Response Plans, Escalation and Chat with Incident Manager",
+      "isDiagnosticTrap": true,
+      "prompt": "A security team wants high-severity Security Hub findings to page the on-call engineer, escalate to a manager if there is no acknowledgement within 15 minutes, open a shared chat channel, and start a containment runbook, all without a person triggering it. Which design meets this with the least custom code?",
+      "options": [
+        {
+          "label": "An SNS topic with email subscriptions for the engineer and the manager.",
+          "explanation": "SNS delivers to everyone at once and has no acknowledgement, escalation timing, chat channel or runbook."
+        },
+        {
+          "label": "A Lambda function that polls Security Hub and calls each person through Amazon Connect.",
+          "explanation": "This rebuilds paging and escalation by hand and still lacks the runbook and incident record."
+        },
+        {
+          "label": "An EventBridge rule that starts an Incident Manager response plan with an escalation plan, a chat channel and a Systems Manager Automation runbook.",
+          "explanation": "Correct. A response plan bundles the engagement and escalation plan, the chat channel and the runbook, and EventBridge can start it from a matching finding."
+        },
+        {
+          "label": "A CloudWatch composite alarm with two alarm actions.",
+          "explanation": "Alarms act on metrics and cannot stage notifications by acknowledgement."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Paging + timed escalation + chat + runbook from one trigger = an **Incident Manager response plan** started by EventBridge."
+    },
+    {
+      "id": "scs-drill-2.1.1-securityhub-opscenter",
+      "domainId": "scs-domain-2",
+      "labId": "scs-lab-2.1-ir-containment-playbook",
+      "labNumber": "2.1",
+      "topic": "Skill 2.1.1 — Routing Findings into OpsCenter",
+      "isDiagnosticTrap": true,
+      "prompt": "Operations engineers work from Systems Manager OpsCenter and do not open the Security Hub console. The security team wants critical findings to appear in OpsCenter as work items with the finding details attached. What should be configured?",
+      "options": [
+        {
+          "label": "The Security Hub integration with OpsCenter, which creates OpsItems from findings through an EventBridge rule.",
+          "explanation": "Correct. The integration turns matching findings into OpsItems, keeps the finding data on the item, and reflects status back."
+        },
+        {
+          "label": "A cross-Region aggregation Region in Security Hub.",
+          "explanation": "Aggregation consolidates findings across Regions inside Security Hub; it does not create OpsItems."
+        },
+        {
+          "label": "An AWS Config aggregator in the operations account.",
+          "explanation": "This aggregates configuration and compliance data, not Security Hub findings as work items."
+        },
+        {
+          "label": "An Amazon Detective behavior graph shared with the operations account.",
+          "explanation": "Detective is for investigating a finding, not for assigning and tracking the work."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Findings as trackable work for operations = **Security Hub → OpsCenter OpsItems** (EventBridge-driven)."
+    },
+    {
+      "id": "scs-drill-2.1.2-jit-responder-access",
+      "domainId": "scs-domain-2",
+      "topic": "Skill 2.1.2 — Provisioning Access for Responders Before an Incident",
+      "isDiagnosticTrap": true,
+      "prompt": "During a tabletop exercise, responders could not act for 40 minutes because nobody had permission to isolate instances in the affected account. The company does not want responders to hold standing administrative access. What should be put in place?",
+      "options": [
+        {
+          "label": "IAM users with administrator access in every account, with keys stored in a password vault.",
+          "explanation": "Long-lived credentials in every account are standing access under another name and are themselves a target."
+        },
+        {
+          "label": "Pre-provisioned incident-response roles in every account that responders assume through IAM Identity Center with time-bound, approved, logged access.",
+          "explanation": "Correct. The roles exist before the incident, so there is no delay, and access is temporary and audited, so there is no standing privilege."
+        },
+        {
+          "label": "A procedure to open a support case requesting access when an incident occurs.",
+          "explanation": "AWS Support cannot grant your staff permissions in your accounts, and this adds delay at the worst time."
+        },
+        {
+          "label": "The root user credentials of each account, shared with the response lead.",
+          "explanation": "Root should be reserved for the few tasks that require it and never shared for routine response."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Prepare **roles in advance**, grant them **just in time**: temporary credentials, approval, and a CloudTrail record."
+    },
+    {
+      "id": "scs-drill-2.1.2-blast-radius",
+      "domainId": "scs-domain-2",
+      "topic": "Skill 2.1.2 — Limiting Blast Radius Before an Incident",
+      "isDiagnosticTrap": true,
+      "prompt": "A startup runs development, staging and production in one AWS account, separated by VPCs and naming conventions. A leaked developer access key was used to delete production resources. Which architectural change most reduces the impact of a similar event?",
+      "options": [
+        {
+          "label": "Move every workload into private subnets across three Availability Zones.",
+          "explanation": "Subnet placement and multi-AZ design address network exposure and availability, not what an IAM principal in the account may do."
+        },
+        {
+          "label": "Enable AWS Shield Advanced on the production load balancers.",
+          "explanation": "Shield Advanced mitigates DDoS attacks and is unrelated to a leaked credential."
+        },
+        {
+          "label": "Require longer passwords for IAM users.",
+          "explanation": "The compromised credential was an access key; password length would not have changed the outcome."
+        },
+        {
+          "label": "Separate environments into different accounts in AWS Organizations, with SCPs as guardrails.",
+          "explanation": "Correct. An account is the strongest isolation boundary: a development credential has no path to production resources unless one is deliberately created."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "The **account** is the blast-radius boundary. Separate environments with Organizations, then add SCPs."
+    },
+    {
+      "id": "scs-drill-2.1.4-contain-asg-instance",
+      "domainId": "scs-domain-2",
+      "labId": "scs-lab-2.1-ir-containment-playbook",
+      "labNumber": "2.1",
+      "topic": "Skill 2.1.4 — Containing an Instance Behind an Auto Scaling Group",
+      "isDiagnosticTrap": true,
+      "prompt": "GuardDuty reports that a production web server in an Auto Scaling group behind an Application Load Balancer is contacting a known mining pool. The team must preserve evidence, keep the site serving, and stop the instance from communicating. Which sequence is correct?",
+      "options": [
+        {
+          "label": "Terminate the instance and let the Auto Scaling group launch a replacement.",
+          "explanation": "Termination destroys memory and, by default, the root volume, so the evidence is gone."
+        },
+        {
+          "label": "Stop the instance, snapshot its volume, then start it in an isolated subnet.",
+          "explanation": "Stopping loses memory contents, and an instance cannot be moved to another subnet."
+        },
+        {
+          "label": "Detach the instance from the Auto Scaling group and deregister it from the target group, snapshot its volumes, then replace its security groups with an isolation group; investigate a copy built from the snapshots.",
+          "explanation": "Correct. Detaching keeps capacity healthy and stops automatic termination, snapshots preserve disk evidence while the instance still runs, and the isolation group cuts communication without powering it off."
+        },
+        {
+          "label": "Leave the instance in service and add a network ACL deny rule for the mining pool's address.",
+          "explanation": "The instance keeps serving customers while compromised, and one deny rule does not contain an attacker who can use other addresses."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Order for a compromised fleet member: **detach → preserve → isolate → analyze a copy**. Never stop or terminate first. `AWSSupport-ContainEC2Instance` automates the isolation."
+    },
+    {
+      "id": "scs-drill-2.1.4-forensic-order",
+      "domainId": "scs-domain-2",
+      "topic": "Skill 2.1.4 — Order of Automated Forensic Steps",
+      "isDiagnosticTrap": true,
+      "prompt": "A team deploys the Automated Forensics Orchestrator for Amazon EC2. In which order should the workflow act once a security event is identified on an instance?",
+      "options": [
+        {
+          "label": "Isolate the instance from the network, capture memory and disk, analyze, report.",
+          "explanation": "Isolating first can alert malware or drop network-dependent state before memory is captured; acquisition comes before isolation."
+        },
+        {
+          "label": "Capture and preserve memory and disk, isolate the instance from the network, analyze the evidence, then report the findings.",
+          "explanation": "Correct. Volatile evidence is collected before anything changes the instance's state, then the instance is contained, and analysis runs on the preserved copies."
+        },
+        {
+          "label": "Analyze the running instance, capture memory and disk, isolate, report.",
+          "explanation": "Analyzing in place alters the evidence and delays both preservation and containment."
+        },
+        {
+          "label": "Capture disk, stop the instance, capture memory, report.",
+          "explanation": "Memory is lost when the instance stops, so it cannot be captured afterwards."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Forensics: **acquire (memory, then disk) → isolate → analyze → report**. Volatile evidence first."
+    },
+    {
+      "id": "scs-drill-2.1.4-cloudtrail-stopped",
+      "domainId": "scs-domain-2",
+      "topic": "Skill 2.1.4 — Auto-Remediating Disabled API Logging",
+      "isDiagnosticTrap": true,
+      "prompt": "The security team wants CloudTrail logging to be re-enabled within minutes if anyone turns it off in any account, and wants a record that the remediation ran. Which combination does this?",
+      "options": [
+        {
+          "label": "An SNS topic subscribed to CloudTrail log delivery notifications.",
+          "explanation": "Delivery notifications stop when logging stops, so the absence of messages triggers nothing."
+        },
+        {
+          "label": "A weekly Trusted Advisor report reviewed by the team.",
+          "explanation": "This is manual and far slower than minutes."
+        },
+        {
+          "label": "Amazon Inspector with a scheduled assessment.",
+          "explanation": "Inspector scans workloads for vulnerabilities and does not evaluate CloudTrail configuration."
+        },
+        {
+          "label": "An AWS Config rule that checks CloudTrail is enabled, with automatic remediation through a Systems Manager Automation runbook.",
+          "explanation": "Correct. Config detects the non-compliant state and invokes the runbook that turns logging back on, and both the evaluation and the execution are recorded."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "Detect drift and fix it without a person = **AWS Config rule + automatic remediation (SSM Automation)**. An EventBridge rule on `StopLogging` is the faster event-driven variant."
+    },
+    {
+      "id": "scs-drill-2.1.4-human-approval",
+      "domainId": "scs-domain-2",
+      "labId": "scs-lab-2.2-automated-ir-runbook-correlation",
+      "labNumber": "2.2",
+      "topic": "Skill 2.1.4 — Human Approval in an Automated Response",
+      "isDiagnosticTrap": true,
+      "prompt": "An automated workflow isolates instances on high-severity GuardDuty findings. For instances tagged tier=payments, the business requires a named approver to confirm before isolation, and the workflow must give up and escalate if nobody answers in 10 minutes. What should the engineer use?",
+      "options": [
+        {
+          "label": "A Step Functions task that waits for a callback token, with a timeout that routes to an escalation state.",
+          "explanation": "Correct. The state machine pauses until an approver returns the task token, and a heartbeat or timeout sends unanswered requests down a separate path."
+        },
+        {
+          "label": "A Lambda function that sleeps for 10 minutes and then checks a DynamoDB flag.",
+          "explanation": "This ties up a function for the whole wait, has no native timeout branch, and fails once the wait exceeds Lambda's limit."
+        },
+        {
+          "label": "An SCP that denies ec2:ModifyInstanceAttribute on tagged instances.",
+          "explanation": "An SCP would block the isolation outright; it cannot ask for approval."
+        },
+        {
+          "label": "An SQS queue with a 10-minute visibility timeout.",
+          "explanation": "A queue defers a message but provides no approval decision or escalation path."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Pause automation for a person = **Step Functions callback (task token) with a timeout branch**."
+    },
+    {
+      "id": "scs-drill-2.1.4-arc-zonal-shift",
+      "domainId": "scs-domain-2",
+      "topic": "Skill 2.1.4 — Moving Traffic Away from an Impaired Zone",
+      "isDiagnosticTrap": true,
+      "prompt": "An incident degrades the instances of a multi-AZ application in one Availability Zone. The team wants to stop sending customer traffic to that zone for a few hours while they investigate, without changing the load balancer's configuration or terminating anything. What should they use?",
+      "options": [
+        {
+          "label": "Delete the subnet in the affected Availability Zone.",
+          "explanation": "A subnet with resources in it cannot be deleted, and this would destroy the evidence being investigated."
+        },
+        {
+          "label": "Lower the Auto Scaling group's desired capacity.",
+          "explanation": "This removes instances without regard to zone and reduces capacity everywhere."
+        },
+        {
+          "label": "A zonal shift in Amazon Application Recovery Controller for the load balancer.",
+          "explanation": "Correct. A zonal shift temporarily moves traffic away from one zone for a supported load balancer and expires or is cancelled when the investigation ends."
+        },
+        {
+          "label": "A Route 53 weighted record with weight 0 for the Region.",
+          "explanation": "That would move traffic away from the whole Region, not one zone."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Temporarily take one AZ out of rotation = **ARC zonal shift**. Whole-Region failover = ARC routing controls."
+    },
+    {
+      "id": "scs-drill-2.1.2-shield-proactive",
+      "domainId": "scs-domain-2",
+      "topic": "Skill 2.1.2 — Preparing for a DDoS Event",
+      "isDiagnosticTrap": true,
+      "prompt": "An online retailer expects attack traffic during a holiday sale. It already has AWS Shield Advanced on its Application Load Balancers and CloudFront distributions. It wants the AWS Shield Response Team to contact it directly when an attack affects application health. What else must be configured?",
+      "options": [
+        {
+          "label": "AWS WAF rate-based rules on every distribution.",
+          "explanation": "These help absorb request floods but do not cause the response team to engage."
+        },
+        {
+          "label": "Route 53 health checks associated with the protected resources, and proactive engagement with emergency contacts.",
+          "explanation": "Correct. Proactive engagement uses the associated health checks to judge impact, and the response team contacts the listed people when a detected event coincides with an unhealthy check."
+        },
+        {
+          "label": "A GuardDuty detector in every Region.",
+          "explanation": "GuardDuty detects threats to accounts and workloads; it is not part of Shield's engagement process."
+        },
+        {
+          "label": "An AWS Support case opened in advance of the sale.",
+          "explanation": "An advance case does not enable automatic contact tied to attack detection."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Shield Advanced proactive engagement needs **health checks on protected resources** and **emergency contacts**."
+    },
+    {
+      "id": "scs-drill-2.2.1-object-lock-mode",
+      "domainId": "scs-domain-2",
+      "labId": "scs-lab-2.2-automated-ir-runbook-correlation",
+      "labNumber": "2.2",
+      "topic": "Skill 2.2.1 — Immutable Log Storage: Governance vs Compliance Mode",
+      "isDiagnosticTrap": true,
+      "prompt": "A regulator requires that audit logs be kept for seven years and that no one, including account administrators and the root user, can delete or shorten the retention of a stored log file. Which S3 configuration satisfies this?",
+      "options": [
+        {
+          "label": "Versioning with MFA delete enabled.",
+          "explanation": "MFA delete raises the bar but a holder of the root credentials and the MFA device can still delete versions."
+        },
+        {
+          "label": "S3 Object Lock in governance mode with a seven-year retention.",
+          "explanation": "Governance mode can be overridden by any principal granted s3:BypassGovernanceRetention."
+        },
+        {
+          "label": "A bucket policy that denies s3:DeleteObject to everyone.",
+          "explanation": "An administrator who can edit the bucket policy can remove the statement and then delete."
+        },
+        {
+          "label": "S3 Object Lock in compliance mode with a seven-year retention.",
+          "explanation": "Correct. In compliance mode a locked version cannot be deleted or have its retention shortened by any user, including root, until the period ends."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "Nobody at all may delete = **Object Lock compliance mode**. Privileged override allowed = governance mode."
+    },
+    {
+      "id": "scs-drill-2.2.1-kms-log-group-forensics",
+      "domainId": "scs-domain-2",
+      "topic": "Skill 2.2.1 — Forensic Access to Encrypted Logs",
+      "isDiagnosticTrap": true,
+      "prompt": "A CloudWatch Logs log group is encrypted with a customer managed KMS key. During an incident, the forensics role has logs:GetLogEvents and logs:StartQuery on the log group but every read fails with an access error. What is the most likely fix?",
+      "options": [
+        {
+          "label": "Allow the forensics role kms:Decrypt on the key, through the key policy or a grant.",
+          "explanation": "Correct. Reading encrypted log data requires permission on both the log group and the key that protects it; the logs permissions alone are not enough."
+        },
+        {
+          "label": "Increase the log group's retention period.",
+          "explanation": "Retention controls how long events are kept, not who may read them."
+        },
+        {
+          "label": "Disable encryption on the log group for the duration of the incident.",
+          "explanation": "Disassociating the key weakens protection of the evidence and is unnecessary once the role can decrypt."
+        },
+        {
+          "label": "Add the forensics role to the log group's subscription filter.",
+          "explanation": "Subscription filters forward events to a destination; they do not grant read access."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Encrypted evidence needs **two permissions**: the data (logs/S3) and the **KMS key**. Put forensic roles in the key policy before the incident."
+    },
+    {
+      "id": "scs-drill-2.2.2-cloudtrail-lake",
+      "domainId": "scs-domain-2",
+      "topic": "Skill 2.2.2 — Querying Historical API Activity Across Accounts",
+      "isDiagnosticTrap": true,
+      "prompt": "Investigators must find every API call made by one access key over the past 18 months across 60 accounts. Event history in the console shows nothing old enough. The organization trail has been delivering to S3 throughout, and the team wants SQL without building tables. What should they use?",
+      "options": [
+        {
+          "label": "CloudTrail event history with a longer time filter.",
+          "explanation": "Event history holds only the last 90 days of management events for one account and Region."
+        },
+        {
+          "label": "CloudTrail Lake: import the trail's S3 logs into an event data store and query it with SQL.",
+          "explanation": "Correct. An organization event data store supports SQL across accounts, and existing trail logs in S3 can be imported so older events are queryable."
+        },
+        {
+          "label": "Amazon Detective.",
+          "explanation": "Detective keeps up to a year of data in its behavior graph and is built for guided investigation, not arbitrary 18-month SQL."
+        },
+        {
+          "label": "CloudWatch Logs Insights on the trail's log group.",
+          "explanation": "This works only if the trail also delivered to CloudWatch Logs with sufficient retention, and it is per account rather than organization-wide by default."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Event history = 90 days, one account. Long-range, cross-account SQL = **CloudTrail Lake** (or Athena over the trail bucket if you manage the tables)."
+    },
+    {
+      "id": "scs-drill-2.2.3-exfiltration-evidence",
+      "domainId": "scs-domain-2",
+      "topic": "Skill 2.2.3 — Scoping a Suspected Data Exfiltration",
+      "isDiagnosticTrap": true,
+      "prompt": "GuardDuty raises an Exfiltration finding for an S3 bucket. Before declaring a breach, the engineer must establish which objects were read, by which principal, whether they contained regulated data, and where the data went on the network. Which set of sources answers all four?",
+      "options": [
+        {
+          "label": "CloudTrail management events, AWS Config history and Trusted Advisor.",
+          "explanation": "Management events exclude object reads, and neither Config nor Trusted Advisor shows data content or network destinations."
+        },
+        {
+          "label": "S3 Storage Lens, IAM credential reports and CloudWatch metrics.",
+          "explanation": "These give aggregates and credential age, not per-object, per-principal access or data classification."
+        },
+        {
+          "label": "CloudTrail S3 data events, Amazon Macie findings for the bucket, and VPC Flow Logs.",
+          "explanation": "Correct. Data events show which objects were read and by whom, Macie shows whether those objects hold sensitive data, and flow logs show the network destinations and volumes."
+        },
+        {
+          "label": "GuardDuty finding details alone.",
+          "explanation": "The finding is the starting signal; it does not list every object, classify the data or show all traffic."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Validate before you escalate: **who read what** (S3 data events), **was it sensitive** (Macie), **where did it go** (flow logs)."
+    },
+    {
+      "id": "scs-drill-2.2.3-config-blast-radius",
+      "domainId": "scs-domain-2",
+      "topic": "Skill 2.2.3 — Finding What Else Is Affected",
+      "isDiagnosticTrap": true,
+      "prompt": "An attacker modified one security group. The engineer needs, across all 80 accounts, a list of every network interface and instance that currently uses that group, within minutes and without logging in to each account. What should be used?",
+      "options": [
+        {
+          "label": "An AWS Config advanced query against the organization aggregator.",
+          "explanation": "Correct. Advanced queries select current resource configuration and relationships with SQL, and an aggregator runs them across accounts and Regions at once."
+        },
+        {
+          "label": "VPC Reachability Analyzer.",
+          "explanation": "This analyzes a path between two endpoints; it does not enumerate everything attached to a security group across an organization."
+        },
+        {
+          "label": "CloudTrail lookup-events in each account.",
+          "explanation": "This shows API history per account, not the current set of resources using the group, and requires visiting every account."
+        },
+        {
+          "label": "Amazon Inspector network reachability findings.",
+          "explanation": "These describe exposure of instances Inspector scans, not membership of a specific security group organization-wide."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Current state and relationships across accounts = **Config advanced query on an aggregator**. What changed over time = Config resource timeline."
+    },
+    {
+      "id": "scs-drill-2.2.4-sg-tracked-connections",
+      "domainId": "scs-domain-2",
+      "topic": "Skill 2.2.4 — Why an Isolated Instance Is Still Talking",
+      "isDiagnosticTrap": true,
+      "prompt": "A responder replaces a compromised instance's security group with one that has no inbound or outbound rules. Minutes later, flow logs show the instance still exchanging traffic with an external address over a connection that was open before the change. What explains this and what stops it?",
+      "options": [
+        {
+          "label": "Security group changes take up to an hour to apply; wait.",
+          "explanation": "Rule changes apply almost immediately to new traffic."
+        },
+        {
+          "label": "The instance has a second network interface in another subnet.",
+          "explanation": "Possible in general, but the traffic here continues on the same pre-existing connection."
+        },
+        {
+          "label": "The isolation group must also explicitly deny the address.",
+          "explanation": "Security groups have no deny rules."
+        },
+        {
+          "label": "The existing flow was a tracked connection, which is not cut when rules are removed; add a network ACL deny for the subnet or address to drop it.",
+          "explanation": "Correct. Security groups are stateful and keep tracked connections alive until they end or time out; a stateless network ACL deny blocks the packets immediately."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "Security groups are **stateful**: removing a rule does not kill an existing tracked connection. A **NACL deny** does."
+    },
+    {
+      "id": "scs-drill-2.2.4-clean-recovery",
+      "domainId": "scs-domain-2",
+      "topic": "Skill 2.2.4 — Recovering to a Known-Good State",
+      "isDiagnosticTrap": true,
+      "prompt": "Malware was found on an application server and the earliest sign of compromise is dated 9 days ago. Daily AWS Backup recovery points exist for 35 days, and the server is built from an AMI pipeline. Evidence has been preserved. Which recovery approach is soundest?",
+      "options": [
+        {
+          "label": "Run an antivirus scan through Systems Manager Run Command and return the server to service.",
+          "explanation": "A scan cannot prove that every persistence mechanism was found; the host remains untrusted."
+        },
+        {
+          "label": "Restore the most recent recovery point, since it has the newest data.",
+          "explanation": "The newest recovery point was taken after the compromise and would restore the malware."
+        },
+        {
+          "label": "Rebuild the server from a clean, patched AMI, restore data from a recovery point taken before the compromise, and rotate every credential the server could reach.",
+          "explanation": "Correct. Rebuilding removes anything the attacker left on the host, restoring from before the first indicator avoids reintroducing it, and rotation invalidates what may have been stolen."
+        },
+        {
+          "label": "Reboot the instance to clear memory-resident malware.",
+          "explanation": "A reboot does not remove persistence on disk or revoke stolen credentials."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Eradicate and recover: **rebuild from a known-good image, restore data from before the first indicator, rotate credentials**."
+    },
+    {
+      "id": "scs-drill-2.2.4-endpoint-policy-containment",
+      "domainId": "scs-domain-2",
+      "topic": "Skill 2.2.4 — Containing Data Movement Through VPC Endpoints",
+      "isDiagnosticTrap": true,
+      "prompt": "Workloads in a private VPC reach S3 only through a gateway endpoint. A compromised process is copying data to a bucket in an attacker's account using valid credentials. The team needs to stop that while keeping access to the company's own buckets. Which control does this most directly?",
+      "options": [
+        {
+          "label": "A network ACL denying outbound port 443.",
+          "explanation": "This blocks all HTTPS, including legitimate access to the company's buckets."
+        },
+        {
+          "label": "An endpoint policy on the S3 gateway endpoint that allows only buckets owned by the organization.",
+          "explanation": "Correct. The endpoint policy limits which resources can be reached through the endpoint, so requests to buckets outside the organization fail even with valid credentials."
+        },
+        {
+          "label": "A security group rule removing the S3 prefix list.",
+          "explanation": "This cuts all S3 traffic through the endpoint rather than only the attacker's bucket."
+        },
+        {
+          "label": "S3 Block Public Access on the company's buckets.",
+          "explanation": "That controls public access to your own buckets and has no effect on writes to someone else's."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Stop data leaving to foreign buckets = **VPC endpoint policy** (and `aws:ResourceOrgID` conditions) rather than broad network blocks."
+    },
+    {
+      "id": "scs-drill-2.2.5-config-timeline",
+      "domainId": "scs-domain-2",
+      "topic": "Skill 2.2.5 — Reconstructing How a Resource Changed",
+      "isDiagnosticTrap": true,
+      "prompt": "After an incident, the review asks: what exactly did the bucket policy look like before the attacker's change, when was it changed, and what did it look like afterwards? CloudTrail shows a PutBucketPolicy call but the team wants the before and after documents side by side. Which source provides that?",
+      "options": [
+        {
+          "label": "The AWS Config configuration history (resource timeline) for the bucket.",
+          "explanation": "Correct. Config records each configuration item, so the timeline shows the policy before and after the change and links it to the CloudTrail event."
+        },
+        {
+          "label": "S3 server access logs.",
+          "explanation": "These record requests to the bucket, not the content of previous bucket policies."
+        },
+        {
+          "label": "IAM Access Analyzer findings.",
+          "explanation": "Access Analyzer reports that a policy grants external access; it does not keep prior versions."
+        },
+        {
+          "label": "Amazon Macie sensitive data findings.",
+          "explanation": "Macie classifies object content and does not track policy versions."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "RCA needs **state over time**: CloudTrail says *who did what*; **AWS Config timeline** shows *what the resource looked like before and after*."
+    },
+    {
+      "id": "scs-drill-2.2.5-detective-finding-groups",
+      "domainId": "scs-domain-2",
+      "topic": "Skill 2.2.5 — Seeing Related Findings as One Incident",
+      "isDiagnosticTrap": true,
+      "prompt": "Over two days, GuardDuty produced eleven findings involving three IAM roles, two instances and several external addresses. The analyst suspects one campaign and needs to see how the entities relate and the order of events, without writing queries. Which capability fits?",
+      "options": [
+        {
+          "label": "A Security Hub insight grouped by resource type.",
+          "explanation": "An insight counts findings by an attribute; it does not relate entities or build a sequence."
+        },
+        {
+          "label": "CloudTrail Insights events.",
+          "explanation": "These flag unusual API rates and do not link findings and entities into one picture."
+        },
+        {
+          "label": "Athena queries over the GuardDuty export bucket.",
+          "explanation": "This is possible but requires writing and joining queries, which the analyst wants to avoid."
+        },
+        {
+          "label": "Amazon Detective finding groups with their visualization of involved entities.",
+          "explanation": "Correct. Detective groups findings that are likely part of the same activity and shows the roles, instances and addresses involved along with the timeline."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "Many findings, one suspected campaign = **Detective finding groups** (entities + timeline, no queries)."
     },
     {
       "id": "scs-drill-3.2.4-ssm-patch-manager",
