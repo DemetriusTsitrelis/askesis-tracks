@@ -1012,22 +1012,25 @@
       "id": "scs-lab-4.1-access-analyzer-boundaries",
       "domainId": "scs-domain-4",
       "number": "4.1",
-      "title": "IAM Access Analyzer & Permission Boundaries Guardrail",
-      "summary": "Create an IAM Access Analyzer for external access detection and construct a Permission Boundary that prevents delegated developers from escalating their own privileges.",
+      "title": "IAM Access Analyzer: External Access, Permission Boundaries & Policy Checks",
+      "summary": "Create an IAM Access Analyzer for external access detection and construct a Permission Boundary that prevents delegated developers from escalating their own privileges. Then validate policies before deployment and use custom policy checks to prove a resource policy is not public.",
       "estimatedMinutes": 25,
-      "estimatedCost": "$0.00 (External Access Analyzer & IAM are free)",
+      "estimatedCost": "Under $0.01 (external access analyzer, IAM and policy validation are free; three custom policy checks cost a fraction of a cent each)",
       "taskIds": [
         "4.2.3",
+        "4.2.4",
         "4.2.5"
       ],
       "skillIds": [
         "Skill 4.2.3",
+        "Skill 4.2.4",
         "Skill 4.2.5"
       ],
       "architectureDiagram": "\n┌─────────────────────────────────────────────────────────────┐\n│  Effective Permissions = Identity Policy ∩ Permission Bound │\n│   ├── Developer Role: PowerUser + CreateRole                │\n│   ├── Condition: iam:PermissionsBoundary == scs-c03-bound   │\n│   └── IAM Access Analyzer: Continuous External-Access Scan  │\n└─────────────────────────────────────────────────────────────┘",
       "objectives": [
         "Create an Account-scoped IAM Access Analyzer (`ACCOUNT`) to continuously detect unintended cross-account/public resource policies.",
-        "Build a Permission Boundary policy and attach it to a delegated role so effective permissions are the intersection of identity policy and boundary."
+        "Build a Permission Boundary policy and attach it to a delegated role so effective permissions are the intersection of identity policy and boundary.",
+        "Use Access Analyzer policy validation and custom policy checks to catch risky permissions before a policy is deployed."
       ],
       "steps": [
         {
@@ -1063,6 +1066,25 @@
             "expectContains": "BOUNDARY_ATTACHED_OK"
           },
           "hint": "Permission Boundaries do NOT grant permissions on their own — they set the maximum ceiling. Effective permissions = Identity Policy ∩ Permission Boundary ∩ SCP ∩ RCP."
+        },
+        {
+          "id": "scs-4.1-step-3",
+          "title": "Check Policies Before They Are Deployed with Access Analyzer",
+          "explanation": "External access findings tell you about access that already exists. IAM Access Analyzer can also judge a policy document before anyone attaches it, which is what a deployment pipeline needs. Policy validation checks grammar and best practice and returns errors, security warnings, general warnings and suggestions. Custom policy checks use automated reasoning to answer a yes or no question about what a policy allows: check-access-not-granted (does it grant these actions or resources?), check-no-new-access (does it allow more than a reference policy?) and check-no-public-access (could anyone on the internet use it?). This step runs them against a broad identity policy, a corrected one, and two queue resource policies. Nothing is created.",
+          "consoleUrl": "https://console.aws.amazon.com/access-analyzer/home",
+          "consoleLabel": "Open IAM Access Analyzer",
+          "commands": [
+            {
+              "label": "Validate an identity policy and test two resource policies for public access",
+              "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nBROAD='{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"iam:PassRole\",\"Resource\":\"*\"}]}'\nSCOPED='{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"iam:PassRole\",\"Resource\":\"arn:aws:iam::'\"$ACCOUNT_ID\"':role/app-task-role\",\"Condition\":{\"StringEquals\":{\"iam:PassedToService\":\"ecs-tasks.amazonaws.com\"}}}]}'\nQ_OPEN='{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"sqs:SendMessage\",\"Resource\":\"arn:aws:sqs:us-east-1:'\"$ACCOUNT_ID\"':orders\"}]}'\nQ_SCOPED='{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::'\"$ACCOUNT_ID\"':root\"},\"Action\":\"sqs:SendMessage\",\"Resource\":\"arn:aws:sqs:us-east-1:'\"$ACCOUNT_ID\"':orders\"}]}'\nwarnings() { aws accessanalyzer validate-policy --policy-type IDENTITY_POLICY --policy-document \"$1\" --query \"findings[?findingType=='SECURITY_WARNING' || findingType=='ERROR'].issueCode\" --output text; }\npublic() { aws accessanalyzer check-no-public-access --resource-type AWS::SQS::Queue --policy-document \"$1\" --query result --output text; }\necho \"1. Policy validation of a broad identity policy:\"\naws accessanalyzer validate-policy --policy-type IDENTITY_POLICY --policy-document \"$BROAD\" --query 'findings[].[findingType,issueCode,findingDetails]' --output text\necho \"2. Security warnings after scoping the role and the service: [$(warnings \"$SCOPED\")]\"\necho \"3. Does the scoped policy still grant iam:CreateUser? $(aws accessanalyzer check-access-not-granted --policy-type IDENTITY_POLICY --policy-document \"$SCOPED\" --access actions=iam:CreateUser --query result --output text) (PASS means not granted)\"\necho \"4. Queue policy with Principal *:        $(public \"$Q_OPEN\")\"\necho \"5. Queue policy naming one account:      $(public \"$Q_SCOPED\")\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm the broad policy raises the PassRole warning, the open queue policy fails the public access check and the scoped one passes",
+            "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nBROAD='{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"iam:PassRole\",\"Resource\":\"*\"}]}'\nSCOPED='{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"iam:PassRole\",\"Resource\":\"arn:aws:iam::'\"$ACCOUNT_ID\"':role/app-task-role\",\"Condition\":{\"StringEquals\":{\"iam:PassedToService\":\"ecs-tasks.amazonaws.com\"}}}]}'\nQ_OPEN='{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":\"*\",\"Action\":\"sqs:SendMessage\",\"Resource\":\"arn:aws:sqs:us-east-1:'\"$ACCOUNT_ID\"':orders\"}]}'\nQ_SCOPED='{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"AWS\":\"arn:aws:iam::'\"$ACCOUNT_ID\"':root\"},\"Action\":\"sqs:SendMessage\",\"Resource\":\"arn:aws:sqs:us-east-1:'\"$ACCOUNT_ID\"':orders\"}]}'\nwarnings() { aws accessanalyzer validate-policy --policy-type IDENTITY_POLICY --policy-document \"$1\" --query \"findings[?findingType=='SECURITY_WARNING' || findingType=='ERROR'].issueCode\" --output text; }\npublic() { aws accessanalyzer check-no-public-access --resource-type AWS::SQS::Queue --policy-document \"$1\" --query result --output text; }\necho \"Broad=$(warnings \"$BROAD\") Open=$(public \"$Q_OPEN\") Scoped=$(public \"$Q_SCOPED\")\"",
+            "expectContains": "Broad=PASS_ROLE_WITH_STAR_IN_RESOURCE Open=FAIL Scoped=PASS"
+          },
+          "hint": "iam:PassRole on every role is a privilege escalation path: a user who can pass an administrator role to a service they control gets that role's permissions. Scope it to named roles and add the iam:PassedToService condition. Policy validation is free; each custom policy check is billed at a fraction of a cent. In a pipeline, run these checks on the template's policies and fail the build on FAIL, for example with the IAM Policy Validator for CloudFormation or Terraform."
         }
       ],
       "teardownCommands": [
@@ -2038,27 +2060,33 @@
       "id": "scs-lab-4.3-sts-abac-policy-simulator",
       "domainId": "scs-domain-4",
       "number": "4.3",
-      "title": "STS Temporary Credentials, ABAC Tag Policies & IAM Policy Simulator",
-      "summary": "Generate time-bounded S3 presigned URLs, design an ABAC IAM policy matching PrincipalTag to ResourceTag, and diagnose authorization failures with IAM Policy Simulator.",
-      "estimatedMinutes": 15,
-      "estimatedCost": "$0.00 (Free Tier)",
+      "title": "Temporary Credentials, ABAC, Session Policies & Application Authorization",
+      "summary": "Generate time-bounded S3 presigned URLs, design an ABAC IAM policy matching PrincipalTag to ResourceTag, and diagnose authorization failures with IAM Policy Simulator. Then narrow one role session with a session policy and tags, and authorize application users with Cedar policies in Amazon Verified Permissions.",
+      "estimatedMinutes": 35,
+      "estimatedCost": "Under $0.01 (a handful of Verified Permissions authorization requests; IAM, STS and the policy simulator are free)",
       "taskIds": [
         "4.1.2",
         "4.1.3",
+        "4.2.1",
         "4.2.2",
+        "4.2.3",
         "4.2.4"
       ],
       "skillIds": [
         "Skill 4.1.2",
         "Skill 4.1.3",
+        "Skill 4.2.1",
         "Skill 4.2.2",
+        "Skill 4.2.3",
         "Skill 4.2.4"
       ],
       "architectureDiagram": "PrincipalTag/Project=alpha ──► [IAM ABAC Policy]\n  ├─ ResourceTag/Project=alpha ──► ALLOW\n  └─ ResourceTag/Project=beta  ──► IMPLICIT DENY",
       "objectives": [
         "Issue a short-lived S3 presigned URL and verify temporary credential access without static IAM keys.",
         "Author an ABAC policy comparing aws:PrincipalTag/Project against aws:ResourceTag/Project.",
-        "Use IAM Policy Simulator (simulate-custom-policy) with context entries to verify matching-tag Allow vs mismatched-tag Deny."
+        "Use IAM Policy Simulator (simulate-custom-policy) with context entries to verify matching-tag Allow vs mismatched-tag Deny.",
+        "Assume a role with a session policy and show that the session gets the intersection of the two policies.",
+        "Store Cedar permit and forbid policies in Amazon Verified Permissions and evaluate authorization requests against them."
       ],
       "steps": [
         {
@@ -2092,12 +2120,149 @@
             "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nURL=$(aws s3 presign \"s3://scs-c03-presign-${ACCOUNT_ID}/secret.txt\" --expires-in 60)\ncurl -fsS \"$URL\"",
             "expectContains": "SCS-C03-PRESIGNED-OK"
           }
+        },
+        {
+          "id": "scs-4.3-step-3",
+          "title": "Narrow One Session with a Session Policy and Session Tags",
+          "explanation": "A role's permissions policy is the most a session can ever do, but a single session can be given less. A session policy passed to AssumeRole is intersected with the role's policies: the session is allowed only what both allow, and a session policy can never add permissions. This is how a broker or credential vending service hands out a broad role in a narrow form, for example one customer's prefix. Session tags passed in the same call become principal tags for that session, so ABAC policies written against aws:PrincipalTag apply to it; the trust policy must allow sts:TagSession for that. Here the role has ReadOnlyAccess, and the session policy allows only listing buckets.",
+          "consoleUrl": "https://console.aws.amazon.com/iam/home#/roles/details/scs-c03-session-demo",
+          "consoleLabel": "Open the Session Demo Role",
+          "commands": [
+            {
+              "label": "Create a read-only role, then assume it with a narrower session policy and a session tag",
+              "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\ncat > /tmp/scs-session-trust.json <<EOF\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [{\n    \"Effect\": \"Allow\",\n    \"Principal\": {\"AWS\": \"arn:aws:iam::${ACCOUNT_ID}:root\"},\n    \"Action\": [\"sts:AssumeRole\", \"sts:TagSession\"]\n  }]\n}\nEOF\nif ! aws iam get-role --role-name scs-c03-session-demo >/dev/null 2>&1; then\n  aws iam create-role --role-name scs-c03-session-demo --assume-role-policy-document file:///tmp/scs-session-trust.json --query Role.Arn --output text\nfi\n# The role itself may read everything. The session policy passed at AssumeRole narrows one session.\naws iam attach-role-policy --role-name scs-c03-session-demo --policy-arn arn:aws:iam::aws:policy/ReadOnlyAccess\nsession_test() {  # assume the role with a session policy and tags, then try one S3 and one IAM read\n  local CREDS AK SK ST S3R IAMR\n  for i in 1 2 3 4 5 6; do\n    CREDS=$(aws sts assume-role --role-arn \"arn:aws:iam::${ACCOUNT_ID}:role/scs-c03-session-demo\" --role-session-name scs-lab --duration-seconds 900 \\\n      --policy '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:ListAllMyBuckets\",\"Resource\":\"*\"}]}' \\\n      --tags Key=Project,Value=alpha \\\n      --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' --output text 2>/dev/null) && [ -n \"$CREDS\" ] && break\n    sleep 5\n  done\n  read -r AK SK ST <<< \"$CREDS\"\n  if AWS_ACCESS_KEY_ID=\"$AK\" AWS_SECRET_ACCESS_KEY=\"$SK\" AWS_SESSION_TOKEN=\"$ST\" aws s3api list-buckets --query 'length(Buckets)' --output text >/dev/null 2>&1; then S3R=allowed; else S3R=denied; fi\n  if AWS_ACCESS_KEY_ID=\"$AK\" AWS_SECRET_ACCESS_KEY=\"$SK\" AWS_SESSION_TOKEN=\"$ST\" aws iam list-roles --max-items 1 --query 'length(Roles)' --output text >/dev/null 2>&1; then IAMR=allowed; else IAMR=denied; fi\n  echo \"S3List=$S3R IamList=$IAMR\"\n}\necho \"Role policy: ReadOnlyAccess. Session policy: s3:ListAllMyBuckets only.\"\nsession_test"
+            }
+          ],
+          "verification": {
+            "description": "Confirm the session can list buckets but cannot list IAM roles, although the role's own policy allows both",
+            "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nsession_test() {  # assume the role with a session policy and tags, then try one S3 and one IAM read\n  local CREDS AK SK ST S3R IAMR\n  for i in 1 2 3 4 5 6; do\n    CREDS=$(aws sts assume-role --role-arn \"arn:aws:iam::${ACCOUNT_ID}:role/scs-c03-session-demo\" --role-session-name scs-lab --duration-seconds 900 \\\n      --policy '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":\"s3:ListAllMyBuckets\",\"Resource\":\"*\"}]}' \\\n      --tags Key=Project,Value=alpha \\\n      --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' --output text 2>/dev/null) && [ -n \"$CREDS\" ] && break\n    sleep 5\n  done\n  read -r AK SK ST <<< \"$CREDS\"\n  if AWS_ACCESS_KEY_ID=\"$AK\" AWS_SECRET_ACCESS_KEY=\"$SK\" AWS_SESSION_TOKEN=\"$ST\" aws s3api list-buckets --query 'length(Buckets)' --output text >/dev/null 2>&1; then S3R=allowed; else S3R=denied; fi\n  if AWS_ACCESS_KEY_ID=\"$AK\" AWS_SECRET_ACCESS_KEY=\"$SK\" AWS_SESSION_TOKEN=\"$ST\" aws iam list-roles --max-items 1 --query 'length(Roles)' --output text >/dev/null 2>&1; then IAMR=allowed; else IAMR=denied; fi\n  echo \"S3List=$S3R IamList=$IAMR\"\n}\nsession_test",
+            "expectContains": "S3List=allowed IamList=denied"
+          },
+          "hint": "Run this as an IAM user or role, not as the root user. Effective permissions are the intersection of the identity policy, the session policy and any permission boundary, minus anything an SCP or explicit deny removes. Resource policies that name the session ARN directly are the one case that can grant beyond the session policy. Session tags can be marked transitive so they persist through role chaining."
+        },
+        {
+          "id": "scs-4.3-step-4",
+          "title": "Authorize Application Users with Cedar Policies in Amazon Verified Permissions",
+          "explanation": "IAM decides what AWS principals may do to AWS resources. It is the wrong tool for deciding whether one of your application's users may open one of your application's documents. Amazon Verified Permissions moves that logic out of application code into a policy store of Cedar policies, which the application queries with IsAuthorized for each request. Cedar has two effects: permit and forbid. Everything is denied unless a permit matches, and a matching forbid always wins, the same shape as IAM's implicit deny and explicit deny. This step stores an attribute-based permit (same department) and a forbid that acts as a guardrail (restricted documents need a manager), then asks four questions.",
+          "consoleUrl": "https://console.aws.amazon.com/verifiedpermissions/home",
+          "consoleLabel": "Open Amazon Verified Permissions",
+          "commands": [
+            {
+              "label": "Create a policy store with a permit and a forbid policy, then ask four authorization questions",
+              "command": "STORE=$(aws verifiedpermissions list-policy-stores --query \"policyStores[?description=='scs-c03-documents'].policyStoreId | [0]\" --output text)\nif [ -z \"$STORE\" ] || [ \"$STORE\" = \"None\" ]; then\n  STORE=$(aws verifiedpermissions create-policy-store --validation-settings mode=OFF --description scs-c03-documents --query policyStoreId --output text)\n  cat > /tmp/scs-cedar-permit.json <<'EOF'\n{\"static\": {\"description\": \"Same department may view\",\n  \"statement\": \"permit(principal, action == Action::\\\"view\\\", resource) when { principal.department == resource.department };\"}}\nEOF\n  cat > /tmp/scs-cedar-forbid.json <<'EOF'\n{\"static\": {\"description\": \"Restricted documents need a manager\",\n  \"statement\": \"forbid(principal, action, resource) when { resource.classification == \\\"restricted\\\" && principal.role != \\\"manager\\\" };\"}}\nEOF\n  aws verifiedpermissions create-policy --policy-store-id \"$STORE\" --definition file:///tmp/scs-cedar-permit.json --query policyId --output text\n  aws verifiedpermissions create-policy --policy-store-id \"$STORE\" --definition file:///tmp/scs-cedar-forbid.json --query policyId --output text\nfi\ncat > /tmp/scs-cedar-entities.json <<'EOF'\n{\"entityList\": [\n  {\"identifier\": {\"entityType\": \"User\", \"entityId\": \"alice\"}, \"attributes\": {\"department\": {\"string\": \"finance\"}, \"role\": {\"string\": \"analyst\"}}},\n  {\"identifier\": {\"entityType\": \"User\", \"entityId\": \"maria\"}, \"attributes\": {\"department\": {\"string\": \"finance\"}, \"role\": {\"string\": \"manager\"}}},\n  {\"identifier\": {\"entityType\": \"User\", \"entityId\": \"bob\"},   \"attributes\": {\"department\": {\"string\": \"sales\"},   \"role\": {\"string\": \"manager\"}}},\n  {\"identifier\": {\"entityType\": \"Document\", \"entityId\": \"budget\"},  \"attributes\": {\"department\": {\"string\": \"finance\"}, \"classification\": {\"string\": \"internal\"}}},\n  {\"identifier\": {\"entityType\": \"Document\", \"entityId\": \"payroll\"}, \"attributes\": {\"department\": {\"string\": \"finance\"}, \"classification\": {\"string\": \"restricted\"}}}\n]}\nEOF\nask() { aws verifiedpermissions is-authorized --policy-store-id \"$STORE\" --principal entityType=User,entityId=\"$1\" --action actionType=Action,actionId=view --resource entityType=Document,entityId=\"$2\" --entities file:///tmp/scs-cedar-entities.json --query decision --output text; }\necho \"alice (finance analyst) views budget:  $(ask alice budget)\"\necho \"bob (sales manager) views budget:      $(ask bob budget)\"\necho \"alice (finance analyst) views payroll: $(ask alice payroll)\"\necho \"maria (finance manager) views payroll: $(ask maria payroll)\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm department matching permits access, a mismatch is denied, and the forbid policy overrides the permit for a non-manager",
+            "command": "STORE=$(aws verifiedpermissions list-policy-stores --query \"policyStores[?description=='scs-c03-documents'].policyStoreId | [0]\" --output text)\nask() { aws verifiedpermissions is-authorized --policy-store-id \"$STORE\" --principal entityType=User,entityId=\"$1\" --action actionType=Action,actionId=view --resource entityType=Document,entityId=\"$2\" --entities file:///tmp/scs-cedar-entities.json --query decision --output text; }\necho \"AliceBudget=$(ask alice budget) BobBudget=$(ask bob budget) AlicePayroll=$(ask alice payroll) MariaPayroll=$(ask maria payroll)\"",
+            "expectContains": "AliceBudget=ALLOW BobBudget=DENY AlicePayroll=DENY MariaPayroll=ALLOW"
+          },
+          "hint": "The policy store is created with schema validation off to keep the lab short; in production define a schema and use STRICT mode so that a policy with a mistyped attribute is rejected when it is saved rather than silently never matching. With a Cognito user pool as the identity source, the application calls IsAuthorizedWithToken and the principal and its attributes come from the token. Authorization requests are billed per call at a fraction of a cent."
         }
       ],
       "teardownCommands": [
         {
           "label": "Empty and delete presign bucket and temp policy file",
           "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\naws s3 rb \"s3://scs-c03-presign-${ACCOUNT_ID}\" --force >/dev/null 2>&1 || true\nrm -f /tmp/scs-abac-policy.json"
+        },
+        {
+          "label": "Delete the session demo role and the Verified Permissions policy store",
+          "command": "aws iam detach-role-policy --role-name scs-c03-session-demo --policy-arn arn:aws:iam::aws:policy/ReadOnlyAccess 2>/dev/null || true\naws iam delete-role --role-name scs-c03-session-demo 2>/dev/null || true\nfor STORE in $(aws verifiedpermissions list-policy-stores --query \"policyStores[?description=='scs-c03-documents'].policyStoreId\" --output text); do\n  aws verifiedpermissions delete-policy-store --policy-store-id \"$STORE\"\ndone\nrm -f /tmp/scs-session-trust.json /tmp/scs-cedar-permit.json /tmp/scs-cedar-forbid.json /tmp/scs-cedar-entities.json"
+        }
+      ]
+    },
+    {
+      "id": "scs-lab-4.4-authentication-cognito-external-id-oidc",
+      "domainId": "scs-domain-4",
+      "number": "4.4",
+      "title": "Authentication: Cognito User Pool, External ID and OIDC Federation for Pipelines",
+      "summary": "Build one authentication pattern for each kind of caller: a Cognito user pool with MFA and short-lived tokens for application users, a role that a third party can assume only with an external ID, and a role a CI/CD pipeline assumes with an OIDC token instead of stored access keys.",
+      "estimatedMinutes": 35,
+      "estimatedCost": "$0.00 (one Cognito user is inside the free monthly allowance; IAM roles, OIDC providers and STS calls are free)",
+      "taskIds": [
+        "4.1.1",
+        "4.1.2",
+        "4.1.3"
+      ],
+      "skillIds": [
+        "Skill 4.1.1",
+        "Skill 4.1.2",
+        "Skill 4.1.3"
+      ],
+      "architectureDiagram": "Application user ──► Cognito user pool (password policy, TOTP MFA) ──► ID/access tokens (15 min)\n\nThird party ──────► sts:AssumeRole + ExternalId ─────────────► scs-c03-vendor-access\n                    (no ExternalId, or a wrong one ──► denied)\n\nCI/CD pipeline ───► OIDC token (aud + sub checked) ──────────► scs-c03-pipeline-deploy\n                    sts:AssumeRoleWithWebIdentity, no stored keys",
+      "objectives": [
+        "Configure a Cognito user pool with a password policy, optional TOTP MFA and short token lifetimes, then sign in and read the token claims.",
+        "Require an external ID in a role trust policy and show that the role cannot be assumed without it.",
+        "Create an OIDC identity provider and a role trust policy that accepts tokens only from one repository and branch."
+      ],
+      "examSignals": [
+        "A third party assumes a role in your account -> require sts:ExternalId in the trust policy to prevent the confused deputy problem.",
+        "Pipeline needs AWS access without long-lived keys -> OIDC provider plus a role trusted with aud and sub conditions.",
+        "Sign-up, sign-in and tokens for application users -> Cognito user pool; AWS credentials for those users -> Cognito identity pool."
+      ],
+      "steps": [
+        {
+          "id": "scs-4.4-step-1",
+          "title": "Create a Cognito User Pool with MFA and Short-Lived Tokens, Then Sign In",
+          "explanation": "A Cognito user pool is a user directory that authenticates application users and issues three JSON Web Tokens: an ID token (who the user is), an access token (what the user may call) and a refresh token (to get new ones). It does not issue AWS credentials; that is the job of an identity pool, which exchanges a token for temporary credentials of an IAM role. This step sets the controls a security engineer is expected to choose: a password policy, no self sign-up, authenticator-app MFA, and 15-minute ID and access tokens so that a stolen token is useful only briefly. It then signs in as a test user and decodes the ID token so you can see the issuer, audience and lifetime that an application must validate.",
+          "consoleUrl": "https://console.aws.amazon.com/cognito/v2/idp/user-pools",
+          "consoleLabel": "Open Cognito User Pools",
+          "commands": [
+            {
+              "label": "Create the user pool, app client and test user, then sign in and decode the ID token",
+              "command": "POOL=$(aws cognito-idp list-user-pools --max-results 60 --query \"UserPools[?Name=='scs-c03-customers'].Id | [0]\" --output text)\nif [ -z \"$POOL\" ] || [ \"$POOL\" = \"None\" ]; then\n  POOL=$(aws cognito-idp create-user-pool --pool-name scs-c03-customers \\\n    --policies 'PasswordPolicy={MinimumLength=12,RequireUppercase=true,RequireLowercase=true,RequireNumbers=true,RequireSymbols=true}' \\\n    --admin-create-user-config AllowAdminCreateUserOnly=true \\\n    --query UserPool.Id --output text)\nfi\n# Offer authenticator-app (TOTP) MFA. OPTIONAL lets each user enrol; ON would force it for everyone.\naws cognito-idp set-user-pool-mfa-config --user-pool-id \"$POOL\" --software-token-mfa-configuration Enabled=true --mfa-configuration OPTIONAL --query MfaConfiguration --output text\n\nCLIENT=$(aws cognito-idp list-user-pool-clients --user-pool-id \"$POOL\" --query \"UserPoolClients[?ClientName=='scs-c03-app'].ClientId | [0]\" --output text)\nif [ -z \"$CLIENT\" ] || [ \"$CLIENT\" = \"None\" ]; then\n  CLIENT=$(aws cognito-idp create-user-pool-client --user-pool-id \"$POOL\" --client-name scs-c03-app --no-generate-secret \\\n    --explicit-auth-flows ALLOW_ADMIN_USER_PASSWORD_AUTH ALLOW_REFRESH_TOKEN_AUTH \\\n    --access-token-validity 15 --id-token-validity 15 --refresh-token-validity 1 \\\n    --token-validity-units AccessToken=minutes,IdToken=minutes,RefreshToken=days \\\n    --query UserPoolClient.ClientId --output text)\nfi\n\n# A throwaway user with a random password that is never written to disk.\nPW=\"Aa1-$(openssl rand -hex 10)\"\naws cognito-idp admin-create-user --user-pool-id \"$POOL\" --username lab-user --message-action SUPPRESS >/dev/null 2>&1 || true\naws cognito-idp admin-set-user-password --user-pool-id \"$POOL\" --username lab-user --password \"$PW\" --permanent\n\n# Sign in and read the claims of the ID token (the middle, base64url part of the JWT).\nID_TOKEN=$(aws cognito-idp admin-initiate-auth --user-pool-id \"$POOL\" --client-id \"$CLIENT\" --auth-flow ADMIN_USER_PASSWORD_AUTH \\\n  --auth-parameters \"{\\\"USERNAME\\\":\\\"lab-user\\\",\\\"PASSWORD\\\":\\\"$PW\\\"}\" --query AuthenticationResult.IdToken --output text)\nPAYLOAD=$(printf '%s' \"$ID_TOKEN\" | cut -d. -f2 | tr '_-' '/+')\nwhile [ $(( ${#PAYLOAD} % 4 )) -ne 0 ]; do PAYLOAD=\"${PAYLOAD}=\"; done\nprintf '%s' \"$PAYLOAD\" | base64 -d | jq '{token_use, iss, aud, username: .\"cognito:username\", lifetime_seconds: (.exp - .iat)}'\nunset PW ID_TOKEN PAYLOAD"
+            }
+          ],
+          "verification": {
+            "description": "Confirm MFA is offered, ID tokens last 15 minutes and users cannot sign themselves up",
+            "command": "POOL=$(aws cognito-idp list-user-pools --max-results 60 --query \"UserPools[?Name=='scs-c03-customers'].Id | [0]\" --output text)\nCLIENT=$(aws cognito-idp list-user-pool-clients --user-pool-id \"$POOL\" --query \"UserPoolClients[?ClientName=='scs-c03-app'].ClientId | [0]\" --output text)\nMFA=$(aws cognito-idp get-user-pool-mfa-config --user-pool-id \"$POOL\" --query MfaConfiguration --output text)\nMIN=$(aws cognito-idp describe-user-pool-client --user-pool-id \"$POOL\" --client-id \"$CLIENT\" --query UserPoolClient.IdTokenValidity --output text)\nADMIN_ONLY=$(aws cognito-idp describe-user-pool --user-pool-id \"$POOL\" --query UserPool.AdminCreateUserConfig.AllowAdminCreateUserOnly --output text)\necho \"Mfa=$MFA IdTokenMinutes=$MIN AdminCreateOnly=$ADMIN_ONLY\"",
+            "expectContains": "Mfa=OPTIONAL IdTokenMinutes=15 AdminCreateOnly=True"
+          },
+          "hint": "The admin password flow is used because it works from a terminal; a browser or mobile app would use the SRP flow or the hosted sign-in page so the password never reaches your backend. An application must check the token signature against the pool's published keys, and the iss, aud (or client_id), token_use and exp claims. A token cannot be revoked by shortening its lifetime afterwards, which is why the lifetime is set short up front."
+        },
+        {
+          "id": "scs-4.4-step-2",
+          "title": "Require an External ID Before a Third Party Can Assume a Role",
+          "explanation": "When you let a vendor's AWS account assume a role in yours, the vendor's service becomes a deputy acting for many customers. If another customer of the vendor learns your role ARN, they could ask the vendor's service to use it: the confused deputy problem. The fix is a value the vendor assigns uniquely to you, the external ID, which the trust policy requires with the sts:ExternalId condition key. The vendor passes it on every AssumeRole call made on your behalf, so a request made for a different customer carries a different value and fails. This step builds such a role (trusting your own account so that the lab needs only one account) and tries to assume it three ways.",
+          "consoleUrl": "https://console.aws.amazon.com/iam/home#/roles/details/scs-c03-vendor-access?section=trust_relationships",
+          "consoleLabel": "Open the Role Trust Policy",
+          "commands": [
+            {
+              "label": "Create the role and try to assume it with, without and with a wrong external ID",
+              "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\ncat > /tmp/scs-vendor-trust.json <<EOF\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [{\n    \"Effect\": \"Allow\",\n    \"Principal\": {\"AWS\": \"arn:aws:iam::${ACCOUNT_ID}:root\"},\n    \"Action\": \"sts:AssumeRole\",\n    \"Condition\": {\"StringEquals\": {\"sts:ExternalId\": \"scs-c03-vendor-7f3a91\"}}\n  }]\n}\nEOF\nif aws iam get-role --role-name scs-c03-vendor-access >/dev/null 2>&1; then\n  aws iam update-assume-role-policy --role-name scs-c03-vendor-access --policy-document file:///tmp/scs-vendor-trust.json\nelse\n  aws iam create-role --role-name scs-c03-vendor-access --max-session-duration 3600 \\\n    --description \"SCS-C03 lab: third-party style role that requires an external ID\" \\\n    --assume-role-policy-document file:///tmp/scs-vendor-trust.json --query Role.Arn --output text\nfi\ntry_assume() {  # prints \"assumed\" or \"denied\"; retries because new roles take a few seconds to propagate\n  for i in 1 2 3 4 5 6; do\n    if aws sts assume-role --role-arn \"arn:aws:iam::${ACCOUNT_ID}:role/scs-c03-vendor-access\" --role-session-name scs-lab --duration-seconds 900 \"$@\" --query AssumedRoleUser.Arn --output text >/dev/null 2>&1; then echo assumed; return; fi\n    [ \"$RETRY\" = \"yes\" ] || break\n    sleep 5\n  done\n  echo denied\n}\necho \"With the external ID:    $(RETRY=yes try_assume --external-id scs-c03-vendor-7f3a91)\"\necho \"Without the external ID: $(RETRY=no try_assume)\"\necho \"With a wrong external ID: $(RETRY=no try_assume --external-id guessed-value)\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm the role can be assumed only when the external ID is supplied",
+            "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\ntry_assume() {  # prints \"assumed\" or \"denied\"; retries because new roles take a few seconds to propagate\n  for i in 1 2 3 4 5 6; do\n    if aws sts assume-role --role-arn \"arn:aws:iam::${ACCOUNT_ID}:role/scs-c03-vendor-access\" --role-session-name scs-lab --duration-seconds 900 \"$@\" --query AssumedRoleUser.Arn --output text >/dev/null 2>&1; then echo assumed; return; fi\n    [ \"$RETRY\" = \"yes\" ] || break\n    sleep 5\n  done\n  echo denied\n}\necho \"WithExternalId=$(RETRY=yes try_assume --external-id scs-c03-vendor-7f3a91) WithoutExternalId=$(RETRY=no try_assume)\"",
+            "expectContains": "WithExternalId=assumed WithoutExternalId=denied"
+          },
+          "hint": "Run this as an IAM user or role, not as the root user, which cannot call AssumeRole. The external ID is not a secret and is not a password; its value is that the vendor, not the customer, chooses it and binds it to one customer. The role has no permissions policy, so the session it returns can do nothing; a real vendor role would carry a narrowly scoped policy."
+        },
+        {
+          "id": "scs-4.4-step-3",
+          "title": "Let a CI/CD Pipeline Assume a Role with OIDC Instead of Stored Keys",
+          "explanation": "A pipeline that stores an IAM user's access key holds a credential that never expires and can be copied. With OpenID Connect federation the pipeline platform signs a short-lived token describing the job, and AWS STS exchanges it for temporary credentials through AssumeRoleWithWebIdentity. Two parts make it safe. The OIDC identity provider in IAM tells AWS which issuer to trust. The role trust policy then decides which tokens from that issuer are accepted: the aud condition checks the token was minted for AWS STS, and the sub condition restricts it to one repository and branch. Without a sub condition, any repository on the platform could assume the role.",
+          "consoleUrl": "https://console.aws.amazon.com/iam/home#/identity_providers",
+          "consoleLabel": "Open IAM Identity Providers",
+          "commands": [
+            {
+              "label": "Create the OIDC provider and a role trusted for one repository and branch",
+              "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nOIDC_ARN=\"arn:aws:iam::${ACCOUNT_ID}:oidc-provider/token.actions.githubusercontent.com\"\nif aws iam get-open-id-connect-provider --open-id-connect-provider-arn \"$OIDC_ARN\" >/dev/null 2>&1; then\n  echo \"The GitHub OIDC provider already exists in this account; the lab reuses it and will not delete it.\"\nelse\n  aws iam create-open-id-connect-provider --url https://token.actions.githubusercontent.com --client-id-list sts.amazonaws.com \\\n    --tags Key=CreatedBy,Value=scs-c03-lab --query OpenIDConnectProviderArn --output text\nfi\ncat > /tmp/scs-oidc-trust.json <<EOF\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [{\n    \"Effect\": \"Allow\",\n    \"Principal\": {\"Federated\": \"${OIDC_ARN}\"},\n    \"Action\": \"sts:AssumeRoleWithWebIdentity\",\n    \"Condition\": {\n      \"StringEquals\": {\"token.actions.githubusercontent.com:aud\": \"sts.amazonaws.com\"},\n      \"StringLike\": {\"token.actions.githubusercontent.com:sub\": \"repo:example-org/example-repo:ref:refs/heads/main\"}\n    }\n  }]\n}\nEOF\nif aws iam get-role --role-name scs-c03-pipeline-deploy >/dev/null 2>&1; then\n  aws iam update-assume-role-policy --role-name scs-c03-pipeline-deploy --policy-document file:///tmp/scs-oidc-trust.json\nelse\n  aws iam create-role --role-name scs-c03-pipeline-deploy --max-session-duration 3600 \\\n    --description \"SCS-C03 lab: role a CI/CD pipeline assumes with an OIDC token, no stored keys\" \\\n    --assume-role-policy-document file:///tmp/scs-oidc-trust.json --query Role.Arn --output text\nfi\naws iam get-role --role-name scs-c03-pipeline-deploy --query Role.AssumeRolePolicyDocument.Statement[0].Condition --output json"
+            }
+          ],
+          "verification": {
+            "description": "Confirm the trust policy uses web identity federation with both the audience and subject conditions",
+            "command": "aws iam get-role --role-name scs-c03-pipeline-deploy --query Role.AssumeRolePolicyDocument --output json \\\n  | jq -r '.Statement[0] | \"Action=\\(.Action) Aud=\\(.Condition.StringEquals[\"token.actions.githubusercontent.com:aud\"]) Sub=\\(.Condition.StringLike[\"token.actions.githubusercontent.com:sub\"])\"'",
+            "expectContains": "Action=sts:AssumeRoleWithWebIdentity Aud=sts.amazonaws.com Sub=repo:example-org/example-repo:ref:refs/heads/main"
+          },
+          "hint": "The role cannot actually be assumed from this lab, because only the pipeline platform can mint a matching token; the step is about writing the trust policy correctly. A wildcard such as repo:example-org/* in the sub condition is the common mistake: it lets every repository in the organization, including a fork-triggered workflow, deploy with this role. The same pattern serves Amazon EKS service accounts and other OIDC issuers."
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Delete the user pool, both roles and the OIDC provider if the lab created it",
+          "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nPOOL=$(aws cognito-idp list-user-pools --max-results 60 --query \"UserPools[?Name=='scs-c03-customers'].Id | [0]\" --output text)\nif [ -n \"$POOL\" ] && [ \"$POOL\" != \"None\" ]; then\n  aws cognito-idp delete-user-pool --user-pool-id \"$POOL\"\nfi\nfor ROLE in scs-c03-vendor-access scs-c03-pipeline-deploy; do\n  aws iam delete-role --role-name \"$ROLE\" 2>/dev/null || true\ndone\n# Delete the OIDC provider only if this lab created it.\nOIDC_ARN=\"arn:aws:iam::${ACCOUNT_ID}:oidc-provider/token.actions.githubusercontent.com\"\nOWNER=$(aws iam list-open-id-connect-provider-tags --open-id-connect-provider-arn \"$OIDC_ARN\" --query \"Tags[?Key=='CreatedBy'].Value | [0]\" --output text 2>/dev/null)\nif [ \"$OWNER\" = \"scs-c03-lab\" ]; then\n  aws iam delete-open-id-connect-provider --open-id-connect-provider-arn \"$OIDC_ARN\"\nfi\nrm -f /tmp/scs-vendor-trust.json /tmp/scs-oidc-trust.json"
         }
       ]
     },
@@ -3419,6 +3584,674 @@
       ],
       "correctIndex": 3,
       "takeaway": "User Pool = authentication (JWTs); Identity Pool = authorization to AWS APIs via temporary STS credentials."
+    },
+    {
+      "id": "scs-drill-4.1.1-ad-connector-vs-managed-ad",
+      "domainId": "scs-domain-4",
+      "topic": "Skill 4.1.1 — Keeping Every Account in the On-Premises Directory",
+      "isDiagnosticTrap": true,
+      "prompt": "A company wants employees to sign in to Amazon WorkSpaces and the AWS access portal with their existing Active Directory accounts. Policy requires that no user accounts or password hashes are stored in AWS, and a Direct Connect link to the data centre already exists. Which option fits?",
+      "options": [
+        {
+          "label": "AD Connector.",
+          "explanation": "Correct. AD Connector is a proxy that forwards sign-in requests to the on-premises domain controllers. Nothing is cached or stored in AWS, so the on-premises directory stays the single source of identities."
+        },
+        {
+          "label": "AWS Managed Microsoft AD with a two-way forest trust.",
+          "explanation": "A trust keeps users on premises, but it adds a second directory in AWS to run and pay for; it is the choice when AWS workloads need their own domain."
+        },
+        {
+          "label": "Simple AD.",
+          "explanation": "Simple AD is a standalone Samba-based directory in AWS; it holds its own users and cannot trust the on-premises domain."
+        },
+        {
+          "label": "A Cognito user pool with SAML federation.",
+          "explanation": "User pools authenticate application users; they are not a directory that WorkSpaces can join."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "No identities stored in AWS → **AD Connector** (proxy). AWS-side domain or trusts → **AWS Managed Microsoft AD**. Small standalone directory → **Simple AD**."
+    },
+    {
+      "id": "scs-drill-4.1.1-mfa-phishing-resistant",
+      "domainId": "scs-domain-4",
+      "topic": "Skill 4.1.1 — Choosing an MFA Type That Resists Phishing",
+      "isDiagnosticTrap": true,
+      "prompt": "After a phishing campaign in which attackers relayed one-time codes typed into a fake sign-in page, a security team must choose MFA for administrators that this attack cannot defeat. Which type meets the requirement?",
+      "options": [
+        {
+          "label": "Virtual authenticator apps generating TOTP codes.",
+          "explanation": "A TOTP code can be typed into a fake page and replayed within its validity window."
+        },
+        {
+          "label": "SMS one-time codes.",
+          "explanation": "SMS codes can be relayed the same way and are also exposed to SIM swapping."
+        },
+        {
+          "label": "FIDO2 security keys or passkeys.",
+          "explanation": "Correct. A FIDO authenticator signs a challenge that is bound to the real site's origin, so a look-alike domain receives nothing it can replay."
+        },
+        {
+          "label": "Hardware TOTP tokens.",
+          "explanation": "The code lives on a device, but it is still a typed code that can be relayed."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Typed codes (SMS, TOTP, hardware TOTP) can be **relayed**. **FIDO2/passkeys** are origin-bound and **phishing-resistant**."
+    },
+    {
+      "id": "scs-drill-4.1.1-identity-center-scim",
+      "domainId": "scs-domain-4",
+      "topic": "Skill 4.1.1 — A Leaver Who Can Still Sign In",
+      "isDiagnosticTrap": true,
+      "prompt": "A company uses an external identity provider with IAM Identity Center. A contractor was disabled in the identity provider a week ago, yet the user still appears in IAM Identity Center with group memberships and account assignments. Sign-in is by SAML only. What closes this gap going forward?",
+      "options": [
+        {
+          "label": "Shorten the permission set session duration to one hour.",
+          "explanation": "This limits existing sessions but leaves the user and assignments in place."
+        },
+        {
+          "label": "Enable automatic provisioning with SCIM between the identity provider and IAM Identity Center.",
+          "explanation": "Correct. SAML carries a sign-in; it does not synchronize the directory. SCIM pushes user and group creation, changes and deactivation from the identity provider, so a disabled user is disabled in IAM Identity Center too."
+        },
+        {
+          "label": "Rotate the SAML signing certificate.",
+          "explanation": "Certificate rotation affects trust between the two systems, not user lifecycle."
+        },
+        {
+          "label": "Add an SCP that denies the contractor's user name.",
+          "explanation": "SCPs do not evaluate IAM Identity Center user names, and this would be a manual fix per leaver."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "**SAML = sign-in. SCIM = lifecycle.** Without SCIM, users and groups in IAM Identity Center drift from the identity provider."
+    },
+    {
+      "id": "scs-drill-4.1.2-confused-deputy-external-id",
+      "domainId": "scs-domain-4",
+      "labId": "scs-lab-4.4-authentication-cognito-external-id-oidc",
+      "labNumber": "4.4",
+      "topic": "Skill 4.1.2 — A Vendor Role Without an External ID",
+      "isDiagnosticTrap": true,
+      "prompt": "A monitoring vendor asks each customer to create a role that trusts the vendor's AWS account. A customer's trust policy allows sts:AssumeRole to the vendor account with no conditions. What is the risk, and the fix?",
+      "options": [
+        {
+          "label": "The vendor could assume the role from any Region; restrict with aws:RequestedRegion.",
+          "explanation": "Region is not the exposure here."
+        },
+        {
+          "label": "The role's credentials never expire; set a maximum session duration.",
+          "explanation": "Role sessions always expire; that is not the problem described."
+        },
+        {
+          "label": "The vendor could read the trust policy; encrypt it with KMS.",
+          "explanation": "Trust policies are not secret and are not encrypted with customer keys."
+        },
+        {
+          "label": "Another customer of the vendor who learns the role ARN could have the vendor's service act on this account; require a vendor-assigned sts:ExternalId in the trust policy.",
+          "explanation": "Correct. This is the confused deputy problem. The external ID ties each AssumeRole call to the customer on whose behalf it is made."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "Third party assumes your role → **sts:ExternalId** condition, with a value the **vendor** assigns per customer."
+    },
+    {
+      "id": "scs-drill-4.1.2-mfa-age-sensitive-api",
+      "domainId": "scs-domain-4",
+      "topic": "Skill 4.1.2 — Requiring Recent MFA for a Destructive Action",
+      "isDiagnosticTrap": true,
+      "prompt": "Administrators use long-lived sessions. The security team wants deleting backups to be possible only if the administrator authenticated with MFA within the last 15 minutes, without affecting other actions. Which control does this?",
+      "options": [
+        {
+          "label": "Set the role's maximum session duration to 15 minutes.",
+          "explanation": "This forces re-authentication for everything, not only the destructive action."
+        },
+        {
+          "label": "Enable MFA delete on the backup vault.",
+          "explanation": "MFA delete is an S3 versioning feature, not a general control for backup APIs."
+        },
+        {
+          "label": "Add a deny statement for the delete actions with a condition that aws:MultiFactorAuthAge is greater than 900 seconds, and a second deny when aws:MultiFactorAuthPresent is not true.",
+          "explanation": "Correct. The age key measures seconds since MFA was used for the session. Handling the missing key separately matters, because the age key is absent when MFA was never used."
+        },
+        {
+          "label": "Require a FIDO key for the console sign-in.",
+          "explanation": "This strengthens sign-in but says nothing about how recently MFA happened."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Step-up for one action: **deny unless aws:MultiFactorAuthPresent**, and **deny if aws:MultiFactorAuthAge** exceeds the limit."
+    },
+    {
+      "id": "scs-drill-4.1.2-presigned-url-expires-early",
+      "domainId": "scs-domain-4",
+      "topic": "Skill 4.1.2 — A Presigned URL That Stops Working Early",
+      "isDiagnosticTrap": true,
+      "prompt": "A Lambda function generates S3 presigned URLs with a seven-day expiry for customers to download reports. Customers report that links fail with an expired token error after a few hours. What explains this?",
+      "options": [
+        {
+          "label": "The URL was signed with the function's temporary role credentials, and it stops working when those credentials expire.",
+          "explanation": "Correct. A presigned URL is valid until its own expiry or until the credentials that signed it expire, whichever comes first. Role credentials last hours at most."
+        },
+        {
+          "label": "S3 caps presigned URLs at one hour.",
+          "explanation": "With Signature Version 4 the cap is seven days."
+        },
+        {
+          "label": "The bucket policy denies requests older than one hour.",
+          "explanation": "No such default exists, and the error is about the token."
+        },
+        {
+          "label": "The customers' clocks are wrong.",
+          "explanation": "Clock skew would cause immediate signature failures, not failure after some hours."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "A presigned URL lives no longer than the **credentials that signed it**. Keep expiry short, or issue links on demand."
+    },
+    {
+      "id": "scs-drill-4.1.2-sts-regional-endpoints",
+      "domainId": "scs-domain-4",
+      "topic": "Skill 4.1.2 — Where to Send STS Calls",
+      "isDiagnosticTrap": true,
+      "prompt": "An application in eu-west-1 calls the global STS endpoint. During an event affecting us-east-1 it could not obtain credentials, and auditors also ask that authentication traffic stay in Europe. Which change addresses both points?",
+      "options": [
+        {
+          "label": "Cache credentials for 36 hours.",
+          "explanation": "Role credentials cannot be cached beyond their session duration, and this does not address data location."
+        },
+        {
+          "label": "Create an interface VPC endpoint for the global STS endpoint.",
+          "explanation": "Interface endpoints are created for regional STS endpoints."
+        },
+        {
+          "label": "Switch to long-lived IAM user access keys.",
+          "explanation": "This trades a resilience issue for a much larger security one."
+        },
+        {
+          "label": "Configure the SDK to use the regional STS endpoint for eu-west-1.",
+          "explanation": "Correct. Regional endpoints remove the dependency on another Region, reduce latency, and keep the calls in the chosen Region. Tokens they issue are valid in all Regions."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "Use **regional STS endpoints**: resilience, latency and data location. Pair with an **STS interface endpoint** for private access."
+    },
+    {
+      "id": "scs-drill-4.1.2-oidc-sub-wildcard",
+      "domainId": "scs-domain-4",
+      "labId": "scs-lab-4.4-authentication-cognito-external-id-oidc",
+      "labNumber": "4.4",
+      "topic": "Skill 4.1.2 — An Over-Trusting Pipeline Role",
+      "isDiagnosticTrap": true,
+      "prompt": "A deployment role trusts a CI/CD platform's OIDC provider. Its trust policy checks only that the token audience is sts.amazonaws.com. A review flags the role as assumable by projects outside the company. What is missing?",
+      "options": [
+        {
+          "label": "An external ID.",
+          "explanation": "External IDs apply to sts:AssumeRole, not to web identity federation."
+        },
+        {
+          "label": "A condition on the token's sub claim restricting it to the company's repository and branch.",
+          "explanation": "Correct. The audience only shows the token was minted for AWS. The subject identifies which repository, branch or environment the job ran for; without it, any project on the platform can assume the role."
+        },
+        {
+          "label": "A permission boundary on the role.",
+          "explanation": "A boundary limits what the role can do, not who can assume it."
+        },
+        {
+          "label": "A thumbprint for the provider.",
+          "explanation": "The thumbprint concerns trusting the issuer's certificate, not which projects are accepted."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "OIDC trust needs **aud and sub**. No sub condition, or a broad wildcard, means **anyone on the platform** can assume the role."
+    },
+    {
+      "id": "scs-drill-4.1.2-sdk-credential-chain",
+      "domainId": "scs-domain-4",
+      "topic": "Skill 4.1.2 — The Wrong Identity on an EC2 Instance",
+      "isDiagnosticTrap": true,
+      "prompt": "An application on EC2 should use its instance profile role, but CloudTrail shows its calls made by an IAM user whose access key was deactivated yesterday; the calls now fail. The instance profile is attached and correct. Where should the engineer look first?",
+      "options": [
+        {
+          "label": "Environment variables or a shared credentials file on the instance holding the old access key.",
+          "explanation": "Correct. SDKs search a fixed chain: environment variables and the shared credentials and config files come before the instance metadata service, so leftover static keys override the role."
+        },
+        {
+          "label": "The instance metadata service hop limit.",
+          "explanation": "A hop limit problem would produce no credentials, not a different identity."
+        },
+        {
+          "label": "The role's trust policy.",
+          "explanation": "The trust policy is fine if the instance profile can be used; the application is not using it."
+        },
+        {
+          "label": "The STS endpoint configuration.",
+          "explanation": "This does not change which credentials the SDK picks."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "SDK credential chain: **environment variables → shared files → container/instance role**. Leftover static keys **win** over the role."
+    },
+    {
+      "id": "scs-drill-4.1.3-assume-role-trust-vs-identity",
+      "domainId": "scs-domain-4",
+      "labId": "scs-lab-4.4-authentication-cognito-external-id-oidc",
+      "labNumber": "4.4",
+      "topic": "Skill 4.1.3 — AssumeRole Denied Across Accounts",
+      "isDiagnosticTrap": true,
+      "prompt": "A developer in account A cannot assume a role in account B. CloudTrail in account A shows AssumeRole with AccessDenied. The developer's identity policy allows sts:AssumeRole on the role ARN, and no SCP applies. What should be checked next?",
+      "options": [
+        {
+          "label": "Whether the role in account B has a permissions policy.",
+          "explanation": "Permissions on the role matter after it is assumed, not for assuming it."
+        },
+        {
+          "label": "Whether account B has CloudTrail enabled.",
+          "explanation": "Logging does not affect authorization."
+        },
+        {
+          "label": "The role's trust policy in account B: whether it names account A or the developer's principal, and whether its conditions such as external ID or MFA are met.",
+          "explanation": "Correct. Cross-account role assumption needs both sides: the caller's identity policy and the role's trust policy. A condition in the trust policy that the request does not satisfy produces the same AccessDenied."
+        },
+        {
+          "label": "Whether the developer's access key is older than 90 days.",
+          "explanation": "Key age does not block AssumeRole."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Cross-account AssumeRole needs **both**: caller's identity policy **and** the role's **trust policy**, including its conditions."
+    },
+    {
+      "id": "scs-drill-4.1.3-saml-clock-and-attributes",
+      "domainId": "scs-domain-4",
+      "topic": "Skill 4.1.3 — SAML Federation That Fails After a Certificate Renewal",
+      "isDiagnosticTrap": true,
+      "prompt": "Console federation through SAML worked for a year. After the identity provider team renewed its signing certificate, every sign-in fails with an invalid SAML response error. Nothing changed in AWS. What is the fix?",
+      "options": [
+        {
+          "label": "Increase the role's maximum session duration.",
+          "explanation": "Session length is unrelated to validating the assertion."
+        },
+        {
+          "label": "Upload the identity provider's new metadata document to the IAM SAML provider, or to IAM Identity Center's external identity provider settings.",
+          "explanation": "Correct. AWS validates the assertion signature against the certificate in the stored metadata. After rotation the stored copy is stale and must be replaced."
+        },
+        {
+          "label": "Recreate all federated roles.",
+          "explanation": "The roles' trust in the SAML provider is unchanged; only the provider's metadata is stale."
+        },
+        {
+          "label": "Enable SCIM provisioning.",
+          "explanation": "SCIM handles user lifecycle, not assertion signatures."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "SAML failures after IdP certificate rotation → **update the metadata** in AWS. Other usual suspects: **clock skew**, wrong **NameID** or role attribute, wrong audience."
+    },
+    {
+      "id": "scs-drill-4.1.3-cognito-trigger-failure",
+      "domainId": "scs-domain-4",
+      "labId": "scs-lab-4.4-authentication-cognito-external-id-oidc",
+      "labNumber": "4.4",
+      "topic": "Skill 4.1.3 — Cognito Sign-In Failing After a Trigger Was Added",
+      "isDiagnosticTrap": true,
+      "prompt": "A team attaches a pre-authentication Lambda trigger to a Cognito user pool to block sign-ins from certain countries. Now all users intermittently fail to sign in with an unexpected Lambda exception error. Where is the cause most likely found?",
+      "options": [
+        {
+          "label": "In CloudTrail data events for the user pool.",
+          "explanation": "CloudTrail records management calls; it does not contain the trigger's runtime errors."
+        },
+        {
+          "label": "In the app client's token validity settings.",
+          "explanation": "Token lifetime does not affect whether authentication completes."
+        },
+        {
+          "label": "In the identity pool's role mappings.",
+          "explanation": "Identity pools come after authentication and are not involved in user pool sign-in."
+        },
+        {
+          "label": "In the trigger function's CloudWatch Logs and metrics: errors, timeouts over the five-second limit, or missing permission for Cognito to invoke the function.",
+          "explanation": "Correct. Cognito calls triggers synchronously and treats an error, a malformed response or a timeout as a failed sign-in. The function's logs and duration metrics show which it is."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "Cognito triggers are **synchronous** with a **five-second** limit. Sign-in errors after adding one → the **function's logs, duration and invoke permission**."
+    },
+    {
+      "id": "scs-drill-4.2.1-verified-permissions-vs-iam",
+      "domainId": "scs-domain-4",
+      "labId": "scs-lab-4.3-sts-abac-policy-simulator",
+      "labNumber": "4.3",
+      "topic": "Skill 4.2.1 — Fine-Grained Permissions Inside an Application",
+      "isDiagnosticTrap": true,
+      "prompt": "A document-sharing application has millions of end users who sign in through a Cognito user pool. Access rules such as owner, shared-with and department are hard-coded across many services and are difficult to audit. Which design centralizes these decisions?",
+      "options": [
+        {
+          "label": "Create an IAM role per end user.",
+          "explanation": "IAM has quotas far below millions of principals and is meant for access to AWS resources, not application objects."
+        },
+        {
+          "label": "Encode all rules in Cognito groups.",
+          "explanation": "Groups express coarse roles; they cannot express per-document relationships."
+        },
+        {
+          "label": "Store Cedar policies in Amazon Verified Permissions and have the services call it for an allow or deny decision on each request.",
+          "explanation": "Correct. Verified Permissions separates authorization logic from code, supports role-based and attribute-based rules over application entities, and can take the principal from Cognito tokens."
+        },
+        {
+          "label": "Use S3 bucket policies keyed on the user's name.",
+          "explanation": "This ties rules to one storage service and does not scale to per-document sharing."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Authorization for **your application's users and objects** → **Verified Permissions (Cedar)**. Access to **AWS resources** → IAM."
+    },
+    {
+      "id": "scs-drill-4.2.1-iam-paths-delegation",
+      "domainId": "scs-domain-4",
+      "topic": "Skill 4.2.1 — Delegating Role Management for One Team Only",
+      "isDiagnosticTrap": true,
+      "prompt": "A platform team wants the payments team's administrators to create and manage IAM roles for their own applications, but never touch roles belonging to other teams or to the platform. Role names are not predictable. Which design supports this with the least upkeep?",
+      "options": [
+        {
+          "label": "Have payments roles created under an IAM path such as /payments/, scope the administrators' IAM permissions to role/payments/*, and require a permission boundary on roles they create.",
+          "explanation": "Correct. A path gives a stable ARN pattern to scope create, update, delete and PassRole to, and the boundary condition stops the team from creating roles more powerful than intended."
+        },
+        {
+          "label": "Maintain a list of role ARNs in the administrators' policy.",
+          "explanation": "The list changes with every new role."
+        },
+        {
+          "label": "Give the administrators IAMFullAccess with an SCP that denies everything else.",
+          "explanation": "IAMFullAccess lets them alter any role, including the platform's."
+        },
+        {
+          "label": "Use resource tags only, applied after creation.",
+          "explanation": "A role exists untagged for a moment, and tag-on-create must itself be enforced; paths are fixed at creation."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Delegated IAM administration: **paths** to scope by ARN pattern, plus a required **permission boundary**."
+    },
+    {
+      "id": "scs-drill-4.2.2-abac-tag-protection",
+      "domainId": "scs-domain-4",
+      "labId": "scs-lab-4.3-sts-abac-policy-simulator",
+      "labNumber": "4.3",
+      "topic": "Skill 4.2.2 — The Weak Point of a Tag-Based Design",
+      "isDiagnosticTrap": true,
+      "prompt": "Access to secrets is granted when aws:PrincipalTag/Project equals aws:ResourceTag/Project. A developer in project alpha read a secret of project beta. Logs show the developer first changed a tag. What control was missing?",
+      "options": [
+        {
+          "label": "Encryption of the secrets with a customer managed key.",
+          "explanation": "The developer was authorized by the policy, so decryption would have followed."
+        },
+        {
+          "label": "A permission boundary on the developer.",
+          "explanation": "A boundary would help only if it were written to stop tagging, which is the actual gap."
+        },
+        {
+          "label": "Multi-factor authentication.",
+          "explanation": "MFA does not stop an authenticated user from editing tags."
+        },
+        {
+          "label": "Restrictions on who can set or change the Project tag on principals and resources, for example denying tag actions unless the tag value matches the caller's own, and using aws:TagKeys and aws:RequestTag conditions.",
+          "explanation": "Correct. In ABAC the tags are the permissions. Anyone who can retag a resource, or their own principal, can grant themselves access."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "ABAC is only as strong as **tag governance**: control who may **create, change and remove** the tags used for access."
+    },
+    {
+      "id": "scs-drill-4.2.2-rbac-vs-abac-scaling",
+      "domainId": "scs-domain-4",
+      "topic": "Skill 4.2.2 — Roles Multiplying with Every Project",
+      "isDiagnosticTrap": true,
+      "prompt": "A company creates a new IAM role and policy for each project and environment combination, and now manages several hundred nearly identical policies. New projects wait days for access. Which change reduces this most?",
+      "options": [
+        {
+          "label": "Merge all policies into one policy that allows everything to everyone.",
+          "explanation": "This removes the delay by removing the control."
+        },
+        {
+          "label": "Pass project and environment as session tags from the identity provider and write a small number of policies that compare principal tags with resource tags.",
+          "explanation": "Correct. With attributes carried by the session, one policy serves every project: a new project needs correctly tagged resources and users, not a new role and policy."
+        },
+        {
+          "label": "Create an IAM group per project.",
+          "explanation": "Groups organize users but each still needs its own policy naming the project's resources."
+        },
+        {
+          "label": "Move every project into the same account.",
+          "explanation": "Account structure does not reduce the number of per-project policies."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "RBAC grows with every project × environment. **ABAC with session tags** keeps the policy count flat."
+    },
+    {
+      "id": "scs-drill-4.2.3-boundary-intersection",
+      "domainId": "scs-domain-4",
+      "labId": "scs-lab-4.1-access-analyzer-boundaries",
+      "labNumber": "4.1",
+      "topic": "Skill 4.2.3 — Allowed by the Policy, Denied Anyway",
+      "isDiagnosticTrap": true,
+      "prompt": "A role has an identity policy allowing dynamodb:* and a permission boundary that allows only s3:* and logs:*. An application using the role is denied dynamodb:GetItem. No SCP or resource policy is involved. Why?",
+      "options": [
+        {
+          "label": "A permission boundary grants nothing and limits everything: the action must be allowed by both the identity policy and the boundary.",
+          "explanation": "Correct. Effective permissions are the intersection. DynamoDB is in the identity policy but not in the boundary, so it is implicitly denied."
+        },
+        {
+          "label": "The identity policy needs an explicit resource ARN.",
+          "explanation": "A wildcard resource is valid."
+        },
+        {
+          "label": "Boundaries apply only to IAM users.",
+          "explanation": "They apply to users and roles."
+        },
+        {
+          "label": "DynamoDB requires a resource-based policy.",
+          "explanation": "Same-account access works with an identity policy alone."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "**Boundary ∩ identity policy** (∩ session policy, within SCPs). A boundary **never grants**; it only caps."
+    },
+    {
+      "id": "scs-drill-4.2.3-session-policy-broker",
+      "domainId": "scs-domain-4",
+      "labId": "scs-lab-4.3-sts-abac-policy-simulator",
+      "labNumber": "4.3",
+      "topic": "Skill 4.2.3 — One Role, Many Tenants",
+      "isDiagnosticTrap": true,
+      "prompt": "A SaaS backend uses a single role with access to a shared bucket. Each request should be able to reach only the calling tenant's prefix, and creating a role per tenant is not practical. Which mechanism scopes each request?",
+      "options": [
+        {
+          "label": "A bucket policy listing every tenant.",
+          "explanation": "The backend uses one role for all tenants, so the bucket policy cannot tell requests apart."
+        },
+        {
+          "label": "A permission boundary changed before each request.",
+          "explanation": "Boundaries are attached to the role, not to a session, and changing them per request would race."
+        },
+        {
+          "label": "Assume the role per request with a session policy limited to the tenant's prefix, or with a session tag that the role's policy matches against the prefix.",
+          "explanation": "Correct. Both narrow one session without new roles. The session policy is intersected with the role's policy; the session tag approach keeps a single policy that uses the tag as a variable."
+        },
+        {
+          "label": "Client-side checks of the tenant ID.",
+          "explanation": "Application checks alone leave the credentials able to read every tenant's data."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Per-request scoping of a shared role → **session policy** or **session tags** at AssumeRole."
+    },
+    {
+      "id": "scs-drill-4.2.4-explicit-deny-scp",
+      "domainId": "scs-domain-4",
+      "topic": "Skill 4.2.4 — An Administrator Denied in a Member Account",
+      "isDiagnosticTrap": true,
+      "prompt": "A user with AdministratorAccess in a member account is denied when creating a resource in ap-southeast-2. The error message says there is an explicit deny in a service control policy. The user asks the account's IAM administrator to add an allow. What is the correct response?",
+      "options": [
+        {
+          "label": "Add an explicit allow to the user's identity policy.",
+          "explanation": "An explicit deny overrides any allow."
+        },
+        {
+          "label": "Nothing in the member account can override it; the SCP must be changed in the organization, or the work done in an allowed Region.",
+          "explanation": "Correct. SCPs set the maximum permissions for every principal in the account, and an explicit deny wins over every allow. The error message naming the policy type shows where the deny comes from."
+        },
+        {
+          "label": "Attach a resource policy to the service.",
+          "explanation": "A resource policy cannot override an SCP for principals in the account."
+        },
+        {
+          "label": "Use the root user of the member account.",
+          "explanation": "SCPs also restrict the member account's root user."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Evaluation order: any **explicit deny** wins. **SCPs cap** everyone in the account, including its root user. Read the **policy type** in the error."
+    },
+    {
+      "id": "scs-drill-4.2.4-cross-account-s3-kms",
+      "domainId": "scs-domain-4",
+      "topic": "Skill 4.2.4 — Cross-Account Read of an Encrypted Object",
+      "isDiagnosticTrap": true,
+      "prompt": "A role in account B has an identity policy allowing s3:GetObject on a bucket in account A, and the bucket policy in account A allows the role. Objects are encrypted with a customer managed KMS key in account A. GetObject returns AccessDenied. What is missing?",
+      "options": [
+        {
+          "label": "An S3 access point.",
+          "explanation": "Access points are optional and do not replace key permissions."
+        },
+        {
+          "label": "An object ACL granting account B read.",
+          "explanation": "With bucket owner enforced ownership, ACLs are disabled, and the bucket policy already grants read."
+        },
+        {
+          "label": "A VPC endpoint in account B.",
+          "explanation": "Network path is not what an AccessDenied on an encrypted object indicates here."
+        },
+        {
+          "label": "kms:Decrypt for the role, allowed both in the key policy in account A and in the role's identity policy in account B.",
+          "explanation": "Correct. Reading an SSE-KMS object calls KMS on the caller's behalf. Cross-account use of a key needs the key policy to allow the external principal and that principal's own policy to allow the action."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "Cross-account + SSE-KMS = **four permissions**: bucket policy, identity policy for S3, **key policy**, identity policy for **kms:Decrypt**."
+    },
+    {
+      "id": "scs-drill-4.2.4-decode-and-simulate",
+      "domainId": "scs-domain-4",
+      "labId": "scs-lab-4.3-sts-abac-policy-simulator",
+      "labNumber": "4.3",
+      "topic": "Skill 4.2.4 — Finding Which Policy Denied a Request",
+      "isDiagnosticTrap": true,
+      "prompt": "An EC2 launch fails with an encoded authorization failure message. The engineer needs to know which statement denied the request and then confirm the fix before retrying. Which pair of tools fits?",
+      "options": [
+        {
+          "label": "VPC Flow Logs and Reachability Analyzer.",
+          "explanation": "These diagnose network paths, not authorization."
+        },
+        {
+          "label": "AWS Config and Trusted Advisor.",
+          "explanation": "They report configuration and best practice, not the evaluation of one request."
+        },
+        {
+          "label": "sts decode-authorization-message to read the denial context, then the IAM policy simulator to test the principal's policies with the same action, resource and context keys.",
+          "explanation": "Correct. The decoded message shows whether the deny was explicit or implicit and the matched statement; the simulator evaluates identity policies, boundaries and, in an organization, SCPs, for a chosen request."
+        },
+        {
+          "label": "GuardDuty and Detective.",
+          "explanation": "These investigate threats rather than explain authorization decisions."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "**Decode** the message (needs sts:DecodeAuthorizationMessage), then **simulate** the request. CloudTrail errorCode and errorMessage give the same clues for other services."
+    },
+    {
+      "id": "scs-drill-4.2.4-vpc-endpoint-policy",
+      "domainId": "scs-domain-4",
+      "topic": "Skill 4.2.4 — Denied Only from Inside the VPC",
+      "isDiagnosticTrap": true,
+      "prompt": "A role can read a bucket from the engineer's laptop, but the same role on an EC2 instance in a private subnet gets AccessDenied. The subnet reaches S3 through a gateway VPC endpoint. Identity and bucket policies are unchanged. What should be examined?",
+      "options": [
+        {
+          "label": "The VPC endpoint policy, and any bucket policy condition on aws:SourceVpce or aws:SourceIp.",
+          "explanation": "Correct. An endpoint policy is one more policy that must allow the request, and requests through an endpoint carry a private address, so a bucket policy that allows only public office addresses denies them."
+        },
+        {
+          "label": "The instance's security group outbound rules.",
+          "explanation": "A blocked path would time out, not return AccessDenied."
+        },
+        {
+          "label": "The role's maximum session duration.",
+          "explanation": "Session length does not vary by network location."
+        },
+        {
+          "label": "S3 Transfer Acceleration.",
+          "explanation": "Not relevant to authorization."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Works outside, denied inside the VPC → **endpoint policy**, or a resource policy keyed on **aws:SourceIp** that private traffic no longer matches."
+    },
+    {
+      "id": "scs-drill-4.2.5-unused-access-and-generation",
+      "domainId": "scs-domain-4",
+      "labId": "scs-lab-4.1-access-analyzer-boundaries",
+      "labNumber": "4.1",
+      "topic": "Skill 4.2.5 — Right-Sizing Roles That Grew Over Time",
+      "isDiagnosticTrap": true,
+      "prompt": "Hundreds of roles across an organization have accumulated broad policies. The security team wants to find roles, access keys and permissions that are no longer used, and to produce tighter policies based on what each role actually does. Which approach fits?",
+      "options": [
+        {
+          "label": "Delete all roles older than a year.",
+          "explanation": "Age does not indicate use, and this would break workloads."
+        },
+        {
+          "label": "Enable an external access analyzer only.",
+          "explanation": "External access findings cover sharing outside the zone of trust, not unused permissions."
+        },
+        {
+          "label": "Run the policy simulator against every role.",
+          "explanation": "The simulator evaluates what is allowed, not what is used."
+        },
+        {
+          "label": "Create an IAM Access Analyzer unused access analyzer for the organization, and use Access Analyzer policy generation from CloudTrail activity to draft least-privilege policies.",
+          "explanation": "Correct. The unused access analyzer reports unused roles, keys, passwords and permissions across accounts; policy generation turns a role's recorded activity into a policy to review and attach."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "Access Analyzer: **external access** (who outside can reach it), **unused access** (what to remove), **policy generation** (what was used), **policy checks** (before deploy)."
+    },
+    {
+      "id": "scs-drill-4.2.5-kms-grant-leftover",
+      "domainId": "scs-domain-4",
+      "topic": "Skill 4.2.5 — Access That Survived a Policy Cleanup",
+      "isDiagnosticTrap": true,
+      "prompt": "After an incident, a team removes a compromised role from a KMS key policy and from all IAM policies. Later, CloudTrail shows a session of that role still decrypting with the key. What was overlooked?",
+      "options": [
+        {
+          "label": "KMS caches key policies for 24 hours.",
+          "explanation": "Policy changes take effect within moments."
+        },
+        {
+          "label": "A KMS grant that names the role as grantee; grants are separate from key and IAM policies and must be listed and revoked.",
+          "explanation": "Correct. Grants give principals use of a key without editing policies and are easy to miss in a cleanup. List grants on the key and revoke those naming the role, and remember sessions issued earlier remain valid until they expire unless revoked."
+        },
+        {
+          "label": "The key's automatic rotation.",
+          "explanation": "Rotation changes key material, not who may use the key."
+        },
+        {
+          "label": "An alias pointing at a different key.",
+          "explanation": "An alias does not grant permissions."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "KMS access comes from **key policy, IAM policies and grants**. A cleanup that skips **list-grants / revoke-grant** is incomplete."
     },
     {
       "id": "scs-trap-d5-kms-key-policy-delegation",

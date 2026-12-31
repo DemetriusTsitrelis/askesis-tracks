@@ -5,7 +5,7 @@
 - **Exam:** AWS Certified Security – Specialty
 - **Version:** `1.6.0` (2026-Q4 (v1.2.0), reviewed 2026-12-31)
 - **Alignment:** `official-aligned` (AWS · SCS-C03)
-- **Totals:** **71 skills** (**60 hands-on `lab`**, **11 `drill`**) across **19 labs**
+- **Totals:** **71 skills** (**60 hands-on `lab`**, **11 `drill`**) across **20 labs**
 
 ## Domain Summary
 
@@ -15,7 +15,7 @@
 | Detection | 16% | 13 | 13 | 0 | 4 |
 | Incident Response | 14% | 9 | 8 | 1 | 2 |
 | Infrastructure Security | 18% | 16 | 13 | 3 | 3 |
-| Identity and Access Management | 20% | 8 | 8 | 0 | 3 |
+| Identity and Access Management | 20% | 8 | 8 | 0 | 4 |
 | Data Protection | 18% | 12 | 9 | 3 | 2 |
 | Security Foundations and Governance | 14% | 12 | 8 | 4 | 4 |
 
@@ -92,14 +92,14 @@ _20% weight · 8 skills (8 `lab`, 0 `drill`)_
 
 | Skill | Objective | Type | Covered In |
 | --- | --- | --- | --- |
-| `4.1.1` | Design and establish identity solutions for human, application, and system authentication (for example, AWS IAM Identity Center, Amazon Cognito, multi-factor authentication [MFA], identity provider [IdP] integration). | `lab` | **Lab 4.2**: IAM Roles Anywhere: Configure & Verify X.509 Trust Anchor, Profile & Guardrails |
-| `4.1.2` | Configure mechanisms to issue temporary credentials (for example, AWS STS, Amazon S3 presigned URLs). | `lab` | **Lab 4.3**: STS Temporary Credentials, ABAC Tag Policies & IAM Policy Simulator |
-| `4.1.3` | Troubleshooting authentication issues (for example, CloudTrail, Amazon Cognito, IAM Identity Center permission sets, AWS Directory Service). | `lab` | **Lab 4.3**: STS Temporary Credentials, ABAC Tag Policies & IAM Policy Simulator |
-| `4.2.1` | Design and evaluate authorization controls for human, application, and system access (for example, Amazon Verified Permissions, IAM paths, IAM Roles Anywhere, resource policies for cross-account access, IAM role trust policies). | `lab` | **Lab 4.2**: IAM Roles Anywhere: Configure & Verify X.509 Trust Anchor, Profile & Guardrails |
-| `4.2.2` | Design attribute-based access control (ABAC) and role-based access control (RBAC) strategies (for example, by configuring resource access based on tags or attributes). | `lab` | **Lab 4.3**: STS Temporary Credentials, ABAC Tag Policies & IAM Policy Simulator |
-| `4.2.3` | Design, interpret, and implement IAM policies by following the principle of least privilege (for example, permission boundaries, session policies). | `lab` | **Lab 4.1**: IAM Access Analyzer & Permission Boundaries Guardrail |
-| `4.2.4` | Analyze authorization failures to determine causes or effects (for example, IAM Policy Simulator, IAM Access Analyzer). | `lab` | **Lab 4.3**: STS Temporary Credentials, ABAC Tag Policies & IAM Policy Simulator |
-| `4.2.5` | Investigate and correct unintended permissions, authorizations, or privileges granted to a resource, service, or entity (for example, IAM Access Analyzer). | `lab` | **Lab 4.1**: IAM Access Analyzer & Permission Boundaries Guardrail |
+| `4.1.1` | Design and establish identity solutions for human, application, and system authentication (for example, AWS IAM Identity Center, Amazon Cognito, multi-factor authentication [MFA], identity provider [IdP] integration). | `lab` | **Lab 4.2**: IAM Roles Anywhere: Configure & Verify X.509 Trust Anchor, Profile & Guardrails; **Lab 4.4**: Authentication: Cognito User Pool, External ID and OIDC Federation for Pipelines; Drill: `scs-drill-4.1.1-ad-connector-vs-managed-ad`; Drill: `scs-drill-4.1.1-mfa-phishing-resistant`; Drill: `scs-drill-4.1.1-identity-center-scim` |
+| `4.1.2` | Configure mechanisms to issue temporary credentials (for example, AWS STS, Amazon S3 presigned URLs). | `lab` | **Lab 4.3**: Temporary Credentials, ABAC, Session Policies & Application Authorization; **Lab 4.4**: Authentication: Cognito User Pool, External ID and OIDC Federation for Pipelines; Drill: `scs-drill-4.1.2-confused-deputy-external-id`; Drill: `scs-drill-4.1.2-mfa-age-sensitive-api`; Drill: `scs-drill-4.1.2-presigned-url-expires-early`; Drill: `scs-drill-4.1.2-sts-regional-endpoints`; Drill: `scs-drill-4.1.2-oidc-sub-wildcard`; Drill: `scs-drill-4.1.2-sdk-credential-chain` |
+| `4.1.3` | Troubleshooting authentication issues (for example, CloudTrail, Amazon Cognito, IAM Identity Center permission sets, AWS Directory Service). | `lab` | **Lab 4.3**: Temporary Credentials, ABAC, Session Policies & Application Authorization; **Lab 4.4**: Authentication: Cognito User Pool, External ID and OIDC Federation for Pipelines; Drill: `scs-drill-4.1.3-assume-role-trust-vs-identity`; Drill: `scs-drill-4.1.3-saml-clock-and-attributes`; Drill: `scs-drill-4.1.3-cognito-trigger-failure` |
+| `4.2.1` | Design and evaluate authorization controls for human, application, and system access (for example, Amazon Verified Permissions, IAM paths, IAM Roles Anywhere, resource policies for cross-account access, IAM role trust policies). | `lab` | **Lab 4.2**: IAM Roles Anywhere: Configure & Verify X.509 Trust Anchor, Profile & Guardrails; **Lab 4.3**: Temporary Credentials, ABAC, Session Policies & Application Authorization; Drill: `scs-drill-4.2.1-verified-permissions-vs-iam`; Drill: `scs-drill-4.2.1-iam-paths-delegation` |
+| `4.2.2` | Design attribute-based access control (ABAC) and role-based access control (RBAC) strategies (for example, by configuring resource access based on tags or attributes). | `lab` | **Lab 4.3**: Temporary Credentials, ABAC, Session Policies & Application Authorization; Drill: `scs-drill-4.2.2-abac-tag-protection`; Drill: `scs-drill-4.2.2-rbac-vs-abac-scaling` |
+| `4.2.3` | Design, interpret, and implement IAM policies by following the principle of least privilege (for example, permission boundaries, session policies). | `lab` | **Lab 4.1**: IAM Access Analyzer: External Access, Permission Boundaries & Policy Checks; **Lab 4.3**: Temporary Credentials, ABAC, Session Policies & Application Authorization; Drill: `scs-drill-4.2.3-boundary-intersection`; Drill: `scs-drill-4.2.3-session-policy-broker` |
+| `4.2.4` | Analyze authorization failures to determine causes or effects (for example, IAM Policy Simulator, IAM Access Analyzer). | `lab` | **Lab 4.1**: IAM Access Analyzer: External Access, Permission Boundaries & Policy Checks; **Lab 4.3**: Temporary Credentials, ABAC, Session Policies & Application Authorization; Drill: `scs-drill-4.2.4-explicit-deny-scp`; Drill: `scs-drill-4.2.4-cross-account-s3-kms`; Drill: `scs-drill-4.2.4-decode-and-simulate`; Drill: `scs-drill-4.2.4-vpc-endpoint-policy` |
+| `4.2.5` | Investigate and correct unintended permissions, authorizations, or privileges granted to a resource, service, or entity (for example, IAM Access Analyzer). | `lab` | **Lab 4.1**: IAM Access Analyzer: External Access, Permission Boundaries & Policy Checks; Drill: `scs-drill-4.2.5-unused-access-and-generation`; Drill: `scs-drill-4.2.5-kms-grant-leftover` |
 
 ## Data Protection
 
