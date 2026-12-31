@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.7.1",
+  "version": "1.8.0",
   "id": "scs-c03",
   "code": "SCS-C03",
   "title": "AWS SCS-C03 Workbench",
@@ -432,7 +432,7 @@
         {
           "id": "6.3.3",
           "title": "Use AWS services to evaluate architecture for compliance with AWS security best practices (for example, AWS Well-Architected Framework tool).",
-          "coverage": "drill"
+          "coverage": "lab"
         }
       ]
     }
@@ -529,7 +529,7 @@
             },
             {
               "label": "Create Region + Root-User Guardrail SCP and attach to Sandbox OU",
-              "command": "cat << 'EOF' > ./scs-c03-guardrail-scp.json\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"DenyUnapprovedRegions\",\n      \"Effect\": \"Deny\",\n      \"NotAction\": [\n        \"iam:*\", \"organizations:*\", \"sts:*\", \"support:*\",\n        \"budgets:*\", \"ce:*\", \"route53:*\", \"cloudfront:*\",\n        \"waf:*\", \"wafv2:*\", \"waf-regional:*\"\n      ],\n      \"Resource\": \"*\",\n      \"Condition\": {\n        \"StringNotEquals\": {\n          \"aws:RequestedRegion\": [\"us-east-1\", \"us-west-2\"]\n        }\n      }\n    },\n    {\n      \"Sid\": \"DenyRootUser\",\n      \"Effect\": \"Deny\",\n      \"Action\": \"*\",\n      \"Resource\": \"*\",\n      \"Condition\": {\n        \"StringLike\": {\n          \"aws:PrincipalArn\": \"arn:aws:iam::*:root\"\n        }\n      }\n    }\n  ]\n}\nEOF\nROOT_ID=$(aws organizations list-roots --query \"Roots[0].Id\" --output text)\nOU_ID=$(aws organizations list-organizational-units-for-parent --parent-id \"$ROOT_ID\" --query \"OrganizationalUnits[?Name=='Sandbox'].Id | [0]\" --output text)\nPOLICY_ID=$(aws organizations list-policies --filter SERVICE_CONTROL_POLICY --query \"Policies[?Name=='scs-c03-region-guardrail'].Id | [0]\" --output text)\nif [ -z \"$POLICY_ID\" ] || [ \"$POLICY_ID\" = \"None\" ]; then\n  POLICY_ID=$(aws organizations create-policy --name scs-c03-region-guardrail --description \"Restrict SCS-C03 sandbox labs to us-east-1/us-west-2 and deny member root user actions\" --type SERVICE_CONTROL_POLICY --content file://scs-c03-guardrail-scp.json --query Policy.PolicySummary.Id --output text)\nelse\n  aws organizations update-policy --policy-id \"$POLICY_ID\" --content file://scs-c03-guardrail-scp.json >/dev/null\nfi\naws organizations attach-policy --policy-id \"$POLICY_ID\" --target-id \"$OU_ID\" || true"
+              "command": "cat << 'EOF' > ./scs-c03-guardrail-scp.json\n{\n  \"Version\": \"2012-10-17\",\n  \"Statement\": [\n    {\n      \"Sid\": \"DenyUnapprovedRegions\",\n      \"Effect\": \"Deny\",\n      \"NotAction\": [\n        \"iam:*\", \"organizations:*\", \"sts:*\", \"support:*\",\n        \"budgets:*\", \"ce:*\", \"route53:*\", \"cloudfront:*\",\n        \"waf:*\", \"wafv2:*\", \"waf-regional:*\"\n      ],\n      \"Resource\": \"*\",\n      \"Condition\": {\n        \"StringNotEquals\": {\n          \"aws:RequestedRegion\": [\"us-east-1\", \"us-west-2\"]\n        }\n      }\n    },\n    {\n      \"Sid\": \"DenyRootUser\",\n      \"Effect\": \"Deny\",\n      \"Action\": \"*\",\n      \"Resource\": \"*\",\n      \"Condition\": {\n        \"StringLike\": {\n          \"aws:PrincipalArn\": \"arn:aws:iam::*:root\"\n        },\n        \"Null\": {\n          \"aws:AssumedRoot\": \"true\"\n        }\n      }\n    }\n  ]\n}\nEOF\nROOT_ID=$(aws organizations list-roots --query \"Roots[0].Id\" --output text)\nOU_ID=$(aws organizations list-organizational-units-for-parent --parent-id \"$ROOT_ID\" --query \"OrganizationalUnits[?Name=='Sandbox'].Id | [0]\" --output text)\nPOLICY_ID=$(aws organizations list-policies --filter SERVICE_CONTROL_POLICY --query \"Policies[?Name=='scs-c03-region-guardrail'].Id | [0]\" --output text)\nif [ -z \"$POLICY_ID\" ] || [ \"$POLICY_ID\" = \"None\" ]; then\n  POLICY_ID=$(aws organizations create-policy --name scs-c03-region-guardrail --description \"Restrict SCS-C03 sandbox labs to us-east-1/us-west-2 and deny member root user actions\" --type SERVICE_CONTROL_POLICY --content file://scs-c03-guardrail-scp.json --query Policy.PolicySummary.Id --output text)\nelse\n  aws organizations update-policy --policy-id \"$POLICY_ID\" --content file://scs-c03-guardrail-scp.json >/dev/null\nfi\naws organizations attach-policy --policy-id \"$POLICY_ID\" --target-id \"$OU_ID\" || true"
             }
           ],
           "verification": {
@@ -1322,9 +1322,9 @@
       "id": "scs-lab-6.2-config-conformance-pack",
       "domainId": "scs-domain-6",
       "number": "6.2",
-      "title": "AWS Config Recorder & One-Rule S3 Conformance Pack",
-      "summary": "When the Region has no Config recorder, create one that records only S3 buckets, then deploy a one-rule conformance pack. An existing recorder is left alone. Security Hub standards are not enabled.",
-      "estimatedMinutes": 25,
+      "title": "AWS Config: Conformance Pack, Automatic Remediation, Notification & Aggregation",
+      "summary": "When the Region has no Config recorder, create one that records only S3 buckets, then deploy a one-rule conformance pack. An existing recorder is left alone. Security Hub standards are not enabled. Then add a rule with automatic remediation, an EventBridge notification and an aggregator.",
+      "estimatedMinutes": 40,
       "estimatedCost": "Configuration items for S3 buckets while the lab recorder is running — stop it in teardown the same day",
       "taskIds": [
         "1.1.5",
@@ -1338,7 +1338,9 @@
       "objectives": [
         "Create a service-linked role and a recorder limited to `AWS::S3::Bucket` only when the Region has no recorder.",
         "Deploy a one-rule conformance pack and confirm the pack name exists without waiting for COMPLIANT.",
-        "Leave any pre-existing recorder running, and do not enable Security Hub standards."
+        "Leave any pre-existing recorder running, and do not enable Security Hub standards.",
+        "Attach an automatic Systems Manager remediation to a Config rule and scope its role to the fix.",
+        "Route compliance changes to a notification target and aggregate compliance in one view."
       ],
       "steps": [
         {
@@ -1357,10 +1359,33 @@
             "expectContains": "CONFIG_PACK_OK"
           },
           "hint": "A conformance pack is a detective control. An SCP is preventive and does not evaluate existing public buckets. Do not turn on Security Hub standards to “make the pack compliant”."
+        },
+        {
+          "id": "scs-6.2-step-2",
+          "title": "Detect, Remediate Automatically, Notify and Aggregate",
+          "explanation": "A Config rule on its own only reports. A complete compliance control has four parts. Detection is the rule. Remediation is a Systems Manager Automation document attached to the rule, run automatically or on request, under a role with just the permissions the fix needs. Notification is an EventBridge rule on the Config Rules Compliance Change event, so the right team hears about it. Aggregation collects compliance from many accounts and Regions into one place; with an organization you would create the aggregator in a delegated administrator account and let it use the organization as its source. This step builds all four around one test bucket that starts with versioning off, and waits for Config to turn it on.",
+          "consoleUrl": "https://console.aws.amazon.com/config/home#/rules",
+          "consoleLabel": "Open AWS Config Rules",
+          "commands": [
+            {
+              "label": "Create the rule, automatic remediation, a notification route and an aggregator, then watch the bucket get fixed",
+              "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region)}}\"; REGION=\"${REGION:-us-east-1}\"\nBUCKET=\"scs-c03-remediate-${ACCOUNT_ID}-${REGION}\"\nROLE_ARN=\"arn:aws:iam::${ACCOUNT_ID}:role/scs-c03-config-remediation\"\nTOPIC=\"arn:aws:sns:${REGION}:${ACCOUNT_ID}:scs-c03-compliance-alerts\"\naws s3api create-bucket --bucket \"$BUCKET\" --region \"$REGION\" $([ \"$REGION\" = \"us-east-1\" ] || echo \"--create-bucket-configuration LocationConstraint=$REGION\") >/dev/null 2>&1 || true\n\n# Detect: a managed rule, scoped to the one test bucket, which has versioning off.\ncat > /tmp/scs-config-rule.json <<EOF\n{\"ConfigRuleName\":\"scs-c03-s3-versioning\",\"Description\":\"SCS-C03 lab: the test bucket must have versioning enabled\",\n \"Scope\":{\"ComplianceResourceTypes\":[\"AWS::S3::Bucket\"],\"ComplianceResourceId\":\"${BUCKET}\"},\n \"Source\":{\"Owner\":\"AWS\",\"SourceIdentifier\":\"S3_BUCKET_VERSIONING_ENABLED\"}}\nEOF\naws configservice put-config-rule --region \"$REGION\" --config-rule file:///tmp/scs-config-rule.json\n\n# Remediate: Systems Manager Automation runs under a role that can do one thing to one bucket.\naws iam create-role --role-name scs-c03-config-remediation --assume-role-policy-document '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"ssm.amazonaws.com\"},\"Action\":\"sts:AssumeRole\"}]}' >/dev/null 2>&1 || true\naws iam put-role-policy --role-name scs-c03-config-remediation --policy-name versioning-only --policy-document '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Action\":[\"s3:PutBucketVersioning\",\"s3:GetBucketVersioning\"],\"Resource\":\"arn:aws:s3:::'\"$BUCKET\"'\"}]}'\nsleep 10\ncat > /tmp/scs-remediation.json <<EOF\n[{\"ConfigRuleName\":\"scs-c03-s3-versioning\",\"TargetType\":\"SSM_DOCUMENT\",\"TargetId\":\"AWS-ConfigureS3BucketVersioning\",\n  \"Parameters\":{\"AutomationAssumeRole\":{\"StaticValue\":{\"Values\":[\"${ROLE_ARN}\"]}},\n                \"BucketName\":{\"ResourceValue\":{\"Value\":\"RESOURCE_ID\"}},\n                \"VersioningState\":{\"StaticValue\":{\"Values\":[\"Enabled\"]}}},\n  \"Automatic\":true,\"MaximumAutomaticAttempts\":3,\"RetryAttemptSeconds\":60}]\nEOF\naws configservice put-remediation-configurations --region \"$REGION\" --remediation-configurations file:///tmp/scs-remediation.json --query 'FailedBatches' --output text\n\n# Notify: every change to NON_COMPLIANT for this rule goes to an SNS topic.\naws sns create-topic --region \"$REGION\" --name scs-c03-compliance-alerts >/dev/null\naws sns set-topic-attributes --region \"$REGION\" --topic-arn \"$TOPIC\" --attribute-name Policy --attribute-value '{\"Version\":\"2012-10-17\",\"Statement\":[{\"Effect\":\"Allow\",\"Principal\":{\"Service\":\"events.amazonaws.com\"},\"Action\":\"sns:Publish\",\"Resource\":\"'\"$TOPIC\"'\"}]}'\naws events put-rule --region \"$REGION\" --name scs-c03-config-noncompliant --event-pattern '{\"source\":[\"aws.config\"],\"detail-type\":[\"Config Rules Compliance Change\"],\"detail\":{\"configRuleName\":[\"scs-c03-s3-versioning\"],\"newEvaluationResult\":{\"complianceType\":[\"NON_COMPLIANT\"]}}}' >/dev/null\naws events put-targets --region \"$REGION\" --rule scs-c03-config-noncompliant --targets \"Id=sns,Arn=$TOPIC\" >/dev/null\n\n# Aggregate: one view across accounts and Regions (here, this account and Region).\naws configservice put-aggregation-authorization --region \"$REGION\" --authorized-account-id \"$ACCOUNT_ID\" --authorized-aws-region \"$REGION\" >/dev/null\naws configservice put-configuration-aggregator --region \"$REGION\" --configuration-aggregator-name scs-c03-aggregator --account-aggregation-sources '[{\"AccountIds\":[\"'\"$ACCOUNT_ID\"'\"],\"AllAwsRegions\":false,\"AwsRegions\":[\"'\"$REGION\"'\"]}]' >/dev/null\n\necho \"Waiting for Config to record the bucket, evaluate it and remediate it (up to 8 minutes)...\"\nfor i in $(seq 1 32); do\n  aws configservice start-config-rules-evaluation --region \"$REGION\" --config-rule-names scs-c03-s3-versioning >/dev/null 2>&1 || true\n  COMP=$(aws configservice describe-compliance-by-config-rule --region \"$REGION\" --config-rule-names scs-c03-s3-versioning --query 'ComplianceByConfigRules[0].Compliance.ComplianceType' --output text 2>/dev/null)\n  VER=$(aws s3api get-bucket-versioning --bucket \"$BUCKET\" --query Status --output text)\n  echo \"Rule: ${COMP:-pending}   Bucket versioning: $VER\"\n  [ \"$VER\" = \"Enabled\" ] && break\n  sleep 15\ndone\naws configservice describe-remediation-execution-status --region \"$REGION\" --config-rule-name scs-c03-s3-versioning --query 'RemediationExecutionStatuses[].[ResourceKey.resourceId,State]' --output text"
+            }
+          ],
+          "verification": {
+            "description": "Confirm the bucket was remediated and the remediation, notification target and aggregator exist",
+            "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region)}}\"; REGION=\"${REGION:-us-east-1}\"\nBUCKET=\"scs-c03-remediate-${ACCOUNT_ID}-${REGION}\"\nROLE_ARN=\"arn:aws:iam::${ACCOUNT_ID}:role/scs-c03-config-remediation\"\nTOPIC=\"arn:aws:sns:${REGION}:${ACCOUNT_ID}:scs-c03-compliance-alerts\"\nVER=$(aws s3api get-bucket-versioning --bucket \"$BUCKET\" --query Status --output text)\nAUTO=$(aws configservice describe-remediation-configurations --region \"$REGION\" --config-rule-names scs-c03-s3-versioning --query 'RemediationConfigurations[0].Automatic' --output text)\nTG=$(aws events list-targets-by-rule --region \"$REGION\" --rule scs-c03-config-noncompliant --query 'length(Targets)' --output text)\nAG=$(aws configservice describe-configuration-aggregators --region \"$REGION\" --configuration-aggregator-names scs-c03-aggregator --query 'length(ConfigurationAggregators)' --output text)\necho \"Versioning=$VER AutoRemediation=$AUTO AlertTargets=$TG Aggregators=$AG\"",
+            "expectContains": "Versioning=Enabled AutoRemediation=True AlertTargets=1 Aggregators=1"
+          },
+          "hint": "Run step 1 first: the rule needs a recorder that records S3 buckets. Recording a new bucket can take a few minutes, so if the loop ends before versioning is Enabled, run the verification again a little later. Config is a detective control: the bucket was non-compliant for a short time. Where that is not acceptable, add a preventive control (an SCP, or a CloudFormation hook or Guard check in the pipeline) and keep the rule as the safety net. The SNS topic has no subscribers; add your email address to it if you want to see the alert."
         }
       ],
       "teardownNote": "Stops and deletes the recorder only when this lab created it. Deletes the pack either way. Re-run teardown if the pack is still deleting and the delivery channel delete fails.",
       "teardownCommands": [
+        {
+          "label": "Delete the versioning rule, remediation, notification route, aggregator and test bucket",
+          "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region)}}\"; REGION=\"${REGION:-us-east-1}\"\nBUCKET=\"scs-c03-remediate-${ACCOUNT_ID}-${REGION}\"\nROLE_ARN=\"arn:aws:iam::${ACCOUNT_ID}:role/scs-c03-config-remediation\"\nTOPIC=\"arn:aws:sns:${REGION}:${ACCOUNT_ID}:scs-c03-compliance-alerts\"\naws configservice delete-remediation-configuration --region \"$REGION\" --config-rule-name scs-c03-s3-versioning 2>/dev/null || true\naws configservice delete-config-rule --region \"$REGION\" --config-rule-name scs-c03-s3-versioning 2>/dev/null || true\naws configservice delete-configuration-aggregator --region \"$REGION\" --configuration-aggregator-name scs-c03-aggregator 2>/dev/null || true\naws configservice delete-aggregation-authorization --region \"$REGION\" --authorized-account-id \"$ACCOUNT_ID\" --authorized-aws-region \"$REGION\" 2>/dev/null || true\naws events remove-targets --region \"$REGION\" --rule scs-c03-config-noncompliant --ids sns >/dev/null 2>&1 || true\naws events delete-rule --region \"$REGION\" --name scs-c03-config-noncompliant 2>/dev/null || true\naws sns delete-topic --region \"$REGION\" --topic-arn \"$TOPIC\" 2>/dev/null || true\naws iam delete-role-policy --role-name scs-c03-config-remediation --policy-name versioning-only 2>/dev/null || true\naws iam delete-role --role-name scs-c03-config-remediation 2>/dev/null || true\naws s3api delete-bucket --bucket \"$BUCKET\" 2>/dev/null || true\nrm -f /tmp/scs-config-rule.json /tmp/scs-remediation.json"
+        },
         {
           "label": "Tear down SCS-C03 Lab 6.2 resources",
           "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\naws configservice delete-conformance-pack --region \"$REGION\" --conformance-pack-name scs-c03-s3-pack || true\nsleep 8\nOWNED=$(aws ssm get-parameter --region \"$REGION\" --name /scs-c03/config-recorder-owned --query Parameter.Value --output text 2>/dev/null || true)\nif [ \"$OWNED\" = \"scs-c03-recorder\" ]; then\n  aws configservice stop-configuration-recorder --region \"$REGION\" --configuration-recorder-name scs-c03-recorder || true\n  aws configservice delete-delivery-channel --region \"$REGION\" --delivery-channel-name scs-c03-channel || true\n  aws configservice delete-configuration-recorder --region \"$REGION\" --configuration-recorder-name scs-c03-recorder || true\n  REMAINING_REC=$(aws configservice describe-configuration-recorders --region \"$REGION\" --query \"ConfigurationRecorders[?name=='scs-c03-recorder'].name | [0]\" --output text 2>/dev/null || echo \"UNKNOWN\")\n  REMAINING_CH=$(aws configservice describe-delivery-channels --region \"$REGION\" --query \"DeliveryChannels[?name=='scs-c03-channel'].name | [0]\" --output text 2>/dev/null || echo \"UNKNOWN\")\n  if { [ -z \"$REMAINING_REC\" ] || [ \"$REMAINING_REC\" = \"None\" ]; } && { [ -z \"$REMAINING_CH\" ] || [ \"$REMAINING_CH\" = \"None\" ]; }; then\n    aws ssm delete-parameter --region \"$REGION\" --name /scs-c03/config-recorder-owned || true\n    aws s3 rb \"s3://scs-c03-config-$ACCOUNT_ID-$REGION\" --force || true\n  else\n    echo \"Recorder or delivery channel still present (pack may still be deleting) — keeping ownership marker; re-run teardown in 30s.\"\n  fi\nfi\nrm -f /tmp/scs-config-bucket-policy.json /tmp/scs-c03-s3-pack.yaml /tmp/scs-config-recorder.json /tmp/scs-config-recording-group.json /tmp/scs-config-channel.json"
@@ -1655,25 +1680,28 @@
       "id": "scs-lab-6.3-security-hub-cspm-standards",
       "domainId": "scs-domain-6",
       "number": "6.3",
-      "title": "Security Hub CSPM Standards, Custom Insights & Automated EventBridge Routing",
-      "summary": "Create a custom Security Hub Insight isolating ACTIVE/NEW CRITICAL and HIGH findings by resource type, and wire an EventBridge rule routing Security Hub Imported Findings with CRITICAL severity to a dedicated SNS remediation topic.",
-      "estimatedMinutes": 20,
+      "title": "Security Hub CSPM Insights, EventBridge Routing & a Well-Architected Security Review",
+      "summary": "Create a custom Security Hub Insight isolating ACTIVE/NEW CRITICAL and HIGH findings by resource type, and wire an EventBridge rule routing Security Hub Imported Findings with CRITICAL severity to a dedicated SNS remediation topic. Then review a workload against the Security pillar in the AWS Well-Architected Tool.",
+      "estimatedMinutes": 30,
       "estimatedCost": "$0.00 (EventBridge rule + SNS topic + Security Hub Insight within Free Tier)",
       "taskIds": [
         "1.1.4",
         "6.1.4",
-        "6.3.1"
+        "6.3.1",
+        "6.3.3"
       ],
       "skillIds": [
         "Skill 1.1.4",
         "Skill 6.1.4",
-        "Skill 6.3.1"
+        "Skill 6.3.1",
+        "Skill 6.3.3"
       ],
       "architectureDiagram": "┌──────────────────────────────────────────────────────────────┐\n│  AWS Security Hub (FSBP / CIS Standards + ASFF Findings)     │\n│    ├── Custom Insight: scs-c03-critical-active-by-resource   │\n│    └── EventBridge Rule (Severity=CRITICAL, Workflow=NEW)    │\n│            │                                                 │\n│            ▼                                                 │\n│        SNS Topic: scs-c03-sec-hub-critical                   │\n└──────────────────────────────────────────────────────────────┘",
       "objectives": [
         "Verify Security Hub is active (or enable it with default standards) and inspect enabled CSPM standards.",
         "Create a custom Security Hub Insight grouping ACTIVE/NEW CRITICAL & HIGH findings by ResourceType.",
-        "Deploy an EventBridge rule matching aws.securityhub CRITICAL NEW findings and targeting an SNS remediation topic."
+        "Deploy an EventBridge rule matching aws.securityhub CRITICAL NEW findings and targeting an SNS remediation topic.",
+        "Run a Security pillar review in the Well-Architected Tool, save a milestone and read the improvement plan."
       ],
       "examSignals": [
         "Aggregate findings across GuardDuty, Inspector, Macie, Access Analyzer, and AWS Config in ASFF format across an Organization -> Security Hub with Delegated Administrator.",
@@ -1697,9 +1725,32 @@
             "command": "INS=$(aws securityhub get-insights --output json | jq -r '.Insights[] | select(.Name==\"scs-c03-critical-active-by-resource\") | .InsightArn' | head -n1)\nRULE=$(aws events describe-rule --name scs-c03-sechub-critical-rule --query State --output text)\nTGT=$(aws events list-targets-by-rule --rule scs-c03-sechub-critical-rule --query \"Targets[0].Arn\" --output text)\n[ -n \"$INS\" ] && [ \"$RULE\" = \"ENABLED\" ] && echo \"$TGT\" | grep -q \"scs-c03-sec-hub-critical\" && echo \"SECHUB_CSPM_ROUTING_VERIFIED\"",
             "expectContains": "SECHUB_CSPM_ROUTING_VERIFIED"
           }
+        },
+        {
+          "id": "scs-6.3-step-2",
+          "title": "Review a Workload Against the Security Pillar in the Well-Architected Tool",
+          "explanation": "Config and Security Hub check resources. The AWS Well-Architected Tool reviews a design: for a workload you answer the questions of a lens, the tool marks each as high risk, medium risk or no risk from the best practices you did not select, and it produces an improvement plan ordered by risk. A milestone saves the state of the review so that a later one can show what changed. Custom lenses add your own questions, and lenses and workloads can be shared across accounts. The tool is free. This step defines a workload, lists the Security pillar questions, answers one, saves a milestone and reads the risk counts and the improvement plan.",
+          "consoleUrl": "https://console.aws.amazon.com/wellarchitected/home#/workloads",
+          "consoleLabel": "Open the Well-Architected Tool",
+          "commands": [
+            {
+              "label": "Create a workload, answer one Security pillar question, save a milestone and read the improvement plan",
+              "command": "REGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region)}}\"; REGION=\"${REGION:-us-east-1}\"\nWID=$(aws wellarchitected list-workloads --region \"$REGION\" --workload-name-prefix scs-c03-review --query 'WorkloadSummaries[0].WorkloadId' --output text 2>/dev/null)\nif [ -z \"$WID\" ] || [ \"$WID\" = \"None\" ]; then\n  WID=$(aws wellarchitected create-workload --region \"$REGION\" --workload-name scs-c03-review --description \"SCS-C03 lab: security pillar review of the lab environment\" \\\n    --environment PREPRODUCTION --aws-regions \"$REGION\" --lenses wellarchitected --review-owner \"security-team@example.com\" --query WorkloadId --output text)\nfi\necho \"Security pillar questions (ID, current risk, title):\"\naws wellarchitected list-answers --region \"$REGION\" --workload-id \"$WID\" --lens-alias wellarchitected --pillar-id security --max-results 50 --query 'AnswerSummaries[].[QuestionId,Risk,QuestionTitle]' --output text\n\n# Answer the first question with only its first best practice selected, so that it stays a risk.\nQID=$(aws wellarchitected list-answers --region \"$REGION\" --workload-id \"$WID\" --lens-alias wellarchitected --pillar-id security --max-results 50 --query 'AnswerSummaries[0].QuestionId' --output text)\nCHOICE=$(aws wellarchitected get-answer --region \"$REGION\" --workload-id \"$WID\" --lens-alias wellarchitected --question-id \"$QID\" --query 'Answer.Choices[0].ChoiceId' --output text)\naws wellarchitected update-answer --region \"$REGION\" --workload-id \"$WID\" --lens-alias wellarchitected --question-id \"$QID\" --selected-choices \"$CHOICE\" \\\n  --notes \"Lab answer: only the first best practice is in place.\" --query 'Answer.[QuestionTitle,Risk]' --output text\n\n# A milestone freezes the review as it is today, so that progress can be shown later.\naws wellarchitected create-milestone --region \"$REGION\" --workload-id \"$WID\" --milestone-name baseline --query MilestoneNumber --output text 2>/dev/null || true\necho \"Risk counts for the security pillar:\"\naws wellarchitected get-lens-review --region \"$REGION\" --workload-id \"$WID\" --lens-alias wellarchitected --query \"LensReview.PillarReviewSummaries[?PillarId=='security'].RiskCounts | [0]\" --output json\necho \"Top of the improvement plan:\"\naws wellarchitected list-lens-review-improvements --region \"$REGION\" --workload-id \"$WID\" --lens-alias wellarchitected --pillar-id security --max-results 5 --query 'ImprovementSummaries[].[Risk,QuestionTitle]' --output text"
+            }
+          ],
+          "verification": {
+            "description": "Confirm one milestone is saved and one security question has been answered",
+            "command": "REGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region)}}\"; REGION=\"${REGION:-us-east-1}\"\nWID=$(aws wellarchitected list-workloads --region \"$REGION\" --workload-name-prefix scs-c03-review --query 'WorkloadSummaries[0].WorkloadId' --output text 2>/dev/null)\nM=$(aws wellarchitected list-milestones --region \"$REGION\" --workload-id \"$WID\" --query 'length(MilestoneSummaries)' --output text)\nN=$(aws wellarchitected list-answers --region \"$REGION\" --workload-id \"$WID\" --lens-alias wellarchitected --pillar-id security --max-results 50 --query \"length(AnswerSummaries[?Risk!='UNANSWERED'])\" --output text)\necho \"Milestones=$M AnsweredSecurityQuestions=$N\"",
+            "expectContains": "Milestones=1 AnsweredSecurityQuestions=1"
+          },
+          "hint": "Open the workload in the console afterwards and read one question in full: each best practice links to guidance. The review is a record of human judgement, not a scan; pair it with Trusted Advisor, Security Hub and Config for evidence of what is actually deployed. Audit Manager is the service for collecting evidence against a compliance framework, and AWS Artifact is where AWS's own audit reports and agreements are downloaded."
         }
       ],
       "teardownCommands": [
+        {
+          "label": "Delete the Well-Architected workload",
+          "command": "REGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region)}}\"; REGION=\"${REGION:-us-east-1}\"\nWID=$(aws wellarchitected list-workloads --region \"$REGION\" --workload-name-prefix scs-c03-review --query 'WorkloadSummaries[0].WorkloadId' --output text 2>/dev/null)\nif [ -n \"$WID\" ] && [ \"$WID\" != \"None\" ]; then aws wellarchitected delete-workload --region \"$REGION\" --workload-id \"$WID\"; fi"
+        },
         {
           "label": "Delete Security Hub Insight, EventBridge Rule & SNS Topic",
           "command": "for I in $(aws securityhub get-insights --output json 2>/dev/null | jq -r '.Insights[] | select(.Name==\"scs-c03-critical-active-by-resource\") | .InsightArn'); do aws securityhub delete-insight --insight-arn \"$I\" || true; done\naws events remove-targets --rule scs-c03-sechub-critical-rule --ids sns-crit || true\naws events delete-rule --name scs-c03-sechub-critical-rule || true\nTOPIC_ARN=$(aws sns list-topics --output json | jq -r '.Topics[].TopicArn | select(endswith(\":scs-c03-sec-hub-critical\"))' | head -n1)\n[ -n \"$TOPIC_ARN\" ] && aws sns delete-topic --topic-arn \"$TOPIC_ARN\" || true"
@@ -2545,9 +2596,9 @@
       "id": "scs-lab-6.4-security-iac-tags-ram",
       "domainId": "scs-domain-6",
       "number": "6.4",
-      "title": "Security IaC (CloudFormation), Mandatory Tag Governance & AWS RAM",
+      "title": "Security IaC (CloudFormation), Tag Governance & Enforcement, and AWS RAM",
       "summary": "Deploy a secure, encrypted, tagged CloudFormation stack, enforce mandatory Owner/Environment tags with Resource Groups, and create an AWS RAM resource share configuration.",
-      "estimatedMinutes": 15,
+      "estimatedMinutes": 25,
       "estimatedCost": "$0.00 (Free Tier)",
       "taskIds": [
         "6.2.1",
@@ -2563,7 +2614,8 @@
       "objectives": [
         "Validate and deploy a hardened CloudFormation template with S3 Block Public Access, SSE-S3 encryption, and mandatory governance tags.",
         "Create a tag-based AWS Resource Group to organize and audit resources by Environment and CostCenter.",
-        "Create and inspect an AWS RAM Resource Share with external-principals disabled (Organization-only sharing)."
+        "Create and inspect an AWS RAM Resource Share with external-principals disabled (Organization-only sharing).",
+        "Enforce tags with aws:RequestTag, aws:TagKeys and aws:ResourceTag and read the simulator's decisions."
       ],
       "steps": [
         {
@@ -2573,7 +2625,7 @@
           "commands": [
             {
               "label": "Validate & deploy CloudFormation security stack and create tag-based Resource Group",
-              "command": "cat > /tmp/scs-sec-iac.yaml <<'EOF'\nAWSTemplateFormatVersion: '2010-09-09'\nDescription: SCS-C03 Hardened IaC Baseline\nResources:\n  HardenedBucket:\n    Type: AWS::S3::Bucket\n    Properties:\n      BucketEncryption:\n        ServerSideEncryptionConfiguration:\n          - ServerSideEncryptionByDefault:\n              SSEAlgorithm: AES256\n      PublicAccessBlockConfiguration:\n        BlockPublicAcls: true\n        BlockPublicPolicy: true\n        IgnorePublicAcls: true\n        RestrictPublicBuckets: true\n      Tags:\n        - Key: Environment\n          Value: scs-c03-lab\n        - Key: CostCenter\n          Value: security-ops\nEOF\naws cloudformation validate-template --template-body file:///tmp/scs-sec-iac.yaml >/dev/null\naws cloudformation deploy --stack-name scs-c03-sec-iac --template-file /tmp/scs-sec-iac.yaml --no-fail-on-empty-changeset\naws resource-groups create-group --name scs-c03-secops-group --resource-query '{\"Type\":\"TAG_FILTERS_1_0\",\"Query\":\"{\"ResourceTypeFilters\":[\"AWS::AllSupported\"],\"TagFilters\":[{\"Key\":\"CostCenter\",\"Values\":[\"security-ops\"]}]}\"}' >/dev/null 2>&1 || true\naws ram create-resource-share --name scs-c03-org-share --no-allow-external-principals --query 'resourceShare.{Name:name,AllowExternal:allowExternalPrincipals,Status:status}' --output json"
+              "command": "cat > /tmp/scs-sec-iac.yaml <<'EOF'\nAWSTemplateFormatVersion: '2010-09-09'\nDescription: SCS-C03 Hardened IaC Baseline\nResources:\n  HardenedBucket:\n    Type: AWS::S3::Bucket\n    Properties:\n      BucketEncryption:\n        ServerSideEncryptionConfiguration:\n          - ServerSideEncryptionByDefault:\n              SSEAlgorithm: AES256\n      PublicAccessBlockConfiguration:\n        BlockPublicAcls: true\n        BlockPublicPolicy: true\n        IgnorePublicAcls: true\n        RestrictPublicBuckets: true\n      Tags:\n        - Key: Environment\n          Value: scs-c03-lab\n        - Key: CostCenter\n          Value: security-ops\nEOF\naws cloudformation validate-template --template-body file:///tmp/scs-sec-iac.yaml >/dev/null\naws cloudformation deploy --stack-name scs-c03-sec-iac --template-file /tmp/scs-sec-iac.yaml --no-fail-on-empty-changeset\ncat > /tmp/scs-rg-query.json <<'EOF'\n{\"Type\":\"TAG_FILTERS_1_0\",\"Query\":\"{\\\"ResourceTypeFilters\\\":[\\\"AWS::AllSupported\\\"],\\\"TagFilters\\\":[{\\\"Key\\\":\\\"CostCenter\\\",\\\"Values\\\":[\\\"security-ops\\\"]}]}\"}\nEOF\naws resource-groups create-group --name scs-c03-secops-group --resource-query file:///tmp/scs-rg-query.json >/dev/null 2>&1 || true\naws ram create-resource-share --name scs-c03-org-share --no-allow-external-principals --query 'resourceShare.{Name:name,AllowExternal:allowExternalPrincipals,Status:status}' --output json"
             }
           ],
           "verification": {
@@ -2581,14 +2633,179 @@
             "command": "ST=$(aws cloudformation describe-stacks --stack-name scs-c03-sec-iac --query \"Stacks[0].StackStatus\" --output text)\nRG=$(aws resource-groups get-group --group-name scs-c03-secops-group --query \"Group.Name\" --output text)\nRAM=$(aws ram get-resource-shares --resource-owner SELF --name scs-c03-org-share --query \"resourceShares[?status=='ACTIVE'].allowExternalPrincipals | [0]\" --output text)\necho \"Stack=$ST Group=$RG External=$RAM\"",
             "expectContains": "Group=scs-c03-secops-group External=False"
           }
+        },
+        {
+          "id": "scs-6.4-step-2",
+          "title": "Require Tags at Creation and Stop Them Being Changed",
+          "explanation": "Tags are only useful for security when they can be trusted. Three condition keys do the work. aws:RequestTag/key tests the tags sent in a create or tag request, so a resource can be refused unless it arrives with an approved value. aws:TagKeys tests which tag keys are in the request, which lets you limit the keys people may set and stop a protected key being changed or removed. aws:ResourceTag/key tests the tags already on a resource, which is how access is limited to one team's resources. A tag policy in Organizations (Lab 6.5) standardises the values; these IAM conditions enforce them. This step writes such a policy and runs six requests through the IAM policy simulator. Nothing is created.",
+          "consoleUrl": "https://policysim.aws.amazon.com/",
+          "consoleLabel": "Open the IAM Policy Simulator",
+          "commands": [
+            {
+              "label": "Write a tag-enforcing policy and test six requests against it in the policy simulator",
+              "command": "cat > /tmp/scs-tag-abac.json <<'EOF'\n{\"Version\":\"2012-10-17\",\"Statement\":[\n {\"Sid\":\"CreateOnlyWithAnApprovedCostCenter\",\"Effect\":\"Allow\",\"Action\":\"secretsmanager:CreateSecret\",\"Resource\":\"*\",\n  \"Condition\":{\"StringEquals\":{\"aws:RequestTag/CostCenter\":[\"security-ops\",\"payments\"]},\n               \"ForAllValues:StringEquals\":{\"aws:TagKeys\":[\"CostCenter\",\"Environment\"]}}},\n {\"Sid\":\"UseOnlyYourOwnCostCenter\",\"Effect\":\"Allow\",\"Action\":[\"secretsmanager:GetSecretValue\",\"secretsmanager:PutSecretValue\"],\"Resource\":\"*\",\n  \"Condition\":{\"StringEquals\":{\"aws:ResourceTag/CostCenter\":\"payments\"}}},\n {\"Sid\":\"NeverChangeTheCostCenterTag\",\"Effect\":\"Deny\",\"Action\":[\"secretsmanager:TagResource\",\"secretsmanager:UntagResource\"],\"Resource\":\"*\",\n  \"Condition\":{\"ForAnyValue:StringEquals\":{\"aws:TagKeys\":[\"CostCenter\"]}}}\n]}\nEOF\nsim() { A=\"$1\"; shift; aws iam simulate-custom-policy --policy-input-list file:///tmp/scs-tag-abac.json --action-names \"$A\" --resource-arns \"arn:aws:secretsmanager:us-east-1:111122223333:secret:demo\" --context-entries \"$@\" --query 'EvaluationResults[0].EvalDecision' --output text; }\necho \"Create a secret tagged CostCenter=payments:        $(sim secretsmanager:CreateSecret ContextKeyName=aws:RequestTag/CostCenter,ContextKeyValues=payments,ContextKeyType=string ContextKeyName=aws:TagKeys,ContextKeyValues=CostCenter,ContextKeyType=stringList)\"\necho \"Create a secret tagged CostCenter=marketing:       $(sim secretsmanager:CreateSecret ContextKeyName=aws:RequestTag/CostCenter,ContextKeyValues=marketing,ContextKeyType=string ContextKeyName=aws:TagKeys,ContextKeyValues=CostCenter,ContextKeyType=stringList)\"\necho \"Create a secret with no tags:                      $(sim secretsmanager:CreateSecret ContextKeyName=aws:TagKeys,ContextKeyValues=Environment,ContextKeyType=stringList)\"\necho \"Read a secret tagged CostCenter=payments:          $(sim secretsmanager:GetSecretValue ContextKeyName=aws:ResourceTag/CostCenter,ContextKeyValues=payments,ContextKeyType=string)\"\necho \"Read a secret tagged CostCenter=platform:          $(sim secretsmanager:GetSecretValue ContextKeyName=aws:ResourceTag/CostCenter,ContextKeyValues=platform,ContextKeyType=string)\"\necho \"Change the CostCenter tag on an existing secret:   $(sim secretsmanager:TagResource ContextKeyName=aws:TagKeys,ContextKeyValues=CostCenter,ContextKeyType=stringList)\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm a correctly tagged create is allowed, an untagged create is not, and changing the protected tag is explicitly denied",
+            "command": "sim() { A=\"$1\"; shift; aws iam simulate-custom-policy --policy-input-list file:///tmp/scs-tag-abac.json --action-names \"$A\" --resource-arns \"arn:aws:secretsmanager:us-east-1:111122223333:secret:demo\" --context-entries \"$@\" --query 'EvaluationResults[0].EvalDecision' --output text; }\necho \"Tagged=$(sim secretsmanager:CreateSecret ContextKeyName=aws:RequestTag/CostCenter,ContextKeyValues=payments,ContextKeyType=string ContextKeyName=aws:TagKeys,ContextKeyValues=CostCenter,ContextKeyType=stringList) Untagged=$(sim secretsmanager:CreateSecret ContextKeyName=aws:TagKeys,ContextKeyValues=Environment,ContextKeyType=stringList) Retag=$(sim secretsmanager:TagResource ContextKeyName=aws:TagKeys,ContextKeyValues=CostCenter,ContextKeyType=stringList)\"",
+            "expectContains": "Tagged=allowed Untagged=implicitDeny Retag=explicitDeny"
+          },
+          "hint": "implicitDeny means no statement allowed the request; explicitDeny means a Deny statement matched, and nothing can override that. In a real policy, replace the fixed value in the second statement with ${aws:PrincipalTag/CostCenter} so that one policy serves every team. To find resources that slipped through untagged, use the Config managed rule required-tags, and to fix them in bulk use Tag Editor or a remediation."
         }
       ],
       "teardownCommands": [
         {
           "label": "Delete CloudFormation stack, Resource Group, and AWS RAM share",
-          "command": "aws cloudformation delete-stack --stack-name scs-c03-sec-iac || true\necho \"Waiting for CloudFormation stack deletion (typically 20-60s)...\"\naws cloudformation wait stack-delete-complete --stack-name scs-c03-sec-iac || true\naws resource-groups delete-group --group-name scs-c03-secops-group >/dev/null 2>&1 || true\nSHARE_ARN=$(aws ram get-resource-shares --resource-owner SELF --name scs-c03-org-share --query \"resourceShares[?status=='ACTIVE'].resourceShareArn | [0]\" --output text 2>/dev/null || true)\n[ -n \"$SHARE_ARN\" ] && [ \"$SHARE_ARN\" != \"None\" ] && aws ram delete-resource-share --resource-share-arn \"$SHARE_ARN\" >/dev/null 2>&1 || true\nrm -f /tmp/scs-sec-iac.yaml"
+          "command": "aws cloudformation delete-stack --stack-name scs-c03-sec-iac || true\necho \"Waiting for CloudFormation stack deletion (typically 20-60s)...\"\naws cloudformation wait stack-delete-complete --stack-name scs-c03-sec-iac || true\naws resource-groups delete-group --group-name scs-c03-secops-group >/dev/null 2>&1 || true\nSHARE_ARN=$(aws ram get-resource-shares --resource-owner SELF --name scs-c03-org-share --query \"resourceShares[?status=='ACTIVE'].resourceShareArn | [0]\" --output text 2>/dev/null || true)\n[ -n \"$SHARE_ARN\" ] && [ \"$SHARE_ARN\" != \"None\" ] && aws ram delete-resource-share --resource-share-arn \"$SHARE_ARN\" >/dev/null 2>&1 || true\nrm -f /tmp/scs-sec-iac.yaml /tmp/scs-rg-query.json /tmp/scs-tag-abac.json"
         }
       ]
+    },
+    {
+      "id": "scs-lab-6.5-organization-policies-delegation",
+      "domainId": "scs-domain-6",
+      "number": "6.5",
+      "title": "Organization Guardrails: Policy Types, Delegated Administration, Root Access & StackSets",
+      "summary": "Work in the organization you built in Lab 0.1. Attach a deny-list SCP and see how it is inherited, create a resource control policy, an AI services opt-out policy, a tag policy and a declarative policy, delegate a security service to a member account, take central control of member root credentials, and deploy a baseline role to an OU with a service-managed stack set.",
+      "estimatedMinutes": 50,
+      "estimatedCost": "$0.00 (Organizations policies, delegation, IAM Access Analyzer external access analysis, centralized root access and StackSets are free)",
+      "taskIds": [
+        "6.1.1",
+        "6.1.3",
+        "6.1.4",
+        "6.1.5",
+        "6.2.1"
+      ],
+      "skillIds": [
+        "Skill 6.1.1",
+        "Skill 6.1.3",
+        "Skill 6.1.4",
+        "Skill 6.1.5",
+        "Skill 6.2.1"
+      ],
+      "prerequisites": [
+        "Lab 0.1 completed: an organization with all features, the scs-c03-sandbox member account, and the scs-mgmt and scs-lab profiles"
+      ],
+      "architectureDiagram": "Management account (scs-mgmt)\n  Root ──► SCP FullAWSAccess, Lab 0.1 guardrail on Sandbox OU\n   ├─ OU scs-c03-policy-lab (empty) ──► SCP deny list, RCP, declarative policy\n   │    └─ OU scs-c03-policy-lab-prod ──► inherits everything above\n   └─ OU Sandbox\n        └─ scs-c03-sandbox ──► AI opt-out + tag policy, delegated administrator,\n                               stack set instance, root session (sts:AssumeRoot)",
+      "objectives": [
+        "Attach a deny-list SCP to an OU and explain what a child OU and its accounts inherit.",
+        "Tell apart SCPs, RCPs, AI services opt-out policies, tag policies and declarative policies, and create one of each.",
+        "Enable trusted access and register a member account as a delegated administrator.",
+        "Enable centralized root access and run a scoped root session in a member account.",
+        "Deploy a security baseline to an OU with a service-managed CloudFormation stack set."
+      ],
+      "steps": [
+        {
+          "id": "scs-6.5-step-1",
+          "title": "Build an OU Branch and Attach a Deny-List SCP",
+          "explanation": "An SCP never grants anything. It sets the most that identities in the accounts below it may be allowed, and an account is limited by every level above it: the root, each OU on the path, and the account itself. The usual design keeps the AWS managed FullAWSAccess policy attached everywhere and adds Deny statements (a deny list). The alternative, removing FullAWSAccess and listing what is allowed (an allow list), must be repeated at every level, because an action has to be allowed at each one. SCPs do not apply to the management account or to service-linked roles. This step builds a two-level OU branch that holds no accounts, attaches a guardrail that stops anyone except one named role from switching off logging and detection, and shows what each level has attached.",
+          "consoleUrl": "https://console.aws.amazon.com/organizations/v2/home/policies/service-control-policy",
+          "consoleLabel": "Open Service Control Policies",
+          "commands": [
+            {
+              "label": "Create two nested OUs, attach a deny-list SCP to the parent, and list what each level has attached (management account profile)",
+              "command": "REGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region)}}\"; REGION=\"${REGION:-us-east-1}\"\nME=$(aws sts get-caller-identity --query Account --output text)\nMGMT=$(aws organizations describe-organization --query Organization.MasterAccountId --output text 2>/dev/null)\nORG=$(aws organizations describe-organization --query Organization.Id --output text 2>/dev/null)\nROOT_ID=$(aws organizations list-roots --query 'Roots[0].Id' --output text 2>/dev/null)\nSANDBOX=$(aws organizations list-accounts --query \"Accounts[?Name=='scs-c03-sandbox' && Status=='ACTIVE'].Id | [0]\" --output text 2>/dev/null)\nLABOU=$(aws organizations list-organizational-units-for-parent --parent-id \"$ROOT_ID\" --query \"OrganizationalUnits[?Name=='scs-c03-policy-lab'].Id | [0]\" --output text 2>/dev/null)\npolicy_id() { aws organizations list-policies --filter \"$2\" --query \"Policies[?Name=='$1'].Id | [0]\" --output text 2>/dev/null; }\nupsert_policy() {\n  PID=$(policy_id \"$1\" \"$2\")\n  if [ -z \"$PID\" ] || [ \"$PID\" = \"None\" ]; then\n    PID=$(aws organizations create-policy --name \"$1\" --type \"$2\" --description \"$4\" --content \"file://$3\" --query Policy.PolicySummary.Id --output text)\n  else\n    aws organizations update-policy --policy-id \"$PID\" --content \"file://$3\" >/dev/null\n  fi\n}\nif [ \"$ME\" != \"$MGMT\" ]; then echo \"This step runs in the management account. Select its profile (scs-mgmt) in the top bar, then run this again.\"; fi\nif [ \"$ME\" = \"$MGMT\" ]; then\nif [ -z \"$LABOU\" ] || [ \"$LABOU\" = \"None\" ]; then\n  LABOU=$(aws organizations create-organizational-unit --parent-id \"$ROOT_ID\" --name scs-c03-policy-lab --query OrganizationalUnit.Id --output text)\nfi\nCHILD=$(aws organizations list-organizational-units-for-parent --parent-id \"$LABOU\" --query \"OrganizationalUnits[?Name=='scs-c03-policy-lab-prod'].Id | [0]\" --output text)\nif [ -z \"$CHILD\" ] || [ \"$CHILD\" = \"None\" ]; then\n  CHILD=$(aws organizations create-organizational-unit --parent-id \"$LABOU\" --name scs-c03-policy-lab-prod --query OrganizationalUnit.Id --output text)\nfi\naws organizations enable-policy-type --root-id \"$ROOT_ID\" --policy-type SERVICE_CONTROL_POLICY >/dev/null 2>&1 || true\n\n# A deny-list SCP: nothing is granted, a few actions are removed for everyone except one named role.\ncat > /tmp/scs-scp-protect.json <<'EOF'\n{\"Version\":\"2012-10-17\",\"Statement\":[\n {\"Sid\":\"ProtectSecurityServices\",\"Effect\":\"Deny\",\n  \"Action\":[\"cloudtrail:StopLogging\",\"cloudtrail:DeleteTrail\",\"cloudtrail:UpdateTrail\",\"config:StopConfigurationRecorder\",\"config:DeleteConfigurationRecorder\",\"config:DeleteDeliveryChannel\",\"guardduty:DeleteDetector\",\"guardduty:DisassociateFromAdministratorAccount\",\"securityhub:DisableSecurityHub\"],\n  \"Resource\":\"*\",\n  \"Condition\":{\"ArnNotLike\":{\"aws:PrincipalArn\":\"arn:aws:iam::*:role/scs-c03-security-admin\"}}},\n {\"Sid\":\"StayInTheOrganization\",\"Effect\":\"Deny\",\"Action\":\"organizations:LeaveOrganization\",\"Resource\":\"*\"}\n]}\nEOF\nupsert_policy scs-c03-protect-security-services SERVICE_CONTROL_POLICY /tmp/scs-scp-protect.json \"SCS-C03 lab: deny-list guardrail for security services\"\naws organizations attach-policy --policy-id \"$PID\" --target-id \"$LABOU\" 2>/dev/null || true\n\necho \"Attached directly to scs-c03-policy-lab:\"\naws organizations list-policies-for-target --target-id \"$LABOU\" --filter SERVICE_CONTROL_POLICY --query 'Policies[].Name' --output text\necho \"Attached directly to its child scs-c03-policy-lab-prod:\"\naws organizations list-policies-for-target --target-id \"$CHILD\" --filter SERVICE_CONTROL_POLICY --query 'Policies[].Name' --output text\necho \"An account in the child OU is limited by every level above it: root, scs-c03-policy-lab, then the child. The Deny in the parent applies even though only FullAWSAccess is attached to the child.\"\necho \"The lab OUs hold no accounts, so this guardrail restricts nobody.\"\nfi"
+            }
+          ],
+          "verification": {
+            "description": "Confirm the SCP is attached to the lab OU, the child OU exists and the policy contains only Deny statements",
+            "command": "REGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region)}}\"; REGION=\"${REGION:-us-east-1}\"\nME=$(aws sts get-caller-identity --query Account --output text)\nMGMT=$(aws organizations describe-organization --query Organization.MasterAccountId --output text 2>/dev/null)\nORG=$(aws organizations describe-organization --query Organization.Id --output text 2>/dev/null)\nROOT_ID=$(aws organizations list-roots --query 'Roots[0].Id' --output text 2>/dev/null)\nSANDBOX=$(aws organizations list-accounts --query \"Accounts[?Name=='scs-c03-sandbox' && Status=='ACTIVE'].Id | [0]\" --output text 2>/dev/null)\nLABOU=$(aws organizations list-organizational-units-for-parent --parent-id \"$ROOT_ID\" --query \"OrganizationalUnits[?Name=='scs-c03-policy-lab'].Id | [0]\" --output text 2>/dev/null)\npolicy_id() { aws organizations list-policies --filter \"$2\" --query \"Policies[?Name=='$1'].Id | [0]\" --output text 2>/dev/null; }\nupsert_policy() {\n  PID=$(policy_id \"$1\" \"$2\")\n  if [ -z \"$PID\" ] || [ \"$PID\" = \"None\" ]; then\n    PID=$(aws organizations create-policy --name \"$1\" --type \"$2\" --description \"$4\" --content \"file://$3\" --query Policy.PolicySummary.Id --output text)\n  else\n    aws organizations update-policy --policy-id \"$PID\" --content \"file://$3\" >/dev/null\n  fi\n}\nif [ \"$ME\" != \"$MGMT\" ]; then echo \"This step runs in the management account. Select its profile (scs-mgmt) in the top bar, then run this again.\"; fi\nif [ \"$ME\" = \"$MGMT\" ]; then\nPID=$(policy_id scs-c03-protect-security-services SERVICE_CONTROL_POLICY)\nA=$(aws organizations list-targets-for-policy --policy-id \"$PID\" --query \"length(Targets[?TargetId=='$LABOU'])\" --output text)\nC=$(aws organizations list-organizational-units-for-parent --parent-id \"$LABOU\" --query \"length(OrganizationalUnits[?Name=='scs-c03-policy-lab-prod'])\" --output text)\nS=$(aws organizations describe-policy --policy-id \"$PID\" --query Policy.Content --output text | jq -r '[.Statement[].Effect] | unique | join(\",\")')\necho \"AttachedToLabOU=$A ChildOU=$C Effects=$S\"\nfi",
+            "expectContains": "AttachedToLabOU=1 ChildOU=1 Effects=Deny"
+          },
+          "hint": "Select the management account profile (scs-mgmt) in the top bar for every step in this lab except where a command says otherwise. Always try a new SCP on an OU with no accounts or one test account first: a mistake at the root locks every member account at once. The exemption uses aws:PrincipalArn so that a break-glass or pipeline role can still act."
+        },
+        {
+          "id": "scs-6.5-step-2",
+          "title": "Create an RCP, an AI Opt-Out Policy, a Tag Policy and a Declarative Policy",
+          "explanation": "Organizations has more policy types than SCPs, and the exam expects you to pick the right one. A resource control policy (RCP) is the mirror of an SCP: it caps what can be done to resources in your accounts, whoever is asking, including principals outside the organization, so it is the tool for a data perimeter. It covers a short list of services (S3, STS, KMS, SQS, Secrets Manager and a few more) and, like an SCP, it only denies. An AI services opt-out policy tells AWS not to store or use your content from AI services to improve them. A tag policy standardises tag keys and values and reports what does not comply; it blocks only where enforced_for is set. A declarative policy holds a service setting in place (here: no public AMIs or snapshots) no matter which API tries to change it. This step enables the four types and creates one of each. The RCP and declarative policy go on the empty lab OU; the opt-out and tag policy, which restrict nothing, go on the sandbox account so that you can read the effective policy.",
+          "consoleUrl": "https://console.aws.amazon.com/organizations/v2/home/policies",
+          "consoleLabel": "Open Organizations Policies",
+          "commands": [
+            {
+              "label": "Enable four policy types, create one policy of each and read the effective policies (management account profile)",
+              "command": "REGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region)}}\"; REGION=\"${REGION:-us-east-1}\"\nME=$(aws sts get-caller-identity --query Account --output text)\nMGMT=$(aws organizations describe-organization --query Organization.MasterAccountId --output text 2>/dev/null)\nORG=$(aws organizations describe-organization --query Organization.Id --output text 2>/dev/null)\nROOT_ID=$(aws organizations list-roots --query 'Roots[0].Id' --output text 2>/dev/null)\nSANDBOX=$(aws organizations list-accounts --query \"Accounts[?Name=='scs-c03-sandbox' && Status=='ACTIVE'].Id | [0]\" --output text 2>/dev/null)\nLABOU=$(aws organizations list-organizational-units-for-parent --parent-id \"$ROOT_ID\" --query \"OrganizationalUnits[?Name=='scs-c03-policy-lab'].Id | [0]\" --output text 2>/dev/null)\npolicy_id() { aws organizations list-policies --filter \"$2\" --query \"Policies[?Name=='$1'].Id | [0]\" --output text 2>/dev/null; }\nupsert_policy() {\n  PID=$(policy_id \"$1\" \"$2\")\n  if [ -z \"$PID\" ] || [ \"$PID\" = \"None\" ]; then\n    PID=$(aws organizations create-policy --name \"$1\" --type \"$2\" --description \"$4\" --content \"file://$3\" --query Policy.PolicySummary.Id --output text)\n  else\n    aws organizations update-policy --policy-id \"$PID\" --content \"file://$3\" >/dev/null\n  fi\n}\nif [ \"$ME\" != \"$MGMT\" ]; then echo \"This step runs in the management account. Select its profile (scs-mgmt) in the top bar, then run this again.\"; fi\nif [ \"$ME\" = \"$MGMT\" ]; then\nif [ -z \"$LABOU\" ] || [ \"$LABOU\" = \"None\" ]; then echo \"Run step 1 first; it creates the lab OU.\"; fi\nfor T in RESOURCE_CONTROL_POLICY AISERVICES_OPT_OUT_POLICY TAG_POLICY DECLARATIVE_POLICY_EC2; do\n  aws organizations enable-policy-type --root-id \"$ROOT_ID\" --policy-type \"$T\" >/dev/null 2>&1 || true\ndone\necho \"Waiting 15 seconds for the policy types to be enabled...\"; sleep 15\naws organizations list-roots --query 'Roots[0].PolicyTypes[].[Type,Status]' --output text\n\n# Resource control policy: caps what anyone, including outside principals, can do to the organization's resources.\ncat > /tmp/scs-rcp.json <<EOF\n{\"Version\":\"2012-10-17\",\"Statement\":[\n {\"Sid\":\"OnlyOurOrganizationOrAwsServices\",\"Effect\":\"Deny\",\"Principal\":\"*\",\n  \"Action\":[\"s3:*\",\"sqs:*\",\"kms:*\",\"secretsmanager:*\",\"sts:AssumeRole\"],\"Resource\":\"*\",\n  \"Condition\":{\"StringNotEqualsIfExists\":{\"aws:PrincipalOrgID\":\"${ORG}\"},\"BoolIfExists\":{\"aws:PrincipalIsAWSService\":\"false\"}}}\n]}\nEOF\nupsert_policy scs-c03-rcp-org-perimeter RESOURCE_CONTROL_POLICY /tmp/scs-rcp.json \"SCS-C03 lab: data perimeter for resources\"\naws organizations attach-policy --policy-id \"$PID\" --target-id \"$LABOU\" 2>/dev/null || true\n\n# AI services opt-out policy: AWS may not store or use content from AI services to improve them.\ncat > /tmp/scs-ai-optout.json <<'EOF'\n{\"services\":{\"default\":{\"opt_out_policy\":{\"@@assign\":\"optOut\"}}}}\nEOF\nupsert_policy scs-c03-ai-opt-out AISERVICES_OPT_OUT_POLICY /tmp/scs-ai-optout.json \"SCS-C03 lab: opt out of AI service content use\"\nAI_TARGET=\"$LABOU\"; if [ -n \"$SANDBOX\" ] && [ \"$SANDBOX\" != \"None\" ]; then AI_TARGET=\"$SANDBOX\"; fi\naws organizations attach-policy --policy-id \"$PID\" --target-id \"$AI_TARGET\" 2>/dev/null || true\n\n# Tag policy: standard spelling and allowed values. Without enforced_for it reports, it does not block.\ncat > /tmp/scs-tag-policy.json <<'EOF'\n{\"tags\":{\"CostCenter\":{\"tag_key\":{\"@@assign\":\"CostCenter\"},\"tag_value\":{\"@@assign\":[\"security-ops\",\"platform\",\"payments\"]}}}}\nEOF\nupsert_policy scs-c03-tag-costcenter TAG_POLICY /tmp/scs-tag-policy.json \"SCS-C03 lab: CostCenter key and values\"\naws organizations attach-policy --policy-id \"$PID\" --target-id \"$AI_TARGET\" 2>/dev/null || true\n\n# Declarative policy for EC2: a service setting held in place, whatever API is used to try to change it.\ncat > /tmp/scs-declarative.json <<'EOF'\n{\"ec2_attributes\":{\"image_block_public_access\":{\"state\":{\"@@assign\":\"block_new_sharing\"}},\"snapshot_block_public_access\":{\"state\":{\"@@assign\":\"block_all_sharing\"}}}}\nEOF\nupsert_policy scs-c03-ec2-no-public-sharing DECLARATIVE_POLICY_EC2 /tmp/scs-declarative.json \"SCS-C03 lab: block public AMIs and snapshots\"\naws organizations attach-policy --policy-id \"$PID\" --target-id \"$LABOU\" 2>/dev/null || true\n\nif [ \"$AI_TARGET\" = \"$SANDBOX\" ]; then\n  echo \"Effective AI opt-out policy for the sandbox account:\"\n  aws organizations describe-effective-policy --policy-type AISERVICES_OPT_OUT_POLICY --target-id \"$SANDBOX\" --query EffectivePolicy.PolicyContent --output text\n  echo \"Effective tag policy for the sandbox account:\"\n  aws organizations describe-effective-policy --policy-type TAG_POLICY --target-id \"$SANDBOX\" --query EffectivePolicy.PolicyContent --output text\nfi\nfi"
+            }
+          ],
+          "verification": {
+            "description": "Confirm each of the four policies exists and is attached to one target",
+            "command": "REGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region)}}\"; REGION=\"${REGION:-us-east-1}\"\nME=$(aws sts get-caller-identity --query Account --output text)\nMGMT=$(aws organizations describe-organization --query Organization.MasterAccountId --output text 2>/dev/null)\nORG=$(aws organizations describe-organization --query Organization.Id --output text 2>/dev/null)\nROOT_ID=$(aws organizations list-roots --query 'Roots[0].Id' --output text 2>/dev/null)\nSANDBOX=$(aws organizations list-accounts --query \"Accounts[?Name=='scs-c03-sandbox' && Status=='ACTIVE'].Id | [0]\" --output text 2>/dev/null)\nLABOU=$(aws organizations list-organizational-units-for-parent --parent-id \"$ROOT_ID\" --query \"OrganizationalUnits[?Name=='scs-c03-policy-lab'].Id | [0]\" --output text 2>/dev/null)\npolicy_id() { aws organizations list-policies --filter \"$2\" --query \"Policies[?Name=='$1'].Id | [0]\" --output text 2>/dev/null; }\nupsert_policy() {\n  PID=$(policy_id \"$1\" \"$2\")\n  if [ -z \"$PID\" ] || [ \"$PID\" = \"None\" ]; then\n    PID=$(aws organizations create-policy --name \"$1\" --type \"$2\" --description \"$4\" --content \"file://$3\" --query Policy.PolicySummary.Id --output text)\n  else\n    aws organizations update-policy --policy-id \"$PID\" --content \"file://$3\" >/dev/null\n  fi\n}\nif [ \"$ME\" != \"$MGMT\" ]; then echo \"This step runs in the management account. Select its profile (scs-mgmt) in the top bar, then run this again.\"; fi\nif [ \"$ME\" = \"$MGMT\" ]; then\nn() { PID=$(policy_id \"$1\" \"$2\"); if [ -z \"$PID\" ] || [ \"$PID\" = \"None\" ]; then echo 0; else aws organizations list-targets-for-policy --policy-id \"$PID\" --query 'length(Targets)' --output text; fi; }\necho \"Rcp=$(n scs-c03-rcp-org-perimeter RESOURCE_CONTROL_POLICY) AiOptOut=$(n scs-c03-ai-opt-out AISERVICES_OPT_OUT_POLICY) Tag=$(n scs-c03-tag-costcenter TAG_POLICY) Declarative=$(n scs-c03-ec2-no-public-sharing DECLARATIVE_POLICY_EC2)\"\nfi",
+            "expectContains": "Rcp=1 AiOptOut=1 Tag=1 Declarative=1"
+          },
+          "hint": "Run step 1 first. If a type is reported as not enabled, wait a minute and run the step again; enabling a policy type is not instant. The RCP condition uses IfExists and exempts AWS services so that service-to-service calls such as CloudTrail writing to S3 keep working. Teardown removes the policies but leaves the policy types enabled, which is free and harmless."
+        },
+        {
+          "id": "scs-6.5-step-3",
+          "title": "Delegate a Security Service to a Member Account",
+          "explanation": "The management account should do as little as possible: SCPs do not restrict it, and it holds billing and the organization itself. Security services are therefore run from a member account, usually a dedicated security tooling account. Two things make that work. Trusted access lets a service operate across the organization, and registering a delegated administrator lets one member account administer that service for everyone. GuardDuty, Security Hub, Macie, Inspector, Firewall Manager, Config and Detective all follow this pattern. This step does it with IAM Access Analyzer because its external access analysis is free: the sandbox account becomes the delegated administrator and creates an analyzer whose zone of trust is the whole organization.",
+          "consoleUrl": "https://console.aws.amazon.com/organizations/v2/home/services",
+          "consoleLabel": "Open Organizations Services",
+          "commands": [
+            {
+              "label": "Enable trusted access and register the sandbox account as delegated administrator (management account profile)",
+              "command": "REGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region)}}\"; REGION=\"${REGION:-us-east-1}\"\nME=$(aws sts get-caller-identity --query Account --output text)\nMGMT=$(aws organizations describe-organization --query Organization.MasterAccountId --output text 2>/dev/null)\nORG=$(aws organizations describe-organization --query Organization.Id --output text 2>/dev/null)\nROOT_ID=$(aws organizations list-roots --query 'Roots[0].Id' --output text 2>/dev/null)\nSANDBOX=$(aws organizations list-accounts --query \"Accounts[?Name=='scs-c03-sandbox' && Status=='ACTIVE'].Id | [0]\" --output text 2>/dev/null)\nLABOU=$(aws organizations list-organizational-units-for-parent --parent-id \"$ROOT_ID\" --query \"OrganizationalUnits[?Name=='scs-c03-policy-lab'].Id | [0]\" --output text 2>/dev/null)\npolicy_id() { aws organizations list-policies --filter \"$2\" --query \"Policies[?Name=='$1'].Id | [0]\" --output text 2>/dev/null; }\nupsert_policy() {\n  PID=$(policy_id \"$1\" \"$2\")\n  if [ -z \"$PID\" ] || [ \"$PID\" = \"None\" ]; then\n    PID=$(aws organizations create-policy --name \"$1\" --type \"$2\" --description \"$4\" --content \"file://$3\" --query Policy.PolicySummary.Id --output text)\n  else\n    aws organizations update-policy --policy-id \"$PID\" --content \"file://$3\" >/dev/null\n  fi\n}\nif [ \"$ME\" != \"$MGMT\" ]; then echo \"This step runs in the management account. Select its profile (scs-mgmt) in the top bar, then run this again.\"; fi\nif [ \"$ME\" = \"$MGMT\" ]; then\nif [ -z \"$SANDBOX\" ] || [ \"$SANDBOX\" = \"None\" ]; then echo \"No active member account named scs-c03-sandbox was found (Lab 0.1 creates it).\"; else\n  # Trusted access lets the service act across the organization; the service-linked role is how it does so from this account.\n  aws organizations enable-aws-service-access --service-principal access-analyzer.amazonaws.com\n  aws iam create-service-linked-role --aws-service-name access-analyzer.amazonaws.com >/dev/null 2>&1 || true\n  # Delegation moves day-to-day administration out of the management account.\n  aws organizations register-delegated-administrator --account-id \"$SANDBOX\" --service-principal access-analyzer.amazonaws.com 2>/dev/null || true\n  echo \"Services with trusted access:\"\n  aws organizations list-aws-service-access-for-organization --query 'EnabledServicePrincipals[].ServicePrincipal' --output text\n  echo \"Delegated administrators for IAM Access Analyzer:\"\n  aws organizations list-delegated-administrators --service-principal access-analyzer.amazonaws.com --query 'DelegatedAdministrators[].[Id,Name]' --output text\n  echo \"Services delegated to account $SANDBOX:\"\n  aws organizations list-delegated-services-for-account --account-id \"$SANDBOX\" --query 'DelegatedServices[].ServicePrincipal' --output text\nfi\nfi"
+            },
+            {
+              "label": "Create the organization analyzer from the delegated administrator (sandbox profile)",
+              "command": "# Run this one with the sandbox profile (scs-lab): the delegated administrator, not the management account, creates the organization analyzer.\nEXISTING=$(aws accessanalyzer list-analyzers --type ORGANIZATION --query \"analyzers[?name=='scs-c03-org-external-access'].name | [0]\" --output text 2>/dev/null)\nif [ -z \"$EXISTING\" ] || [ \"$EXISTING\" = \"None\" ]; then\n  aws accessanalyzer create-analyzer --analyzer-name scs-c03-org-external-access --type ORGANIZATION --query arn --output text\nfi\naws accessanalyzer list-analyzers --type ORGANIZATION --query 'analyzers[].[name,type,status]' --output text\necho \"Zone of trust: the whole organization. A bucket shared with another member account is no longer a finding; one shared outside the organization is.\""
+            }
+          ],
+          "verification": {
+            "description": "Confirm trusted access is on and the sandbox account is the delegated administrator (management account profile)",
+            "command": "REGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region)}}\"; REGION=\"${REGION:-us-east-1}\"\nME=$(aws sts get-caller-identity --query Account --output text)\nMGMT=$(aws organizations describe-organization --query Organization.MasterAccountId --output text 2>/dev/null)\nORG=$(aws organizations describe-organization --query Organization.Id --output text 2>/dev/null)\nROOT_ID=$(aws organizations list-roots --query 'Roots[0].Id' --output text 2>/dev/null)\nSANDBOX=$(aws organizations list-accounts --query \"Accounts[?Name=='scs-c03-sandbox' && Status=='ACTIVE'].Id | [0]\" --output text 2>/dev/null)\nLABOU=$(aws organizations list-organizational-units-for-parent --parent-id \"$ROOT_ID\" --query \"OrganizationalUnits[?Name=='scs-c03-policy-lab'].Id | [0]\" --output text 2>/dev/null)\npolicy_id() { aws organizations list-policies --filter \"$2\" --query \"Policies[?Name=='$1'].Id | [0]\" --output text 2>/dev/null; }\nupsert_policy() {\n  PID=$(policy_id \"$1\" \"$2\")\n  if [ -z \"$PID\" ] || [ \"$PID\" = \"None\" ]; then\n    PID=$(aws organizations create-policy --name \"$1\" --type \"$2\" --description \"$4\" --content \"file://$3\" --query Policy.PolicySummary.Id --output text)\n  else\n    aws organizations update-policy --policy-id \"$PID\" --content \"file://$3\" >/dev/null\n  fi\n}\nif [ \"$ME\" != \"$MGMT\" ]; then echo \"This step runs in the management account. Select its profile (scs-mgmt) in the top bar, then run this again.\"; fi\nif [ \"$ME\" = \"$MGMT\" ]; then\nD=$(aws organizations list-delegated-administrators --service-principal access-analyzer.amazonaws.com --query \"length(DelegatedAdministrators[?Id=='$SANDBOX'])\" --output text)\nT=$(aws organizations list-aws-service-access-for-organization --query \"length(EnabledServicePrincipals[?ServicePrincipal=='access-analyzer.amazonaws.com'])\" --output text)\necho \"TrustedAccess=$T DelegatedAdmin=$D\"\nfi",
+            "expectContains": "TrustedAccess=1 DelegatedAdmin=1"
+          },
+          "hint": "The two commands run in different accounts: switch the profile in the top bar between them, and switch back to scs-mgmt for the verification. If creating the analyzer fails right after delegation, wait a minute and run it again. Some services, GuardDuty and Security Hub among them, name their delegated administrator through their own API (for example enable-organization-admin-account) rather than through Organizations."
+        },
+        {
+          "id": "scs-6.5-step-4",
+          "title": "Take Central Control of Member Root Credentials and Run a Root Session",
+          "explanation": "Every account has a root user, and in a large organization hundreds of root passwords and MFA devices are a liability. Centralized root access removes the problem. Root credentials management lets the management account, or a delegated administrator for IAM, see and delete the root password, access keys and MFA device of member accounts, and new member accounts are then created with none. Root sessions replace signing in as root: sts:AssumeRoot returns credentials valid for at most 15 minutes and limited to one AWS managed task policy, for the few jobs that need root, such as deleting a bucket policy that locked everyone out. This step enables both features and runs a root session that only reads which root credentials the sandbox account has.",
+          "consoleUrl": "https://console.aws.amazon.com/iam/home#/organizations/root-access-management",
+          "consoleLabel": "Open Root Access Management",
+          "commands": [
+            {
+              "label": "Enable centralized root access and audit the sandbox account's root credentials with a 15-minute root session (management account profile)",
+              "command": "REGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region)}}\"; REGION=\"${REGION:-us-east-1}\"\nME=$(aws sts get-caller-identity --query Account --output text)\nMGMT=$(aws organizations describe-organization --query Organization.MasterAccountId --output text 2>/dev/null)\nORG=$(aws organizations describe-organization --query Organization.Id --output text 2>/dev/null)\nROOT_ID=$(aws organizations list-roots --query 'Roots[0].Id' --output text 2>/dev/null)\nSANDBOX=$(aws organizations list-accounts --query \"Accounts[?Name=='scs-c03-sandbox' && Status=='ACTIVE'].Id | [0]\" --output text 2>/dev/null)\nLABOU=$(aws organizations list-organizational-units-for-parent --parent-id \"$ROOT_ID\" --query \"OrganizationalUnits[?Name=='scs-c03-policy-lab'].Id | [0]\" --output text 2>/dev/null)\npolicy_id() { aws organizations list-policies --filter \"$2\" --query \"Policies[?Name=='$1'].Id | [0]\" --output text 2>/dev/null; }\nupsert_policy() {\n  PID=$(policy_id \"$1\" \"$2\")\n  if [ -z \"$PID\" ] || [ \"$PID\" = \"None\" ]; then\n    PID=$(aws organizations create-policy --name \"$1\" --type \"$2\" --description \"$4\" --content \"file://$3\" --query Policy.PolicySummary.Id --output text)\n  else\n    aws organizations update-policy --policy-id \"$PID\" --content \"file://$3\" >/dev/null\n  fi\n}\nif [ \"$ME\" != \"$MGMT\" ]; then echo \"This step runs in the management account. Select its profile (scs-mgmt) in the top bar, then run this again.\"; fi\nif [ \"$ME\" = \"$MGMT\" ]; then\nif [ -z \"$SANDBOX\" ] || [ \"$SANDBOX\" = \"None\" ]; then echo \"No active member account named scs-c03-sandbox was found (Lab 0.1 creates it).\"; else\n  aws organizations enable-aws-service-access --service-principal iam.amazonaws.com\n  aws iam enable-organizations-root-credentials-management >/dev/null\n  aws iam enable-organizations-root-sessions >/dev/null\n  echo \"Centralized root access features now enabled:\"\n  aws iam list-organizations-features --query EnabledFeatures --output text\n\n  # The Lab 0.1 guardrail denies everything to the root user of sandbox accounts. Keep that for root sign-ins,\n  # but let root sessions started with sts:AssumeRoot through (the aws:AssumedRoot key exists only in those sessions).\n  GID=$(policy_id scs-c03-region-guardrail SERVICE_CONTROL_POLICY)\n  if [ -n \"$GID\" ] && [ \"$GID\" != \"None\" ]; then\n    aws organizations describe-policy --policy-id \"$GID\" --query Policy.Content --output text | jq '(.Statement[] | select(.Sid==\"DenyRootUser\") | .Condition.Null) = {\"aws:AssumedRoot\":\"true\"}' > /tmp/scs-guardrail-rootsession.json\n    aws organizations update-policy --policy-id \"$GID\" --content file:///tmp/scs-guardrail-rootsession.json >/dev/null\n    echo \"Waiting 15 seconds for the updated guardrail to apply...\"; sleep 15\n  fi\n\n  # A root session: 15 minutes, limited to one AWS managed task policy. No root password or key is involved.\n  CREDS=$(aws sts assume-root --region \"$REGION\" --target-principal \"$SANDBOX\" --task-policy-arn arn=arn:aws:iam::aws:policy/root-task/IAMAuditRootUserCredentials --duration-seconds 900 --query 'Credentials.[AccessKeyId,SecretAccessKey,SessionToken]' --output text)\n  echo \"Root user credentials that exist in the sandbox account:\"\n  (\n    unset AWS_PROFILE AWS_DEFAULT_PROFILE\n    export AWS_ACCESS_KEY_ID=$(echo \"$CREDS\" | cut -f1) AWS_SECRET_ACCESS_KEY=$(echo \"$CREDS\" | cut -f2) AWS_SESSION_TOKEN=$(echo \"$CREDS\" | cut -f3) AWS_DEFAULT_REGION=\"$REGION\"\n    aws iam get-account-summary --query 'SummaryMap.{RootMFAEnabled:AccountMFAEnabled,RootAccessKeysPresent:AccountAccessKeysPresent,RootPasswordPresent:AccountPasswordPresent}' --output json\n  )\n  echo \"With central management on, a member account's root password, access keys and MFA device can be deleted, and new member accounts are created without any.\"\nfi\nfi"
+            }
+          ],
+          "verification": {
+            "description": "Confirm both centralized root access features are enabled",
+            "command": "REGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region)}}\"; REGION=\"${REGION:-us-east-1}\"\nME=$(aws sts get-caller-identity --query Account --output text)\nMGMT=$(aws organizations describe-organization --query Organization.MasterAccountId --output text 2>/dev/null)\nORG=$(aws organizations describe-organization --query Organization.Id --output text 2>/dev/null)\nROOT_ID=$(aws organizations list-roots --query 'Roots[0].Id' --output text 2>/dev/null)\nSANDBOX=$(aws organizations list-accounts --query \"Accounts[?Name=='scs-c03-sandbox' && Status=='ACTIVE'].Id | [0]\" --output text 2>/dev/null)\nLABOU=$(aws organizations list-organizational-units-for-parent --parent-id \"$ROOT_ID\" --query \"OrganizationalUnits[?Name=='scs-c03-policy-lab'].Id | [0]\" --output text 2>/dev/null)\npolicy_id() { aws organizations list-policies --filter \"$2\" --query \"Policies[?Name=='$1'].Id | [0]\" --output text 2>/dev/null; }\nupsert_policy() {\n  PID=$(policy_id \"$1\" \"$2\")\n  if [ -z \"$PID\" ] || [ \"$PID\" = \"None\" ]; then\n    PID=$(aws organizations create-policy --name \"$1\" --type \"$2\" --description \"$4\" --content \"file://$3\" --query Policy.PolicySummary.Id --output text)\n  else\n    aws organizations update-policy --policy-id \"$PID\" --content \"file://$3\" >/dev/null\n  fi\n}\nif [ \"$ME\" != \"$MGMT\" ]; then echo \"This step runs in the management account. Select its profile (scs-mgmt) in the top bar, then run this again.\"; fi\nif [ \"$ME\" = \"$MGMT\" ]; then\necho \"RootFeatures=$(aws iam list-organizations-features --query 'EnabledFeatures' --output text | tr '\\t' '\\n' | sort | tr '\\n' ' ')\"\nfi",
+            "expectContains": "RootFeatures=RootCredentialsManagement RootSessions"
+          },
+          "hint": "Nothing is deleted here; the session uses the read-only IAMAuditRootUserCredentials task policy. The other task policies are IAMCreateRootUserPassword, IAMDeleteRootUserCredentials, S3UnlockBucketPolicy and SQSUnlockQueuePolicy. The management account's own root user is not covered: protect it with phishing-resistant MFA, no access keys, a group mailbox, and an alarm on any root sign-in. The step also adds one condition to the Lab 0.1 guardrail SCP so that it keeps blocking root sign-ins in the sandbox account but no longer blocks these root sessions. Teardown leaves the features and that condition in place, because that is the recommended state."
+        },
+        {
+          "id": "scs-6.5-step-5",
+          "title": "Deploy a Baseline Role to an OU with a Service-Managed Stack Set",
+          "explanation": "A stack set deploys one CloudFormation template to many accounts and Regions. With self-managed permissions you create an administration role and an execution role in every target account yourself. With service-managed permissions, CloudFormation uses the organization: you target OUs, it creates the roles it needs, and with automatic deployment on, an account that later joins the OU receives the stacks and an account that leaves loses them. Operation preferences control the rollout: how many accounts at once, and how many failures are tolerated before it stops. This step deploys a read-only audit role to the OU that holds your sandbox account, with no failures tolerated, then assumes that role.",
+          "consoleUrl": "https://console.aws.amazon.com/cloudformation/home#/stacksets",
+          "consoleLabel": "Open CloudFormation StackSets",
+          "commands": [
+            {
+              "label": "Create a service-managed stack set, deploy it to the sandbox account's OU and assume the role it created (management account profile)",
+              "command": "REGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region)}}\"; REGION=\"${REGION:-us-east-1}\"\nME=$(aws sts get-caller-identity --query Account --output text)\nMGMT=$(aws organizations describe-organization --query Organization.MasterAccountId --output text 2>/dev/null)\nORG=$(aws organizations describe-organization --query Organization.Id --output text 2>/dev/null)\nROOT_ID=$(aws organizations list-roots --query 'Roots[0].Id' --output text 2>/dev/null)\nSANDBOX=$(aws organizations list-accounts --query \"Accounts[?Name=='scs-c03-sandbox' && Status=='ACTIVE'].Id | [0]\" --output text 2>/dev/null)\nLABOU=$(aws organizations list-organizational-units-for-parent --parent-id \"$ROOT_ID\" --query \"OrganizationalUnits[?Name=='scs-c03-policy-lab'].Id | [0]\" --output text 2>/dev/null)\npolicy_id() { aws organizations list-policies --filter \"$2\" --query \"Policies[?Name=='$1'].Id | [0]\" --output text 2>/dev/null; }\nupsert_policy() {\n  PID=$(policy_id \"$1\" \"$2\")\n  if [ -z \"$PID\" ] || [ \"$PID\" = \"None\" ]; then\n    PID=$(aws organizations create-policy --name \"$1\" --type \"$2\" --description \"$4\" --content \"file://$3\" --query Policy.PolicySummary.Id --output text)\n  else\n    aws organizations update-policy --policy-id \"$PID\" --content \"file://$3\" >/dev/null\n  fi\n}\nif [ \"$ME\" != \"$MGMT\" ]; then echo \"This step runs in the management account. Select its profile (scs-mgmt) in the top bar, then run this again.\"; fi\nif [ \"$ME\" = \"$MGMT\" ]; then\nif [ -z \"$SANDBOX\" ] || [ \"$SANDBOX\" = \"None\" ]; then echo \"No active member account named scs-c03-sandbox was found (Lab 0.1 creates it).\"; else\n  aws cloudformation activate-organizations-access --region \"$REGION\" 2>/dev/null || true\n  TARGET_OU=$(aws organizations list-parents --child-id \"$SANDBOX\" --query 'Parents[0].Id' --output text)\n  cat > /tmp/scs-baseline.yaml <<'EOF'\nAWSTemplateFormatVersion: '2010-09-09'\nDescription: SCS-C03 lab baseline - a read-only audit role in every account of an OU\nParameters:\n  SecurityAccount:\n    Type: String\nResources:\n  AuditRole:\n    Type: AWS::IAM::Role\n    Properties:\n      RoleName: scs-c03-baseline-security-audit\n      MaxSessionDuration: 3600\n      ManagedPolicyArns:\n        - arn:aws:iam::aws:policy/SecurityAudit\n      AssumeRolePolicyDocument:\n        Version: '2012-10-17'\n        Statement:\n          - Effect: Allow\n            Principal:\n              AWS: !Sub arn:aws:iam::${SecurityAccount}:root\n            Action: sts:AssumeRole\n      Tags:\n        - Key: CostCenter\n          Value: security-ops\nEOF\n  if ! aws cloudformation describe-stack-set --region \"$REGION\" --stack-set-name scs-c03-security-baseline --call-as SELF >/dev/null 2>&1; then\n    aws cloudformation create-stack-set --region \"$REGION\" --stack-set-name scs-c03-security-baseline --description \"SCS-C03 lab baseline\" \\\n      --template-body file:///tmp/scs-baseline.yaml --parameters ParameterKey=SecurityAccount,ParameterValue=\"$ME\" \\\n      --permission-model SERVICE_MANAGED --auto-deployment Enabled=true,RetainStacksOnAccountRemoval=false \\\n      --capabilities CAPABILITY_NAMED_IAM --query StackSetId --output text\n  fi\n  OP=$(aws cloudformation create-stack-instances --region \"$REGION\" --stack-set-name scs-c03-security-baseline \\\n    --deployment-targets OrganizationalUnitIds=\"$TARGET_OU\" --regions \"$REGION\" \\\n    --operation-preferences FailureToleranceCount=0,MaxConcurrentCount=1 --query OperationId --output text)\n  for i in $(seq 1 30); do\n    ST=$(aws cloudformation describe-stack-set-operation --region \"$REGION\" --stack-set-name scs-c03-security-baseline --operation-id \"$OP\" --query StackSetOperation.Status --output text 2>/dev/null)\n    echo \"Deployment: ${ST:-not started}\"\n    case \"$ST\" in SUCCEEDED|FAILED|STOPPED) break;; esac\n    sleep 10\n  done\n  aws cloudformation list-stack-instances --region \"$REGION\" --stack-set-name scs-c03-security-baseline --query 'Summaries[].[Account,Region,StackInstanceStatus.DetailedStatus]' --output text\n  echo \"Using the deployed role from this account:\"\n  aws sts assume-role --role-arn \"arn:aws:iam::${SANDBOX}:role/scs-c03-baseline-security-audit\" --role-session-name scs-c03-audit --query AssumedRoleUser.Arn --output text\nfi\nfi"
+            }
+          ],
+          "verification": {
+            "description": "Confirm the stack set is service-managed with automatic deployment and its instance in the sandbox account succeeded",
+            "command": "REGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region)}}\"; REGION=\"${REGION:-us-east-1}\"\nME=$(aws sts get-caller-identity --query Account --output text)\nMGMT=$(aws organizations describe-organization --query Organization.MasterAccountId --output text 2>/dev/null)\nORG=$(aws organizations describe-organization --query Organization.Id --output text 2>/dev/null)\nROOT_ID=$(aws organizations list-roots --query 'Roots[0].Id' --output text 2>/dev/null)\nSANDBOX=$(aws organizations list-accounts --query \"Accounts[?Name=='scs-c03-sandbox' && Status=='ACTIVE'].Id | [0]\" --output text 2>/dev/null)\nLABOU=$(aws organizations list-organizational-units-for-parent --parent-id \"$ROOT_ID\" --query \"OrganizationalUnits[?Name=='scs-c03-policy-lab'].Id | [0]\" --output text 2>/dev/null)\npolicy_id() { aws organizations list-policies --filter \"$2\" --query \"Policies[?Name=='$1'].Id | [0]\" --output text 2>/dev/null; }\nupsert_policy() {\n  PID=$(policy_id \"$1\" \"$2\")\n  if [ -z \"$PID\" ] || [ \"$PID\" = \"None\" ]; then\n    PID=$(aws organizations create-policy --name \"$1\" --type \"$2\" --description \"$4\" --content \"file://$3\" --query Policy.PolicySummary.Id --output text)\n  else\n    aws organizations update-policy --policy-id \"$PID\" --content \"file://$3\" >/dev/null\n  fi\n}\nif [ \"$ME\" != \"$MGMT\" ]; then echo \"This step runs in the management account. Select its profile (scs-mgmt) in the top bar, then run this again.\"; fi\nif [ \"$ME\" = \"$MGMT\" ]; then\nN=$(aws cloudformation list-stack-instances --region \"$REGION\" --stack-set-name scs-c03-security-baseline --query \"length(Summaries[?Account=='$SANDBOX' && StackInstanceStatus.DetailedStatus=='SUCCEEDED'])\" --output text)\nM=$(aws cloudformation describe-stack-set --region \"$REGION\" --stack-set-name scs-c03-security-baseline --query '[StackSet.PermissionModel,StackSet.AutoDeployment.Enabled]' --output text | tr '\\t' ' ')\necho \"Model=[$M] SandboxInstances=$N\"\nfi",
+            "expectContains": "Model=[SERVICE_MANAGED True] SandboxInstances=1"
+          },
+          "hint": "Service-managed stack sets never deploy to the management account itself. If the last line fails with AccessDenied, you are signed in as the root user, which cannot assume roles; the deployment itself still succeeded. In a real organization, register a delegated administrator for StackSets and run them from there, and check templates with cfn-lint and CloudFormation Guard in the pipeline before they reach a stack set."
+        }
+      ],
+      "teardownCommands": [
+        {
+          "label": "Delete the organization analyzer (sandbox profile; run this one first)",
+          "command": "ARN=$(aws accessanalyzer list-analyzers --type ORGANIZATION --query \"analyzers[?name=='scs-c03-org-external-access'].arn | [0]\" --output text 2>/dev/null)\nif [ -n \"$ARN\" ] && [ \"$ARN\" != \"None\" ]; then aws accessanalyzer delete-analyzer --analyzer-name scs-c03-org-external-access; fi"
+        },
+        {
+          "label": "Delete the stack set, the delegation, the five lab policies and the lab OUs (management account profile)",
+          "command": "REGION=\"${AWS_REGION:-${AWS_DEFAULT_REGION:-$(aws configure get region)}}\"; REGION=\"${REGION:-us-east-1}\"\nME=$(aws sts get-caller-identity --query Account --output text)\nMGMT=$(aws organizations describe-organization --query Organization.MasterAccountId --output text 2>/dev/null)\nORG=$(aws organizations describe-organization --query Organization.Id --output text 2>/dev/null)\nROOT_ID=$(aws organizations list-roots --query 'Roots[0].Id' --output text 2>/dev/null)\nSANDBOX=$(aws organizations list-accounts --query \"Accounts[?Name=='scs-c03-sandbox' && Status=='ACTIVE'].Id | [0]\" --output text 2>/dev/null)\nLABOU=$(aws organizations list-organizational-units-for-parent --parent-id \"$ROOT_ID\" --query \"OrganizationalUnits[?Name=='scs-c03-policy-lab'].Id | [0]\" --output text 2>/dev/null)\npolicy_id() { aws organizations list-policies --filter \"$2\" --query \"Policies[?Name=='$1'].Id | [0]\" --output text 2>/dev/null; }\nupsert_policy() {\n  PID=$(policy_id \"$1\" \"$2\")\n  if [ -z \"$PID\" ] || [ \"$PID\" = \"None\" ]; then\n    PID=$(aws organizations create-policy --name \"$1\" --type \"$2\" --description \"$4\" --content \"file://$3\" --query Policy.PolicySummary.Id --output text)\n  else\n    aws organizations update-policy --policy-id \"$PID\" --content \"file://$3\" >/dev/null\n  fi\n}\nif [ \"$ME\" != \"$MGMT\" ]; then echo \"This step runs in the management account. Select its profile (scs-mgmt) in the top bar, then run this again.\"; fi\nif [ \"$ME\" = \"$MGMT\" ]; then\nif aws cloudformation describe-stack-set --region \"$REGION\" --stack-set-name scs-c03-security-baseline >/dev/null 2>&1; then\n  TARGET_OU=$(aws organizations list-parents --child-id \"$SANDBOX\" --query 'Parents[0].Id' --output text)\n  OP=$(aws cloudformation delete-stack-instances --region \"$REGION\" --stack-set-name scs-c03-security-baseline --deployment-targets OrganizationalUnitIds=\"$TARGET_OU\" --regions \"$REGION\" --no-retain-stacks --query OperationId --output text 2>/dev/null)\n  for i in $(seq 1 30); do\n    ST=$(aws cloudformation describe-stack-set-operation --region \"$REGION\" --stack-set-name scs-c03-security-baseline --operation-id \"$OP\" --query StackSetOperation.Status --output text 2>/dev/null)\n    case \"$ST\" in SUCCEEDED|FAILED|STOPPED|\"\") break;; esac\n    sleep 10\n  done\n  aws cloudformation delete-stack-set --region \"$REGION\" --stack-set-name scs-c03-security-baseline || echo \"Stack set not deleted yet; run this teardown again in a minute.\"\nfi\naws organizations deregister-delegated-administrator --account-id \"$SANDBOX\" --service-principal access-analyzer.amazonaws.com 2>/dev/null || true\naws organizations disable-aws-service-access --service-principal access-analyzer.amazonaws.com 2>/dev/null || true\nfor PAIR in scs-c03-protect-security-services:SERVICE_CONTROL_POLICY scs-c03-rcp-org-perimeter:RESOURCE_CONTROL_POLICY scs-c03-ai-opt-out:AISERVICES_OPT_OUT_POLICY scs-c03-tag-costcenter:TAG_POLICY scs-c03-ec2-no-public-sharing:DECLARATIVE_POLICY_EC2; do\n  PID=$(policy_id \"${PAIR%%:*}\" \"${PAIR##*:}\")\n  if [ -n \"$PID\" ] && [ \"$PID\" != \"None\" ]; then\n    for TGT in $(aws organizations list-targets-for-policy --policy-id \"$PID\" --query 'Targets[].TargetId' --output text); do\n      aws organizations detach-policy --policy-id \"$PID\" --target-id \"$TGT\" || true\n    done\n    aws organizations delete-policy --policy-id \"$PID\" || true\n  fi\ndone\nif [ -n \"$LABOU\" ] && [ \"$LABOU\" != \"None\" ]; then\n  for CH in $(aws organizations list-organizational-units-for-parent --parent-id \"$LABOU\" --query 'OrganizationalUnits[].Id' --output text); do\n    aws organizations delete-organizational-unit --organizational-unit-id \"$CH\" || true\n  done\n  aws organizations delete-organizational-unit --organizational-unit-id \"$LABOU\" || true\nfi\nrm -f /tmp/scs-guardrail-rootsession.json /tmp/scs-scp-protect.json /tmp/scs-rcp.json /tmp/scs-ai-optout.json /tmp/scs-tag-policy.json /tmp/scs-declarative.json /tmp/scs-baseline.yaml\nfi"
+        }
+      ],
+      "teardownNote": "Two teardown commands, two accounts: delete the analyzer with the sandbox profile first, then run the second with the management profile. Centralized root access and the enabled policy types are left on. Your Lab 0.1 guardrail, Sandbox OU and account are not touched."
     }
   ],
   "decisionPractice": {
@@ -7814,6 +8031,1018 @@
       ],
       "correctIndex": 0,
       "takeaway": "Use the AWS Well-Architected Tool (Security Pillar + specialized lenses) to systematically review workloads, record milestones, and remediate High-Risk Issues."
+    },
+    {
+      "id": "scs-drill-6.1.1-ou-design",
+      "domainId": "scs-domain-6",
+      "labId": "scs-lab-6.5-organization-policies-delegation",
+      "labNumber": "6.5",
+      "topic": "Skill 6.1.1 — Grouping Accounts into OUs",
+      "isDiagnosticTrap": true,
+      "prompt": "A company is moving 60 accounts into AWS Organizations. One proposal mirrors the company's reporting lines, with an OU per department. What should the security engineer recommend instead, and why?",
+      "options": [
+        {
+          "label": "OUs by function and control needs, such as Security, Infrastructure, Workloads with Prod and Non-prod below it, and Sandbox.",
+          "explanation": "Correct. OUs exist to apply policies. Accounts that need the same guardrails belong together, and reorganisations of the company then do not force accounts to move."
+        },
+        {
+          "label": "One OU per department, because billing follows departments.",
+          "explanation": "Cost reporting is done with tags and cost categories; an OU tree built on the org chart puts accounts with different control needs under the same policies."
+        },
+        {
+          "label": "No OUs; attach every policy directly to accounts.",
+          "explanation": "That does not scale and new accounts start with no guardrails."
+        },
+        {
+          "label": "One OU per Region.",
+          "explanation": "Accounts are not Regional, and Region limits are set with a condition in a policy."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Design OUs around **which controls apply**, not the org chart: Security, Infrastructure, Workloads (Prod / Non-prod), Sandbox."
+    },
+    {
+      "id": "scs-drill-6.1.1-org-trail-protection",
+      "domainId": "scs-domain-6",
+      "topic": "Skill 6.1.1 — A Member Account Turned Off Its Trail",
+      "isDiagnosticTrap": true,
+      "prompt": "An organization trail delivers to a bucket in the log archive account. An administrator in a member account wants to stop it for their account to save money. What is the outcome, and what should still be in place?",
+      "options": [
+        {
+          "label": "They can stop it for their own account; an SCP is the only protection.",
+          "explanation": "Organization trails cannot be modified from member accounts at all."
+        },
+        {
+          "label": "They cannot: member accounts can see an organization trail but not stop, change or delete it. An SCP should still deny CloudTrail changes for trails created in member accounts.",
+          "explanation": "Correct. The organization trail is owned by the management account or the delegated administrator. Local trails are a separate matter and need the SCP."
+        },
+        {
+          "label": "They can delete it, and it is recreated within 24 hours.",
+          "explanation": "There is no such recreation, and deletion is not possible from a member account."
+        },
+        {
+          "label": "They can stop it only if they also own the destination bucket.",
+          "explanation": "Bucket ownership has no bearing on who controls the trail."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "**Organization trail** = created once, applied to every account, **not changeable by members**. Add an SCP for anything created locally."
+    },
+    {
+      "id": "scs-drill-6.1.1-move-account-effect",
+      "domainId": "scs-domain-6",
+      "labId": "scs-lab-6.5-organization-policies-delegation",
+      "labNumber": "6.5",
+      "topic": "Skill 6.1.1 — An Account Moves Between OUs",
+      "isDiagnosticTrap": true,
+      "prompt": "An account is moved from the Sandbox OU to the Prod OU. Prod has an SCP that denies creating internet gateways. A role in the account has AdministratorAccess. What happens to that role's permissions?",
+      "options": [
+        {
+          "label": "Nothing changes until the role's sessions expire.",
+          "explanation": "SCPs are evaluated on every request, not captured at sign-in."
+        },
+        {
+          "label": "The role keeps full access because AdministratorAccess was attached before the move.",
+          "explanation": "IAM policies grant within the SCP limit; they cannot exceed it."
+        },
+        {
+          "label": "The Prod OU's SCPs apply at once, so the role can no longer create internet gateways; Sandbox-only SCPs stop applying.",
+          "explanation": "Correct. An account is governed by the policies on its current path to the root. Moving it changes that path immediately, whatever the IAM policies say."
+        },
+        {
+          "label": "The account keeps both sets of SCPs for 24 hours.",
+          "explanation": "There is no transition period."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Moving an account **swaps its inherited policies immediately**. Check what the destination OU denies before moving a running workload."
+    },
+    {
+      "id": "scs-drill-6.1.2-preventive-detective-proactive",
+      "domainId": "scs-domain-6",
+      "topic": "Skill 6.1.2 — Three Kinds of Control Tower Control",
+      "isDiagnosticTrap": true,
+      "prompt": "A team wants (1) nobody to be able to change the log archive bucket policy, (2) to be told when an EBS volume is unencrypted, and (3) CloudFormation deployments that would create a public RDS instance to be refused before anything is created. Which control types map to these?",
+      "options": [
+        {
+          "label": "Detective, preventive and proactive.",
+          "explanation": "The first requirement must block an action, which a Config rule cannot do."
+        },
+        {
+          "label": "All three are preventive SCPs.",
+          "explanation": "An SCP cannot report on existing volumes or inspect a template's properties."
+        },
+        {
+          "label": "Preventive, proactive and detective.",
+          "explanation": "Reporting on existing volumes is detective; refusing a template before provisioning is proactive."
+        },
+        {
+          "label": "Preventive (an SCP), detective (a Config rule) and proactive (a CloudFormation hook).",
+          "explanation": "Correct. Preventive controls block actions, detective controls report on what exists, proactive controls check resources before CloudFormation provisions them."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "Control Tower: **preventive = SCP/RCP**, **detective = Config rule**, **proactive = CloudFormation hook**. Guidance levels: mandatory, strongly recommended, elective."
+    },
+    {
+      "id": "scs-drill-6.1.2-drift",
+      "domainId": "scs-domain-6",
+      "topic": "Skill 6.1.2 — Someone Edited a Control Tower SCP",
+      "isDiagnosticTrap": true,
+      "prompt": "An administrator in the management account edited an SCP that Control Tower created, to allow an exception. Control Tower now reports drift. What is the correct way to resolve it and to handle the exception?",
+      "options": [
+        {
+          "label": "Repair the landing zone (reset or update it) so Control Tower restores its SCP, and implement the exception with a separate custom SCP or a different OU.",
+          "explanation": "Correct. Resources that Control Tower manages must be changed only through Control Tower. Custom needs go in your own policies."
+        },
+        {
+          "label": "Leave the edit in place and suppress the drift notification.",
+          "explanation": "Drift can stop Control Tower from operating on the OU and hides a weakened guardrail."
+        },
+        {
+          "label": "Delete the SCP so Control Tower creates a new one automatically.",
+          "explanation": "Deleting it is further drift, not a repair."
+        },
+        {
+          "label": "Import the SCP into a CloudFormation stack and manage it there.",
+          "explanation": "Control Tower's policies should not be taken over by another tool; that guarantees drift."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Never hand-edit **Control Tower-managed** SCPs, roles or Config rules. **Repair** drift from Control Tower; put exceptions in **your own** policies."
+    },
+    {
+      "id": "scs-drill-6.1.2-enroll-existing",
+      "domainId": "scs-domain-6",
+      "topic": "Skill 6.1.2 — Enrolling an Account That Already Uses Config",
+      "isDiagnosticTrap": true,
+      "prompt": "An existing account with its own AWS Config recorder and delivery channel must be enrolled in Control Tower. Enrollment fails. What is the usual cause and fix?",
+      "options": [
+        {
+          "label": "The account has IAM users; delete them first.",
+          "explanation": "IAM users do not block enrollment."
+        },
+        {
+          "label": "Control Tower needs to create the Config recorder itself; remove the existing recorder and delivery channel in the governed Regions (or follow the documented procedure for existing Config), then enroll.",
+          "explanation": "Correct. A pre-existing recorder conflicts with the one Control Tower deploys through its stack sets."
+        },
+        {
+          "label": "The account must be closed and recreated with Account Factory.",
+          "explanation": "Existing accounts can be enrolled."
+        },
+        {
+          "label": "The account's root user must have its MFA removed.",
+          "explanation": "Root MFA has nothing to do with enrollment."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Enrollment prerequisites: the **AWSControlTowerExecution** role and **no conflicting Config recorder** in governed Regions."
+    },
+    {
+      "id": "scs-drill-6.1.3-allow-list-inheritance",
+      "domainId": "scs-domain-6",
+      "labId": "scs-lab-6.5-organization-policies-delegation",
+      "labNumber": "6.5",
+      "topic": "Skill 6.1.3 — An Allow-List SCP That Blocks Everything",
+      "isDiagnosticTrap": true,
+      "prompt": "To restrict a Sandbox OU to three services, an engineer detaches FullAWSAccess from the OU and attaches an SCP allowing only those services. The accounts in a child OU, which still has only FullAWSAccess attached, can use the three services. Later the engineer also replaces FullAWSAccess at the root with an SCP that allows only S3. What can the sandbox accounts now use?",
+      "options": [
+        {
+          "label": "The three services, because the nearest policy wins.",
+          "explanation": "SCPs do not override each other; every level must allow the action."
+        },
+        {
+          "label": "Everything, because the child OU has FullAWSAccess.",
+          "explanation": "FullAWSAccess at one level cannot widen what a level above has narrowed."
+        },
+        {
+          "label": "Only S3, and only if S3 is one of the three services allowed at the OU.",
+          "explanation": "Correct. With allow lists an action must be allowed at every level from the root down. The effective permission is the intersection."
+        },
+        {
+          "label": "Nothing at all, because allow-list SCPs conflict.",
+          "explanation": "They do not conflict; they intersect."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "SCP allow lists **intersect down the tree**: an action needs an Allow at **every** level. Deny lists are simpler: one Deny anywhere wins."
+    },
+    {
+      "id": "scs-drill-6.1.3-rcp-vs-scp",
+      "domainId": "scs-domain-6",
+      "labId": "scs-lab-6.5-organization-policies-delegation",
+      "labNumber": "6.5",
+      "topic": "Skill 6.1.3 — Outside Principals Reading Buckets",
+      "isDiagnosticTrap": true,
+      "prompt": "A security team must guarantee that no S3 bucket in the organization can be accessed by a principal outside the organization, even if an account's administrator writes a bucket policy that allows it. Which control does this?",
+      "options": [
+        {
+          "label": "An SCP that denies s3:GetObject unless aws:PrincipalOrgID matches.",
+          "explanation": "SCPs govern the organization's own principals. The outside principal is not subject to them."
+        },
+        {
+          "label": "A tag policy requiring a DataClassification tag.",
+          "explanation": "Tag policies standardise tags; they do not control access."
+        },
+        {
+          "label": "S3 Block Public Access at the organization level.",
+          "explanation": "That stops public access, not access granted to a specific outside account."
+        },
+        {
+          "label": "A resource control policy that denies S3 actions unless aws:PrincipalOrgID is the organization, with an exemption for AWS services.",
+          "explanation": "Correct. RCPs cap what can be done to resources regardless of who asks, so they reach external principals, which SCPs cannot."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "**SCP** = limits *your principals*. **RCP** = limits access to *your resources*, including by outsiders. Together they form a data perimeter."
+    },
+    {
+      "id": "scs-drill-6.1.3-declarative-vs-scp",
+      "domainId": "scs-domain-6",
+      "labId": "scs-lab-6.5-organization-policies-delegation",
+      "labNumber": "6.5",
+      "topic": "Skill 6.1.3 — Keeping a Setting in Place as APIs Change",
+      "isDiagnosticTrap": true,
+      "prompt": "A company wants public sharing of AMIs blocked in every account and Region. An SCP denying the relevant API was bypassed when AWS added a new API for the same setting. Which mechanism avoids that problem?",
+      "options": [
+        {
+          "label": "A declarative policy for EC2 that sets image block public access.",
+          "explanation": "Correct. A declarative policy states the desired configuration and the service enforces it, whatever API is used and including APIs added later."
+        },
+        {
+          "label": "A longer SCP listing every related action with a wildcard.",
+          "explanation": "It still depends on action names and has to be maintained."
+        },
+        {
+          "label": "A Config rule with automatic remediation.",
+          "explanation": "Detective: the AMI is public until the remediation runs."
+        },
+        {
+          "label": "An AI services opt-out policy.",
+          "explanation": "Unrelated; that governs use of content by AI services."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "**Declarative policy** = the service holds a configuration in place. **SCP** = denies named API actions. Prefer declarative where the setting is supported."
+    },
+    {
+      "id": "scs-drill-6.1.4-delegated-admin-choice",
+      "domainId": "scs-domain-6",
+      "labId": "scs-lab-6.5-organization-policies-delegation",
+      "labNumber": "6.5",
+      "topic": "Skill 6.1.4 — Where to Run GuardDuty for the Organization",
+      "isDiagnosticTrap": true,
+      "prompt": "A company runs GuardDuty for 80 accounts from the management account. An audit recommends a change. What is it?",
+      "options": [
+        {
+          "label": "Create a separate GuardDuty administrator in each OU.",
+          "explanation": "GuardDuty has one delegated administrator per organization in each Region."
+        },
+        {
+          "label": "Register a dedicated security tooling account as the GuardDuty delegated administrator and manage members and auto-enable from there.",
+          "explanation": "Correct. The management account is not limited by SCPs and should hold as few workloads and people as possible."
+        },
+        {
+          "label": "Keep it in the management account but attach an SCP to restrict the security team.",
+          "explanation": "SCPs do not apply to the management account."
+        },
+        {
+          "label": "Have every account run GuardDuty standalone and forward findings by email.",
+          "explanation": "No central view, no automatic coverage of new accounts."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Security services → **delegated administrator in a security account**, with **auto-enable** for new accounts. Keep people out of the management account."
+    },
+    {
+      "id": "scs-drill-6.1.5-root-tasks",
+      "domainId": "scs-domain-6",
+      "labId": "scs-lab-6.5-organization-policies-delegation",
+      "labNumber": "6.5",
+      "topic": "Skill 6.1.5 — A Bucket Policy That Locked Everyone Out",
+      "isDiagnosticTrap": true,
+      "prompt": "A member account's bucket policy denies all principals, including its administrators. The organization has centralized root access enabled and member accounts have no root credentials. How is access restored?",
+      "options": [
+        {
+          "label": "Recover the member account's root password by email and sign in.",
+          "explanation": "With central management, recovery is disabled for member accounts, and it is not needed."
+        },
+        {
+          "label": "Attach AdministratorAccess to a role in the member account.",
+          "explanation": "An explicit Deny in the bucket policy still applies to every role."
+        },
+        {
+          "label": "From the management or delegated administrator account, start a root session on the member account with the S3UnlockBucketPolicy task policy and delete the bucket policy.",
+          "explanation": "Correct. sts:AssumeRoot gives a short session limited to that one task. No root password is needed."
+        },
+        {
+          "label": "Detach all SCPs from the account.",
+          "explanation": "SCPs are not the cause; the bucket policy is."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Root-only tasks without root credentials: **sts:AssumeRoot** + a task policy (**S3UnlockBucketPolicy**, SQSUnlockQueuePolicy, IAMDeleteRootUserCredentials...)."
+    },
+    {
+      "id": "scs-drill-6.1.5-break-glass",
+      "domainId": "scs-domain-6",
+      "topic": "Skill 6.1.5 — Designing Break-Glass Access",
+      "isDiagnosticTrap": true,
+      "prompt": "The identity provider behind IAM Identity Center is unavailable and nobody can sign in. Which preparation gives controlled emergency access?",
+      "options": [
+        {
+          "label": "Share the management account root password with the on-call team.",
+          "explanation": "Root is the last resort and shared knowledge of it is unaccountable."
+        },
+        {
+          "label": "Give every engineer a standing IAM user with AdministratorAccess.",
+          "explanation": "That is permanent privilege, not break-glass."
+        },
+        {
+          "label": "Rely on AWS Support to grant access.",
+          "explanation": "Support cannot sign you in to your accounts."
+        },
+        {
+          "label": "A small number of break-glass IAM users or roles in the relevant accounts, with hardware MFA, credentials split and stored offline, an alarm on any use, and a rehearsed procedure.",
+          "explanation": "Correct. Emergency access must not depend on the system that failed, must be hard to use casually, and must be loud when used."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "Break-glass = **independent of the IdP**, **MFA**, **sealed/split credentials**, **alarm on use**, **tested**. Root stays the very last resort."
+    },
+    {
+      "id": "scs-drill-6.2.1-stackset-permission-model",
+      "domainId": "scs-domain-6",
+      "labId": "scs-lab-6.5-organization-policies-delegation",
+      "labNumber": "6.5",
+      "topic": "Skill 6.2.1 — New Accounts Must Get the Baseline Automatically",
+      "isDiagnosticTrap": true,
+      "prompt": "A baseline of IAM roles and Config rules must exist in every account of the Workloads OU, including accounts created next month, without anyone running a deployment. Which approach?",
+      "options": [
+        {
+          "label": "A CloudFormation stack set with service-managed permissions targeting the OU, with automatic deployment enabled.",
+          "explanation": "Correct. Service-managed stack sets use Organizations for trust and deploy to accounts as they join the OU."
+        },
+        {
+          "label": "A stack set with self-managed permissions and a list of account IDs.",
+          "explanation": "New accounts need their execution role created and must be added to the list by hand."
+        },
+        {
+          "label": "A nested stack in the management account.",
+          "explanation": "Nested stacks deploy within one account and Region."
+        },
+        {
+          "label": "A Service Catalog product that account owners launch.",
+          "explanation": "That depends on each owner choosing to launch it."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "**Service-managed** stack set + **automatic deployment** = baseline follows OU membership. **Self-managed** = you create the admin and execution roles."
+    },
+    {
+      "id": "scs-drill-6.2.1-guard-vs-lint",
+      "domainId": "scs-domain-6",
+      "topic": "Skill 6.2.1 — Stopping a Non-Compliant Template in the Pipeline",
+      "isDiagnosticTrap": true,
+      "prompt": "A pipeline must reject any template in which an S3 bucket lacks encryption or a security group opens port 22 to the world, before deployment. Developers also want syntax and property errors caught. Which tools fit?",
+      "options": [
+        {
+          "label": "CloudFormation drift detection.",
+          "explanation": "Drift detection compares deployed stacks with their templates; it runs after deployment."
+        },
+        {
+          "label": "cfn-lint for template validity and CloudFormation Guard rules for the organization's policy checks.",
+          "explanation": "Correct. cfn-lint checks templates against the resource specification; Guard evaluates policy-as-code rules that you write against the template."
+        },
+        {
+          "label": "AWS Config rules.",
+          "explanation": "Config evaluates resources that already exist."
+        },
+        {
+          "label": "IAM Access Analyzer external access findings.",
+          "explanation": "Those report on deployed resource policies."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Before deployment: **cfn-lint** (is the template valid?) + **CloudFormation Guard** (does it meet our rules?). After: Config, drift detection."
+    },
+    {
+      "id": "scs-drill-6.2.1-stackset-failure-tolerance",
+      "domainId": "scs-domain-6",
+      "labId": "scs-lab-6.5-organization-policies-delegation",
+      "labNumber": "6.5",
+      "topic": "Skill 6.2.1 — A Rollout That Must Stop at the First Failure",
+      "isDiagnosticTrap": true,
+      "prompt": "A stack set updates a security role in 200 accounts. If the change fails in any account the rollout must stop so that the fleet is not left half-updated in unknown ways. Which setting achieves this?",
+      "options": [
+        {
+          "label": "Automatic deployment disabled.",
+          "explanation": "That controls what happens when accounts join or leave an OU."
+        },
+        {
+          "label": "Termination protection on the stack set.",
+          "explanation": "That prevents deletion, not a partial rollout."
+        },
+        {
+          "label": "Operation preferences with failure tolerance 0, and a low maximum concurrency.",
+          "explanation": "Correct. With a tolerance of zero the operation stops in a Region as soon as one account fails; low concurrency limits how many are in flight."
+        },
+        {
+          "label": "A stack policy denying updates.",
+          "explanation": "A stack policy protects resources inside a stack from update."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "StackSets **operation preferences**: *FailureToleranceCount/Percentage* and *MaxConcurrentCount/Percentage* decide how far a bad change spreads."
+    },
+    {
+      "id": "scs-drill-6.2.1-secrets-in-templates",
+      "domainId": "scs-domain-6",
+      "topic": "Skill 6.2.1 — A Database Password in a Template",
+      "isDiagnosticTrap": true,
+      "prompt": "A template takes the database master password as a parameter with NoEcho. A reviewer finds the value in the pipeline's parameter file in Git. What is the better design?",
+      "options": [
+        {
+          "label": "Keep NoEcho and encrypt the repository.",
+          "explanation": "NoEcho only masks the value in CloudFormation output; the value is still stored where the parameter came from."
+        },
+        {
+          "label": "Put the password in the template's Mappings section.",
+          "explanation": "That stores it in the template in plain text."
+        },
+        {
+          "label": "Base64-encode the password in the parameter file.",
+          "explanation": "Encoding is not encryption."
+        },
+        {
+          "label": "Have the template create the secret in Secrets Manager with a generated password, and reference it with a dynamic reference.",
+          "explanation": "Correct. The password is generated and stored by Secrets Manager and never appears in the template, parameters or repository."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "Secrets in IaC: **generate in Secrets Manager** and use **dynamic references** ({{resolve:secretsmanager:...}}). NoEcho is masking, not protection."
+    },
+    {
+      "id": "scs-drill-6.2.2-tag-policy-vs-scp",
+      "domainId": "scs-domain-6",
+      "labId": "scs-lab-6.4-security-iac-tags-ram",
+      "labNumber": "6.4",
+      "topic": "Skill 6.2.2 — Resources Created Without a CostCenter Tag",
+      "isDiagnosticTrap": true,
+      "prompt": "A tag policy defines the CostCenter key and its allowed values and is attached to the root. Developers are still creating EC2 instances with no CostCenter tag at all. Why, and what closes the gap?",
+      "options": [
+        {
+          "label": "A tag policy governs tags that are used; it does not require a tag to be present. Add an SCP or IAM condition that denies creation unless aws:RequestTag/CostCenter is supplied.",
+          "explanation": "Correct. Tag policies check the spelling and values of tags when they are applied. Requiring presence at creation is done with aws:RequestTag."
+        },
+        {
+          "label": "The tag policy was attached to the root instead of each account.",
+          "explanation": "Policies attached to the root are inherited by every account."
+        },
+        {
+          "label": "Tag policies take 24 hours to apply.",
+          "explanation": "They apply promptly; the behaviour described is by design."
+        },
+        {
+          "label": "EC2 does not support tag policies.",
+          "explanation": "EC2 resource types are supported."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "**Tag policy** = correct key case and values (optionally enforced). **Requiring a tag at creation** = Deny unless **aws:RequestTag/key** is present."
+    },
+    {
+      "id": "scs-drill-6.2.2-abac-scale",
+      "domainId": "scs-domain-6",
+      "labId": "scs-lab-6.4-security-iac-tags-ram",
+      "labNumber": "6.4",
+      "topic": "Skill 6.2.2 — One Policy for Forty Project Teams",
+      "isDiagnosticTrap": true,
+      "prompt": "Forty project teams each need access only to their own secrets and instances. Writing a policy per team is unmanageable. What scales?",
+      "options": [
+        {
+          "label": "Forty permission sets, one per team.",
+          "explanation": "That is the unmanageable design the question rules out."
+        },
+        {
+          "label": "One policy that allows actions when aws:ResourceTag/Project equals ${aws:PrincipalTag/Project}, with the Project attribute passed as a session tag from the identity provider.",
+          "explanation": "Correct. Attribute-based access control compares a tag on the caller with a tag on the resource, so a new team needs tags, not a new policy."
+        },
+        {
+          "label": "One policy listing every resource ARN.",
+          "explanation": "It must be edited whenever a resource is created."
+        },
+        {
+          "label": "A resource group per team attached to the policy.",
+          "explanation": "IAM policies cannot reference resource groups as a principal or condition."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "ABAC: **aws:PrincipalTag** = **aws:ResourceTag**. Then protect the tags themselves with **aws:TagKeys** / **aws:RequestTag** so users cannot retag their way in."
+    },
+    {
+      "id": "scs-drill-6.2.2-tag-automation",
+      "domainId": "scs-domain-6",
+      "topic": "Skill 6.2.2 — Tagging Resources with Their Creator",
+      "isDiagnosticTrap": true,
+      "prompt": "For investigations, every EC2 instance and volume must carry a tag naming the principal that created it, including resources launched by tools that do not set tags. Which design does this reliably?",
+      "options": [
+        {
+          "label": "A tag policy with a Creator key.",
+          "explanation": "A tag policy cannot know who the caller is or add a tag."
+        },
+        {
+          "label": "An SCP requiring aws:RequestTag/Creator.",
+          "explanation": "That forces callers to supply a value, which they could set to anything."
+        },
+        {
+          "label": "An EventBridge rule on the CloudTrail creation events that invokes a Lambda function to apply the creator tag from the event's userIdentity.",
+          "explanation": "Correct. The CloudTrail record contains who made the call, and the function tags the resource moments after creation whatever tool was used."
+        },
+        {
+          "label": "Cost allocation tags.",
+          "explanation": "aws:createdBy exists for billing, but it is not a resource tag usable for access decisions or investigations on the resource."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Auto-tagging = **CloudTrail event → EventBridge → Lambda → tag**. The identity comes from the event, not from the caller's own claim."
+    },
+    {
+      "id": "scs-drill-6.2.3-fms-prerequisites",
+      "domainId": "scs-domain-6",
+      "topic": "Skill 6.2.3 — Firewall Manager Policy Does Nothing",
+      "isDiagnosticTrap": true,
+      "prompt": "A security engineer creates a Firewall Manager WAF policy for all accounts, but no web ACLs appear in several member accounts. Which prerequisite is most likely missing there?",
+      "options": [
+        {
+          "label": "The accounts lack a Shield Advanced subscription.",
+          "explanation": "Only Shield Advanced policies need that."
+        },
+        {
+          "label": "The accounts have no CloudFront distributions.",
+          "explanation": "The policy can cover ALBs and API Gateway as well; missing distributions would not explain Regional resources."
+        },
+        {
+          "label": "GuardDuty is not enabled.",
+          "explanation": "Firewall Manager does not depend on GuardDuty."
+        },
+        {
+          "label": "AWS Config is not enabled in those accounts and Regions for the resource types the policy covers.",
+          "explanation": "Correct. Firewall Manager needs an organization with all features, a Firewall Manager administrator account, and AWS Config recording in every member account and Region in scope."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "Firewall Manager needs: **Organizations (all features)**, an **FMS administrator**, and **AWS Config enabled** in each member account/Region."
+    },
+    {
+      "id": "scs-drill-6.2.3-fms-security-group-policy",
+      "domainId": "scs-domain-6",
+      "topic": "Skill 6.2.3 — Overly Permissive Security Groups Across Accounts",
+      "isDiagnosticTrap": true,
+      "prompt": "A company wants to find, across all accounts, security groups that allow SSH from 0.0.0.0/0, review the results for two weeks, and then have them corrected automatically. Which approach?",
+      "options": [
+        {
+          "label": "A Firewall Manager content audit security group policy, first without automatic remediation, then with it enabled.",
+          "explanation": "Correct. Content audit policies check rules against what you allow or deny; remediation can be switched on once the findings have been reviewed."
+        },
+        {
+          "label": "A Firewall Manager common security group policy.",
+          "explanation": "That copies a baseline group to resources; it does not audit existing rules."
+        },
+        {
+          "label": "An SCP denying ec2:AuthorizeSecurityGroupIngress.",
+          "explanation": "That blocks all new ingress rules and does nothing about existing ones."
+        },
+        {
+          "label": "A Network Firewall policy.",
+          "explanation": "That inspects traffic; it does not audit security group rules."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "FMS security group policies: **common** (push a baseline group), **content audit** (check rules), **usage audit** (unused/redundant groups). Start in audit, then remediate."
+    },
+    {
+      "id": "scs-drill-6.2.3-central-source-choice",
+      "domainId": "scs-domain-6",
+      "topic": "Skill 6.2.3 — Which Service Enforces What, Centrally",
+      "isDiagnosticTrap": true,
+      "prompt": "An architecture review lists three needs: the same WAF rules on every public load balancer, the same Config rules in every account, and the same patch baseline on every instance. Which services are the central sources?",
+      "options": [
+        {
+          "label": "Firewall Manager for all three.",
+          "explanation": "Firewall Manager covers network and WAF protections, not Config rules or patching."
+        },
+        {
+          "label": "Firewall Manager, organization Config rules or conformance packs, and Systems Manager (Quick Setup or State Manager with a patch policy).",
+          "explanation": "Correct. Each need has an organization-aware service designed for it."
+        },
+        {
+          "label": "SCPs for all three.",
+          "explanation": "SCPs deny API actions; they cannot deploy rules or patches."
+        },
+        {
+          "label": "Security Hub for all three.",
+          "explanation": "Security Hub reports and can configure its own standards centrally; it does not deploy WAF rules or patches."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Central enforcement: **Firewall Manager** (WAF, Shield, SGs, Network Firewall, DNS Firewall), **org Config rules/conformance packs**, **Systems Manager** (patching, state)."
+    },
+    {
+      "id": "scs-drill-6.2.4-ram-vs-peering",
+      "domainId": "scs-domain-6",
+      "labId": "scs-lab-6.4-security-iac-tags-ram",
+      "labNumber": "6.4",
+      "topic": "Skill 6.2.4 — Many Accounts, One Set of Subnets",
+      "isDiagnosticTrap": true,
+      "prompt": "Thirty application accounts need to launch resources into centrally managed subnets so that the network team keeps control of routing and network ACLs. Which mechanism?",
+      "options": [
+        {
+          "label": "Create a VPC in each account and peer them all.",
+          "explanation": "Thirty VPCs and hundreds of peerings, with routing in every account."
+        },
+        {
+          "label": "Cross-account IAM roles into the network account.",
+          "explanation": "Then the application resources would live in the network account."
+        },
+        {
+          "label": "Share the subnets from the network account with AWS RAM to the OU (VPC sharing).",
+          "explanation": "Correct. Participants launch their own resources into the shared subnets and own those resources; the VPC, subnets, routes and ACLs stay with the owner."
+        },
+        {
+          "label": "PrivateLink endpoints for each application.",
+          "explanation": "That exposes services, it does not let accounts place resources in a subnet."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "**AWS RAM** shares resources (subnets, transit gateways, Resolver rules, Private CA...) with accounts, OUs or the organization. Participants own what they launch."
+    },
+    {
+      "id": "scs-drill-6.2.4-ram-external-principals",
+      "domainId": "scs-domain-6",
+      "labId": "scs-lab-6.4-security-iac-tags-ram",
+      "labNumber": "6.4",
+      "topic": "Skill 6.2.4 — A Share That Left the Organization",
+      "isDiagnosticTrap": true,
+      "prompt": "A transit gateway was shared through RAM with an account that is not in the organization. Policy says shares must stay inside. Which two settings would have prevented it?",
+      "options": [
+        {
+          "label": "Encrypt the transit gateway with a customer managed key.",
+          "explanation": "Transit gateways are not encrypted with KMS keys, and encryption does not control sharing."
+        },
+        {
+          "label": "Enable S3 Block Public Access for the account.",
+          "explanation": "Unrelated to RAM shares."
+        },
+        {
+          "label": "Require MFA for the network administrators.",
+          "explanation": "MFA authenticates the person; it does not restrict who the share is made with."
+        },
+        {
+          "label": "Enable RAM sharing with AWS Organizations and create shares with external principals disallowed; back it with an SCP that denies sharing when ram:RequestedAllowsExternalPrincipals is true.",
+          "explanation": "Correct. The share-level setting stops outside principals on that share, and the SCP stops anyone creating a share that permits them."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "Keep shares inside: **enable sharing with Organizations**, **allowExternalPrincipals = false**, and an SCP on **ram:RequestedAllowsExternalPrincipals**."
+    },
+    {
+      "id": "scs-drill-6.2.4-service-catalog-launch-constraint",
+      "domainId": "scs-domain-6",
+      "topic": "Skill 6.2.4 — Developers Launch Products They Could Not Build",
+      "isDiagnosticTrap": true,
+      "prompt": "Developers have no permission to create RDS instances or IAM roles, yet must be able to provision an approved, hardened database product themselves. How does Service Catalog allow this?",
+      "options": [
+        {
+          "label": "A launch constraint on the product names an IAM role that Service Catalog assumes to provision the resources; developers only need permission to use the portfolio.",
+          "explanation": "Correct. The launch role holds the provisioning permissions, so end users never do."
+        },
+        {
+          "label": "A template constraint grants developers temporary RDS permissions.",
+          "explanation": "Template constraints restrict parameter values; they grant nothing."
+        },
+        {
+          "label": "Developers are added to the portfolio's administrators.",
+          "explanation": "That would let them change the products."
+        },
+        {
+          "label": "The product is shared with RAM.",
+          "explanation": "Portfolios are shared through Service Catalog's own sharing, and sharing does not grant provisioning permissions."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Service Catalog: **launch constraint** = role used to provision. **Template constraint** = allowed parameter values. **TagOptions** = enforced tags."
+    },
+    {
+      "id": "scs-drill-6.2.4-cross-account-kms",
+      "domainId": "scs-domain-6",
+      "topic": "Skill 6.2.4 — Sharing an Encrypted Snapshot",
+      "isDiagnosticTrap": true,
+      "prompt": "An encrypted RDS snapshot must be shared with another account in the organization. The share succeeds but the other account cannot restore from it. The snapshot uses the AWS managed key aws/rds. What is the fix?",
+      "options": [
+        {
+          "label": "Add the other account to the aws/rds key policy.",
+          "explanation": "The policy of an AWS managed key cannot be edited."
+        },
+        {
+          "label": "Copy the snapshot using a customer managed key whose key policy allows the other account, then share that copy.",
+          "explanation": "Correct. AWS managed keys cannot be shared. The target account needs permission on a customer managed key to decrypt."
+        },
+        {
+          "label": "Share the snapshot publicly.",
+          "explanation": "Encrypted snapshots cannot be made public, and that would breach policy."
+        },
+        {
+          "label": "Disable encryption on the snapshot.",
+          "explanation": "Encryption cannot be removed from a snapshot."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Cross-account sharing of encrypted resources needs a **customer managed key** with the other account in its **key policy** (plus IAM in that account)."
+    },
+    {
+      "id": "scs-drill-6.3.1-rule-trigger-type",
+      "domainId": "scs-domain-6",
+      "labId": "scs-lab-6.2-config-conformance-pack",
+      "labNumber": "6.2",
+      "topic": "Skill 6.3.1 — A Rule That Must Catch Changes Immediately",
+      "isDiagnosticTrap": true,
+      "prompt": "A custom Config rule checks that security groups do not allow 0.0.0.0/0 on port 3389. It runs every 24 hours, and a group was open for most of a day before it was reported. What should change?",
+      "options": [
+        {
+          "label": "Shorten the periodic frequency to one hour.",
+          "explanation": "One hour is the minimum and is still far slower than a change trigger."
+        },
+        {
+          "label": "Turn the rule into a conformance pack.",
+          "explanation": "A pack is a container for rules; it does not change how one is triggered."
+        },
+        {
+          "label": "Make it a configuration-change-triggered rule scoped to AWS::EC2::SecurityGroup.",
+          "explanation": "Correct. Change-triggered rules evaluate when Config records a change to a resource in scope, typically within minutes."
+        },
+        {
+          "label": "Enable Config in more Regions.",
+          "explanation": "The delay comes from the trigger type, not coverage."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Config rules: **configuration change** trigger for resource settings, **periodic** for things without a change event (for example account-level checks)."
+    },
+    {
+      "id": "scs-drill-6.3.1-remediation-role",
+      "domainId": "scs-domain-6",
+      "labId": "scs-lab-6.2-config-conformance-pack",
+      "labNumber": "6.2",
+      "topic": "Skill 6.3.1 — Automatic Remediation Never Runs Successfully",
+      "isDiagnosticTrap": true,
+      "prompt": "A Config rule has an automatic remediation that runs an Automation runbook to enable bucket encryption. Every execution fails with AccessDenied. The rule itself evaluates correctly. Where is the problem?",
+      "options": [
+        {
+          "label": "The Config service-linked role lacks s3:PutEncryptionConfiguration.",
+          "explanation": "Config's role records and evaluates; it does not perform the remediation."
+        },
+        {
+          "label": "The rule must be periodic for remediation to work.",
+          "explanation": "Trigger type does not affect remediation permissions."
+        },
+        {
+          "label": "Automatic remediation is not supported for managed rules.",
+          "explanation": "It is supported for managed and custom rules."
+        },
+        {
+          "label": "The role passed as AutomationAssumeRole lacks the S3 permissions, or does not trust ssm.amazonaws.com.",
+          "explanation": "Correct. Remediation runs as the Automation role you specify, not as Config's service-linked role."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "Config remediation = **SSM Automation** running as **AutomationAssumeRole**: trust **ssm.amazonaws.com**, grant only what the fix needs."
+    },
+    {
+      "id": "scs-drill-6.3.1-org-aggregator",
+      "domainId": "scs-domain-6",
+      "labId": "scs-lab-6.2-config-conformance-pack",
+      "labNumber": "6.2",
+      "topic": "Skill 6.3.1 — Compliance Across 120 Accounts and 6 Regions",
+      "isDiagnosticTrap": true,
+      "prompt": "An auditor wants one query that shows which accounts have non-compliant resources for a given rule across the whole organization, without setting up authorizations account by account. What should be built?",
+      "options": [
+        {
+          "label": "A Config aggregator in the delegated administrator account that uses the organization as its source, for all Regions.",
+          "explanation": "Correct. An organization aggregator needs no per-account authorization and picks up new accounts; advanced queries then run across everything."
+        },
+        {
+          "label": "An aggregator with a list of 120 account IDs.",
+          "explanation": "That requires an authorization in every account and Region and upkeep as accounts change."
+        },
+        {
+          "label": "A conformance pack deployed to the organization.",
+          "explanation": "That deploys rules; it does not provide the single view."
+        },
+        {
+          "label": "A CloudTrail Lake event data store.",
+          "explanation": "That stores API activity, not compliance state."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "**Organization aggregator** in a delegated admin account = one read-only view of configuration and compliance. It **collects**; it does not deploy rules."
+    },
+    {
+      "id": "scs-drill-6.3.1-security-hub-central-config",
+      "domainId": "scs-domain-6",
+      "labId": "scs-lab-6.3-security-hub-cspm-standards",
+      "labNumber": "6.3",
+      "topic": "Skill 6.3.1 — The Same Standards in Every Account",
+      "isDiagnosticTrap": true,
+      "prompt": "Security Hub is enabled in 90 accounts, each with a different mix of standards and disabled controls. The security team wants one definition applied by OU, and one place to see everything across Regions. Which features?",
+      "options": [
+        {
+          "label": "An SCP that enables the standards.",
+          "explanation": "SCPs cannot turn features on."
+        },
+        {
+          "label": "Central configuration with configuration policies associated to OUs, from the delegated administrator, and a home Region with cross-Region aggregation.",
+          "explanation": "Correct. Configuration policies define which standards and controls are on; cross-Region aggregation brings findings to the home Region."
+        },
+        {
+          "label": "A custom insight.",
+          "explanation": "An insight groups findings; it does not configure accounts."
+        },
+        {
+          "label": "An EventBridge rule in each account.",
+          "explanation": "That routes findings; it does not standardise configuration."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Security Hub at scale: **delegated admin** + **central configuration policies** per OU + **cross-Region aggregation** to a home Region."
+    },
+    {
+      "id": "scs-drill-6.3.1-notification-routing",
+      "domainId": "scs-domain-6",
+      "labId": "scs-lab-6.3-security-hub-cspm-standards",
+      "labNumber": "6.3",
+      "topic": "Skill 6.3.1 — Alerts Go to the Wrong Team",
+      "isDiagnosticTrap": true,
+      "prompt": "Every compliance finding goes to one mailbox and is ignored. Findings should reach the team that owns the resource, and only for high and critical severity. How should this be designed?",
+      "options": [
+        {
+          "label": "One SNS topic with every team subscribed.",
+          "explanation": "Everyone receives everything, which is the current problem."
+        },
+        {
+          "label": "A CloudWatch dashboard per team.",
+          "explanation": "A dashboard has to be looked at; it notifies nobody."
+        },
+        {
+          "label": "EventBridge rules on Security Hub findings that filter on severity and on the resource's team tag or account, each with that team's target.",
+          "explanation": "Correct. Event patterns can match severity labels, account IDs and resource tags, so routing is declarative and each team gets only its own serious findings."
+        },
+        {
+          "label": "Suppress all findings below critical.",
+          "explanation": "Suppression hides findings from review and does nothing to route the rest."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Route by **severity + owner** with EventBridge patterns. Fewer, relevant alerts get acted on; one firehose mailbox does not."
+    },
+    {
+      "id": "scs-drill-6.3.2-audit-manager-evidence",
+      "domainId": "scs-domain-6",
+      "topic": "Skill 6.3.2 — Evidence for a PCI DSS Audit",
+      "isDiagnosticTrap": true,
+      "prompt": "A company must give its assessor evidence, collected continuously over the audit period, that controls were in place across its accounts. Which service and setup?",
+      "options": [
+        {
+          "label": "AWS Artifact reports.",
+          "explanation": "Artifact provides AWS's own attestation that its infrastructure is compliant; it holds no evidence about your configuration."
+        },
+        {
+          "label": "A Well-Architected review.",
+          "explanation": "That records design judgement, not audit evidence."
+        },
+        {
+          "label": "Trusted Advisor exports.",
+          "explanation": "A point-in-time list of checks, not mapped to a framework."
+        },
+        {
+          "label": "An AWS Audit Manager assessment using the PCI DSS framework, scoped to the accounts, with evidence collected automatically from Config, Security Hub and CloudTrail and an assessment report generated at the end.",
+          "explanation": "Correct. Audit Manager maps evidence to the framework's controls day by day and produces a report whose integrity can be checked."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "**Audit Manager** = *your* evidence, mapped to a framework, collected continuously. **Artifact** = *AWS's* reports and agreements."
+    },
+    {
+      "id": "scs-drill-6.3.2-artifact-use",
+      "domainId": "scs-domain-6",
+      "topic": "Skill 6.3.2 — The Auditor Asks About the Data Centers",
+      "isDiagnosticTrap": true,
+      "prompt": "During an ISO 27001 audit, the auditor asks for proof that physical security of the data centers is controlled. The company runs entirely on AWS. What does the security engineer provide?",
+      "options": [
+        {
+          "label": "AWS's ISO 27001 certificate and SOC reports, downloaded from AWS Artifact.",
+          "explanation": "Correct. Physical controls are AWS's side of the shared responsibility model and are evidenced by AWS's third-party audit reports."
+        },
+        {
+          "label": "An Audit Manager assessment report.",
+          "explanation": "That covers the customer's controls."
+        },
+        {
+          "label": "CloudTrail logs of data center access.",
+          "explanation": "CloudTrail records API activity in your accounts, not physical access."
+        },
+        {
+          "label": "A request to tour the data center.",
+          "explanation": "AWS does not offer customer tours; the audit reports are the evidence."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Controls AWS operates (physical, hypervisor, facilities) → **AWS Artifact** reports. Controls you operate → your own evidence."
+    },
+    {
+      "id": "scs-drill-6.3.2-audit-separation",
+      "domainId": "scs-domain-6",
+      "topic": "Skill 6.3.2 — Who May Change the Evidence",
+      "isDiagnosticTrap": true,
+      "prompt": "Operations engineers administer the workload accounts. Auditors need assurance that those engineers cannot alter or delete the evidence. Which design supports that?",
+      "options": [
+        {
+          "label": "Store evidence in each workload account with versioning.",
+          "explanation": "The operators administer those accounts and can remove versions."
+        },
+        {
+          "label": "Run Audit Manager from a delegated administrator in a separate audit account, store reports in a bucket there with Object Lock, and give the audit team their own roles.",
+          "explanation": "Correct. Evidence lives outside the accounts being audited, is immutable, and is managed by different people."
+        },
+        {
+          "label": "Give auditors AdministratorAccess to the workload accounts.",
+          "explanation": "That breaks separation of duties in the other direction."
+        },
+        {
+          "label": "Email reports to the auditors weekly.",
+          "explanation": "No integrity guarantee and no continuous record."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Evidence integrity = **separate account**, **different people**, **immutable storage** (Object Lock), and the report's integrity check."
+    },
+    {
+      "id": "scs-drill-6.3.3-wa-vs-automated",
+      "domainId": "scs-domain-6",
+      "labId": "scs-lab-6.3-security-hub-cspm-standards",
+      "labNumber": "6.3",
+      "topic": "Skill 6.3.3 — What the Well-Architected Tool Does Not Do",
+      "isDiagnosticTrap": true,
+      "prompt": "A manager believes a completed Well-Architected review proves that the deployed resources are configured securely. What is the accurate statement?",
+      "options": [
+        {
+          "label": "The tool scans all resources in the workload's Regions.",
+          "explanation": "It does not inspect resources."
+        },
+        {
+          "label": "The tool blocks deployments with high-risk issues.",
+          "explanation": "It has no enforcement."
+        },
+        {
+          "label": "The review records answers given by people about the design; verifying deployed resources needs Config rules, Security Hub standards, Trusted Advisor and Inspector.",
+          "explanation": "Correct. The tool is a structured assessment and improvement plan, not a scanner. The two complement each other."
+        },
+        {
+          "label": "The tool replaces penetration testing.",
+          "explanation": "It does not test anything."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "**Well-Architected Tool** = human review → risks → improvement plan → milestones. **Config / Security Hub / Inspector** = automated evidence."
+    },
+    {
+      "id": "scs-drill-6.3.3-custom-lens",
+      "domainId": "scs-domain-6",
+      "labId": "scs-lab-6.3-security-hub-cspm-standards",
+      "labNumber": "6.3",
+      "topic": "Skill 6.3.3 — Company Rules in Every Review",
+      "isDiagnosticTrap": true,
+      "prompt": "A bank has its own architecture requirements, such as all data stores using customer managed keys. It wants every workload review in every account to include questions on them. How?",
+      "options": [
+        {
+          "label": "Edit the AWS Well-Architected Framework lens.",
+          "explanation": "AWS-provided lenses cannot be modified."
+        },
+        {
+          "label": "Add the requirements to each workload's notes field.",
+          "explanation": "Notes are free text; they produce no risks or improvement items."
+        },
+        {
+          "label": "Create a Config conformance pack.",
+          "explanation": "That checks resources; it does not add review questions."
+        },
+        {
+          "label": "Create a custom lens with those questions and risk rules, publish it, share it with the organization, and apply it to workloads alongside the Well-Architected Framework lens.",
+          "explanation": "Correct. A custom lens adds your own pillars, questions and choices, and can be shared across accounts."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "**Custom lens** = your own questions and risk logic in the Well-Architected Tool, **shareable** across accounts or the organization."
     }
   ],
   "alignment": {

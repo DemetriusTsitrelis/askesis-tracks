@@ -3,9 +3,9 @@
 
 - **Track:** AWS SCS-C03 Workbench (`scs-c03`)
 - **Exam:** AWS Certified Security – Specialty
-- **Version:** `1.7.1` (2026-Q4 (v1.2.0), reviewed 2026-12-31)
+- **Version:** `1.8.0` (2026-Q4 (v1.2.0), reviewed 2026-12-31)
 - **Alignment:** `official-aligned` (AWS · SCS-C03)
-- **Totals:** **71 skills** (**63 hands-on `lab`**, **8 `drill`**) across **20 labs**
+- **Totals:** **71 skills** (**64 hands-on `lab`**, **7 `drill`**) across **21 labs**
 
 ## Domain Summary
 
@@ -17,7 +17,7 @@
 | Infrastructure Security | 18% | 16 | 13 | 3 | 3 |
 | Identity and Access Management | 20% | 8 | 8 | 0 | 4 |
 | Data Protection | 18% | 12 | 12 | 0 | 2 |
-| Security Foundations and Governance | 14% | 12 | 8 | 4 | 4 |
+| Security Foundations and Governance | 14% | 12 | 9 | 3 | 5 |
 
 ## Sandbox Foundation & Cost Guardrails
 
@@ -36,8 +36,8 @@ _16% weight · 13 skills (13 `lab`, 0 `drill`)_
 | `1.1.1` | Analyze workloads to determine monitoring requirements. | `lab` | **Lab 1.1**: Tamper-Evident CloudTrail, GuardDuty Tuning & Security Hub Response; Drill: `scs-drill-1.1.1-data-events-scope`; Drill: `scs-drill-1.1.1-baseline-before-anomaly` |
 | `1.1.2` | Design and implement workload monitoring strategies (for example, by configuring resource health checks). | `lab` | **Lab 1.1**: Tamper-Evident CloudTrail, GuardDuty Tuning & Security Hub Response; **Lab 1.3**: VPC Flow Logs, Route 53 Query Logging & Log Delivery Troubleshooting; Drill: `scs-drill-1.1.2-guardduty-all-regions`; Drill: `scs-drill-1.1.2-guardduty-trusted-vs-suppression` |
 | `1.1.3` | Aggregate security and monitoring events. | `lab` | **Lab 1.1**: Tamper-Evident CloudTrail, GuardDuty Tuning & Security Hub Response; **Lab 1.2**: OCSF Log Normalization, Analysis, Forwarding to S3 & Anomaly Alerting |
-| `1.1.4` | Create metrics, alerts, and dashboards to detect anomalous data and events (for example, Amazon GuardDuty, Amazon Security Lake, AWS Security Hub, Amazon Macie). | `lab` | **Lab 1.1**: Tamper-Evident CloudTrail, GuardDuty Tuning & Security Hub Response; **Lab 1.2**: OCSF Log Normalization, Analysis, Forwarding to S3 & Anomaly Alerting; **Lab 6.3**: Security Hub CSPM Standards, Custom Insights & Automated EventBridge Routing |
-| `1.1.5` | Create and manage automations to perform regular assessments and investigations (for example, by deploying AWS Config conformance packs, Security Hub, AWS Systems Manager State Manager). | `lab` | **Lab 1.1**: Tamper-Evident CloudTrail, GuardDuty Tuning & Security Hub Response; **Lab 6.2**: AWS Config Recorder & One-Rule S3 Conformance Pack |
+| `1.1.4` | Create metrics, alerts, and dashboards to detect anomalous data and events (for example, Amazon GuardDuty, Amazon Security Lake, AWS Security Hub, Amazon Macie). | `lab` | **Lab 1.1**: Tamper-Evident CloudTrail, GuardDuty Tuning & Security Hub Response; **Lab 1.2**: OCSF Log Normalization, Analysis, Forwarding to S3 & Anomaly Alerting; **Lab 6.3**: Security Hub CSPM Insights, EventBridge Routing & a Well-Architected Security Review |
+| `1.1.5` | Create and manage automations to perform regular assessments and investigations (for example, by deploying AWS Config conformance packs, Security Hub, AWS Systems Manager State Manager). | `lab` | **Lab 1.1**: Tamper-Evident CloudTrail, GuardDuty Tuning & Security Hub Response; **Lab 6.2**: AWS Config: Conformance Pack, Automatic Remediation, Notification & Aggregation |
 | `1.2.1` | Identify sources for log ingestion and storage based on requirements. | `lab` | **Lab 1.1**: Tamper-Evident CloudTrail, GuardDuty Tuning & Security Hub Response |
 | `1.2.2` | Configure logging for AWS services and applications (for example, by configuring an AWS CloudTrail trail for an organization, by creating a dedicated Amazon CloudWatch logging account, by configuring the Amazon CloudWatch Logs agent). | `lab` | **Lab 1.1**: Tamper-Evident CloudTrail, GuardDuty Tuning & Security Hub Response; **Lab 1.4**: Edge & Application Logging: API Gateway Access Logs, X-Ray and AWS WAF |
 | `1.2.3` | Implement log storage and log data lakes (for example, Security Lake) and integrate with third-party security tools. | `lab` | **Lab 1.2**: OCSF Log Normalization, Analysis, Forwarding to S3 & Anomaly Alerting; Drill: `scs-drill-1.2.3-security-lake` |
@@ -122,19 +122,19 @@ _18% weight · 12 skills (12 `lab`, 0 `drill`)_
 
 ## Security Foundations and Governance
 
-_14% weight · 12 skills (8 `lab`, 4 `drill`)_
+_14% weight · 12 skills (9 `lab`, 3 `drill`)_
 
 | Skill | Objective | Type | Covered In |
 | --- | --- | --- | --- |
-| `6.1.1` | Deploy and configure organizations by using AWS Organizations. | `lab` | **Lab 0.1**: AWS Sandbox Foundation: Organizations, SSO, SCPs & Budgets |
-| `6.1.2` | Implement and manage AWS Control Tower in new and existing environments, and deploy optional and custom controls. | `drill` | Drill: `scs-drill-6.1.2-control-tower-controls` |
-| `6.1.3` | Implement organization policies to manage permissions (for example, SCPs, RCPs, AI service opt-out policies, declarative policies). | `lab` | **Lab 0.1**: AWS Sandbox Foundation: Organizations, SSO, SCPs & Budgets |
-| `6.1.4` | Centrally manage security services (for example, delegated administrator accounts). | `lab` | **Lab 6.3**: Security Hub CSPM Standards, Custom Insights & Automated EventBridge Routing |
-| `6.1.5` | Manage AWS account root user credentials (for example, by centralizing root access for member accounts, managing MFA, designing break-glass procedures). | `lab` | **Lab 0.1**: AWS Sandbox Foundation: Organizations, SSO, SCPs & Budgets |
-| `6.2.1` | Use infrastructure as code (IaC) to deploy cloud resources consistently and securely across accounts (for example, CloudFormation stack sets, third-party IaC tools, CloudFormation Guard, cfn-lint). | `lab` | **Lab 6.4**: Security IaC (CloudFormation), Mandatory Tag Governance & AWS RAM |
-| `6.2.2` | Use tags to organize AWS resources into groups for management (for example, by grouping by department, cost center, environment). | `lab` | **Lab 6.4**: Security IaC (CloudFormation), Mandatory Tag Governance & AWS RAM |
-| `6.2.3` | Deploy and enforce policies and configurations from a central source (for example, AWS Firewall Manager). | `drill` | Drill: `scs-drill-6.2.3-firewall-manager` |
-| `6.2.4` | Securely share resources across AWS accounts (for example, AWS Service Catalog, AWS Resource Access Manager [AWS RAM]). | `lab` | **Lab 6.4**: Security IaC (CloudFormation), Mandatory Tag Governance & AWS RAM |
-| `6.3.1` | Create or enable rules to detect and remediate noncompliant AWS resources and to send notifications (for example, by using AWS Config to aggregate alerts and remediate non-compliant resources, Security Hub). | `lab` | **Lab 6.2**: AWS Config Recorder & One-Rule S3 Conformance Pack; **Lab 6.3**: Security Hub CSPM Standards, Custom Insights & Automated EventBridge Routing |
-| `6.3.2` | Use AWS audit services to collect and organize evidence (for example, AWS Audit Manager, AWS Artifact). | `drill` | Drill: `scs-drill-6.3.2-audit-manager-artifact` |
-| `6.3.3` | Use AWS services to evaluate architecture for compliance with AWS security best practices (for example, AWS Well-Architected Framework tool). | `drill` | Drill: `scs-drill-6.3.3-well-architected-security` |
+| `6.1.1` | Deploy and configure organizations by using AWS Organizations. | `lab` | **Lab 0.1**: AWS Sandbox Foundation: Organizations, SSO, SCPs & Budgets; **Lab 6.5**: Organization Guardrails: Policy Types, Delegated Administration, Root Access & StackSets; Drill: `scs-drill-6.1.1-ou-design`; Drill: `scs-drill-6.1.1-org-trail-protection`; Drill: `scs-drill-6.1.1-move-account-effect` |
+| `6.1.2` | Implement and manage AWS Control Tower in new and existing environments, and deploy optional and custom controls. | `drill` | Drill: `scs-drill-6.1.2-control-tower-controls`; Drill: `scs-drill-6.1.2-preventive-detective-proactive`; Drill: `scs-drill-6.1.2-drift`; Drill: `scs-drill-6.1.2-enroll-existing` |
+| `6.1.3` | Implement organization policies to manage permissions (for example, SCPs, RCPs, AI service opt-out policies, declarative policies). | `lab` | **Lab 0.1**: AWS Sandbox Foundation: Organizations, SSO, SCPs & Budgets; **Lab 6.5**: Organization Guardrails: Policy Types, Delegated Administration, Root Access & StackSets; Drill: `scs-drill-6.1.3-allow-list-inheritance`; Drill: `scs-drill-6.1.3-rcp-vs-scp`; Drill: `scs-drill-6.1.3-declarative-vs-scp` |
+| `6.1.4` | Centrally manage security services (for example, delegated administrator accounts). | `lab` | **Lab 6.3**: Security Hub CSPM Insights, EventBridge Routing & a Well-Architected Security Review; **Lab 6.5**: Organization Guardrails: Policy Types, Delegated Administration, Root Access & StackSets; Drill: `scs-drill-6.1.4-delegated-admin-choice` |
+| `6.1.5` | Manage AWS account root user credentials (for example, by centralizing root access for member accounts, managing MFA, designing break-glass procedures). | `lab` | **Lab 0.1**: AWS Sandbox Foundation: Organizations, SSO, SCPs & Budgets; **Lab 6.5**: Organization Guardrails: Policy Types, Delegated Administration, Root Access & StackSets; Drill: `scs-drill-6.1.5-root-tasks`; Drill: `scs-drill-6.1.5-break-glass` |
+| `6.2.1` | Use infrastructure as code (IaC) to deploy cloud resources consistently and securely across accounts (for example, CloudFormation stack sets, third-party IaC tools, CloudFormation Guard, cfn-lint). | `lab` | **Lab 6.4**: Security IaC (CloudFormation), Tag Governance & Enforcement, and AWS RAM; **Lab 6.5**: Organization Guardrails: Policy Types, Delegated Administration, Root Access & StackSets; Drill: `scs-drill-6.2.1-stackset-permission-model`; Drill: `scs-drill-6.2.1-guard-vs-lint`; Drill: `scs-drill-6.2.1-stackset-failure-tolerance`; Drill: `scs-drill-6.2.1-secrets-in-templates` |
+| `6.2.2` | Use tags to organize AWS resources into groups for management (for example, by grouping by department, cost center, environment). | `lab` | **Lab 6.4**: Security IaC (CloudFormation), Tag Governance & Enforcement, and AWS RAM; Drill: `scs-drill-6.2.2-tag-policy-vs-scp`; Drill: `scs-drill-6.2.2-abac-scale`; Drill: `scs-drill-6.2.2-tag-automation` |
+| `6.2.3` | Deploy and enforce policies and configurations from a central source (for example, AWS Firewall Manager). | `drill` | Drill: `scs-drill-6.2.3-firewall-manager`; Drill: `scs-drill-6.2.3-fms-prerequisites`; Drill: `scs-drill-6.2.3-fms-security-group-policy`; Drill: `scs-drill-6.2.3-central-source-choice` |
+| `6.2.4` | Securely share resources across AWS accounts (for example, AWS Service Catalog, AWS Resource Access Manager [AWS RAM]). | `lab` | **Lab 6.4**: Security IaC (CloudFormation), Tag Governance & Enforcement, and AWS RAM; Drill: `scs-drill-6.2.4-ram-vs-peering`; Drill: `scs-drill-6.2.4-ram-external-principals`; Drill: `scs-drill-6.2.4-service-catalog-launch-constraint`; Drill: `scs-drill-6.2.4-cross-account-kms` |
+| `6.3.1` | Create or enable rules to detect and remediate noncompliant AWS resources and to send notifications (for example, by using AWS Config to aggregate alerts and remediate non-compliant resources, Security Hub). | `lab` | **Lab 6.2**: AWS Config: Conformance Pack, Automatic Remediation, Notification & Aggregation; **Lab 6.3**: Security Hub CSPM Insights, EventBridge Routing & a Well-Architected Security Review; Drill: `scs-drill-6.3.1-rule-trigger-type`; Drill: `scs-drill-6.3.1-remediation-role`; Drill: `scs-drill-6.3.1-org-aggregator`; Drill: `scs-drill-6.3.1-security-hub-central-config`; Drill: `scs-drill-6.3.1-notification-routing` |
+| `6.3.2` | Use AWS audit services to collect and organize evidence (for example, AWS Audit Manager, AWS Artifact). | `drill` | Drill: `scs-drill-6.3.2-audit-manager-artifact`; Drill: `scs-drill-6.3.2-audit-manager-evidence`; Drill: `scs-drill-6.3.2-artifact-use`; Drill: `scs-drill-6.3.2-audit-separation` |
+| `6.3.3` | Use AWS services to evaluate architecture for compliance with AWS security best practices (for example, AWS Well-Architected Framework tool). | `lab` | **Lab 6.3**: Security Hub CSPM Insights, EventBridge Routing & a Well-Architected Security Review; Drill: `scs-drill-6.3.3-well-architected-security`; Drill: `scs-drill-6.3.3-wa-vs-automated`; Drill: `scs-drill-6.3.3-custom-lens` |
