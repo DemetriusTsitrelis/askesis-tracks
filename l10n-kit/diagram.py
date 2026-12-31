@@ -19,7 +19,11 @@ SYMBOL_WORD = re.compile(r"^(?:[-=<>|+^*▶▼]+|v|V)$")
 
 
 def width(text):
-    return sum(2 if unicodedata.east_asian_width(c) in "WF" else 1 for c in text)
+    """Terminal cells: two for CJK and full-width, none for marks drawn above or below a letter."""
+    return sum(
+        0 if unicodedata.category(c) == "Mn" else 2 if unicodedata.east_asian_width(c) in "WF" else 1
+        for c in text
+    )
 
 
 def parse_line(line):
@@ -103,6 +107,8 @@ def check(diagram):
     for line in diagram.split("\n"):
         cells = []
         for c in line:
+            if width(c) == 0:
+                continue
             cells.append(c)
             if width(c) == 2:
                 cells.append("")

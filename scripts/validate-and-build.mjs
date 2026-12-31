@@ -424,12 +424,13 @@ function validateTrack(dirName, track, trackDir) {
     assert(!('examTakeaway' in q) && !('trapNote' in q), `${dirName}: ${loc} (${q.id}) must use takeaway instead of examTakeaway/trapNote`);
   };
 
-  // Borders are compared by terminal cell: CJK and full-width characters take two.
+  // Borders are compared by terminal cell: CJK and full-width characters take two, and marks
+  // drawn above or below a letter take none.
   const WIDE_CHAR = /[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6]/gu;
   const checkDiagram = (diagram, what) => {
     if (typeof diagram !== 'string' || diagram.length === 0) return;
     {
-      const lines = diagram.replace(WIDE_CHAR, '$&\u0000').split('\n');
+      const lines = diagram.replace(/\p{Mn}/gu, '').replace(WIDE_CHAR, '$&\u0000').split('\n');
       for (let i = 0; i < lines.length; i++) {
         for (const [re, botStart, botEnd, midChars] of [
           [/┌[─┬]+┐/g, '└', '┘', ['│', '├', '┤']],
