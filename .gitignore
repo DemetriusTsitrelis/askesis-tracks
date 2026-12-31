@@ -3,3 +3,4 @@ registry.json.sha256
 registry.json.sig
 catalog-signing-key.pem
 node_modules/
+__pycache__/
