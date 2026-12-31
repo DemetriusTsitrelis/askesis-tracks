@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.4.1",
+  "version": "1.5.0",
   "id": "scs-c03",
   "code": "SCS-C03",
   "title": "AWS SCS-C03 Workbench",
@@ -886,9 +886,9 @@
       "id": "scs-lab-3.1-wafv2-imds-hardening",
       "domainId": "scs-domain-3",
       "number": "3.1",
-      "title": "AWS WAFv2 Rate-Based Protection & EC2 IMDSv2 Enforcement",
-      "summary": "Deploy a Regional AWS WAFv2 Web ACL with AWS Managed Rules + rate limiting, and enforce IMDSv2-only (`HttpTokens=required`) via an EC2 Launch Template.",
-      "estimatedMinutes": 25,
+      "title": "Edge Protection: WAF Rules, Security Headers, CORS, IoT Policy & IMDSv2",
+      "summary": "Deploy a Regional AWS WAFv2 Web ACL with AWS Managed Rules + rate limiting, and enforce IMDSv2-only (`HttpTokens=required`) via an EC2 Launch Template. Then refine the web ACL with geographic, path-scoped and TLS-fingerprint rules, create a CloudFront security headers policy, and scope browser and device access with S3 CORS and a least-privilege IoT policy.",
+      "estimatedMinutes": 45,
       "estimatedCost": "~$0.01 (WAFv2 $5/mo prorated hourly; tear down after lab)",
       "taskIds": [
         "3.1.1",
@@ -905,7 +905,10 @@
       "architectureDiagram": "\n┌─────────────────────────────────────────────────────────────┐\n│  Internet -> ALB/API GW                                     │\n│               └── AWS WAFv2 Web ACL (scs-c03-waf)           │\n│                    ├── Priority 1: Rate-Limit (1000/5m)     │\n│                    └── Priority 2: AWSManagedRulesCommon    │\n│  Compute: EC2 Launch Template -> MetadataOptions:           │\n│            HttpTokens=required (IMDSv2) + HopLimit=1        │\n└─────────────────────────────────────────────────────────────┘",
       "objectives": [
         "Create a WAFv2 Regional Web ACL combining a Rate-Based Rule and `AWSManagedRulesCommonRuleSet`.",
-        "Enforce IMDSv2 (`HttpTokens=required`, `HttpPutResponseHopLimit=1`) in an EC2 Launch Template to block SSRF credential theft."
+        "Enforce IMDSv2 (`HttpTokens=required`, `HttpPutResponseHopLimit=1`) in an EC2 Launch Template to block SSRF credential theft.",
+        "Add a geo match rule in Count mode, a path-scoped rate limit and a JA3-aggregated rate rule to a web ACL.",
+        "Create a CloudFront response headers policy with HSTS, frame, content-type, referrer and CSP headers.",
+        "Restrict S3 CORS to one origin and write an IoT policy that binds a device to its own client ID and topics."
       ],
       "steps": [
         {
@@ -941,9 +944,64 @@
             "expectContains": "IMDSV2_ENFORCED_OK"
           },
           "hint": "Pair Launch Template defaults with an SCP denying `ec2:RunInstances` when `ec2:MetadataHttpTokens != required` for org-wide enforcement."
+        },
+        {
+          "id": "scs-3.1-step-3",
+          "title": "Add Geographic, Scoped Rate-Limit and Fingerprint Rules to the Web ACL",
+          "explanation": "One rate limit per IP address is a blunt tool. Three refinements match how real attacks behave. A geo match rule handles traffic from countries you do not serve; running it in Count mode first shows what it would block before it blocks anything. A scope-down statement applies a tighter limit only to a sensitive path such as /login. Aggregating on the TLS fingerprint (JA3) instead of the IP address catches a client that rotates through many addresses but keeps the same software.",
+          "commands": [
+            {
+              "label": "Rewrite the web ACL's rules: keep the two existing ones and add three",
+              "command": "INFO=$(aws wafv2 list-web-acls --scope REGIONAL --query \"WebACLs[?Name=='scs-c03-waf-acl'].[Id,LockToken] | [0]\" --output text)\nWAF_ID=$(echo \"$INFO\" | awk '{print $1}'); LOCK=$(echo \"$INFO\" | awk '{print $2}')\ncat > /tmp/scs-waf-rules-v2.json <<'EOF'\n[\n  {\"Name\":\"RateLimit1000\",\"Priority\":1,\n   \"Statement\":{\"RateBasedStatement\":{\"Limit\":1000,\"AggregateKeyType\":\"IP\"}},\n   \"Action\":{\"Block\":{}},\n   \"VisibilityConfig\":{\"SampledRequestsEnabled\":true,\"CloudWatchMetricsEnabled\":true,\"MetricName\":\"RateLimit1000\"}},\n  {\"Name\":\"AWSManagedCommon\",\"Priority\":2,\n   \"Statement\":{\"ManagedRuleGroupStatement\":{\"VendorName\":\"AWS\",\"Name\":\"AWSManagedRulesCommonRuleSet\"}},\n   \"OverrideAction\":{\"None\":{}},\n   \"VisibilityConfig\":{\"SampledRequestsEnabled\":true,\"CloudWatchMetricsEnabled\":true,\"MetricName\":\"AWSManagedCommon\"}},\n  {\"Name\":\"GeoObserveUnservedCountries\",\"Priority\":3,\n   \"Statement\":{\"GeoMatchStatement\":{\"CountryCodes\":[\"KP\",\"IR\"]}},\n   \"Action\":{\"Count\":{}},\n   \"RuleLabels\":[{\"Name\":\"scs:geo:unserved\"}],\n   \"VisibilityConfig\":{\"SampledRequestsEnabled\":true,\"CloudWatchMetricsEnabled\":true,\"MetricName\":\"GeoObserve\"}},\n  {\"Name\":\"LoginRateLimit\",\"Priority\":4,\n   \"Statement\":{\"RateBasedStatement\":{\"Limit\":100,\"EvaluationWindowSec\":300,\"AggregateKeyType\":\"IP\",\n     \"ScopeDownStatement\":{\"ByteMatchStatement\":{\"SearchString\":\"/login\",\"FieldToMatch\":{\"UriPath\":{}},\"TextTransformations\":[{\"Priority\":0,\"Type\":\"LOWERCASE\"}],\"PositionalConstraint\":\"STARTS_WITH\"}}}},\n   \"Action\":{\"Block\":{\"CustomResponse\":{\"ResponseCode\":429}}},\n   \"VisibilityConfig\":{\"SampledRequestsEnabled\":true,\"CloudWatchMetricsEnabled\":true,\"MetricName\":\"LoginRateLimit\"}},\n  {\"Name\":\"RateLimitByTlsFingerprint\",\"Priority\":5,\n   \"Statement\":{\"RateBasedStatement\":{\"Limit\":500,\"AggregateKeyType\":\"CUSTOM_KEYS\",\"CustomKeys\":[{\"JA3Fingerprint\":{\"FallbackBehavior\":\"NO_MATCH\"}}]}},\n   \"Action\":{\"Count\":{}},\n   \"VisibilityConfig\":{\"SampledRequestsEnabled\":true,\"CloudWatchMetricsEnabled\":true,\"MetricName\":\"RateLimitByJa3\"}}\n]\nEOF\naws wafv2 update-web-acl --name scs-c03-waf-acl --scope REGIONAL --id \"$WAF_ID\" --lock-token \"$LOCK\" --default-action '{\"Allow\":{}}' --visibility-config '{\"SampledRequestsEnabled\":true,\"CloudWatchMetricsEnabled\":true,\"MetricName\":\"scsC03Waf\"}' --rules file:///tmp/scs-waf-rules-v2.json --query NextLockToken --output text\naws wafv2 get-web-acl --name scs-c03-waf-acl --scope REGIONAL --id \"$WAF_ID\" --query \"WebACL.{Rules:length(Rules),CapacityUsed:Capacity}\" --output table"
+            }
+          ],
+          "verification": {
+            "description": "Confirm the web ACL has five rules and the geo rule only counts",
+            "command": "WAF_ID=$(aws wafv2 list-web-acls --scope REGIONAL --query \"WebACLs[?Name=='scs-c03-waf-acl'].Id | [0]\" --output text)\nN=$(aws wafv2 get-web-acl --name scs-c03-waf-acl --scope REGIONAL --id \"$WAF_ID\" --query \"length(WebACL.Rules)\" --output text)\nG=$(aws wafv2 get-web-acl --name scs-c03-waf-acl --scope REGIONAL --id \"$WAF_ID\" --query \"WebACL.Rules[?Name=='GeoObserveUnservedCountries'].Action | [0] | keys(@) | [0]\" --output text)\necho \"Rules=$N Geo=$G\"",
+            "expectContains": "Rules=5 Geo=Count"
+          },
+          "hint": "update-web-acl replaces the whole rule list, so every rule you want to keep must be in the file. The lock token prevents two people from overwriting each other; if the call reports a stale token, run the command again to fetch a fresh one. Change Count to Block only after the metrics show the rule matches what you expect."
+        },
+        {
+          "id": "scs-3.1-step-4",
+          "title": "Create a CloudFront Security Headers Policy",
+          "explanation": "Some browser attacks are stopped by the browser itself, if the server tells it to. A CloudFront response headers policy adds those instructions to every response without touching the origin: Strict-Transport-Security forces HTTPS on later visits, X-Frame-Options (or the CSP frame-ancestors directive) stops other sites framing your pages for clickjacking, X-Content-Type-Options stops content-type guessing, and Content-Security-Policy limits where scripts may load from.",
+          "commands": [
+            {
+              "label": "Create the response headers policy (CloudFront is a global service)",
+              "command": "cat > /tmp/scs-cf-headers.json <<'EOF'\n{\n  \"Name\": \"scs-c03-security-headers\",\n  \"Comment\": \"SCS-C03 lab: baseline browser security headers\",\n  \"SecurityHeadersConfig\": {\n    \"StrictTransportSecurity\": {\"Override\": true, \"IncludeSubdomains\": true, \"Preload\": false, \"AccessControlMaxAgeSec\": 31536000},\n    \"FrameOptions\": {\"Override\": true, \"FrameOption\": \"DENY\"},\n    \"ContentTypeOptions\": {\"Override\": true},\n    \"ReferrerPolicy\": {\"Override\": true, \"ReferrerPolicy\": \"strict-origin-when-cross-origin\"},\n    \"ContentSecurityPolicy\": {\"Override\": true, \"ContentSecurityPolicy\": \"default-src 'self'; frame-ancestors 'none'; object-src 'none'\"}\n  }\n}\nEOF\naws cloudfront create-response-headers-policy --response-headers-policy-config file:///tmp/scs-cf-headers.json --query \"ResponseHeadersPolicy.Id\" --output text"
+            }
+          ],
+          "verification": {
+            "description": "Confirm the policy exists and denies framing",
+            "command": "aws cloudfront list-response-headers-policies --type custom --query \"ResponseHeadersPolicyList.Items[?ResponseHeadersPolicy.ResponseHeadersPolicyConfig.Name=='scs-c03-security-headers'].ResponseHeadersPolicy.ResponseHeadersPolicyConfig.SecurityHeadersConfig.FrameOptions.FrameOption | [0]\" --output text",
+            "expectContains": "DENY"
+          },
+          "hint": "The policy does nothing until it is attached to a cache behavior of a distribution; the lab stops at the policy because a distribution takes several minutes to deploy and remove. Policies themselves are free."
+        },
+        {
+          "id": "scs-3.1-step-5",
+          "title": "Scope Browser and Device Access: S3 CORS and a Least-Privilege IoT Policy",
+          "explanation": "Two edge controls decide who may call you rather than what the call contains. CORS on an S3 bucket tells browsers which web origins may read it from script; a wildcard origin lets any site do so. An AWS IoT policy decides what a connected device may do; policy variables tie each device to its own client ID and its own topic, so one stolen certificate cannot impersonate or listen to the rest of the fleet.",
+          "commands": [
+            {
+              "label": "Create a bucket with a single-origin CORS rule and an IoT policy bound to the device's own identity",
+              "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nCB=\"scs-c03-cors-$ACCOUNT_ID-$REGION\"\naws s3api create-bucket --bucket \"$CB\" --region \"$REGION\" $([ \"$REGION\" = \"us-east-1\" ] || echo \"--create-bucket-configuration LocationConstraint=$REGION\") >/dev/null\naws s3api put-public-access-block --bucket \"$CB\" --public-access-block-configuration BlockPublicAcls=true,IgnorePublicAcls=true,BlockPublicPolicy=true,RestrictPublicBuckets=true\naws s3api put-bucket-cors --bucket \"$CB\" --cors-configuration '{\"CORSRules\":[{\"AllowedOrigins\":[\"https://app.example.com\"],\"AllowedMethods\":[\"GET\"],\"AllowedHeaders\":[\"Authorization\"],\"MaxAgeSeconds\":300}]}'\ncat > /tmp/scs-iot-policy.json <<EOF\n{\"Version\":\"2012-10-17\",\"Statement\":[\n  {\"Effect\":\"Allow\",\"Action\":\"iot:Connect\",\"Resource\":\"arn:aws:iot:$REGION:$ACCOUNT_ID:client/\\${iot:Connection.Thing.ThingName}\"},\n  {\"Effect\":\"Allow\",\"Action\":\"iot:Publish\",\"Resource\":\"arn:aws:iot:$REGION:$ACCOUNT_ID:topic/devices/\\${iot:Connection.Thing.ThingName}/telemetry\"},\n  {\"Effect\":\"Allow\",\"Action\":\"iot:Subscribe\",\"Resource\":\"arn:aws:iot:$REGION:$ACCOUNT_ID:topicfilter/devices/\\${iot:Connection.Thing.ThingName}/commands\"},\n  {\"Effect\":\"Allow\",\"Action\":\"iot:Receive\",\"Resource\":\"arn:aws:iot:$REGION:$ACCOUNT_ID:topic/devices/\\${iot:Connection.Thing.ThingName}/commands\"}\n]}\nEOF\naws iot create-policy --region \"$REGION\" --policy-name scs-c03-device-least-privilege --policy-document file:///tmp/scs-iot-policy.json --query policyName --output text"
+            }
+          ],
+          "verification": {
+            "description": "Confirm the CORS rule names one origin and the IoT policy exists",
+            "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nO=$(aws s3api get-bucket-cors --bucket \"scs-c03-cors-$ACCOUNT_ID-$REGION\" --query \"CORSRules[0].AllowedOrigins[0]\" --output text)\nP=$(aws iot get-policy --region \"$REGION\" --policy-name scs-c03-device-least-privilege --query policyName --output text)\necho \"Origin=$O Policy=$P\"",
+            "expectContains": "Origin=https://app.example.com Policy=scs-c03-device-least-privilege"
+          },
+          "hint": "CORS is enforced by browsers, not by S3: it does not stop a script or command-line client from requesting the object, so it never replaces a bucket policy. The thing-name variable only resolves when the device's certificate is attached to a registered thing."
         }
       ],
       "teardownCommands": [
+        {
+          "label": "Delete the headers policy, CORS bucket and IoT policy (run first)",
+          "command": "ACCOUNT_ID=$(aws sts get-caller-identity --query Account --output text)\nREGION=\"${AWS_DEFAULT_REGION:-us-east-1}\"\nRHP=$(aws cloudfront list-response-headers-policies --type custom --query \"ResponseHeadersPolicyList.Items[?ResponseHeadersPolicy.ResponseHeadersPolicyConfig.Name=='scs-c03-security-headers'].ResponseHeadersPolicy.Id | [0]\" --output text 2>/dev/null || true)\nif [ -n \"$RHP\" ] && [ \"$RHP\" != \"None\" ]; then\n  ETAG=$(aws cloudfront get-response-headers-policy --id \"$RHP\" --query ETag --output text)\n  aws cloudfront delete-response-headers-policy --id \"$RHP\" --if-match \"$ETAG\" || true\nfi\naws s3 rb \"s3://scs-c03-cors-$ACCOUNT_ID-$REGION\" --force 2>/dev/null || true\naws iot delete-policy --region \"$REGION\" --policy-name scs-c03-device-least-privilege 2>/dev/null || true\nrm -f /tmp/scs-waf-rules-v2.json /tmp/scs-cf-headers.json /tmp/scs-iot-policy.json"
+        },
         {
           "label": "Tear down SCS-C03 Lab 3.1 resources",
           "command": "aws ec2 delete-launch-template --launch-template-name scs-c03-imdsv2-lt || true\nWAF_INFO=$(aws wafv2 list-web-acls --scope REGIONAL --query \"WebACLs[?Name=='scs-c03-waf-acl'].[Id,LockToken] | [0]\" --output text)\nWAF_ID=$(echo \"$WAF_INFO\" | awk '{print $1}')\nLOCK=$(echo \"$WAF_INFO\" | awk '{print $2}')\n[ -n \"$WAF_ID\" ] && [ \"$WAF_ID\" != \"None\" ] && aws wafv2 delete-web-acl --name scs-c03-waf-acl --scope REGIONAL --id \"$WAF_ID\" --lock-token \"$LOCK\" || true"
@@ -4457,6 +4515,286 @@
       ],
       "correctIndex": 1,
       "takeaway": "Use AWS Verified Access for VPN-less Zero Trust access that evaluates user identity + device posture via Cedar policies on every request."
+    },
+    {
+      "id": "scs-drill-3.1.1-layered-edge",
+      "domainId": "scs-domain-3",
+      "labId": "scs-lab-3.1-wafv2-imds-hardening",
+      "labNumber": "3.1",
+      "topic": "Skill 3.1.1 — Layered Edge Defence for a Global Application",
+      "isDiagnosticTrap": true,
+      "prompt": "A globally used web application expects both volumetric DDoS attacks and application-layer attacks such as SQL injection. Its origin is an Application Load Balancer. Which design gives the most complete protection at the edge?",
+      "options": [
+        {
+          "label": "Security groups and network ACLs on the load balancer subnets.",
+          "explanation": "These filter by address and port inside the VPC; they neither absorb large floods at the edge nor inspect HTTP content."
+        },
+        {
+          "label": "Amazon CloudFront in front of the load balancer, AWS WAF on the distribution, and AWS Shield Advanced on both.",
+          "explanation": "Correct. CloudFront absorbs and disperses traffic at edge locations, WAF inspects requests for application attacks, and Shield Advanced adds enhanced detection, automatic application-layer mitigation and response-team access."
+        },
+        {
+          "label": "AWS Global Accelerator with Shield Standard.",
+          "explanation": "This improves network-layer resilience but provides no HTTP inspection for injection attacks."
+        },
+        {
+          "label": "Route 53 health checks with failover to a second Region.",
+          "explanation": "Failover moves traffic but does not filter the attack, which follows the application."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Edge defence in depth = **CloudFront (absorb) + WAF (inspect) + Shield Advanced (detect, mitigate, SRT)**."
+    },
+    {
+      "id": "scs-drill-3.1.2-clickjacking-header",
+      "domainId": "scs-domain-3",
+      "labId": "scs-lab-3.1-wafv2-imds-hardening",
+      "labNumber": "3.1",
+      "topic": "Skill 3.1.2 — Choosing the Header for the Threat",
+      "isDiagnosticTrap": true,
+      "prompt": "A penetration test reports that the company's account page can be embedded in an invisible frame on another site, tricking users into clicking buttons. The site is served by CloudFront. Which response headers policy setting addresses this finding?",
+      "options": [
+        {
+          "label": "Strict-Transport-Security with a one-year max-age.",
+          "explanation": "HSTS forces HTTPS on later visits; it has no effect on framing."
+        },
+        {
+          "label": "X-Content-Type-Options: nosniff.",
+          "explanation": "This stops browsers guessing content types and does not control framing."
+        },
+        {
+          "label": "X-Frame-Options: DENY, or a Content-Security-Policy with frame-ancestors 'none'.",
+          "explanation": "Correct. Both tell the browser not to render the page inside a frame on another site, which is what clickjacking depends on."
+        },
+        {
+          "label": "Access-Control-Allow-Origin limited to the company's domain.",
+          "explanation": "CORS governs cross-origin reads from script, not whether a page may be framed."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "Clickjacking → **X-Frame-Options / CSP frame-ancestors**. Downgrade to HTTP → HSTS. MIME sniffing → nosniff. Script sources → CSP."
+    },
+    {
+      "id": "scs-drill-3.1.3-geo-restriction-vs-waf",
+      "domainId": "scs-domain-3",
+      "labId": "scs-lab-3.1-wafv2-imds-hardening",
+      "labNumber": "3.1",
+      "topic": "Skill 3.1.3 — CloudFront Geo Restriction vs WAF Geo Match",
+      "isDiagnosticTrap": true,
+      "prompt": "A streaming service must block all viewers in two countries, except requests arriving from a small list of partner office addresses located in those countries. Which control should be used?",
+      "options": [
+        {
+          "label": "An AWS WAF rule that blocks requests matching the two countries AND NOT matching an IP set of partner addresses.",
+          "explanation": "Correct. WAF geo match can be combined with other statements, so country blocking can carry exceptions; CloudFront's built-in restriction cannot."
+        },
+        {
+          "label": "CloudFront geographic restrictions with a deny list of the two countries.",
+          "explanation": "This blocks the countries for the whole distribution with no way to exempt specific addresses."
+        },
+        {
+          "label": "A Route 53 geolocation routing policy returning no answer for those countries.",
+          "explanation": "DNS geolocation is advisory routing, easily bypassed, and cannot exempt individual client addresses."
+        },
+        {
+          "label": "Network ACL deny entries for the countries' address ranges.",
+          "explanation": "Country ranges are large and change, NACLs have small rule limits, and CloudFront traffic reaches the origin from edge addresses anyway."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Whole-distribution country block = CloudFront geo restriction. **Country logic with exceptions or other conditions = WAF geo match**."
+    },
+    {
+      "id": "scs-drill-3.1.3-rate-limit-forwarded-ip",
+      "domainId": "scs-domain-3",
+      "topic": "Skill 3.1.3 — Rate Limiting Behind Another Proxy",
+      "isDiagnosticTrap": true,
+      "prompt": "An application load balancer with AWS WAF sits behind a third-party CDN. A rate-based rule aggregated on IP address is blocking nearly all users at peak time, while a real attacker is unaffected. What is wrong and what fixes it?",
+      "options": [
+        {
+          "label": "The limit is too low; raise it tenfold.",
+          "explanation": "The limit is being consumed by the CDN's few addresses, so any value high enough for all users is useless against one attacker."
+        },
+        {
+          "label": "WAF cannot be used behind a CDN; move the rule to a network ACL.",
+          "explanation": "WAF works behind proxies when told where the client address is; a NACL would have the same problem and less capability."
+        },
+        {
+          "label": "Rate-based rules do not work on Application Load Balancers.",
+          "explanation": "They are supported on ALBs."
+        },
+        {
+          "label": "WAF sees the CDN's addresses as the source; aggregate on the forwarded IP from the X-Forwarded-For header instead.",
+          "explanation": "Correct. With AggregateKeyType FORWARDED_IP and a forwarded-IP configuration, each real client is counted separately."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "Behind a proxy or CDN, rate-limit on the **forwarded IP** (X-Forwarded-For), not the connecting IP."
+    },
+    {
+      "id": "scs-drill-3.1.3-fingerprint-rotation",
+      "domainId": "scs-domain-3",
+      "labId": "scs-lab-3.1-wafv2-imds-hardening",
+      "labNumber": "3.1",
+      "topic": "Skill 3.1.3 — Clients That Rotate IP Addresses",
+      "isDiagnosticTrap": true,
+      "prompt": "A scraping tool sends a steady stream of requests, each from a different residential IP address, so no per-IP rate limit ever triggers. All requests come from the same software. Which AWS WAF capability lets the engineer limit this client?",
+      "options": [
+        {
+          "label": "A larger IP set of blocked addresses updated hourly.",
+          "explanation": "The addresses change on every request, so a list is always out of date."
+        },
+        {
+          "label": "A rate-based rule that aggregates on the JA3 or JA4 TLS fingerprint.",
+          "explanation": "Correct. The TLS handshake fingerprint stays the same for the same client software regardless of source address, so requests can be counted and limited by it."
+        },
+        {
+          "label": "A geo match rule for the countries observed.",
+          "explanation": "Residential proxies are spread across the same countries as legitimate users."
+        },
+        {
+          "label": "A size constraint rule on the request body.",
+          "explanation": "Body size does not distinguish this client from real ones."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Same software, many addresses → aggregate on **TLS fingerprint (JA3/JA4)** or use Bot Control, not on IP."
+    },
+    {
+      "id": "scs-drill-3.1.4-bot-control-sdk",
+      "domainId": "scs-domain-3",
+      "topic": "Skill 3.1.4 — Credential Stuffing Against a Login Page",
+      "isDiagnosticTrap": true,
+      "prompt": "Attackers replay breached username and password pairs against a login endpoint from a browser automation framework that executes JavaScript. The team wants WAF to check submitted credentials against known-compromised sets and to verify that clients are genuine browsers. What should be deployed?",
+      "options": [
+        {
+          "label": "The AWS Managed Rules account takeover prevention (ATP) rule group with the WAF JavaScript SDK integrated into the login page.",
+          "explanation": "Correct. ATP inspects login attempts for stolen credentials and anomalous patterns, and the SDK supplies the client token and telemetry that the managed rules use to verify the client."
+        },
+        {
+          "label": "The Core rule set (CRS) only.",
+          "explanation": "CRS covers general web exploits and does not check credentials or verify clients."
+        },
+        {
+          "label": "A CAPTCHA on every page of the site.",
+          "explanation": "This harms all users and still does not check whether credentials are compromised."
+        },
+        {
+          "label": "An IP reputation list rule group only.",
+          "explanation": "Useful as a layer, but credential stuffing from clean residential addresses passes it."
+        }
+      ],
+      "correctIndex": 0,
+      "takeaway": "Credential stuffing → **ATP managed rule group + application integration SDK** (tokens). Generic bots → Bot Control."
+    },
+    {
+      "id": "scs-drill-3.1.3-viewer-country-redirect",
+      "domainId": "scs-domain-3",
+      "topic": "Skill 3.1.3 — Redirecting by Country at the Edge",
+      "isDiagnosticTrap": true,
+      "prompt": "A retailer wants visitors redirected to a country-specific storefront URL before the request reaches the origin, based on where the viewer is. Which edge feature does this?",
+      "options": [
+        {
+          "label": "AWS WAF geo match rule with a Block action.",
+          "explanation": "WAF can block or allow by country but is not the mechanism for redirecting to different content."
+        },
+        {
+          "label": "S3 CORS configuration.",
+          "explanation": "CORS controls cross-origin browser reads and knows nothing about viewer location."
+        },
+        {
+          "label": "AWS Shield Advanced.",
+          "explanation": "Shield mitigates DDoS attacks and does not rewrite or redirect requests."
+        },
+        {
+          "label": "An edge function (CloudFront Functions or Lambda@Edge) that reads the CloudFront-Viewer-Country header and returns a redirect.",
+          "explanation": "Correct. CloudFront adds the viewer's country as a header, and an edge function can inspect it and respond with a redirect."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "Per-country behaviour beyond allow/deny = **edge function reading CloudFront-Viewer-Country**."
+    },
+    {
+      "id": "scs-drill-3.1.4-waf-logs-ocsf",
+      "domainId": "scs-domain-3",
+      "topic": "Skill 3.1.4 — Sending Edge Logs to a Third-Party SIEM in OCSF",
+      "isDiagnosticTrap": true,
+      "prompt": "A third-party SIEM accepts only OCSF-formatted events. The security team wants AWS WAF logs delivered to it in that format with the least custom transformation code. Which approach fits?",
+      "options": [
+        {
+          "label": "A Lambda function subscribed to the WAF log group that rewrites every record to OCSF.",
+          "explanation": "This works but is exactly the custom transformation the team wants to avoid."
+        },
+        {
+          "label": "CloudWatch Logs Insights scheduled queries exported to the SIEM.",
+          "explanation": "Insights does not convert records to OCSF."
+        },
+        {
+          "label": "Add AWS WAF as a source in Amazon Security Lake and give the SIEM subscriber access.",
+          "explanation": "Correct. Security Lake ingests WAF logs natively, normalizes them to OCSF, and exposes them to subscribers such as a SIEM."
+        },
+        {
+          "label": "CloudFront standard logs delivered to the SIEM's bucket.",
+          "explanation": "These are CloudFront access logs in their own format, not WAF logs and not OCSF."
+        }
+      ],
+      "correctIndex": 2,
+      "takeaway": "AWS logs to a third party **in OCSF** = make the service a **Security Lake source** and add the tool as a **subscriber**."
+    },
+    {
+      "id": "scs-drill-3.1.4-firewall-manager-waf",
+      "domainId": "scs-domain-3",
+      "topic": "Skill 3.1.4 — Consistent WAF Rules Across Many Accounts",
+      "isDiagnosticTrap": true,
+      "prompt": "An organization with 90 accounts requires a baseline set of AWS WAF rule groups on every Application Load Balancer and CloudFront distribution, including ones created in the future, while letting application teams add their own rules. What should the security team use?",
+      "options": [
+        {
+          "label": "A CloudFormation StackSet that creates one web ACL per account.",
+          "explanation": "This creates web ACLs but does not find and associate them with new resources as they appear."
+        },
+        {
+          "label": "An AWS Firewall Manager WAF policy with first and last rule groups, scoped to the organization.",
+          "explanation": "Correct. Firewall Manager applies the policy to existing and new in-scope resources automatically, and its first and last rule groups wrap whatever rules the account owners add."
+        },
+        {
+          "label": "An SCP that denies creating load balancers without a web ACL.",
+          "explanation": "A load balancer is created before any association exists, so this cannot be expressed as an SCP condition."
+        },
+        {
+          "label": "AWS Config rules that report unprotected resources.",
+          "explanation": "This detects gaps but does not apply the protection."
+        }
+      ],
+      "correctIndex": 1,
+      "takeaway": "Mandatory baseline WAF everywhere, now and later = **Firewall Manager WAF policy** (first/last rule groups)."
+    },
+    {
+      "id": "scs-drill-3.1.2-count-before-block",
+      "domainId": "scs-domain-3",
+      "labId": "scs-lab-3.1-wafv2-imds-hardening",
+      "labNumber": "3.1",
+      "topic": "Skill 3.1.2 — Troubleshooting a Managed Rule That Blocks Real Users",
+      "isDiagnosticTrap": true,
+      "prompt": "After the Core rule set is added to a web ACL, a file-upload feature starts returning 403 for legitimate users. The team must restore the feature quickly without removing protection from the rest of the application. What is the best approach?",
+      "options": [
+        {
+          "label": "Remove the Core rule set from the web ACL.",
+          "explanation": "This restores uploads but drops protection for every other request."
+        },
+        {
+          "label": "Change the web ACL default action to Allow.",
+          "explanation": "The default action applies only to requests no rule matched; the upload is being blocked by a rule that did match."
+        },
+        {
+          "label": "Raise the rate-based rule's limit.",
+          "explanation": "The block comes from a content rule in the managed group, not from a rate limit."
+        },
+        {
+          "label": "Use the sampled requests or logs to find which rule matched, override that one rule to Count, and add a narrowly scoped rule for the upload path if needed.",
+          "explanation": "Correct. Overriding a single rule's action to Count stops the false positive while the rest of the group keeps blocking, and the label it emits can drive a more precise custom rule."
+        }
+      ],
+      "correctIndex": 3,
+      "takeaway": "False positive from a managed group: **find the rule, override only that rule to Count**, then tune with labels and scope-down."
     },
     {
       "id": "scs-drill-5.1.3-inter-resource-encryption",

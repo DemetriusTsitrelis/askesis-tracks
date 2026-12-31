@@ -3,7 +3,7 @@
 
 - **Track:** AWS SCS-C03 Workbench (`scs-c03`)
 - **Exam:** AWS Certified Security – Specialty
-- **Version:** `1.4.1` (2026-Q4 (v1.2.0), reviewed 2026-12-31)
+- **Version:** `1.5.0` (2026-Q4 (v1.2.0), reviewed 2026-12-31)
 - **Alignment:** `official-aligned` (AWS · SCS-C03)
 - **Totals:** **71 skills** (**59 hands-on `lab`**, **12 `drill`**) across **19 labs**
 
@@ -69,11 +69,11 @@ _18% weight · 16 skills (12 `lab`, 4 `drill`)_
 
 | Skill | Objective | Type | Covered In |
 | --- | --- | --- | --- |
-| `3.1.1` | Define and select edge security strategies based on anticipated threats and attacks. | `lab` | **Lab 3.1**: AWS WAFv2 Rate-Based Protection & EC2 IMDSv2 Enforcement |
-| `3.1.2` | Implement appropriate network edge protection (for example, CloudFront headers, AWS WAF, AWS IoT policies, protecting against OWASP Top 10 threats, Amazon S3 cross-origin resource sharing [CORS], Shield Advanced). | `lab` | **Lab 3.1**: AWS WAFv2 Rate-Based Protection & EC2 IMDSv2 Enforcement |
-| `3.1.3` | Design and implement AWS edge controls and rules based on requirements (for example, geography, geolocation, rate limiting, client fingerprinting). | `lab` | **Lab 3.1**: AWS WAFv2 Rate-Based Protection & EC2 IMDSv2 Enforcement |
-| `3.1.4` | Configure integrations with AWS edge services and third-party services (for example, by ingesting data in Open Cybersecurity Schema Framework [OCSF] format, by using third-party WAF rules). | `lab` | **Lab 3.2**: AWS Network Firewall: Stateless/Stateful Domain Inspection & StrictOrder Policy |
-| `3.2.1` | Design and implement hardened Amazon EC2 AMIs and container images to secure compute workloads and embed security controls (for example, Systems Manager, EC2 Image Builder). | `lab` | **Lab 3.1**: AWS WAFv2 Rate-Based Protection & EC2 IMDSv2 Enforcement |
+| `3.1.1` | Define and select edge security strategies based on anticipated threats and attacks. | `lab` | **Lab 3.1**: Edge Protection: WAF Rules, Security Headers, CORS, IoT Policy & IMDSv2; Drill: `scs-drill-3.1.1-layered-edge` |
+| `3.1.2` | Implement appropriate network edge protection (for example, CloudFront headers, AWS WAF, AWS IoT policies, protecting against OWASP Top 10 threats, Amazon S3 cross-origin resource sharing [CORS], Shield Advanced). | `lab` | **Lab 3.1**: Edge Protection: WAF Rules, Security Headers, CORS, IoT Policy & IMDSv2; Drill: `scs-drill-3.1.2-clickjacking-header`; Drill: `scs-drill-3.1.2-count-before-block` |
+| `3.1.3` | Design and implement AWS edge controls and rules based on requirements (for example, geography, geolocation, rate limiting, client fingerprinting). | `lab` | **Lab 3.1**: Edge Protection: WAF Rules, Security Headers, CORS, IoT Policy & IMDSv2; Drill: `scs-drill-3.1.3-geo-restriction-vs-waf`; Drill: `scs-drill-3.1.3-rate-limit-forwarded-ip`; Drill: `scs-drill-3.1.3-fingerprint-rotation`; Drill: `scs-drill-3.1.3-viewer-country-redirect` |
+| `3.1.4` | Configure integrations with AWS edge services and third-party services (for example, by ingesting data in Open Cybersecurity Schema Framework [OCSF] format, by using third-party WAF rules). | `lab` | **Lab 3.2**: AWS Network Firewall: Stateless/Stateful Domain Inspection & StrictOrder Policy; Drill: `scs-drill-3.1.4-bot-control-sdk`; Drill: `scs-drill-3.1.4-waf-logs-ocsf`; Drill: `scs-drill-3.1.4-firewall-manager-waf` |
+| `3.2.1` | Design and implement hardened Amazon EC2 AMIs and container images to secure compute workloads and embed security controls (for example, Systems Manager, EC2 Image Builder). | `lab` | **Lab 3.1**: Edge Protection: WAF Rules, Security Headers, CORS, IoT Policy & IMDSv2 |
 | `3.2.2` | Apply instance profiles, service roles, and execution roles appropriately to authorize compute workloads. | `lab` | **Lab 3.3**: Compute Profiles, ECR Image Scanning, GenAI Guardrails & Network Segmentation |
 | `3.2.3` | Scan compute resources for known vulnerabilities (for example, scan container images and Lambda functions by using Amazon Inspector, monitor compute runtimes by using GuardDuty). | `lab` | **Lab 3.3**: Compute Profiles, ECR Image Scanning, GenAI Guardrails & Network Segmentation |
 | `3.2.4` | Deploy patches across compute resources to maintain secure and compliant environments by automating update processes and by integrating continuous validation (for example, Systems Manager Patch Manager, Amazon Inspector). | `drill` | Drill: `scs-drill-3.2.4-ssm-patch-manager` |
