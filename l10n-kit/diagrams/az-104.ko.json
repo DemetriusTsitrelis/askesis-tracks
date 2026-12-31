@@ -1,0 +1,64 @@
+{
+  "az104-lab-1-rg-storage": {
+    "diagram": "Azure Subscription\n    └── Resource Group: rg-az104-lab   (tags: track=az104)\n        └── Storage Account: staz104<suffix>   (Standard_LRS)\n            └── Blob Container: lab-data\n                └── Object: hello.txt",
+    "labels": [
+      "Azure 구독",
+      "리소스 그룹: rg-az104-lab",
+      "(태그: track=az104)",
+      "스토리지 계정: staz104<suffix>",
+      "(Standard_LRS)",
+      "Blob 컨테이너: lab-data",
+      "개체: hello.txt"
+    ]
+  },
+  "az104-lab-2-vnet-vm": {
+    "diagram": "Resource Group: rg-az104-net   (tags: track=az104)\n    ├── Virtual Network: vnet-az104  10.104.0.0/16\n    │   └── Subnet: snet-az104  10.104.1.0/24\n    │       └── VM: vm-az104  (Standard_B1s, Ubuntu 22.04)\n    └── NSG: nsg-az104\n        └── Rule 100: allow TCP/22 inbound",
+    "labels": [
+      "리소스 그룹: rg-az104-net",
+      "(태그: track=az104)",
+      "가상 네트워크: vnet-az104",
+      "10.104.0.0/16",
+      "서브넷: snet-az104",
+      "10.104.1.0/24",
+      "VM: vm-az104",
+      "(Standard_B1s, Ubuntu 22.04)",
+      "NSG: nsg-az104",
+      "규칙 100: 인바운드 TCP/22 허용"
+    ]
+  },
+  "az104-lab-3-identity-rbac": {
+    "diagram": "Microsoft Entra ID (tenant)\n    └─ Group: az104-storage-readers\n        └─ User: az104user<suffix>\n                └─ Role: Storage Blob Data Reader @ rg-az104-lab",
+    "labels": [
+      "Microsoft Entra ID (테넌트)",
+      "그룹: az104-storage-readers",
+      "사용자: az104user<suffix>",
+      "역할: Storage Blob Data Reader @ rg-az104-lab"
+    ]
+  },
+  "az104-lab-4-appservice-aci": {
+    "diagram": "Resource Group: rg-az104-lab\n    ├─ App Service Plan: plan-az104-<suffix> (F1 free)\n    │   └─ Web App: webapp-az104-<suffix>\n    └─ Container Instance: aci-az104 (aci-helloworld)",
+    "labels": [
+      "리소스 그룹: rg-az104-lab",
+      "App Service 계획: plan-az104-<suffix> (F1 무료)",
+      "웹앱: webapp-az104-<suffix>",
+      "컨테이너 인스턴스: aci-az104 (aci-helloworld)"
+    ]
+  },
+  "az104-lab-5-monitor": {
+    "diagram": "Storage Account (lab 1)\n    └─ Metric: Transactions\n        └─ Alert Rule: alert-az104-tx\n            └─ Action Group: ag-az104 (email)",
+    "labels": [
+      "스토리지 계정 (랩 1)",
+      "메트릭: Transactions",
+      "경고 규칙: alert-az104-tx",
+      "작업 그룹: ag-az104 (이메일)"
+    ]
+  },
+  "az104-lab-6-backup-vault": {
+    "diagram": "Recovery Services Vault: rsv-az104\n    ├─ Backup policy: DefaultPolicy / EnhancedPolicy\n    └─ (optional) Protected item: the lab 2 VM",
+    "labels": [
+      "Recovery Services 자격 증명 모음: rsv-az104",
+      "백업 정책: DefaultPolicy / EnhancedPolicy",
+      "(선택) 보호된 항목: 랩 2 VM"
+    ]
+  }
+}
