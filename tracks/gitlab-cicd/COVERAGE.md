@@ -3,7 +3,7 @@
 
 - **Track:** GitLab Certified CI/CD & DevSecOps Workbench (`gitlab-cicd`)
 - **Exam:** GitLab Certified CI/CD & DevSecOps
-- **Version:** `1.3.11` (GitLab CI/CD & DevSecOps (2026 Blueprint), reviewed 2026-12-27)
+- **Version:** `1.3.12` (GitLab CI/CD & DevSecOps (2026 Blueprint), reviewed 2026-12-27)
 - **Alignment:** `custom` (GitLab / Askesis · GitLab CI/CD Associate + Custom DevSecOps (scoped non-official))
 - **Totals:** **16 skills** (**16 hands-on `lab`**, **0 `drill`**) across **9 labs**
 
