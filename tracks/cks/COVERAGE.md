@@ -3,7 +3,7 @@
 
 - **Track:** Kubernetes CKS Workbench (`cks`)
 - **Exam:** Certified Kubernetes Security Specialist
-- **Version:** `1.1.8` (CKS (2025/2026 Blueprint), reviewed 2026-12-24)
+- **Version:** `1.1.9` (CKS (2025/2026 Blueprint), reviewed 2026-12-24)
 - **Alignment:** `official-partial` (CNCF / Linux Foundation · CKS (2025/2026 Curriculum))
 - **Totals:** **22 skills** (**20 hands-on `lab`**, **2 `drill`**) across **12 labs**
 
