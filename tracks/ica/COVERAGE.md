@@ -3,7 +3,7 @@
 
 - **Track:** Istio ICA Workbench (`ica`)
 - **Exam:** Istio Certified Associate
-- **Version:** `1.2.7` (ICA (CNCF 4-Domain Curriculum 20/35/25/20), reviewed 2026-12-27)
+- **Version:** `1.2.8` (ICA (CNCF 4-Domain Curriculum 20/35/25/20), reviewed 2026-12-27)
 - **Alignment:** `official-aligned` (CNCF / Linux Foundation · ICA 2025/2026)
 - **Totals:** **16 skills** (**16 hands-on `lab`**, **0 `drill`**) across **9 labs**
 
