@@ -3,7 +3,7 @@
 
 - **Track:** Google Cloud Associate Cloud Engineer Workbench (`ace`)
 - **Exam:** Google Cloud Certified: Associate Cloud Engineer (ACE)
-- **Version:** `1.1.3` (2026-Q4 (v1.1.0), reviewed 2026-12-29)
+- **Version:** `1.1.4` (2026-Q4 (v1.1.0), reviewed 2026-12-29)
 - **Alignment:** `official-partial` (Google Cloud · ACE)
 - **Totals:** **16 skills** (**8 hands-on `lab`**, **4 `drill`**, 4 other) across **5 labs**
 
