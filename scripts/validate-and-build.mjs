@@ -531,6 +531,20 @@ function validateTrack(dirName, track, trackDir) {
       for (const [labId, labOv] of Object.entries(ov.labs || {})) {
         const lab = track.labs.find((l) => l.id === labId);
         assert(lab, `${dirName}: localizations.${locale}.labs references unknown lab id ${labId}`);
+        assert(labOv && typeof labOv === 'object' && !Array.isArray(labOv), `${dirName}: invalid localized lab ${labId}`);
+        if (labOv.prerequisites !== undefined) {
+          assert(
+            Array.isArray(labOv.prerequisites) && labOv.prerequisites.length === (lab.prerequisites || []).length &&
+              labOv.prerequisites.every((value) => typeof value === 'string' && value.trim()),
+            `${dirName}: localizations.${locale}.labs.${labId}.prerequisites must contain one non-empty string per base prerequisite`
+          );
+        }
+        if (labOv.teardownNote !== undefined) {
+          assert(
+            typeof labOv.teardownNote === 'string' && labOv.teardownNote.trim(),
+            `${dirName}: localizations.${locale}.labs.${labId}.teardownNote must be a non-empty string`
+          );
+        }
         if (labOv?.teardownCommands !== undefined) {
           assert(
             Array.isArray(labOv.teardownCommands) && labOv.teardownCommands.length === (lab.teardownCommands || []).length,
@@ -565,6 +579,12 @@ function validateTrack(dirName, track, trackDir) {
               Array.isArray(scOv.options) && scOv.options.length === sc.options.length,
               `${dirName}: localizations.${locale}.decisionPractice.${labId}.scenarios.${scId}.options must have exactly ${sc.options.length} entries (positional)`
             );
+            for (const option of scOv.options) {
+              assert(option && typeof option === 'object' && !Array.isArray(option), `${dirName}: invalid localized scenario option`);
+              for (const field of ['label', 'explanation']) {
+                assert(option[field] === undefined || typeof option[field] === 'string', `${dirName}: localized scenario ${scId} option ${field} must be a string`);
+              }
+            }
           }
         }
       }
@@ -576,6 +596,12 @@ function validateTrack(dirName, track, trackDir) {
             Array.isArray(qOv.options) && qOv.options.length === q.options.length,
             `${dirName}: localizations.${locale}.diagnosticTrapQuestions.${qId}.options must have exactly ${q.options.length} entries (positional)`
           );
+          for (const option of qOv.options) {
+            assert(option && typeof option === 'object' && !Array.isArray(option), `${dirName}: invalid localized question option`);
+            for (const field of ['label', 'explanation']) {
+              assert(option[field] === undefined || typeof option[field] === 'string', `${dirName}: localized question ${qId} option ${field} must be a string`);
+            }
+          }
         }
       }
     }

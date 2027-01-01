@@ -66,6 +66,18 @@ jobs:
       - name: Regression-test AWS credential store heredocs (sap-c03)
         run: node scripts/test-aws-credential-store.mjs
 
+      - name: Regression-test Azure lab ownership and isolation
+        run: node scripts/test-az104-lifecycle.mjs
+
+      - name: Regression-test GCP impersonation
+        run: node scripts/test-ace-impersonation.mjs
+
+      - name: Regression-test localization validation
+        run: node scripts/test-localization-validation.mjs
+
+      - name: Check AZ-104 localization completeness
+        run: python3 scripts/test-az104-localizations.py
+
       - name: Validate Compose manifests (docker compose config -q)
         run: |
           for f in tracks/*/stack/compose.yaml; do

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "1.1.4",
+  "version": "1.1.5",
   "id": "ace",
   "code": "ACE",
   "title": "Google Cloud Associate Cloud Engineer Workbench",
@@ -416,7 +416,8 @@
       ],
       "prerequisites": [
         "gcloud CLI installed and authenticated (`gcloud auth list`)",
-        "A GCP project with billing enabled (`gcloud config get-value project`)"
+        "A GCP project with billing enabled (`gcloud config get-value project`)",
+        "Complete lab 1 and keep its Cloud Storage bucket until this lab is finished."
       ],
       "architectureDiagram": "Project\n    ├─ SA: ace-reader@<project>.iam.gserviceaccount.com (roles/storage.objectViewer)\n    └─ You (roles/iam.serviceAccountTokenCreator on the SA)\n        └─ gcloud --impersonate-service-account=ace-reader@...",
       "objectives": [
@@ -450,12 +451,12 @@
             {
               "label": "Grant yourself TokenCreator and impersonate",
               "note": "TokenCreator on the SA resource is what permits impersonation.",
-              "command": "export P=$(gcloud config get-value project)\nexport SA=ace-reader@$P.iam.gserviceaccount.com\ngcloud iam service-accounts add-iam-policy-binding $SA --member=\"user:$(gcloud config get-value core/account)\" --role=\"roles/iam.serviceAccountTokenCreator\"\ngcloud storage ls --impersonate-service-account=$SA 2>&1 | head -5\necho '--- impersonated list above ---'"
+              "command": "export P=$(gcloud config get-value project)\nexport SA=ace-reader@$P.iam.gserviceaccount.com\ngcloud iam service-accounts add-iam-policy-binding \"$SA\" --member=\"user:$(gcloud config get-value core/account)\" --role=\"roles/iam.serviceAccountTokenCreator\" && gcloud storage cat \"gs://${P}-ace-lab/hello.txt\" --impersonate-service-account=\"$SA\""
             }
           ],
           "verification": {
-            "description": "Confirm TokenCreator binding exists on the SA",
-            "command": "gcloud iam service-accounts get-iam-policy ace-reader@$(gcloud config get-value project).iam.gserviceaccount.com --flatten=\"bindings[].members\" --filter=\"bindings.role=roles/iam.serviceAccountTokenCreator\" --format=\"value(bindings.members)\" | grep -q . && echo 'ACE_VERIFIED: impersonation granted' || (echo 'no tokencreator' && exit 1)",
+            "description": "Confirm the service account can read the object from lab 1 using impersonation",
+            "command": "P=$(gcloud config get-value project) && gcloud storage cat \"gs://${P}-ace-lab/hello.txt\" --impersonate-service-account=\"ace-reader@${P}.iam.gserviceaccount.com\" >/dev/null && echo 'ACE_VERIFIED: impersonated object read succeeded' || (echo 'impersonation or object read failed; check the lab 1 bucket and permissions' && exit 1)",
             "expectContains": "ACE_VERIFIED"
           }
         }
@@ -1076,7 +1077,8 @@
           ],
           "prerequisites": [
             "CLI de gcloud instalada y autenticada (`gcloud auth list`)",
-            "Un proyecto de GCP con la facturación habilitada (`gcloud config get-value project`)"
+            "Un proyecto de GCP con la facturación habilitada (`gcloud config get-value project`)",
+            "Completa el laboratorio 1 y conserva su bucket de Cloud Storage hasta terminar este laboratorio."
           ],
           "teardownNote": "Ambos pasos son instantáneos y gratuitos.",
           "estimatedCost": "0,00 USD (las cuentas de servicio y los enlaces de IAM son gratuitos)",
@@ -1111,7 +1113,7 @@
                 }
               ],
               "verification": {
-                "description": "Confirma que el enlace de TokenCreator existe en la SA"
+                "description": "Confirma que la cuenta de servicio puede leer el objeto del laboratorio 1 mediante suplantación"
               }
             }
           }
@@ -1660,7 +1662,8 @@
           ],
           "prerequisites": [
             "CLI gcloud instalada e autenticada (`gcloud auth list`)",
-            "Um projeto do GCP com o faturamento ativado (`gcloud config get-value project`)"
+            "Um projeto do GCP com o faturamento ativado (`gcloud config get-value project`)",
+            "Conclua o laboratório 1 e mantenha seu bucket do Cloud Storage até terminar este laboratório."
           ],
           "teardownNote": "Ambas as etapas são instantâneas e gratuitas.",
           "estimatedCost": "US$ 0,00 (contas de serviço e vinculações de IAM são gratuitas)",
@@ -1695,7 +1698,7 @@
                 }
               ],
               "verification": {
-                "description": "Confirme que a vinculação de TokenCreator existe na SA"
+                "description": "Confirme que a conta de serviço pode ler o objeto do laboratório 1 por impersonação"
               }
             }
           }
@@ -2244,7 +2247,8 @@
           ],
           "prerequisites": [
             "Εγκατεστημένο και πιστοποιημένο gcloud CLI (`gcloud auth list`)",
-            "Ένα project GCP με ενεργοποιημένη χρέωση (`gcloud config get-value project`)"
+            "Ένα project GCP με ενεργοποιημένη χρέωση (`gcloud config get-value project`)",
+            "Ολοκληρώστε το εργαστήριο 1 και διατηρήστε το bucket του Cloud Storage μέχρι να τελειώσετε αυτό το εργαστήριο."
           ],
           "teardownNote": "Και τα δύο βήματα είναι άμεσα και δωρεάν.",
           "estimatedCost": "$0.00 USD (οι λογαριασμοί υπηρεσίας και οι συνδέσεις IAM είναι δωρεάν)",
@@ -2279,7 +2283,7 @@
                 }
               ],
               "verification": {
-                "description": "Επιβεβαιώστε ότι η σύνδεση TokenCreator υπάρχει στον SA"
+                "description": "Επιβεβαιώστε ότι ο λογαριασμός υπηρεσίας μπορεί να διαβάσει το αντικείμενο του εργαστηρίου 1 μέσω impersonation"
               }
             }
           }
@@ -2828,7 +2832,8 @@
           ],
           "prerequisites": [
             "已安装并通过身份验证的 gcloud CLI（`gcloud auth list`）",
-            "已启用结算的 GCP 项目（`gcloud config get-value project`）"
+            "已启用结算的 GCP 项目（`gcloud config get-value project`）",
+            "完成实验 1，并在本实验结束前保留其 Cloud Storage 存储桶。"
           ],
           "teardownNote": "两个步骤都是即时且免费的。",
           "estimatedCost": "$0.00 USD（服务帐号和 IAM 绑定免费）",
@@ -2863,7 +2868,7 @@
                 }
               ],
               "verification": {
-                "description": "确认 SA 上存在 TokenCreator 绑定"
+                "description": "确认服务账号可以通过模拟身份读取实验 1 的对象"
               }
             }
           }
@@ -3412,7 +3417,8 @@
           ],
           "prerequisites": [
             "gcloud CLI がインストール済みで認証されていること（`gcloud auth list`）",
-            "課金が有効な GCP プロジェクト（`gcloud config get-value project`）"
+            "課金が有効な GCP プロジェクト（`gcloud config get-value project`）",
+            "ラボ 1 を完了し、このラボが終わるまで Cloud Storage バケットを残してください。"
           ],
           "teardownNote": "どちらの手順も即座に完了し、無料です。",
           "estimatedCost": "$0.00 USD（サービスアカウントと IAM バインディングは無料）",
@@ -3447,7 +3453,7 @@
                 }
               ],
               "verification": {
-                "description": "SA に TokenCreator のバインディングが存在することを確認する"
+                "description": "サービスアカウントの借用によってラボ 1 のオブジェクトを読めることを確認する"
               }
             }
           }
@@ -3996,7 +4002,8 @@
           ],
           "prerequisites": [
             "gcloud CLI 설치 및 인증 완료 (`gcloud auth list`)",
-            "결제가 사용 설정된 GCP 프로젝트 (`gcloud config get-value project`)"
+            "결제가 사용 설정된 GCP 프로젝트 (`gcloud config get-value project`)",
+            "실습 1을 완료하고 이 실습이 끝날 때까지 Cloud Storage 버킷을 유지하세요."
           ],
           "teardownNote": "두 단계 모두 즉시 완료되며 무료입니다.",
           "estimatedCost": "$0.00 USD (서비스 계정과 IAM 바인딩은 무료)",
@@ -4031,7 +4038,7 @@
                 }
               ],
               "verification": {
-                "description": "SA에 TokenCreator 바인딩이 있는지 확인"
+                "description": "서비스 계정 가장으로 실습 1의 객체를 읽을 수 있는지 확인"
               }
             }
           }
@@ -4580,7 +4587,8 @@
           ],
           "prerequisites": [
             "gcloud CLI इंस्टॉल और प्रमाणित हो (`gcloud auth list`)",
-            "बिलिंग सक्षम वाला GCP प्रोजेक्ट (`gcloud config get-value project`)"
+            "बिलिंग सक्षम वाला GCP प्रोजेक्ट (`gcloud config get-value project`)",
+            "लैब 1 पूरा करें और इस लैब के समाप्त होने तक उसका Cloud Storage बकेट बनाए रखें।"
           ],
           "teardownNote": "दोनों चरण तुरंत पूरे होते हैं और निःशुल्क हैं।",
           "estimatedCost": "$0.00 USD (सर्विस अकाउंट और IAM बाइंडिंग निःशुल्क हैं)",
@@ -4615,7 +4623,7 @@
                 }
               ],
               "verification": {
-                "description": "पुष्टि करें कि SA पर TokenCreator बाइंडिंग मौजूद है"
+                "description": "पुष्टि करें कि सेवा खाता प्रतिरूपण से लैब 1 का ऑब्जेक्ट पढ़ सकता है"
               }
             }
           }
