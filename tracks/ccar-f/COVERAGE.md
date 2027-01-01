@@ -3,7 +3,7 @@
 
 - **Track:** Claude Architect (CCAR-F) Workbench (`ccar-f`)
 - **Exam:** Claude Certified Architect – Foundations
-- **Version:** `1.1.7` (CCAR-F (v1.2 Dec 2026 Blueprint), reviewed 2026-12-27)
+- **Version:** `1.1.8` (CCAR-F (v1.2 Dec 2026 Blueprint), reviewed 2026-12-27)
 - **Alignment:** `official-aligned` (Anthropic · CCAR-F (27/18/20/20/15))
 - **Totals:** **16 skills** (**16 hands-on `lab`**, **0 `drill`**) across **8 labs**
 
