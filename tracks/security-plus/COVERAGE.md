@@ -3,7 +3,7 @@
 
 - **Track:** CompTIA Security+ (SY0-801) Workbench (`security-plus`)
 - **Exam:** CompTIA Security+ (SY0-801 / V8)
-- **Version:** `2.2.12` (SY0-801 (CompTIA Security+ V8 Exam Objectives), reviewed 2026-12-26)
+- **Version:** `2.2.13` (SY0-801 (CompTIA Security+ V8 Exam Objectives), reviewed 2026-12-26)
 - **Alignment:** `official-partial` (CompTIA · SY0-801 (V8))
 - **Totals:** **26 skills** (**19 hands-on `lab`**, **7 `drill`**) across **11 labs**
 
